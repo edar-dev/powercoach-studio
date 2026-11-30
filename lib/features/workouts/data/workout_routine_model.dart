@@ -450,6 +450,7 @@ class MobilityItem {
     ExercisePrescriptionScope? prescriptionScope,
     MaximalRef? maximalRef,
     bool clearMaximalRef = false,
+    bool clearCustomExerciseId = false,
   }) => MobilityItem(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -457,7 +458,9 @@ class MobilityItem {
     shortTitle: shortTitle ?? this.shortTitle,
     sectionId: sectionId ?? this.sectionId,
     categoryIndex: categoryIndex ?? this.categoryIndex,
-    customExerciseId: customExerciseId ?? this.customExerciseId,
+    customExerciseId: clearCustomExerciseId
+        ? null
+        : (customExerciseId ?? this.customExerciseId),
     sets: sets ?? this.sets,
     reps: reps ?? this.reps,
     rpe: rpe ?? this.rpe,
@@ -667,6 +670,7 @@ class Exercise {
     MaximalRef? maximalRef,
     bool clearSupersetGroupId = false,
     bool clearMaximalRef = false,
+    bool clearCustomExerciseId = false,
   }) => Exercise(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -680,7 +684,9 @@ class Exercise {
     supersetGroupId: clearSupersetGroupId
         ? null
         : (supersetGroupId ?? this.supersetGroupId),
-    customExerciseId: customExerciseId ?? this.customExerciseId,
+    customExerciseId: clearCustomExerciseId
+        ? null
+        : (customExerciseId ?? this.customExerciseId),
     maximalRef: clearMaximalRef ? null : (maximalRef ?? this.maximalRef),
   );
 }

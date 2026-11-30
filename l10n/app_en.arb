@@ -1715,6 +1715,7 @@
   "dashboardDataHealthIssuesHint": "Some exercises or preferences point to deleted data. You can fix them here or open Data health.",
   "dashboardOpenDataHealth": "Open data health",
   "dashboardRepairOrphanParentIds": "Fix broken links",
+  "dashboardRepairOrphanPlanExercises": "Repair exercise links",
   "dashboardRepairingDataHealth": "Repair in progress…",
   "dashboardDataHealthMoreCount": "+{count} more",
   "@dashboardDataHealthMoreCount": {
@@ -2514,7 +2515,7 @@
   "pdfBrandSavedMessage": "PDF brand saved",
   "pdfBrandSaveError": "Could not save PDF brand",
   "dataHealthTitle": "Data health",
-  "dataHealthSubtitle": "Scan local data for integrity issues. Safe repairs clear orphan pins/recents and null missing library parent folders — they do not recreate deleted exercises.",
+  "dataHealthSubtitle": "Scan local data for integrity issues. Safe repairs clear orphan pins/recents, null missing library parent folders, and remove dead exercise links from plans/mobility/history — they do not recreate deleted exercises.",
   "dataHealthScanAction": "Scan",
   "dataHealthRescanAction": "Rescan",
   "dataHealthNoIssues": "No issues found",
@@ -2542,6 +2543,17 @@
   "dataHealthClearOrphanParentIdsConfirmMessage": "Sets parentId to empty on library exercises whose parent folder is missing or soft-deleted. Exercises are kept; deleted parents are not recreated.",
   "dataHealthClearedOrphanParentIdsSnack": "Cleared parent links on {count} exercises",
   "@dataHealthClearedOrphanParentIdsSnack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataHealthClearOrphanPlanExercises": "Repair orphan exercise references",
+  "dataHealthClearOrphanPlanExercisesConfirmTitle": "Repair orphan exercise references?",
+  "dataHealthClearOrphanPlanExercisesConfirmMessage": "Removes dead library links from plans, mobility items, and session history. Exercise names stay in place; deleted library exercises are not recreated.",
+  "dataHealthClearedOrphanPlanExercisesSnack": "Repaired exercise links on {count} plans",
+  "@dataHealthClearedOrphanPlanExercisesSnack": {
     "placeholders": {
       "count": {
         "type": "int"

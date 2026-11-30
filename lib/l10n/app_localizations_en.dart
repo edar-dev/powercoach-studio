@@ -3797,6 +3797,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardRepairOrphanParentIds => 'Fix broken links';
 
   @override
+  String get dashboardRepairOrphanPlanExercises => 'Repair exercise links';
+
+  @override
   String get dashboardRepairingDataHealth => 'Repair in progress…';
 
   @override
@@ -5181,7 +5184,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataHealthSubtitle =>
-      'Scan local data for integrity issues. Safe repairs clear orphan pins/recents and null missing library parent folders — they do not recreate deleted exercises.';
+      'Scan local data for integrity issues. Safe repairs clear orphan pins/recents, null missing library parent folders, and remove dead exercise links from plans/mobility/history — they do not recreate deleted exercises.';
 
   @override
   String get dataHealthScanAction => 'Scan';
@@ -5227,6 +5230,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dataHealthClearedOrphanParentIdsSnack(int count) {
     return 'Cleared parent links on $count exercises';
+  }
+
+  @override
+  String get dataHealthClearOrphanPlanExercises =>
+      'Repair orphan exercise references';
+
+  @override
+  String get dataHealthClearOrphanPlanExercisesConfirmTitle =>
+      'Repair orphan exercise references?';
+
+  @override
+  String get dataHealthClearOrphanPlanExercisesConfirmMessage =>
+      'Removes dead library links from plans, mobility items, and session history. Exercise names stay in place; deleted library exercises are not recreated.';
+
+  @override
+  String dataHealthClearedOrphanPlanExercisesSnack(int count) {
+    return 'Repaired exercise links on $count plans';
   }
 
   @override

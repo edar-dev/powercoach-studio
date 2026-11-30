@@ -161,6 +161,50 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
     }
   }
 
+  Future<void> _clearOrphanPlanCustomExerciseIds() async {
+    final report = _report;
+    if (report == null ||
+        !DataHealthController.hasOrphanPlanCustomExerciseIds(report)) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: l10n.dataHealthClearOrphanPlanExercisesConfirmTitle,
+      message: l10n.dataHealthClearOrphanPlanExercisesConfirmMessage,
+      confirmLabel: l10n.dataHealthClearOrphanPlanExercises,
+      cancelLabel: l10n.customerCancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() => _isRepairing = true);
+    try {
+      final count =
+          await _controller.clearOrphanPlanCustomExerciseIds(report);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.dataHealthClearedOrphanPlanExercisesSnack(count)),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      await _runScan();
+    } catch (e, stackTrace) {
+      await Sentry.captureException(e, stackTrace: stackTrace);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.dataHealthRepairFailed),
+          backgroundColor: Theme.of(context).colorScheme.errorContainer,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isRepairing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -170,6 +214,8 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
         report != null && DataHealthController.hasPreferenceOrphans(report);
     final hasOrphanParents =
         report != null && DataHealthController.hasOrphanParentIds(report);
+    final hasOrphanPlanExercises = report != null &&
+        DataHealthController.hasOrphanPlanCustomExerciseIds(report);
 
     return SettingsChildShell(
       activeSection: SettingsHubSection.dataHealth,
@@ -188,6 +234,7 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
           theme: theme,
           hasPrefsOrphans: hasPrefsOrphans,
           hasOrphanParents: hasOrphanParents,
+          hasOrphanPlanExercises: hasOrphanPlanExercises,
         ),
       ),
     );
@@ -199,6 +246,7 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
     required ThemeData theme,
     required bool hasPrefsOrphans,
     required bool hasOrphanParents,
+    required bool hasOrphanPlanExercises,
   }) {
     if (_notSignedIn) {
       return Center(
@@ -230,9 +278,9 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
     }
 
     final report = _report;
-    final findings = report == null
-        ? const <DataQualityFinding>[]
-        : _sortedFindings(report.findings);
+    final summaries = report == null
+        ? const <DataQualityFindingSummary>[]
+        : summarizeDataQualityFindings(report.findings);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -288,10 +336,10 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
                       const SizedBox(height: 16),
                       const LinearProgressIndicator(),
                     ],
-                    if (findings.isNotEmpty) ...[
+                    if (summaries.isNotEmpty) ...[
                       const SizedBox(height: 16),
-                      for (final finding in findings) ...[
-                        _FindingTile(finding: finding),
+                      for (final summary in summaries) ...[
+                        _FindingSummaryTile(summary: summary),
                         const SizedBox(height: 8),
                       ],
                     ],
@@ -307,16 +355,25 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FilledButton.icon(
-                onPressed: hasOrphanParents && !_isScanning && !_isRepairing
-                    ? _clearOrphanParentIds
-                    : null,
-                icon: _isRepairing
+                onPressed:
+                    hasOrphanPlanExercises && !_isScanning && !_isRepairing
+                        ? _clearOrphanPlanCustomExerciseIds
+                        : null,
+                icon: _isRepairing && hasOrphanPlanExercises
                     ? const SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.account_tree_outlined, size: 18),
+                    : const Icon(Icons.link_off_outlined, size: 18),
+                label: Text(l10n.dataHealthClearOrphanPlanExercises),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: hasOrphanParents && !_isScanning && !_isRepairing
+                    ? _clearOrphanParentIds
+                    : null,
+                icon: const Icon(Icons.account_tree_outlined, size: 18),
                 label: Text(l10n.dataHealthClearOrphanParentIds),
               ),
               const SizedBox(height: 8),
@@ -333,47 +390,18 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
       ],
     );
   }
-
-  static List<DataQualityFinding> _sortedFindings(
-    List<DataQualityFinding> findings,
-  ) {
-    final sorted = List<DataQualityFinding>.from(findings);
-    sorted.sort((a, b) {
-      final bySeverity =
-          _severityRank(a.severity).compareTo(_severityRank(b.severity));
-      if (bySeverity != 0) return bySeverity;
-      return a.ruleId.compareTo(b.ruleId);
-    });
-    return sorted;
-  }
-
-  static int _severityRank(DataQualitySeverity severity) {
-    switch (severity) {
-      case DataQualitySeverity.error:
-        return 0;
-      case DataQualitySeverity.warning:
-        return 1;
-      case DataQualitySeverity.info:
-        return 2;
-    }
-  }
 }
 
-class _FindingTile extends StatelessWidget {
-  const _FindingTile({required this.finding});
+class _FindingSummaryTile extends StatelessWidget {
+  const _FindingSummaryTile({required this.summary});
 
-  final DataQualityFinding finding;
+  final DataQualityFindingSummary summary;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final severityColor = _severityColor(finding.severity);
-    final entityRef = [
-      if (finding.entityType != null) finding.entityType!.name,
-      if (finding.entityId != null && finding.entityId!.isNotEmpty)
-        finding.entityId,
-    ].join(':');
+    final severityColor = _severityColor(summary.severity);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -395,42 +423,40 @@ class _FindingTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  _severityLabel(l10n, finding.severity),
+                  _severityLabel(l10n, summary.severity),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: severityColor,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  finding.ruleId,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: MarketingDarkColors.slate400,
-                    fontFamily: 'monospace',
+              if (summary.count > 1) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: MarketingDarkColors.slate500.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    '×${summary.count}',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: MarketingDarkColors.slate400,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            finding.message,
+            summary.localizedPreviewMessage(l10n),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: MarketingDarkColors.text,
             ),
           ),
-          if (entityRef.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              entityRef,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: MarketingDarkColors.slate500,
-                fontFamily: 'monospace',
-              ),
-            ),
-          ],
         ],
       ),
     );

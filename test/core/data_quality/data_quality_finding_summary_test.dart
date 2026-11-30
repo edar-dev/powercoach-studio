@@ -30,6 +30,26 @@ void main() {
       expect(summaries, hasLength(1));
       expect(summaries.single.count, 63);
       expect(findingsHaveOrphanParentIds(findings), isTrue);
+      expect(findingsHaveOrphanPlanCustomExerciseIds(findings), isFalse);
+    });
+
+    test('detects plan customExerciseId orphans for one-tap repair', () {
+      final findings = [
+        const DataQualityFinding(
+          ruleId: DataQualityRuleIds.orphanReference,
+          severity: DataQualitySeverity.warning,
+          entityType: OfflineEntityType.workoutPlan,
+          entityId: 'plan-1',
+          message:
+              'Orphan customExerciseId="local_cex_gone" in planData.mobilityItems[]',
+          details: <String, dynamic>{
+            'fieldPath': 'planData.mobilityItems[].customExerciseId',
+            'targetId': 'local_cex_gone',
+          },
+        ),
+      ];
+      expect(findingsHaveOrphanPlanCustomExerciseIds(findings), isTrue);
+      expect(findingsHaveOrphanParentIds(findings), isFalse);
     });
 
     test('keeps prefs orphans separate from library parentId orphans', () {

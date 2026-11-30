@@ -5,6 +5,8 @@ import '../../../core/constants/workout_plan_template_scope.dart';
 import '../../../core/remote/coach_entities_remote.dart';
 import '../../../core/sync/offline_models.dart';
 import '../../../core/sync/offline_repository_support.dart';
+import '../../exercise_library/data/custom_exercise_repository.dart';
+import '../domain/orphan_plan_custom_exercise_scrub.dart';
 import '../domain/session_execution.dart';
 import '../domain/workout_follow_up_factory.dart';
 import '../domain/workout_plan_query_helpers.dart';
@@ -636,5 +638,86 @@ class WorkoutPlanRepository {
       map['sessionExecutions'] = executions;
     }
     return _updatePlanDataMap(planId, map);
+  }
+
+  /// Clears orphan `customExerciseId` soft-refs on workout plans.
+  ///
+  /// Keeps exercise/mobility display names; does not recreate deleted library
+  /// rows. Online-required via [update]. Returns the number of **plans**
+  /// successfully updated (not individual refs).
+  ///
+  /// Plans that fail to decode are skipped so their findings remain visible.
+  /// Expense: one remote upsert per updated plan.
+  Future<int> clearOrphanCustomExerciseRefs({
+    Set<String>? onlyPlanIds,
+    Set<String>? liveCustomExerciseIds,
+    CustomExerciseRepository? exerciseRepo,
+  }) async {
+    final liveIds = liveCustomExerciseIds ??
+        {
+          for (final item
+              in await (exerciseRepo ?? CustomExerciseRepository()).listFlat())
+            item.id,
+        };
+    final plans = await getAll();
+    final targets = onlyPlanIds == null
+        ? plans
+        : plans.where((plan) => onlyPlanIds.contains(plan.id));
+
+    var updated = 0;
+    for (final plan in targets) {
+      final WorkoutRoutine routine;
+      try {
+        routine = plan.routine;
+      } catch (e, st) {
+        debugPrint(
+          'clearOrphanCustomExerciseRefs: skip undecodable plan ${plan.id}: $e\n$st',
+        );
+        continue;
+      }
+      final scrubbed = scrubOrphanCustomExerciseIds(routine, liveIds);
+      if (scrubbed.clearedRefCount <= 0) continue;
+      await update(planId: plan.id, routine: scrubbed.routine);
+      updated++;
+    }
+    return updated;
+  }
+
+  /// Clears plan soft-refs whose `customExerciseId` is in [deletedIds].
+  ///
+  /// Prefer this after catalog soft-delete so only plans that reference the
+  /// deleted rows are rewritten (still N remote upserts for matching plans).
+  Future<int> clearCustomExerciseRefsPointingAt(
+    Set<String> deletedIds, {
+    CustomExerciseRepository? exerciseRepo,
+  }) async {
+    if (deletedIds.isEmpty) return 0;
+    final liveIds = {
+      for (final item
+          in await (exerciseRepo ?? CustomExerciseRepository()).listFlat())
+        item.id,
+    };
+    final plans = await getAll();
+    var updated = 0;
+    for (final plan in plans) {
+      final WorkoutRoutine routine;
+      try {
+        routine = plan.routine;
+      } catch (e, st) {
+        debugPrint(
+          'clearCustomExerciseRefsPointingAt: skip undecodable plan ${plan.id}: $e\n$st',
+        );
+        continue;
+      }
+      final scrubbed = scrubOrphanCustomExerciseIds(
+        routine,
+        liveIds,
+        onlyDeletedIds: deletedIds,
+      );
+      if (scrubbed.clearedRefCount <= 0) continue;
+      await update(planId: plan.id, routine: scrubbed.routine);
+      updated++;
+    }
+    return updated;
   }
 }

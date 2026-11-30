@@ -128,6 +128,25 @@ bool findingsHaveOrphanParentIds(Iterable<DataQualityFinding> findings) {
   return false;
 }
 
+/// True when [findings] include auto-fixable orphan plan `customExerciseId`s.
+bool findingsHaveOrphanPlanCustomExerciseIds(
+  Iterable<DataQualityFinding> findings,
+) {
+  for (final finding in findings) {
+    if (finding.ruleId != DataQualityRuleIds.orphanReference) continue;
+    if (finding.entityType != OfflineEntityType.workoutPlan) continue;
+    final entityId = finding.entityId?.trim() ?? '';
+    if (entityId.isEmpty) continue;
+    final details = finding.details;
+    if (details == null) continue;
+    if (details['source'] == 'preferences') continue;
+    final fieldPath = details['fieldPath']?.toString() ?? '';
+    if (!fieldPath.contains('customExerciseId')) continue;
+    return true;
+  }
+  return false;
+}
+
 String _summaryGroupKey(DataQualityFinding finding) {
   final details = finding.details;
   final fieldPath = details?['fieldPath']?.toString() ?? '';

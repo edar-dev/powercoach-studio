@@ -6850,6 +6850,12 @@ abstract class AppLocalizations {
   /// **'Fix broken links'**
   String get dashboardRepairOrphanParentIds;
 
+  /// No description provided for @dashboardRepairOrphanPlanExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair exercise links'**
+  String get dashboardRepairOrphanPlanExercises;
+
   /// No description provided for @dashboardRepairingDataHealth.
   ///
   /// In en, this message translates to:
@@ -9153,7 +9159,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataHealthSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Scan local data for integrity issues. Safe repairs clear orphan pins/recents and null missing library parent folders — they do not recreate deleted exercises.'**
+  /// **'Scan local data for integrity issues. Safe repairs clear orphan pins/recents, null missing library parent folders, and remove dead exercise links from plans/mobility/history — they do not recreate deleted exercises.'**
   String get dataHealthSubtitle;
 
   /// No description provided for @dataHealthScanAction.
@@ -9227,6 +9233,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cleared parent links on {count} exercises'**
   String dataHealthClearedOrphanParentIdsSnack(int count);
+
+  /// No description provided for @dataHealthClearOrphanPlanExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair orphan exercise references'**
+  String get dataHealthClearOrphanPlanExercises;
+
+  /// No description provided for @dataHealthClearOrphanPlanExercisesConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair orphan exercise references?'**
+  String get dataHealthClearOrphanPlanExercisesConfirmTitle;
+
+  /// No description provided for @dataHealthClearOrphanPlanExercisesConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes dead library links from plans, mobility items, and session history. Exercise names stay in place; deleted library exercises are not recreated.'**
+  String get dataHealthClearOrphanPlanExercisesConfirmMessage;
+
+  /// No description provided for @dataHealthClearedOrphanPlanExercisesSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Repaired exercise links on {count} plans'**
+  String dataHealthClearedOrphanPlanExercisesSnack(int count);
 
   /// No description provided for @dataHealthScanFailed.
   ///
