@@ -3788,10 +3788,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardDataHealthIssuesHint =>
-      'Orphan plans, broken pins, or integrity problems in local data. Review and repair in Data health.';
+      'Some exercises or preferences point to deleted data. You can fix them here or open Data health.';
 
   @override
   String get dashboardOpenDataHealth => 'Open data health';
+
+  @override
+  String get dashboardRepairOrphanParentIds => 'Fix broken links';
+
+  @override
+  String get dashboardRepairingDataHealth => 'Repair in progress…';
 
   @override
   String dashboardDataHealthMoreCount(int count) {
@@ -3801,6 +3807,138 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dashboardDataHealthMoreGroups(int findingCount, int groupCount) {
     return '+$findingCount more across $groupCount issue types';
+  }
+
+  @override
+  String dataQualityOrphanParentFolder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercises linked to a deleted folder',
+      one: '1 exercise linked to a deleted folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityOrphanPlanExercise(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deleted exercises still used in plans',
+      one: '1 deleted exercise still used in a plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityOrphanPinRecent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deleted exercises still in pins or recents',
+      one: '1 deleted exercise still in pins or recents',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityOrphanCustomerLink(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plans linked to deleted clients',
+      one: '1 plan linked to a deleted client',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityOrphanGeneric(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count links to deleted data',
+      one: '1 link to deleted data',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityPlanDecodeIssue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plans with unreadable data',
+      one: '1 plan with unreadable data',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityPlanEmptyWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plans with no weeks',
+      one: '1 plan with no weeks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityEmptyId(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items without an identifier',
+      one: '1 item without an identifier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityParentCycle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercise folders with circular links',
+      one: '1 exercise folder with a circular link',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityUnknownType(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items with an unknown type',
+      one: '1 item with an unknown type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityPreferencesDecode(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preferences could not be read',
+      one: '1 preference could not be read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityIssueGeneric(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count issues to review',
+      one: '1 issue to review',
+    );
+    return '$_temp0';
   }
 
   @override

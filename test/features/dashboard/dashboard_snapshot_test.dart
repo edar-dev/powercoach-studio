@@ -212,6 +212,10 @@ void main() {
             ruleId: DataQualityRuleIds.orphanReference,
             severity: DataQualitySeverity.error,
             message: 'Plan orphan-plan references missing customer',
+            details: <String, dynamic>{
+              'fieldPath': 'customerId',
+              'targetId': 'missing-customer',
+            },
           ),
           DataQualityFinding(
             ruleId: DataQualityRuleIds.preferencesDecode,
@@ -238,9 +242,11 @@ void main() {
       expect(find.text('Open data health'), findsOneWidget);
       expect(find.text('info should be filtered'), findsNothing);
       expect(
-        find.text('Plan orphan-plan references missing customer'),
+        find.text('1 plan linked to a deleted client'),
         findsOneWidget,
       );
+      expect(find.textContaining('orphan-plan'), findsNothing);
+      expect(find.text('Fix broken links'), findsNothing);
     });
   });
 }

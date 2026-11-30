@@ -6835,7 +6835,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardDataHealthIssuesHint.
   ///
   /// In en, this message translates to:
-  /// **'Orphan plans, broken pins, or integrity problems in local data. Review and repair in Data health.'**
+  /// **'Some exercises or preferences point to deleted data. You can fix them here or open Data health.'**
   String get dashboardDataHealthIssuesHint;
 
   /// No description provided for @dashboardOpenDataHealth.
@@ -6843,6 +6843,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open data health'**
   String get dashboardOpenDataHealth;
+
+  /// No description provided for @dashboardRepairOrphanParentIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix broken links'**
+  String get dashboardRepairOrphanParentIds;
+
+  /// No description provided for @dashboardRepairingDataHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair in progress…'**
+  String get dashboardRepairingDataHealth;
 
   /// No description provided for @dashboardDataHealthMoreCount.
   ///
@@ -6855,6 +6867,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+{findingCount} more across {groupCount} issue types'**
   String dashboardDataHealthMoreGroups(int findingCount, int groupCount);
+
+  /// No description provided for @dataQualityOrphanParentFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 exercise linked to a deleted folder} other{{count} exercises linked to a deleted folder}}'**
+  String dataQualityOrphanParentFolder(int count);
+
+  /// No description provided for @dataQualityOrphanPlanExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 deleted exercise still used in a plan} other{{count} deleted exercises still used in plans}}'**
+  String dataQualityOrphanPlanExercise(int count);
+
+  /// No description provided for @dataQualityOrphanPinRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 deleted exercise still in pins or recents} other{{count} deleted exercises still in pins or recents}}'**
+  String dataQualityOrphanPinRecent(int count);
+
+  /// No description provided for @dataQualityOrphanCustomerLink.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 plan linked to a deleted client} other{{count} plans linked to deleted clients}}'**
+  String dataQualityOrphanCustomerLink(int count);
+
+  /// No description provided for @dataQualityOrphanGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 link to deleted data} other{{count} links to deleted data}}'**
+  String dataQualityOrphanGeneric(int count);
+
+  /// No description provided for @dataQualityPlanDecodeIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 plan with unreadable data} other{{count} plans with unreadable data}}'**
+  String dataQualityPlanDecodeIssue(int count);
+
+  /// No description provided for @dataQualityPlanEmptyWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 plan with no weeks} other{{count} plans with no weeks}}'**
+  String dataQualityPlanEmptyWeeks(int count);
+
+  /// No description provided for @dataQualityEmptyId.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item without an identifier} other{{count} items without an identifier}}'**
+  String dataQualityEmptyId(int count);
+
+  /// No description provided for @dataQualityParentCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 exercise folder with a circular link} other{{count} exercise folders with circular links}}'**
+  String dataQualityParentCycle(int count);
+
+  /// No description provided for @dataQualityUnknownType.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item with an unknown type} other{{count} items with an unknown type}}'**
+  String dataQualityUnknownType(int count);
+
+  /// No description provided for @dataQualityPreferencesDecode.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 preference could not be read} other{{count} preferences could not be read}}'**
+  String dataQualityPreferencesDecode(int count);
+
+  /// No description provided for @dataQualityIssueGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 issue to review} other{{count} issues to review}}'**
+  String dataQualityIssueGeneric(int count);
 
   /// No description provided for @dashboardBackupReminderMessage.
   ///

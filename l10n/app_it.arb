@@ -1712,8 +1712,10 @@
       }
     }
   },
-  "dashboardDataHealthIssuesHint": "Piani orfani, pin rotti o problemi di integrità nei dati locali. Controlla e ripara in Salute dati.",
+  "dashboardDataHealthIssuesHint": "Alcuni esercizi o preferenze puntano a dati eliminati. Puoi ripararli qui oppure aprire Salute dati.",
   "dashboardOpenDataHealth": "Apri salute dati",
+  "dashboardRepairOrphanParentIds": "Ripara collegamenti",
+  "dashboardRepairingDataHealth": "Riparazione in corso…",
   "dashboardDataHealthMoreCount": "+{count} altri",
   "@dashboardDataHealthMoreCount": {
     "placeholders": {
@@ -1729,6 +1731,102 @@
         "type": "int"
       },
       "groupCount": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityOrphanParentFolder": "{count, plural, =1{1 esercizio collegato a una cartella eliminata} other{{count} esercizi collegati a una cartella eliminata}}",
+  "@dataQualityOrphanParentFolder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityOrphanPlanExercise": "{count, plural, =1{1 esercizio eliminato ancora usato in una scheda} other{{count} esercizi eliminati ancora usati nelle schede}}",
+  "@dataQualityOrphanPlanExercise": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityOrphanPinRecent": "{count, plural, =1{1 esercizio eliminato ancora nei pin o recenti} other{{count} esercizi eliminati ancora nei pin o recenti}}",
+  "@dataQualityOrphanPinRecent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityOrphanCustomerLink": "{count, plural, =1{1 scheda collegata a un cliente eliminato} other{{count} schede collegate a clienti eliminati}}",
+  "@dataQualityOrphanCustomerLink": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityOrphanGeneric": "{count, plural, =1{1 collegamento a un dato eliminato} other{{count} collegamenti a dati eliminati}}",
+  "@dataQualityOrphanGeneric": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityPlanDecodeIssue": "{count, plural, =1{1 scheda con dati non leggibili} other{{count} schede con dati non leggibili}}",
+  "@dataQualityPlanDecodeIssue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityPlanEmptyWeeks": "{count, plural, =1{1 scheda senza settimane} other{{count} schede senza settimane}}",
+  "@dataQualityPlanEmptyWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityEmptyId": "{count, plural, =1{1 elemento senza identificativo} other{{count} elementi senza identificativo}}",
+  "@dataQualityEmptyId": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityParentCycle": "{count, plural, =1{1 cartella esercizi con collegamento circolare} other{{count} cartelle esercizi con collegamenti circolari}}",
+  "@dataQualityParentCycle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityUnknownType": "{count, plural, =1{1 dato di tipo sconosciuto} other{{count} dati di tipo sconosciuto}}",
+  "@dataQualityUnknownType": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityPreferencesDecode": "{count, plural, =1{1 preferenza non leggibile} other{{count} preferenze non leggibili}}",
+  "@dataQualityPreferencesDecode": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityIssueGeneric": "{count, plural, =1{1 problema da controllare} other{{count} problemi da controllare}}",
+  "@dataQualityIssueGeneric": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

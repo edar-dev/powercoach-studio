@@ -59,8 +59,10 @@ class _CoachDashboardScreenState extends State<CoachDashboardScreen> {
       TodaySessionLogHandler();
   final DataHealthController _dataHealthController = DataHealthController();
   DashboardSnapshot? _snapshot;
+  DataQualityReport? _dataHealthReport;
   List<DataQualityFinding> _actionableFindings = const [];
   bool _loading = true;
+  bool _isRepairingOrphans = false;
   bool _backupOnboardingScheduled = false;
   bool _loggingTodaySession = false;
   String _coachDisplayName = '';
@@ -116,6 +118,7 @@ class _CoachDashboardScreenState extends State<CoachDashboardScreen> {
     final report = results[1] as DataQualityReport?;
     setState(() {
       _snapshot = snap;
+      _dataHealthReport = report;
       _actionableFindings = report?.actionableFindings ?? const [];
       _loading = false;
     });
@@ -173,9 +176,50 @@ class _CoachDashboardScreenState extends State<CoachDashboardScreen> {
     final report = results[1] as DataQualityReport?;
     setState(() {
       _snapshot = snap;
+      _dataHealthReport = report;
       _actionableFindings = report?.actionableFindings ?? const [];
       _loading = false;
     });
+  }
+
+  /// One-tap orphan parentId repair — uses #272 helpers, no picker / prefs gate.
+  Future<void> _repairOrphanParentIds() async {
+    final report = _dataHealthReport;
+    if (report == null ||
+        !DataHealthController.hasOrphanParentIds(report) ||
+        _isRepairingOrphans) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    setState(() => _isRepairingOrphans = true);
+    try {
+      final count = await _dataHealthController.clearOrphanParentIds(report);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.dataHealthClearedOrphanParentIdsSnack(count)),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      final refreshed = await _loadDataHealthReport();
+      if (!mounted) return;
+      setState(() {
+        _dataHealthReport = refreshed;
+        _actionableFindings = refreshed?.actionableFindings ?? const [];
+        _isRepairingOrphans = false;
+      });
+    } catch (e, stackTrace) {
+      await Sentry.captureException(e, stackTrace: stackTrace);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.dataHealthRepairFailed),
+          backgroundColor: Theme.of(context).colorScheme.errorContainer,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      setState(() => _isRepairingOrphans = false);
+    }
   }
 
   @override
@@ -338,6 +382,8 @@ class _CoachDashboardScreenState extends State<CoachDashboardScreen> {
                           colorScheme: cs,
                           l10n: l10n,
                           actionableFindings: _actionableFindings,
+                          isRepairing: _isRepairingOrphans,
+                          onRepairOrphanParentIds: _repairOrphanParentIds,
                         ),
                       ],
                     ),

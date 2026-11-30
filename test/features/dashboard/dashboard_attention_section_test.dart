@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:powercoach_studio/core/data_quality/data_quality.dart';
 import 'package:powercoach_studio/core/routing/app_paths.dart';
+import 'package:powercoach_studio/core/sync/offline_models.dart';
 import 'package:powercoach_studio/core/theme/stitch_m3_theme.dart';
 import 'package:powercoach_studio/features/dashboard/presentation/widgets/dashboard_attention_section.dart';
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
 Widget _wrapSection({
-  required List<DataQualityFinding> findings,
   required GoRouter router,
   Locale locale = const Locale('it'),
 }) {
@@ -21,7 +21,11 @@ Widget _wrapSection({
   );
 }
 
-GoRouter _routerWithSection(List<DataQualityFinding> findings) {
+GoRouter _routerWithSection(
+  List<DataQualityFinding> findings, {
+  Future<void> Function()? onRepair,
+  bool isRepairing = false,
+}) {
   return GoRouter(
     initialLocation: '/dashboard',
     routes: [
@@ -36,6 +40,8 @@ GoRouter _routerWithSection(List<DataQualityFinding> findings) {
               colorScheme: theme.colorScheme,
               l10n: l10n,
               actionableFindings: findings,
+              isRepairing: isRepairing,
+              onRepairOrphanParentIds: onRepair,
             ),
           );
         },
@@ -54,11 +60,28 @@ GoRouter _routerWithSection(List<DataQualityFinding> findings) {
   );
 }
 
+List<DataQualityFinding> _orphanParentFindings(int count) {
+  return [
+    for (var i = 0; i < count; i++)
+      DataQualityFinding(
+        ruleId: DataQualityRuleIds.orphanReference,
+        severity: DataQualitySeverity.error,
+        entityType: OfflineEntityType.customExercise,
+        entityId: 'child-$i',
+        message: 'Orphan parentId="local_cex_gone" (no customExercise)',
+        details: const <String, dynamic>{
+          'fieldPath': 'parentId',
+          'targetId': 'local_cex_gone',
+        },
+      ),
+  ];
+}
+
 void main() {
   testWidgets('all-clear shows backup CTA and navigates to settings',
       (tester) async {
     final router = _routerWithSection(const []);
-    await tester.pumpWidget(_wrapSection(findings: const [], router: router));
+    await tester.pumpWidget(_wrapSection(router: router));
     await tester.pumpAndSettle();
 
     expect(
@@ -67,24 +90,34 @@ void main() {
     );
     expect(find.text('Apri backup'), findsOneWidget);
     expect(find.text('Apri salute dati'), findsNothing);
+    expect(find.text('Ripara collegamenti'), findsNothing);
 
     await tester.tap(find.text('Apri backup'));
     await tester.pumpAndSettle();
     expect(find.text('settings-hub'), findsOneWidget);
   });
 
-  testWidgets('actionable findings show count, preview, and open data health',
+  testWidgets('actionable findings show localized preview and open data health',
       (tester) async {
     final findings = [
       const DataQualityFinding(
         ruleId: DataQualityRuleIds.orphanReference,
         severity: DataQualitySeverity.error,
         message: 'Plan plan-1 references missing customer cust-x',
+        details: <String, dynamic>{
+          'fieldPath': 'customerId',
+          'targetId': 'cust-x',
+        },
       ),
       const DataQualityFinding(
         ruleId: DataQualityRuleIds.orphanReference,
         severity: DataQualitySeverity.warning,
         message: 'Pinned exercise missing-ex is orphan',
+        details: <String, dynamic>{
+          'fieldPath': 'pinned_exercise_ids_json_v1',
+          'source': 'preferences',
+          'targetId': 'missing-ex',
+        },
       ),
       const DataQualityFinding(
         ruleId: DataQualityRuleIds.planDataDecode,
@@ -98,16 +131,19 @@ void main() {
       ),
     ];
     final router = _routerWithSection(findings);
-    await tester.pumpWidget(_wrapSection(findings: findings, router: router));
+    await tester.pumpWidget(_wrapSection(router: router));
     await tester.pumpAndSettle();
 
     expect(find.text('4 problemi dati da controllare'), findsOneWidget);
     expect(find.text('Apri salute dati'), findsOneWidget);
+    expect(find.text('Ripara collegamenti'), findsNothing);
     expect(find.text('Apri backup'), findsNothing);
     expect(
-      find.text('Plan plan-1 references missing customer cust-x'),
+      find.text('1 scheda collegata a un cliente eliminato'),
       findsOneWidget,
     );
+    expect(find.textContaining('cust-x'), findsNothing);
+    expect(find.textContaining('Orphan'), findsNothing);
     expect(find.text('+1 altri'), findsOneWidget);
 
     await tester.tap(find.text('Apri salute dati'));
@@ -116,57 +152,80 @@ void main() {
     expect(router.state.uri.path, AppPaths.dataHealth);
   });
 
-  testWidgets('identical orphan parentId findings collapse into a rollup row',
+  testWidgets(
+      'orphan parentIds roll up to coach copy and expose one-tap repair',
       (tester) async {
-    final findings = [
-      for (var i = 0; i < 63; i++)
-        DataQualityFinding(
-          ruleId: DataQualityRuleIds.orphanReference,
-          severity: DataQualitySeverity.error,
-          entityId: 'child-$i',
-          message:
-              'Orphan parentId="local_cex_gone" (no customExercise)',
-          details: const <String, dynamic>{
-            'fieldPath': 'parentId',
-            'targetId': 'local_cex_gone',
-          },
-        ),
-    ];
-    final router = _routerWithSection(findings);
-    await tester.pumpWidget(_wrapSection(findings: findings, router: router));
+    var repaired = false;
+    final findings = _orphanParentFindings(63);
+    final router = _routerWithSection(
+      findings,
+      onRepair: () async {
+        repaired = true;
+      },
+    );
+    await tester.pumpWidget(_wrapSection(router: router));
     await tester.pumpAndSettle();
 
     expect(find.text('63 problemi dati da controllare'), findsOneWidget);
     expect(
-      find.text(
-        '63× Orphan parentId="local_cex_gone" (no customExercise)',
-      ),
+      find.text('63 esercizi collegati a una cartella eliminata'),
       findsOneWidget,
     );
+    expect(find.textContaining('local_cex'), findsNothing);
+    expect(find.textContaining('Orphan parentId'), findsNothing);
     expect(find.text('+60 altri'), findsNothing);
+    expect(find.text('Ripara collegamenti'), findsOneWidget);
     expect(find.text('Apri salute dati'), findsOneWidget);
+
+    await tester.tap(find.text('Ripara collegamenti'));
+    await tester.pumpAndSettle();
+    expect(repaired, isTrue);
+  });
+
+  testWidgets('repairing state disables actions and shows progress',
+      (tester) async {
+    var repairCalls = 0;
+    final findings = _orphanParentFindings(3);
+    final router = _routerWithSection(
+      findings,
+      onRepair: () async {
+        repairCalls++;
+      },
+      isRepairing: true,
+    );
+    await tester.pumpWidget(_wrapSection(router: router));
+    await tester.pump();
+
+    expect(find.text('Riparazione in corso…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+    expect(find.text('Ripara collegamenti'), findsOneWidget);
+
+    await tester.tap(find.text('Ripara collegamenti'));
+    await tester.tap(find.text('Apri salute dati'));
+    await tester.pump();
+    expect(repairCalls, 0);
+    expect(find.text('data-health-screen'), findsNothing);
   });
 
   testWidgets('EN locale uses English data-health Attention copy',
       (tester) async {
-    final findings = [
-      const DataQualityFinding(
-        ruleId: DataQualityRuleIds.orphanReference,
-        severity: DataQualitySeverity.warning,
-        message: 'broken pin',
-      ),
-    ];
-    final router = _routerWithSection(findings);
+    final findings = _orphanParentFindings(1);
+    final router = _routerWithSection(
+      findings,
+      onRepair: () async {},
+    );
     await tester.pumpWidget(
-      _wrapSection(
-        findings: findings,
-        router: router,
-        locale: const Locale('en'),
-      ),
+      _wrapSection(router: router, locale: const Locale('en')),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('1 data issues need review'), findsOneWidget);
+    expect(
+      find.text('1 exercise linked to a deleted folder'),
+      findsOneWidget,
+    );
+    expect(find.text('Fix broken links'), findsOneWidget);
     expect(find.text('Open data health'), findsOneWidget);
   });
 }
