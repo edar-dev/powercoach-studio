@@ -26,6 +26,8 @@ Every **important full-page feature** must have its own **top-level GoRouter pat
 | Feature | Path | Constant |
 |---------|------|----------|
 | Subscription / billing | `/subscription` | `AppPaths.subscription` |
+| Coach tools hub | `/tools` | `AppPaths.tools` |
+| Coach tool calculators | `/tools/one-rm`, `/tools/load`, `/tools/points`, `/tools/warmup`, `/tools/bar-convert`, `/tools/plates` | `AppPaths.tools*` |
 | Customers list | `/customers` | — |
 | Customer detail | `/customers/:id` | — |
 | Dashboard (Today) | `/dashboard` | — |

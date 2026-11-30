@@ -1,0 +1,21 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:powercoach_studio/core/routing/app_paths.dart';
+import 'package:powercoach_studio/features/coach_tools/domain/coach_tool_id.dart';
+
+void main() {
+  test('CoachToolId paths and route segments stay aligned with AppPaths', () {
+    expect(CoachToolId.values, hasLength(6));
+
+    for (final tool in CoachToolId.values) {
+      expect(tool.path.startsWith('${AppPaths.tools}/'), isTrue);
+      expect(tool.path.endsWith('/${tool.routeSegment}'), isTrue);
+    }
+
+    expect(CoachToolId.oneRm.path, AppPaths.toolsOneRm);
+    expect(CoachToolId.load.path, AppPaths.toolsLoad);
+    expect(CoachToolId.points.path, AppPaths.toolsPoints);
+    expect(CoachToolId.warmup.path, AppPaths.toolsWarmup);
+    expect(CoachToolId.barConvert.path, AppPaths.toolsBarConvert);
+    expect(CoachToolId.plates.path, AppPaths.toolsPlates);
+  });
+}

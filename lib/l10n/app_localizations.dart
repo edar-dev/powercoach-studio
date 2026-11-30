@@ -554,6 +554,30 @@ abstract class AppLocalizations {
   /// **'Explore the Exercise Library'**
   String get landingPhasesCtaSecondary;
 
+  /// No description provided for @landingToolsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Free calculators'**
+  String get landingToolsBadge;
+
+  /// No description provided for @landingToolsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach tools'**
+  String get landingToolsTitle;
+
+  /// No description provided for @landingToolsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate 1RM, prescribe load from RPE, score IPF/DOTS/Wilks, build warm-up ladders, convert bar variants, and plate out sets — no account required.'**
+  String get landingToolsBody;
+
+  /// No description provided for @landingToolsCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Open coach tools'**
+  String get landingToolsCta;
+
   /// No description provided for @landingCtaSectionTitle.
   ///
   /// In en, this message translates to:
@@ -6789,6 +6813,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coach tools'**
   String get dashboardCoachToolsTitle;
+
+  /// No description provided for @coachToolsHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach tools'**
+  String get coachToolsHubTitle;
+
+  /// No description provided for @coachToolsHubSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick calculators for programming and the platform. Open a tool to get started.'**
+  String get coachToolsHubSupport;
+
+  /// No description provided for @coachToolsShellPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculator inputs will appear here in a later update.'**
+  String get coachToolsShellPlaceholder;
+
+  /// No description provided for @coachToolsOneRmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1RM from set × reps × RPE'**
+  String get coachToolsOneRmTitle;
+
+  /// No description provided for @coachToolsOneRmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate a one-rep max from a working set and RPE.'**
+  String get coachToolsOneRmDescription;
+
+  /// No description provided for @coachToolsLoadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load from 1RM + RPE + reps'**
+  String get coachToolsLoadTitle;
+
+  /// No description provided for @coachToolsLoadDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescribe a working weight from max, target RPE, and reps.'**
+  String get coachToolsLoadDescription;
+
+  /// No description provided for @coachToolsPointsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IPF / DOTS / Wilks'**
+  String get coachToolsPointsTitle;
+
+  /// No description provided for @coachToolsPointsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Score relative strength across bodyweight and total.'**
+  String get coachToolsPointsDescription;
+
+  /// No description provided for @coachToolsWarmupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up ladder'**
+  String get coachToolsWarmupTitle;
+
+  /// No description provided for @coachToolsWarmupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Build a ramp from empty bar to top set or 1RM.'**
+  String get coachToolsWarmupDescription;
+
+  /// No description provided for @coachToolsBarConvertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar conversion'**
+  String get coachToolsBarConvertTitle;
+
+  /// No description provided for @coachToolsBarConvertDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert loads between straight bar and specialty bars.'**
+  String get coachToolsBarConvertDescription;
+
+  /// No description provided for @coachToolsPlatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate calculator'**
+  String get coachToolsPlatesTitle;
+
+  /// No description provided for @coachToolsPlatesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Load each side of the bar in kg or lb.'**
+  String get coachToolsPlatesDescription;
 
   /// No description provided for @dashboardDiaryAction.
   ///

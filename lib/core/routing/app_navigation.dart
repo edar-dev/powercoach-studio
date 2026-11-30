@@ -60,6 +60,11 @@ void navigateToSubscription(BuildContext context) {
   );
 }
 
+/// Opens the public coach tools hub (`/tools`).
+void navigateToTools(BuildContext context) {
+  navigateTo(context, AppPaths.tools);
+}
+
 void navigateBackFromSubscription(BuildContext context) {
   final from = GoRouterState.of(context).uri.queryParameters['from'];
   navigateBack(

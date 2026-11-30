@@ -259,6 +259,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get landingPhasesCtaSecondary => 'Explore the Exercise Library';
 
   @override
+  String get landingToolsBadge => 'Free calculators';
+
+  @override
+  String get landingToolsTitle => 'Coach tools';
+
+  @override
+  String get landingToolsBody =>
+      'Estimate 1RM, prescribe load from RPE, score IPF/DOTS/Wilks, build warm-up ladders, convert bar variants, and plate out sets — no account required.';
+
+  @override
+  String get landingToolsCta => 'Open coach tools';
+
+  @override
   String get landingCtaSectionTitle =>
       'Ready to reinvent your coaching method?';
 
@@ -3759,6 +3772,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardCoachToolsTitle => 'Coach tools';
+
+  @override
+  String get coachToolsHubTitle => 'Coach tools';
+
+  @override
+  String get coachToolsHubSupport =>
+      'Quick calculators for programming and the platform. Open a tool to get started.';
+
+  @override
+  String get coachToolsShellPlaceholder =>
+      'Calculator inputs will appear here in a later update.';
+
+  @override
+  String get coachToolsOneRmTitle => '1RM from set × reps × RPE';
+
+  @override
+  String get coachToolsOneRmDescription =>
+      'Estimate a one-rep max from a working set and RPE.';
+
+  @override
+  String get coachToolsLoadTitle => 'Load from 1RM + RPE + reps';
+
+  @override
+  String get coachToolsLoadDescription =>
+      'Prescribe a working weight from max, target RPE, and reps.';
+
+  @override
+  String get coachToolsPointsTitle => 'IPF / DOTS / Wilks';
+
+  @override
+  String get coachToolsPointsDescription =>
+      'Score relative strength across bodyweight and total.';
+
+  @override
+  String get coachToolsWarmupTitle => 'Warm-up ladder';
+
+  @override
+  String get coachToolsWarmupDescription =>
+      'Build a ramp from empty bar to top set or 1RM.';
+
+  @override
+  String get coachToolsBarConvertTitle => 'Bar conversion';
+
+  @override
+  String get coachToolsBarConvertDescription =>
+      'Convert loads between straight bar and specialty bars.';
+
+  @override
+  String get coachToolsPlatesTitle => 'Plate calculator';
+
+  @override
+  String get coachToolsPlatesDescription =>
+      'Load each side of the bar in kg or lb.';
 
   @override
   String get dashboardDiaryAction => 'History';

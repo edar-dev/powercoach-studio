@@ -267,6 +267,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get landingPhasesCtaSecondary => 'Esplora la Libreria Esercizi';
 
   @override
+  String get landingToolsBadge => 'Calcolatori gratuiti';
+
+  @override
+  String get landingToolsTitle => 'Strumenti coach';
+
+  @override
+  String get landingToolsBody =>
+      'Stima il massimale, assegna il carico da RPE, calcola IPF/DOTS/Wilks, costruisci warm-up, converti bilancieri e conta i dischi — senza account.';
+
+  @override
+  String get landingToolsCta => 'Apri gli strumenti coach';
+
+  @override
   String get landingCtaSectionTitle =>
       'Pronto a rivoluzionare il tuo metodo di coaching?';
 
@@ -3796,6 +3809,59 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dashboardCoachToolsTitle => 'Strumenti coach';
+
+  @override
+  String get coachToolsHubTitle => 'Strumenti coach';
+
+  @override
+  String get coachToolsHubSupport =>
+      'Calcolatori rapidi per la programmazione e la piattaforma. Apri uno strumento per iniziare.';
+
+  @override
+  String get coachToolsShellPlaceholder =>
+      'Gli input del calcolatore arriveranno in un aggiornamento successivo.';
+
+  @override
+  String get coachToolsOneRmTitle => 'Massimale da serie × reps × RPE';
+
+  @override
+  String get coachToolsOneRmDescription =>
+      'Stima l\'1RM da una serie di lavoro e dall\'RPE.';
+
+  @override
+  String get coachToolsLoadTitle => 'Carico da massimale + RPE + reps';
+
+  @override
+  String get coachToolsLoadDescription =>
+      'Prescrivi il carico di lavoro da massimale, RPE e ripetizioni.';
+
+  @override
+  String get coachToolsPointsTitle => 'IPF / DOTS / Wilks';
+
+  @override
+  String get coachToolsPointsDescription =>
+      'Calcola la forza relativa su peso corporeo e totale.';
+
+  @override
+  String get coachToolsWarmupTitle => 'Warm-up ladder';
+
+  @override
+  String get coachToolsWarmupDescription =>
+      'Costruisci la rampa dal bilanciere vuoto al top set o all\'1RM.';
+
+  @override
+  String get coachToolsBarConvertTitle => 'Conversione bilanciere';
+
+  @override
+  String get coachToolsBarConvertDescription =>
+      'Converti i carichi tra bilanciere olimpico e varianti.';
+
+  @override
+  String get coachToolsPlatesTitle => 'Plate calculator';
+
+  @override
+  String get coachToolsPlatesDescription =>
+      'Distribuisci i dischi per lato in kg o lb.';
 
   @override
   String get dashboardDiaryAction => 'Storico';
