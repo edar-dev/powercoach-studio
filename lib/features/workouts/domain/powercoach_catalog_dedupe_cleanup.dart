@@ -37,6 +37,11 @@ Future<int> ensurePowercoachCatalogDedupeCleanup({
   try {
     final roots = rawRoots ?? await exerciseRepo.getTree();
     final toDelete = powercoachIdsToSoftDelete(roots);
+    // Manual (and any kept) children of rows we are about to soft-delete must
+    // not keep a dangling parentId — that floods data-health as orphan_reference.
+    if (toDelete.isNotEmpty) {
+      await exerciseRepo.nullParentIdsPointingAt(toDelete);
+    }
     for (final id in toDelete) {
       await exerciseRepo.delete(id);
     }

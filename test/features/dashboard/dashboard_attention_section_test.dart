@@ -116,6 +116,37 @@ void main() {
     expect(router.state.uri.path, AppPaths.dataHealth);
   });
 
+  testWidgets('identical orphan parentId findings collapse into a rollup row',
+      (tester) async {
+    final findings = [
+      for (var i = 0; i < 63; i++)
+        DataQualityFinding(
+          ruleId: DataQualityRuleIds.orphanReference,
+          severity: DataQualitySeverity.error,
+          entityId: 'child-$i',
+          message:
+              'Orphan parentId="local_cex_gone" (no customExercise)',
+          details: const <String, dynamic>{
+            'fieldPath': 'parentId',
+            'targetId': 'local_cex_gone',
+          },
+        ),
+    ];
+    final router = _routerWithSection(findings);
+    await tester.pumpWidget(_wrapSection(findings: findings, router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('63 problemi dati da controllare'), findsOneWidget);
+    expect(
+      find.text(
+        '63× Orphan parentId="local_cex_gone" (no customExercise)',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('+60 altri'), findsNothing);
+    expect(find.text('Apri salute dati'), findsOneWidget);
+  });
+
   testWidgets('EN locale uses English data-health Attention copy',
       (tester) async {
     final findings = [

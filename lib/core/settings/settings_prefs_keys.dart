@@ -24,6 +24,11 @@ abstract final class SettingsPrefsKeys {
   static const exerciseLibraryPowercoachDedupeCleanupV1 =
       'exercise_library_powercoach_dedupe_cleanup_v1';
 
+  /// One-shot nulling of live customExercise.parentId values that point at a
+  /// missing / soft-deleted parent (leftover from catalog dedupe / import).
+  static const exerciseLibraryOrphanParentIdRepairV1 =
+      'exercise_library_orphan_parent_id_repair_v1';
+
   /// When true, schedule reminders before planned calendar sessions.
   static const calendarRemindersEnabled = 'settings_calendar_reminders_enabled';
 

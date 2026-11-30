@@ -3837,6 +3837,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dashboardDataHealthMoreGroups(int findingCount, int groupCount) {
+    return '+$findingCount altri in $groupCount tipi di problema';
+  }
+
+  @override
   String get dashboardBackupReminderMessage =>
       'Ultimo backup di oltre 7 giorni fa. Esporta o carica una copia recente per sicurezza.';
 
@@ -5086,7 +5091,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataHealthSubtitle =>
-      'Analizza i dati locali per problemi di integrità. La riparazione sicura rimuove solo id orfani da pin e recenti.';
+      'Analizza i dati locali per problemi di integrità. Le riparazioni sicure puliscono pin/recenti orfani e azzerano cartelle padre mancanti — non ricreano esercizi eliminati.';
 
   @override
   String get dataHealthScanAction => 'Analizza';
@@ -5119,11 +5124,27 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get dataHealthClearOrphanParentIds => 'Pulisci cartelle padre orfane';
+
+  @override
+  String get dataHealthClearOrphanParentIdsConfirmTitle =>
+      'Pulire i collegamenti al padre orfani?';
+
+  @override
+  String get dataHealthClearOrphanParentIdsConfirmMessage =>
+      'Imposta parentId vuoto sugli esercizi della libreria il cui padre manca o è soft-deleted. Gli esercizi restano; i padri eliminati non vengono ricreati.';
+
+  @override
+  String dataHealthClearedOrphanParentIdsSnack(int count) {
+    return 'Collegamenti padre ripuliti su $count esercizi';
+  }
+
+  @override
   String get dataHealthScanFailed => 'Impossibile analizzare i dati locali';
 
   @override
   String get dataHealthRepairFailed =>
-      'Impossibile pulire pin e recenti orfani';
+      'Impossibile applicare la riparazione sicura';
 
   @override
   String get dataHealthNotSignedIn =>

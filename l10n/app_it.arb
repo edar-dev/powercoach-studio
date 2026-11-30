@@ -1722,6 +1722,17 @@
       }
     }
   },
+  "dashboardDataHealthMoreGroups": "+{findingCount} altri in {groupCount} tipi di problema",
+  "@dashboardDataHealthMoreGroups": {
+    "placeholders": {
+      "findingCount": {
+        "type": "int"
+      },
+      "groupCount": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardBackupReminderMessage": "Ultimo backup di oltre 7 giorni fa. Esporta o carica una copia recente per sicurezza.",
   "dashboardBackupReminderSubtitle": "Proteggi schede tecniche, progressioni e test massimali dei tuoi atleti.",
   "dashboardBackupReminderCta": "Apri backup nelle impostazioni →",
@@ -2363,7 +2374,7 @@
   "pdfBrandSavedMessage": "Brand PDF salvato",
   "pdfBrandSaveError": "Salvataggio brand PDF non riuscito",
   "dataHealthTitle": "Salute dati",
-  "dataHealthSubtitle": "Analizza i dati locali per problemi di integrità. La riparazione sicura rimuove solo id orfani da pin e recenti.",
+  "dataHealthSubtitle": "Analizza i dati locali per problemi di integrità. Le riparazioni sicure puliscono pin/recenti orfani e azzerano cartelle padre mancanti — non ricreano esercizi eliminati.",
   "dataHealthScanAction": "Analizza",
   "dataHealthRescanAction": "Rianalizza",
   "dataHealthNoIssues": "Nessun problema trovato",
@@ -2386,8 +2397,19 @@
       }
     }
   },
+  "dataHealthClearOrphanParentIds": "Pulisci cartelle padre orfane",
+  "dataHealthClearOrphanParentIdsConfirmTitle": "Pulire i collegamenti al padre orfani?",
+  "dataHealthClearOrphanParentIdsConfirmMessage": "Imposta parentId vuoto sugli esercizi della libreria il cui padre manca o è soft-deleted. Gli esercizi restano; i padri eliminati non vengono ricreati.",
+  "dataHealthClearedOrphanParentIdsSnack": "Collegamenti padre ripuliti su {count} esercizi",
+  "@dataHealthClearedOrphanParentIdsSnack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dataHealthScanFailed": "Impossibile analizzare i dati locali",
-  "dataHealthRepairFailed": "Impossibile pulire pin e recenti orfani",
+  "dataHealthRepairFailed": "Impossibile applicare la riparazione sicura",
   "dataHealthNotSignedIn": "Accedi per analizzare i dati locali di questo account.",
   "dataHealthScannedMeta": "{count} entità · {timestamp}",
   "@dataHealthScannedMeta": {
