@@ -3835,6 +3835,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardRepairOrphanParentIds => 'Ripara collegamenti';
 
   @override
+  String get dashboardRepairOrphanPlanExercises =>
+      'Ripara riferimenti esercizi';
+
+  @override
   String get dashboardRepairingDataHealth => 'Riparazione in corso…';
 
   @override
@@ -5229,7 +5233,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataHealthSubtitle =>
-      'Analizza i dati locali per problemi di integrità. Le riparazioni sicure puliscono pin/recenti orfani e azzerano cartelle padre mancanti — non ricreano esercizi eliminati.';
+      'Analizza i dati locali per problemi di integrità. Le riparazioni sicure puliscono pin/recenti orfani, azzerano cartelle padre mancanti e rimuovono collegamenti esercizio morti da schede/mobilità/cronologia — non ricreano esercizi eliminati.';
 
   @override
   String get dataHealthScanAction => 'Analizza';
@@ -5275,6 +5279,23 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String dataHealthClearedOrphanParentIdsSnack(int count) {
     return 'Collegamenti padre ripuliti su $count esercizi';
+  }
+
+  @override
+  String get dataHealthClearOrphanPlanExercises =>
+      'Ripara riferimenti esercizi orfani';
+
+  @override
+  String get dataHealthClearOrphanPlanExercisesConfirmTitle =>
+      'Riparare i riferimenti esercizi orfani?';
+
+  @override
+  String get dataHealthClearOrphanPlanExercisesConfirmMessage =>
+      'Rimuove i collegamenti libreria morti da schede, mobilità e cronologia sessioni. I nomi degli esercizi restano; gli esercizi eliminati non vengono ricreati.';
+
+  @override
+  String dataHealthClearedOrphanPlanExercisesSnack(int count) {
+    return 'Riferimenti esercizi riparati su $count schede';
   }
 
   @override

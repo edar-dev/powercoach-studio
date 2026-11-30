@@ -222,6 +222,48 @@ class _CoachDashboardScreenState extends State<CoachDashboardScreen> {
     }
   }
 
+  /// One-tap orphan plan customExerciseId repair — clears dead library links,
+  /// keeps exercise names; no picker / prefs gate.
+  Future<void> _repairOrphanPlanCustomExerciseIds() async {
+    final report = _dataHealthReport;
+    if (report == null ||
+        !DataHealthController.hasOrphanPlanCustomExerciseIds(report) ||
+        _isRepairingOrphans) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    setState(() => _isRepairingOrphans = true);
+    try {
+      final count =
+          await _dataHealthController.clearOrphanPlanCustomExerciseIds(report);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.dataHealthClearedOrphanPlanExercisesSnack(count)),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      final refreshed = await _loadDataHealthReport();
+      if (!mounted) return;
+      setState(() {
+        _dataHealthReport = refreshed;
+        _actionableFindings = refreshed?.actionableFindings ?? const [];
+        _isRepairingOrphans = false;
+      });
+    } catch (e, stackTrace) {
+      await Sentry.captureException(e, stackTrace: stackTrace);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.dataHealthRepairFailed),
+          backgroundColor: Theme.of(context).colorScheme.errorContainer,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      setState(() => _isRepairingOrphans = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -384,6 +426,8 @@ class _CoachDashboardScreenState extends State<CoachDashboardScreen> {
                           actionableFindings: _actionableFindings,
                           isRepairing: _isRepairingOrphans,
                           onRepairOrphanParentIds: _repairOrphanParentIds,
+                          onRepairOrphanPlanExerciseIds:
+                              _repairOrphanPlanCustomExerciseIds,
                         ),
                       ],
                     ),

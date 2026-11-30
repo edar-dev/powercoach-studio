@@ -8,6 +8,7 @@ import 'package:powercoach_studio/features/exercise_library/data/custom_exercise
 import 'package:powercoach_studio/features/exercise_library/data/pinned_exercises_store.dart';
 import 'package:powercoach_studio/features/exercise_library/data/recent_exercises_store.dart';
 import 'package:powercoach_studio/features/settings/presentation/data_health_controller.dart';
+import 'package:powercoach_studio/features/workouts/data/workout_plan_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeExerciseRepo extends CustomExerciseRepository {
@@ -17,6 +18,21 @@ class _FakeExerciseRepo extends CustomExerciseRepository {
   @override
   Future<int> clearOrphanParentIds({Set<String>? onlyEntityIds}) async {
     lastOnlyEntityIds = onlyEntityIds;
+    return clearResult;
+  }
+}
+
+class _FakePlanRepo extends WorkoutPlanRepository {
+  Set<String>? lastOnlyPlanIds;
+  int clearResult = 0;
+
+  @override
+  Future<int> clearOrphanCustomExerciseRefs({
+    Set<String>? onlyPlanIds,
+    Set<String>? liveCustomExerciseIds,
+    CustomExerciseRepository? exerciseRepo,
+  }) async {
+    lastOnlyPlanIds = onlyPlanIds;
     return clearResult;
   }
 }
@@ -322,6 +338,124 @@ void main() {
 
       expect(cleared, 0);
       expect(repo.lastOnlyEntityIds, isNull);
+    });
+  });
+
+  group('DataHealthController.orphanPlanEntityIds', () {
+    test('collects workoutPlan customExerciseId orphan entity ids only', () {
+      final report = DataQualityReport(
+        scannedEntityCount: 3,
+        generatedAt: DateTime.utc(2026, 1, 1),
+        findings: const [
+          DataQualityFinding(
+            ruleId: DataQualityRuleIds.orphanReference,
+            severity: DataQualitySeverity.warning,
+            entityType: OfflineEntityType.workoutPlan,
+            entityId: 'plan-a',
+            message:
+                'Orphan customExerciseId="gone" in planData.mobilityItems[].customExerciseId',
+            details: <String, dynamic>{
+              'fieldPath': 'planData.mobilityItems[].customExerciseId',
+              'targetId': 'gone',
+            },
+          ),
+          DataQualityFinding(
+            ruleId: DataQualityRuleIds.orphanReference,
+            severity: DataQualitySeverity.warning,
+            entityType: OfflineEntityType.workoutPlan,
+            entityId: 'plan-b',
+            message:
+                'Orphan customExerciseId="gone" in planData.exercises[].customExerciseId',
+            details: <String, dynamic>{
+              'fieldPath': 'planData.exercises[].customExerciseId',
+              'targetId': 'gone',
+            },
+          ),
+          DataQualityFinding(
+            ruleId: DataQualityRuleIds.orphanReference,
+            severity: DataQualitySeverity.error,
+            entityType: OfflineEntityType.customExercise,
+            entityId: 'child-a',
+            message: 'parent orphan ignored',
+            details: <String, dynamic>{
+              'fieldPath': 'parentId',
+              'targetId': 'gone',
+            },
+          ),
+          DataQualityFinding(
+            ruleId: DataQualityRuleIds.orphanReference,
+            severity: DataQualitySeverity.warning,
+            message: 'prefs orphan ignored',
+            details: <String, dynamic>{
+              'source': 'preferences',
+              'fieldPath': SettingsPrefsKeys.pinnedExerciseIdsJson,
+              'targetId': 'gone',
+            },
+          ),
+        ],
+      );
+
+      expect(
+        DataHealthController.orphanPlanEntityIds(report),
+        {'plan-a', 'plan-b'},
+      );
+      expect(DataHealthController.hasOrphanPlanCustomExerciseIds(report), isTrue);
+    });
+  });
+
+  group('DataHealthController.clearOrphanPlanCustomExerciseIds', () {
+    test('delegates plan ids to repository and returns update count', () async {
+      final planRepo = _FakePlanRepo()..clearResult = 2;
+      final report = DataQualityReport(
+        scannedEntityCount: 2,
+        generatedAt: DateTime.utc(2026, 1, 1),
+        findings: const [
+          DataQualityFinding(
+            ruleId: DataQualityRuleIds.orphanReference,
+            severity: DataQualitySeverity.warning,
+            entityType: OfflineEntityType.workoutPlan,
+            entityId: 'plan-a',
+            message: 'orphan',
+            details: <String, dynamic>{
+              'fieldPath': 'planData.mobilityItems[].customExerciseId',
+              'targetId': 'gone',
+            },
+          ),
+          DataQualityFinding(
+            ruleId: DataQualityRuleIds.orphanReference,
+            severity: DataQualitySeverity.warning,
+            entityType: OfflineEntityType.workoutPlan,
+            entityId: 'plan-b',
+            message: 'orphan',
+            details: <String, dynamic>{
+              'fieldPath':
+                  'planData.sessionExecutions[].exercises[].customExerciseId',
+              'targetId': 'gone',
+            },
+          ),
+        ],
+      );
+
+      final cleared = await DataHealthController(planRepo: planRepo)
+          .clearOrphanPlanCustomExerciseIds(report);
+
+      expect(cleared, 2);
+      expect(planRepo.lastOnlyPlanIds, {'plan-a', 'plan-b'});
+    });
+
+    test('returns 0 when no plan customExerciseId orphans', () async {
+      final planRepo = _FakePlanRepo()..clearResult = 99;
+      final report = DataQualityReport(
+        scannedEntityCount: 0,
+        generatedAt: DateTime.utc(2026, 1, 1),
+        findings: const [],
+      );
+
+      final cleared = await DataHealthController(planRepo: planRepo)
+          .clearOrphanPlanCustomExerciseIds(report);
+
+      expect(cleared, 0);
+      expect(planRepo.lastOnlyPlanIds, isNull);
     });
   });
 }

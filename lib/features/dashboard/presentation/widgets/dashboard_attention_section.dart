@@ -17,9 +17,9 @@ const int kDashboardAttentionFindingPreviewLimit = 3;
 /// "Needs attention" section: data-health issues + local-first / backup hint.
 ///
 /// When [actionableFindings] is non-empty, surfaces severe scanner results with
-/// coach-facing rollup copy. Auto-fixable orphan parentIds get a primary
-/// repair action; [AppPaths.dataHealth] stays secondary for the rest.
-/// Otherwise shows the all-clear card.
+/// coach-facing rollup copy. Auto-fixable orphan parentIds and plan
+/// customExerciseId refs get primary repair actions; [AppPaths.dataHealth]
+/// stays secondary for the rest. Otherwise shows the all-clear card.
 class DashboardAttentionSection extends StatelessWidget {
   const DashboardAttentionSection({
     super.key,
@@ -29,6 +29,7 @@ class DashboardAttentionSection extends StatelessWidget {
     this.actionableFindings = const [],
     this.isRepairing = false,
     this.onRepairOrphanParentIds,
+    this.onRepairOrphanPlanExerciseIds,
   });
 
   final ThemeData theme;
@@ -43,6 +44,10 @@ class DashboardAttentionSection extends StatelessWidget {
   /// Uses [DataHealthController.clearOrphanParentIds] (no prefs / picker gate).
   final Future<void> Function()? onRepairOrphanParentIds;
 
+  /// When non-null and orphan plan customExerciseIds are present, shows a
+  /// repair CTA that clears dead library links while keeping exercise names.
+  final Future<void> Function()? onRepairOrphanPlanExerciseIds;
+
   @override
   Widget build(BuildContext context) {
     if (actionableFindings.isNotEmpty) {
@@ -53,6 +58,7 @@ class DashboardAttentionSection extends StatelessWidget {
         findings: actionableFindings,
         isRepairing: isRepairing,
         onRepairOrphanParentIds: onRepairOrphanParentIds,
+        onRepairOrphanPlanExerciseIds: onRepairOrphanPlanExerciseIds,
       );
     }
     return _AllClearAttentionCard(
@@ -159,6 +165,7 @@ class _DataHealthAttentionCard extends StatelessWidget {
     required this.findings,
     required this.isRepairing,
     this.onRepairOrphanParentIds,
+    this.onRepairOrphanPlanExerciseIds,
   });
 
   final ThemeData theme;
@@ -167,6 +174,7 @@ class _DataHealthAttentionCard extends StatelessWidget {
   final List<DataQualityFinding> findings;
   final bool isRepairing;
   final Future<void> Function()? onRepairOrphanParentIds;
+  final Future<void> Function()? onRepairOrphanPlanExerciseIds;
 
   @override
   Widget build(BuildContext context) {
@@ -181,8 +189,10 @@ class _DataHealthAttentionCard extends StatelessWidget {
     final previewFindingCount =
         preview.fold<int>(0, (sum, s) => sum + s.count);
     final remainingFindings = findings.length - previewFindingCount;
-    final canRepair = onRepairOrphanParentIds != null &&
+    final canRepairParents = onRepairOrphanParentIds != null &&
         findingsHaveOrphanParentIds(findings);
+    final canRepairPlanExercises = onRepairOrphanPlanExerciseIds != null &&
+        findingsHaveOrphanPlanCustomExerciseIds(findings);
 
     return DashboardSurfaceCard(
       child: Column(
@@ -274,7 +284,34 @@ class _DataHealthAttentionCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
           ],
-          if (canRepair) ...[
+          if (canRepairPlanExercises) ...[
+            const SizedBox(height: 4),
+            FilledButton.icon(
+              onPressed: isRepairing
+                  ? null
+                  : () {
+                      HapticFeedback.mediumImpact();
+                      unawaited(onRepairOrphanPlanExerciseIds!());
+                    },
+              icon: isRepairing
+                  ? SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: colorScheme.onPrimary,
+                      ),
+                    )
+                  : const Icon(Icons.link_off_outlined, size: 18),
+              label: Text(l10n.dashboardRepairOrphanPlanExercises),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(44, 40),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
+          if (canRepairParents) ...[
             const SizedBox(height: 4),
             FilledButton.icon(
               onPressed: isRepairing
@@ -283,7 +320,7 @@ class _DataHealthAttentionCard extends StatelessWidget {
                       HapticFeedback.mediumImpact();
                       unawaited(onRepairOrphanParentIds!());
                     },
-              icon: isRepairing
+              icon: isRepairing && !canRepairPlanExercises
                   ? SizedBox(
                       width: 16,
                       height: 16,

@@ -5,27 +5,32 @@ import '../../../core/sync/offline_models.dart';
 import '../../exercise_library/data/custom_exercise_repository.dart';
 import '../../exercise_library/data/pinned_exercises_store.dart';
 import '../../exercise_library/data/recent_exercises_store.dart';
+import '../../workouts/data/workout_plan_repository.dart';
 
 /// Loads live local data, runs [DataQualityScanner], and applies safe repairs:
-/// clear orphan pin/recent exercise ids, and null orphan customExercise
-/// parentIds (missing / soft-deleted parents).
+/// clear orphan pin/recent exercise ids, null orphan customExercise parentIds
+/// (missing / soft-deleted parents), and clear orphan plan/mobility/history
+/// `customExerciseId` soft-refs (keeps display names).
 class DataHealthController {
   DataHealthController({
     OfflineLocalStore? localStore,
     PinnedExercisesStore? pinnedStore,
     RecentExercisesStore? recentStore,
     CustomExerciseRepository? exerciseRepo,
+    WorkoutPlanRepository? planRepo,
     DataQualityScanner scanner = const DataQualityScanner(),
   })  : _localStore = localStore ?? OfflineLocalStore.instance,
         _pinnedStore = pinnedStore ?? PinnedExercisesStore.instance,
         _recentStore = recentStore ?? RecentExercisesStore.instance,
         _exerciseRepo = exerciseRepo ?? CustomExerciseRepository(),
+        _planRepo = planRepo ?? WorkoutPlanRepository(),
         _scanner = scanner;
 
   final OfflineLocalStore _localStore;
   final PinnedExercisesStore _pinnedStore;
   final RecentExercisesStore _recentStore;
   final CustomExerciseRepository _exerciseRepo;
+  final WorkoutPlanRepository _planRepo;
   final DataQualityScanner _scanner;
 
   Future<DataQualityReport> scan(String userId) async {
@@ -55,6 +60,20 @@ class DataHealthController {
     final entityIds = orphanParentIdEntityIds(report);
     if (entityIds.isEmpty) return 0;
     return _exerciseRepo.clearOrphanParentIds(onlyEntityIds: entityIds);
+  }
+
+  /// Clears orphan `customExerciseId` soft-refs on workout plans flagged in
+  /// [report] (mobility, day exercises, sessionExecutions).
+  ///
+  /// Keeps display names; does not recreate deleted exercises. Returns the
+  /// number of **plans** updated.
+  Future<int> clearOrphanPlanCustomExerciseIds(DataQualityReport report) async {
+    final planIds = orphanPlanEntityIds(report);
+    if (planIds.isEmpty) return 0;
+    return _planRepo.clearOrphanCustomExerciseRefs(
+      onlyPlanIds: planIds,
+      exerciseRepo: _exerciseRepo,
+    );
   }
 
   /// Unique orphan customExercise ids referenced from preferences findings.
@@ -94,6 +113,28 @@ class DataHealthController {
 
   static bool hasOrphanParentIds(DataQualityReport report) =>
       orphanParentIdEntityIds(report).isNotEmpty;
+
+  /// Entity ids of workoutPlan rows with an orphan `customExerciseId` soft-ref
+  /// (not preferences / parentId findings).
+  static Set<String> orphanPlanEntityIds(DataQualityReport report) {
+    final ids = <String>{};
+    for (final finding in report.findings) {
+      if (finding.ruleId != DataQualityRuleIds.orphanReference) continue;
+      if (finding.entityType != OfflineEntityType.workoutPlan) continue;
+      final entityId = finding.entityId?.trim() ?? '';
+      if (entityId.isEmpty) continue;
+      final details = finding.details;
+      if (details == null) continue;
+      if (details['source'] == 'preferences') continue;
+      final fieldPath = details['fieldPath']?.toString() ?? '';
+      if (!fieldPath.contains('customExerciseId')) continue;
+      ids.add(entityId);
+    }
+    return ids;
+  }
+
+  static bool hasOrphanPlanCustomExerciseIds(DataQualityReport report) =>
+      orphanPlanEntityIds(report).isNotEmpty;
 
   Future<Map<String, dynamic>> _loadPinRecentPreferences() async {
     final map = <String, dynamic>{};

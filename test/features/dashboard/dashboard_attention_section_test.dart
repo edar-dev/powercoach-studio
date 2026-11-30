@@ -24,6 +24,7 @@ Widget _wrapSection({
 GoRouter _routerWithSection(
   List<DataQualityFinding> findings, {
   Future<void> Function()? onRepair,
+  Future<void> Function()? onRepairPlanExercises,
   bool isRepairing = false,
 }) {
   return GoRouter(
@@ -42,6 +43,7 @@ GoRouter _routerWithSection(
               actionableFindings: findings,
               isRepairing: isRepairing,
               onRepairOrphanParentIds: onRepair,
+              onRepairOrphanPlanExerciseIds: onRepairPlanExercises,
             ),
           );
         },
@@ -71,6 +73,24 @@ List<DataQualityFinding> _orphanParentFindings(int count) {
         message: 'Orphan parentId="local_cex_gone" (no customExercise)',
         details: const <String, dynamic>{
           'fieldPath': 'parentId',
+          'targetId': 'local_cex_gone',
+        },
+      ),
+  ];
+}
+
+List<DataQualityFinding> _orphanPlanExerciseFindings(int count) {
+  return [
+    for (var i = 0; i < count; i++)
+      DataQualityFinding(
+        ruleId: DataQualityRuleIds.orphanReference,
+        severity: DataQualitySeverity.warning,
+        entityType: OfflineEntityType.workoutPlan,
+        entityId: 'plan-$i',
+        message:
+            'Orphan customExerciseId="local_cex_gone" in planData.mobilityItems[]',
+        details: const <String, dynamic>{
+          'fieldPath': 'planData.mobilityItems[].customExerciseId',
           'targetId': 'local_cex_gone',
         },
       ),
@@ -227,5 +247,62 @@ void main() {
     );
     expect(find.text('Fix broken links'), findsOneWidget);
     expect(find.text('Open data health'), findsOneWidget);
+  });
+
+  testWidgets(
+      'orphan plan exercise refs show one-tap repair without raw ids',
+      (tester) async {
+    var repaired = false;
+    final findings = _orphanPlanExerciseFindings(2);
+    final router = _routerWithSection(
+      findings,
+      onRepairPlanExercises: () async {
+        repaired = true;
+      },
+    );
+    await tester.pumpWidget(_wrapSection(router: router));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('2 esercizi eliminati ancora usati nelle schede'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('local_cex'), findsNothing);
+    expect(find.textContaining('Orphan customExerciseId'), findsNothing);
+    expect(find.text('Ripara riferimenti esercizi'), findsOneWidget);
+    expect(find.text('Ripara collegamenti'), findsNothing);
+
+    await tester.tap(find.text('Ripara riferimenti esercizi'));
+    await tester.pumpAndSettle();
+    expect(repaired, isTrue);
+  });
+
+  testWidgets('shows both repair buttons when parent and plan orphans exist',
+      (tester) async {
+    var parentRepaired = false;
+    var planRepaired = false;
+    final findings = [
+      ..._orphanParentFindings(1),
+      ..._orphanPlanExerciseFindings(1),
+    ];
+    final router = _routerWithSection(
+      findings,
+      onRepair: () async {
+        parentRepaired = true;
+      },
+      onRepairPlanExercises: () async {
+        planRepaired = true;
+      },
+    );
+    await tester.pumpWidget(_wrapSection(router: router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ripara riferimenti esercizi'), findsOneWidget);
+    expect(find.text('Ripara collegamenti'), findsOneWidget);
+
+    await tester.tap(find.text('Ripara riferimenti esercizi'));
+    await tester.pumpAndSettle();
+    expect(planRepaired, isTrue);
+    expect(parentRepaired, isFalse);
   });
 }

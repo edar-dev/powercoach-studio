@@ -1715,6 +1715,7 @@
   "dashboardDataHealthIssuesHint": "Alcuni esercizi o preferenze puntano a dati eliminati. Puoi ripararli qui oppure aprire Salute dati.",
   "dashboardOpenDataHealth": "Apri salute dati",
   "dashboardRepairOrphanParentIds": "Ripara collegamenti",
+  "dashboardRepairOrphanPlanExercises": "Ripara riferimenti esercizi",
   "dashboardRepairingDataHealth": "Riparazione in corso…",
   "dashboardDataHealthMoreCount": "+{count} altri",
   "@dashboardDataHealthMoreCount": {
@@ -2472,7 +2473,7 @@
   "pdfBrandSavedMessage": "Brand PDF salvato",
   "pdfBrandSaveError": "Salvataggio brand PDF non riuscito",
   "dataHealthTitle": "Salute dati",
-  "dataHealthSubtitle": "Analizza i dati locali per problemi di integrità. Le riparazioni sicure puliscono pin/recenti orfani e azzerano cartelle padre mancanti — non ricreano esercizi eliminati.",
+  "dataHealthSubtitle": "Analizza i dati locali per problemi di integrità. Le riparazioni sicure puliscono pin/recenti orfani, azzerano cartelle padre mancanti e rimuovono collegamenti esercizio morti da schede/mobilità/cronologia — non ricreano esercizi eliminati.",
   "dataHealthScanAction": "Analizza",
   "dataHealthRescanAction": "Rianalizza",
   "dataHealthNoIssues": "Nessun problema trovato",
@@ -2500,6 +2501,17 @@
   "dataHealthClearOrphanParentIdsConfirmMessage": "Imposta parentId vuoto sugli esercizi della libreria il cui padre manca o è soft-deleted. Gli esercizi restano; i padri eliminati non vengono ricreati.",
   "dataHealthClearedOrphanParentIdsSnack": "Collegamenti padre ripuliti su {count} esercizi",
   "@dataHealthClearedOrphanParentIdsSnack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataHealthClearOrphanPlanExercises": "Ripara riferimenti esercizi orfani",
+  "dataHealthClearOrphanPlanExercisesConfirmTitle": "Riparare i riferimenti esercizi orfani?",
+  "dataHealthClearOrphanPlanExercisesConfirmMessage": "Rimuove i collegamenti libreria morti da schede, mobilità e cronologia sessioni. I nomi degli esercizi restano; gli esercizi eliminati non vengono ricreati.",
+  "dataHealthClearedOrphanPlanExercisesSnack": "Riferimenti esercizi riparati su {count} schede",
+  "@dataHealthClearedOrphanPlanExercisesSnack": {
     "placeholders": {
       "count": {
         "type": "int"

@@ -137,6 +137,23 @@ class ExecutedExercise {
           const [],
     );
   }
+
+  ExecutedExercise copyWith({
+    String? exerciseId,
+    String? name,
+    List<ExecutedSet>? sets,
+    String? customExerciseId,
+    bool? completed,
+    bool clearCustomExerciseId = false,
+  }) => ExecutedExercise(
+    exerciseId: exerciseId ?? this.exerciseId,
+    name: name ?? this.name,
+    sets: sets ?? this.sets,
+    customExerciseId: clearCustomExerciseId
+        ? null
+        : (customExerciseId ?? this.customExerciseId),
+    completed: completed ?? this.completed,
+  );
 }
 
 class ExecutedSet {
