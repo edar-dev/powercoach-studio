@@ -1712,8 +1712,10 @@
       }
     }
   },
-  "dashboardDataHealthIssuesHint": "Orphan plans, broken pins, or integrity problems in local data. Review and repair in Data health.",
+  "dashboardDataHealthIssuesHint": "Some exercises or preferences point to deleted data. You can fix them here or open Data health.",
   "dashboardOpenDataHealth": "Open data health",
+  "dashboardRepairOrphanParentIds": "Fix broken links",
+  "dashboardRepairingDataHealth": "Repair in progress…",
   "dashboardDataHealthMoreCount": "+{count} more",
   "@dashboardDataHealthMoreCount": {
     "placeholders": {
@@ -1729,6 +1731,102 @@
         "type": "int"
       },
       "groupCount": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityOrphanParentFolder": "{count, plural, =1{1 exercise linked to a deleted folder} other{{count} exercises linked to a deleted folder}}",
+  "@dataQualityOrphanParentFolder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityOrphanPlanExercise": "{count, plural, =1{1 deleted exercise still used in a plan} other{{count} deleted exercises still used in plans}}",
+  "@dataQualityOrphanPlanExercise": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityOrphanPinRecent": "{count, plural, =1{1 deleted exercise still in pins or recents} other{{count} deleted exercises still in pins or recents}}",
+  "@dataQualityOrphanPinRecent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityOrphanCustomerLink": "{count, plural, =1{1 plan linked to a deleted client} other{{count} plans linked to deleted clients}}",
+  "@dataQualityOrphanCustomerLink": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityOrphanGeneric": "{count, plural, =1{1 link to deleted data} other{{count} links to deleted data}}",
+  "@dataQualityOrphanGeneric": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityPlanDecodeIssue": "{count, plural, =1{1 plan with unreadable data} other{{count} plans with unreadable data}}",
+  "@dataQualityPlanDecodeIssue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityPlanEmptyWeeks": "{count, plural, =1{1 plan with no weeks} other{{count} plans with no weeks}}",
+  "@dataQualityPlanEmptyWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityEmptyId": "{count, plural, =1{1 item without an identifier} other{{count} items without an identifier}}",
+  "@dataQualityEmptyId": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityParentCycle": "{count, plural, =1{1 exercise folder with a circular link} other{{count} exercise folders with circular links}}",
+  "@dataQualityParentCycle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityUnknownType": "{count, plural, =1{1 item with an unknown type} other{{count} items with an unknown type}}",
+  "@dataQualityUnknownType": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityPreferencesDecode": "{count, plural, =1{1 preference could not be read} other{{count} preferences could not be read}}",
+  "@dataQualityPreferencesDecode": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataQualityIssueGeneric": "{count, plural, =1{1 issue to review} other{{count} issues to review}}",
+  "@dataQualityIssueGeneric": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

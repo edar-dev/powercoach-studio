@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -15,8 +17,8 @@ const int kDashboardAttentionFindingPreviewLimit = 3;
 /// "Needs attention" section: data-health issues + local-first / backup hint.
 ///
 /// When [actionableFindings] is non-empty, surfaces severe scanner results with
-/// a deep link to [AppPaths.dataHealth]. Identical orphan soft-refs are
-/// collapsed into rollup rows so coaches are not flooded with raw lines.
+/// coach-facing rollup copy. Auto-fixable orphan parentIds get a primary
+/// repair action; [AppPaths.dataHealth] stays secondary for the rest.
 /// Otherwise shows the all-clear card.
 class DashboardAttentionSection extends StatelessWidget {
   const DashboardAttentionSection({
@@ -25,12 +27,21 @@ class DashboardAttentionSection extends StatelessWidget {
     required this.colorScheme,
     required this.l10n,
     this.actionableFindings = const [],
+    this.isRepairing = false,
+    this.onRepairOrphanParentIds,
   });
 
   final ThemeData theme;
   final ColorScheme colorScheme;
   final AppLocalizations l10n;
   final List<DataQualityFinding> actionableFindings;
+
+  /// True while a dashboard one-tap orphan repair is in flight.
+  final bool isRepairing;
+
+  /// When non-null and orphan parentIds are present, shows primary repair CTA.
+  /// Uses [DataHealthController.clearOrphanParentIds] (no prefs / picker gate).
+  final Future<void> Function()? onRepairOrphanParentIds;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +51,8 @@ class DashboardAttentionSection extends StatelessWidget {
         colorScheme: colorScheme,
         l10n: l10n,
         findings: actionableFindings,
+        isRepairing: isRepairing,
+        onRepairOrphanParentIds: onRepairOrphanParentIds,
       );
     }
     return _AllClearAttentionCard(
@@ -144,12 +157,16 @@ class _DataHealthAttentionCard extends StatelessWidget {
     required this.colorScheme,
     required this.l10n,
     required this.findings,
+    required this.isRepairing,
+    this.onRepairOrphanParentIds,
   });
 
   final ThemeData theme;
   final ColorScheme colorScheme;
   final AppLocalizations l10n;
   final List<DataQualityFinding> findings;
+  final bool isRepairing;
+  final Future<void> Function()? onRepairOrphanParentIds;
 
   @override
   Widget build(BuildContext context) {
@@ -164,11 +181,28 @@ class _DataHealthAttentionCard extends StatelessWidget {
     final previewFindingCount =
         preview.fold<int>(0, (sum, s) => sum + s.count);
     final remainingFindings = findings.length - previewFindingCount;
+    final canRepair = onRepairOrphanParentIds != null &&
+        findingsHaveOrphanParentIds(findings);
 
     return DashboardSurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (isRepairing) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(StitchM3Theme.radiusMd),
+              child: const LinearProgressIndicator(minHeight: 3),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.dashboardRepairingDataHealth,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -240,11 +274,40 @@ class _DataHealthAttentionCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
           ],
+          if (canRepair) ...[
+            const SizedBox(height: 4),
+            FilledButton.icon(
+              onPressed: isRepairing
+                  ? null
+                  : () {
+                      HapticFeedback.mediumImpact();
+                      unawaited(onRepairOrphanParentIds!());
+                    },
+              icon: isRepairing
+                  ? SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: colorScheme.onPrimary,
+                      ),
+                    )
+                  : const Icon(Icons.build_circle_outlined, size: 18),
+              label: Text(l10n.dashboardRepairOrphanParentIds),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(44, 40),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
           TextButton(
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              navigateTo(context, AppPaths.dataHealth);
-            },
+            onPressed: isRepairing
+                ? null
+                : () {
+                    HapticFeedback.mediumImpact();
+                    navigateTo(context, AppPaths.dataHealth);
+                  },
             style: TextButton.styleFrom(
               foregroundColor: StitchM3Theme.accent,
               padding: EdgeInsets.zero,
@@ -307,7 +370,7 @@ class _FindingPreviewRow extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            summary.previewMessage,
+            summary.localizedPreviewMessage(l10n),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(

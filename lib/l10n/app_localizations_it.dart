@@ -3826,10 +3826,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dashboardDataHealthIssuesHint =>
-      'Piani orfani, pin rotti o problemi di integrità nei dati locali. Controlla e ripara in Salute dati.';
+      'Alcuni esercizi o preferenze puntano a dati eliminati. Puoi ripararli qui oppure aprire Salute dati.';
 
   @override
   String get dashboardOpenDataHealth => 'Apri salute dati';
+
+  @override
+  String get dashboardRepairOrphanParentIds => 'Ripara collegamenti';
+
+  @override
+  String get dashboardRepairingDataHealth => 'Riparazione in corso…';
 
   @override
   String dashboardDataHealthMoreCount(int count) {
@@ -3839,6 +3845,138 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String dashboardDataHealthMoreGroups(int findingCount, int groupCount) {
     return '+$findingCount altri in $groupCount tipi di problema';
+  }
+
+  @override
+  String dataQualityOrphanParentFolder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esercizi collegati a una cartella eliminata',
+      one: '1 esercizio collegato a una cartella eliminata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityOrphanPlanExercise(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esercizi eliminati ancora usati nelle schede',
+      one: '1 esercizio eliminato ancora usato in una scheda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityOrphanPinRecent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esercizi eliminati ancora nei pin o recenti',
+      one: '1 esercizio eliminato ancora nei pin o recenti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityOrphanCustomerLink(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count schede collegate a clienti eliminati',
+      one: '1 scheda collegata a un cliente eliminato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityOrphanGeneric(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count collegamenti a dati eliminati',
+      one: '1 collegamento a un dato eliminato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityPlanDecodeIssue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count schede con dati non leggibili',
+      one: '1 scheda con dati non leggibili',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityPlanEmptyWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count schede senza settimane',
+      one: '1 scheda senza settimane',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityEmptyId(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementi senza identificativo',
+      one: '1 elemento senza identificativo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityParentCycle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cartelle esercizi con collegamenti circolari',
+      one: '1 cartella esercizi con collegamento circolare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityUnknownType(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dati di tipo sconosciuto',
+      one: '1 dato di tipo sconosciuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityPreferencesDecode(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count preferenze non leggibili',
+      one: '1 preferenza non leggibile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQualityIssueGeneric(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problemi da controllare',
+      one: '1 problema da controllare',
+    );
+    return '$_temp0';
   }
 
   @override

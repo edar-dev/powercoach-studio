@@ -1,8 +1,12 @@
+import '../../l10n/app_localizations.dart';
+import '../settings/settings_prefs_keys.dart';
+import '../sync/offline_models.dart';
 import 'data_quality_finding.dart';
+import 'data_quality_rule_ids.dart';
 import 'data_quality_severity.dart';
 
 /// Collapsed view of one or more identical [DataQualityFinding]s for dashboard
-/// Attention previews (e.g. many children sharing the same orphan parentId).
+/// Attention previews (e.g. many children sharing orphan parent folders).
 class DataQualityFindingSummary {
   const DataQualityFindingSummary({
     required this.representative,
@@ -14,18 +18,63 @@ class DataQualityFindingSummary {
 
   DataQualitySeverity get severity => representative.severity;
 
-  /// Prefixed count when [count] > 1 so coaches see a rollup instead of N
-  /// identical raw scanner lines.
+  /// Debug / fallback rollup of the raw scanner message (may include ids).
+  /// Prefer [localizedPreviewMessage] in coach-facing UI.
   String get previewMessage {
     if (count <= 1) return representative.message;
     return '$count× ${representative.message}';
+  }
+
+  /// Coach-facing Italian/English copy without raw entity ids.
+  String localizedPreviewMessage(AppLocalizations l10n) {
+    final finding = representative;
+    final details = finding.details;
+    final fieldPath = details?['fieldPath']?.toString() ?? '';
+    final source = details?['source']?.toString() ?? '';
+
+    if (finding.ruleId == DataQualityRuleIds.orphanReference) {
+      if (source == 'preferences' ||
+          fieldPath == SettingsPrefsKeys.pinnedExerciseIdsJson ||
+          fieldPath == SettingsPrefsKeys.recentExerciseIdsJson) {
+        return l10n.dataQualityOrphanPinRecent(count);
+      }
+      if (fieldPath == 'parentId' &&
+          finding.entityType == OfflineEntityType.customExercise) {
+        return l10n.dataQualityOrphanParentFolder(count);
+      }
+      if (fieldPath.contains('customExerciseId')) {
+        return l10n.dataQualityOrphanPlanExercise(count);
+      }
+      if (fieldPath == 'customerId' || fieldPath.contains('customer')) {
+        return l10n.dataQualityOrphanCustomerLink(count);
+      }
+      return l10n.dataQualityOrphanGeneric(count);
+    }
+
+    switch (finding.ruleId) {
+      case DataQualityRuleIds.planDataDecode:
+        return l10n.dataQualityPlanDecodeIssue(count);
+      case DataQualityRuleIds.planDataEmptyWeeks:
+        return l10n.dataQualityPlanEmptyWeeks(count);
+      case DataQualityRuleIds.emptyId:
+        return l10n.dataQualityEmptyId(count);
+      case DataQualityRuleIds.parentCycle:
+        return l10n.dataQualityParentCycle(count);
+      case DataQualityRuleIds.unknownType:
+      case DataQualityRuleIds.backupTypeMismatch:
+        return l10n.dataQualityUnknownType(count);
+      case DataQualityRuleIds.preferencesDecode:
+        return l10n.dataQualityPreferencesDecode(count);
+      default:
+        return l10n.dataQualityIssueGeneric(count);
+    }
   }
 }
 
 /// Groups actionable findings for compact UI.
 ///
-/// Orphan soft-refs collapse by rule + fieldPath + targetId (many children →
-/// one missing parent). Other findings collapse by rule + message.
+/// Soft-ref orphans collapse by **issue type** (rule + fieldPath + source),
+/// not by raw target id, so coaches see one rolled-up line per problem class.
 List<DataQualityFindingSummary> summarizeDataQualityFindings(
   Iterable<DataQualityFinding> findings,
 ) {
@@ -63,12 +112,29 @@ List<DataQualityFindingSummary> summarizeDataQualityFindings(
   return summaries;
 }
 
+/// True when [findings] include auto-fixable orphan customExercise parentIds.
+bool findingsHaveOrphanParentIds(Iterable<DataQualityFinding> findings) {
+  for (final finding in findings) {
+    if (finding.ruleId != DataQualityRuleIds.orphanReference) continue;
+    if (finding.entityType != OfflineEntityType.customExercise) continue;
+    final entityId = finding.entityId?.trim() ?? '';
+    if (entityId.isEmpty) continue;
+    final details = finding.details;
+    if (details == null) continue;
+    if (details['source'] == 'preferences') continue;
+    if (details['fieldPath']?.toString() != 'parentId') continue;
+    return true;
+  }
+  return false;
+}
+
 String _summaryGroupKey(DataQualityFinding finding) {
   final details = finding.details;
   final fieldPath = details?['fieldPath']?.toString() ?? '';
-  final targetId = details?['targetId']?.toString() ?? '';
-  if (fieldPath.isNotEmpty && targetId.isNotEmpty) {
-    return '${finding.ruleId}|$fieldPath|$targetId|${finding.severity.name}';
+  final source = details?['source']?.toString() ?? '';
+  if (fieldPath.isNotEmpty) {
+    // Roll up by issue type — do not split on targetId (raw folder ids).
+    return '${finding.ruleId}|$fieldPath|$source|${finding.severity.name}';
   }
   return '${finding.ruleId}|${finding.message}|${finding.severity.name}';
 }
