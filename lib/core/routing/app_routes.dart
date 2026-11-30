@@ -6,6 +6,9 @@ import 'package:powercoach_studio/core/routing/root_navigator_key.dart';
 import 'package:powercoach_studio/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:powercoach_studio/features/auth/presentation/screens/login_screen.dart';
 import 'package:powercoach_studio/features/auth/presentation/screens/registration_screen.dart';
+import 'package:powercoach_studio/features/coach_tools/domain/coach_tool_id.dart';
+import 'package:powercoach_studio/features/coach_tools/presentation/screens/coach_tool_shell_screen.dart';
+import 'package:powercoach_studio/features/coach_tools/presentation/screens/coach_tools_hub_screen.dart';
 import 'package:powercoach_studio/features/customers/presentation/screens/customer_creation_screen.dart';
 import 'package:powercoach_studio/features/customers/presentation/screens/customer_detail_screen.dart';
 import 'package:powercoach_studio/features/customers/presentation/screens/customer_edit_screen.dart';
@@ -52,6 +55,19 @@ List<RouteBase> buildAppRoutes() {
     GoRoute(
       path: '/login',
       builder: (context, state) => const LoginScreen(),
+    ),
+    // Public coach tools hub + calculator shells (no auth required).
+    GoRoute(
+      path: AppPaths.tools,
+      parentNavigatorKey: appRootNavigatorKey,
+      builder: (context, state) => const CoachToolsHubScreen(),
+      routes: [
+        for (final tool in CoachToolId.values)
+          GoRoute(
+            path: tool.routeSegment,
+            builder: (context, state) => CoachToolShellScreen(toolId: tool),
+          ),
+      ],
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>

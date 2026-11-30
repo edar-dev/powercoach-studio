@@ -11,6 +11,17 @@ void main() {
     expect(isProtectedAppPath('/'), isFalse);
   });
 
+  test('isProtectedAppPath leaves public coach tools routes open', () {
+    expect(isProtectedAppPath(AppPaths.tools), isFalse);
+    expect(isProtectedAppPath(AppPaths.toolsOneRm), isFalse);
+    expect(isProtectedAppPath(AppPaths.toolsLoad), isFalse);
+    expect(isProtectedAppPath(AppPaths.toolsPoints), isFalse);
+    expect(isProtectedAppPath(AppPaths.toolsWarmup), isFalse);
+    expect(isProtectedAppPath(AppPaths.toolsBarConvert), isFalse);
+    expect(isProtectedAppPath(AppPaths.toolsPlates), isFalse);
+    expect(isProtectedAppPath('/tools/unknown-future'), isFalse);
+  });
+
   test('safePostLoginRedirect accepts in-app paths only', () {
     expect(safePostLoginRedirect('/customers/abc'), '/customers/abc');
     expect(

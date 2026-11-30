@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:powercoach_studio/core/routing/app_paths.dart';
+import 'package:powercoach_studio/core/theme/stitch_m3_theme.dart';
+import 'package:powercoach_studio/features/coach_tools/presentation/screens/coach_tool_shell_screen.dart';
+import 'package:powercoach_studio/features/coach_tools/presentation/screens/coach_tools_hub_screen.dart';
+import 'package:powercoach_studio/features/coach_tools/domain/coach_tool_id.dart';
+import 'package:powercoach_studio/l10n/app_localizations.dart';
+
+void main() {
+  testWidgets('hub lists six coach tools and opens a tool shell', (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.tools,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('it'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('Strumenti coach'), findsWidgets);
+    expect(find.text('Massimale da serie × reps × RPE'), findsOneWidget);
+    expect(find.text('Carico da massimale + RPE + reps'), findsOneWidget);
+    expect(find.text('IPF / DOTS / Wilks'), findsOneWidget);
+    expect(find.text('Warm-up ladder'), findsOneWidget);
+    expect(find.text('Conversione bilanciere'), findsOneWidget);
+    expect(find.text('Plate calculator'), findsOneWidget);
+
+    await tester.tap(find.text('Massimale da serie × reps × RPE'));
+    await tester.pumpAndSettle();
+
+    expect(router.state.uri.path, AppPaths.toolsOneRm);
+    expect(
+      find.text(
+        'Gli input del calcolatore arriveranno in un aggiornamento successivo.',
+      ),
+      findsOneWidget,
+    );
+  });
+}

@@ -19,6 +19,7 @@ import '../widgets/landing_how_it_works_section.dart';
 import '../widgets/landing_pricing_section.dart';
 import '../widgets/landing_pwa_hint_section.dart';
 import '../widgets/landing_screen_app_bar.dart';
+import '../widgets/landing_tools_section.dart';
 
 /// Landing page: dark Stitch redesign — hero, features, pricing, FAQ, CTA.
 class LandingScreen extends StatefulWidget {
@@ -47,7 +48,7 @@ class _LandingScreenState extends State<LandingScreen> {
   }
 
   Future<void> _revealDeferredSections() async {
-    for (var stage = 1; stage <= 6; stage++) {
+    for (var stage = 1; stage <= 7; stage++) {
       if (!mounted) return;
       await Future<void>.delayed(const Duration(milliseconds: 16));
       if (!mounted) return;
@@ -191,6 +192,10 @@ class _LandingScreenState extends State<LandingScreen> {
             ),
           if (_deferredSectionsStage >= 2)
             SliverToBoxAdapter(
+              child: LandingToolsSection(l10n: l10n),
+            ),
+          if (_deferredSectionsStage >= 3)
+            SliverToBoxAdapter(
               key: _phasesKey,
               child: LandingHowItWorksSection(
                 l10n: l10n,
@@ -198,7 +203,7 @@ class _LandingScreenState extends State<LandingScreen> {
                 onSecondary: _onNavLibrary,
               ),
             ),
-          if (_deferredSectionsStage >= 3)
+          if (_deferredSectionsStage >= 4)
             SliverToBoxAdapter(
               key: _pricingKey,
               child: LandingPricingSection(
@@ -208,11 +213,11 @@ class _LandingScreenState extends State<LandingScreen> {
                 onUpgradePro: _navigateUpgradePro,
               ),
             ),
-          if (_deferredSectionsStage >= 4)
+          if (_deferredSectionsStage >= 5)
             SliverToBoxAdapter(
               child: LandingFaqSection(l10n: l10n),
             ),
-          if (_deferredSectionsStage >= 5)
+          if (_deferredSectionsStage >= 6)
             SliverToBoxAdapter(
               child: LandingCtaSection(
                 title: l10n.landingCtaSectionTitle,
@@ -237,7 +242,7 @@ class _LandingScreenState extends State<LandingScreen> {
             const SliverToBoxAdapter(
               child: SizedBox(height: 24),
             ),
-          if (_deferredSectionsStage >= 6) ...[
+          if (_deferredSectionsStage >= 7) ...[
             SliverToBoxAdapter(child: LandingPwaHintSection(l10n: l10n)),
             SliverToBoxAdapter(child: LandingFooterSection(l10n: l10n)),
           ],

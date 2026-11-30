@@ -26,6 +26,21 @@ abstract final class AppPaths {
 
   static const subscription = '/subscription';
 
+  /// Public coach calculators hub (also usable while authenticated).
+  static const tools = '/tools';
+
+  static const toolsOneRm = '/tools/one-rm';
+
+  static const toolsLoad = '/tools/load';
+
+  static const toolsPoints = '/tools/points';
+
+  static const toolsWarmup = '/tools/warmup';
+
+  static const toolsBarConvert = '/tools/bar-convert';
+
+  static const toolsPlates = '/tools/plates';
+
   /// Legacy nested path; kept for redirects and external bookmarks.
   static const subscriptionLegacy = '/settings/subscription';
 
