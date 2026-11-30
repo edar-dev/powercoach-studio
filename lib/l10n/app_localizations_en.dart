@@ -3799,6 +3799,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dashboardDataHealthMoreGroups(int findingCount, int groupCount) {
+    return '+$findingCount more across $groupCount issue types';
+  }
+
+  @override
   String get dashboardBackupReminderMessage =>
       'Your last backup is over 7 days old. Export or upload a recent copy for safety.';
 
@@ -5038,7 +5043,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataHealthSubtitle =>
-      'Scan local data for integrity issues. Safe repair clears orphan pin and recent exercise ids only.';
+      'Scan local data for integrity issues. Safe repairs clear orphan pins/recents and null missing library parent folders — they do not recreate deleted exercises.';
 
   @override
   String get dataHealthScanAction => 'Scan';
@@ -5071,11 +5076,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dataHealthClearOrphanParentIds => 'Clear orphan parent folders';
+
+  @override
+  String get dataHealthClearOrphanParentIdsConfirmTitle =>
+      'Clear orphan parent links?';
+
+  @override
+  String get dataHealthClearOrphanParentIdsConfirmMessage =>
+      'Sets parentId to empty on library exercises whose parent folder is missing or soft-deleted. Exercises are kept; deleted parents are not recreated.';
+
+  @override
+  String dataHealthClearedOrphanParentIdsSnack(int count) {
+    return 'Cleared parent links on $count exercises';
+  }
+
+  @override
   String get dataHealthScanFailed => 'Could not scan local data';
 
   @override
-  String get dataHealthRepairFailed =>
-      'Could not clear orphan pins and recents';
+  String get dataHealthRepairFailed => 'Could not apply the safe repair';
 
   @override
   String get dataHealthNotSignedIn =>

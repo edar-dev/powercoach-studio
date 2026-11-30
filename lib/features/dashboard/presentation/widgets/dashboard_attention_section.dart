@@ -9,13 +9,15 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/dashboard_snapshot.dart';
 import 'dashboard_surface_card.dart';
 
-/// Max DQ finding rows shown before "+N more" in Attention.
+/// Max DQ finding **groups** shown before "+N more" in Attention.
 const int kDashboardAttentionFindingPreviewLimit = 3;
 
 /// "Needs attention" section: data-health issues + local-first / backup hint.
 ///
 /// When [actionableFindings] is non-empty, surfaces severe scanner results with
-/// a deep link to [AppPaths.dataHealth]. Otherwise shows the all-clear card.
+/// a deep link to [AppPaths.dataHealth]. Identical orphan soft-refs are
+/// collapsed into rollup rows so coaches are not flooded with raw lines.
+/// Otherwise shows the all-clear card.
 class DashboardAttentionSection extends StatelessWidget {
   const DashboardAttentionSection({
     super.key,
@@ -151,13 +153,17 @@ class _DataHealthAttentionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final summaries = summarizeDataQualityFindings(findings);
     final hasError =
         findings.any((f) => f.severity == DataQualitySeverity.error);
     final tone = hasError ? colorScheme.error : colorScheme.tertiary;
     final previewLimit = kDashboardAttentionFindingPreviewLimit
         .clamp(0, kDashboardSectionRowLimit);
-    final preview = findings.take(previewLimit).toList();
-    final remaining = findings.length - preview.length;
+    final preview = summaries.take(previewLimit).toList();
+    final remainingGroups = summaries.length - preview.length;
+    final previewFindingCount =
+        preview.fold<int>(0, (sum, s) => sum + s.count);
+    final remainingFindings = findings.length - previewFindingCount;
 
     return DashboardSurfaceCard(
       child: Column(
@@ -210,18 +216,23 @@ class _DataHealthAttentionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          for (final finding in preview) ...[
+          for (final summary in preview) ...[
             _FindingPreviewRow(
               theme: theme,
               colorScheme: colorScheme,
               l10n: l10n,
-              finding: finding,
+              summary: summary,
             ),
             const SizedBox(height: 6),
           ],
-          if (remaining > 0) ...[
+          if (remainingFindings > 0) ...[
             Text(
-              l10n.dashboardDataHealthMoreCount(remaining),
+              remainingGroups > 1
+                  ? l10n.dashboardDataHealthMoreGroups(
+                      remainingFindings,
+                      remainingGroups,
+                    )
+                  : l10n.dashboardDataHealthMoreCount(remainingFindings),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
@@ -253,16 +264,16 @@ class _FindingPreviewRow extends StatelessWidget {
     required this.theme,
     required this.colorScheme,
     required this.l10n,
-    required this.finding,
+    required this.summary,
   });
 
   final ThemeData theme;
   final ColorScheme colorScheme;
   final AppLocalizations l10n;
-  final DataQualityFinding finding;
+  final DataQualityFindingSummary summary;
 
   String _severityLabel() {
-    switch (finding.severity) {
+    switch (summary.severity) {
       case DataQualitySeverity.error:
         return l10n.dataHealthSeverityError;
       case DataQualitySeverity.warning:
@@ -274,7 +285,7 @@ class _FindingPreviewRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isError = finding.severity == DataQualitySeverity.error;
+    final isError = summary.severity == DataQualitySeverity.error;
     final badgeColor = isError ? colorScheme.error : colorScheme.tertiary;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,7 +307,7 @@ class _FindingPreviewRow extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            finding.message,
+            summary.previewMessage,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(

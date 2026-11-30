@@ -11,7 +11,7 @@ import '../data_health_controller.dart';
 import '../widgets/settings_child_shell.dart';
 import '../widgets/settings_hub_nav.dart';
 
-/// Settings sub-page: local data quality scan + safe prefs orphan repair.
+/// Settings sub-page: local data quality scan + safe orphan repairs.
 class DataHealthScreen extends StatefulWidget {
   const DataHealthScreen({super.key, this.controller});
 
@@ -119,6 +119,48 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
     }
   }
 
+  Future<void> _clearOrphanParentIds() async {
+    final report = _report;
+    if (report == null || !DataHealthController.hasOrphanParentIds(report)) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: l10n.dataHealthClearOrphanParentIdsConfirmTitle,
+      message: l10n.dataHealthClearOrphanParentIdsConfirmMessage,
+      confirmLabel: l10n.dataHealthClearOrphanParentIds,
+      cancelLabel: l10n.customerCancel,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() => _isRepairing = true);
+    try {
+      final count = await _controller.clearOrphanParentIds(report);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.dataHealthClearedOrphanParentIdsSnack(count)),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      await _runScan();
+    } catch (e, stackTrace) {
+      await Sentry.captureException(e, stackTrace: stackTrace);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.dataHealthRepairFailed),
+          backgroundColor: Theme.of(context).colorScheme.errorContainer,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isRepairing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -126,6 +168,8 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
     final report = _report;
     final hasPrefsOrphans =
         report != null && DataHealthController.hasPreferenceOrphans(report);
+    final hasOrphanParents =
+        report != null && DataHealthController.hasOrphanParentIds(report);
 
     return SettingsChildShell(
       activeSection: SettingsHubSection.dataHealth,
@@ -143,6 +187,7 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
           l10n: l10n,
           theme: theme,
           hasPrefsOrphans: hasPrefsOrphans,
+          hasOrphanParents: hasOrphanParents,
         ),
       ),
     );
@@ -153,6 +198,7 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
     required AppLocalizations l10n,
     required ThemeData theme,
     required bool hasPrefsOrphans,
+    required bool hasOrphanParents,
   }) {
     if (_notSignedIn) {
       return Center(
@@ -257,18 +303,31 @@ class _DataHealthScreenState extends State<DataHealthScreen> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: FilledButton.icon(
-            onPressed: hasPrefsOrphans && !_isScanning && !_isRepairing
-                ? _clearOrphanPrefs
-                : null,
-            icon: _isRepairing
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.cleaning_services_outlined, size: 18),
-            label: Text(l10n.dataHealthClearOrphanPrefs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilledButton.icon(
+                onPressed: hasOrphanParents && !_isScanning && !_isRepairing
+                    ? _clearOrphanParentIds
+                    : null,
+                icon: _isRepairing
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.account_tree_outlined, size: 18),
+                label: Text(l10n.dataHealthClearOrphanParentIds),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.tonalIcon(
+                onPressed: hasPrefsOrphans && !_isScanning && !_isRepairing
+                    ? _clearOrphanPrefs
+                    : null,
+                icon: const Icon(Icons.cleaning_services_outlined, size: 18),
+                label: Text(l10n.dataHealthClearOrphanPrefs),
+              ),
+            ],
           ),
         ),
       ],

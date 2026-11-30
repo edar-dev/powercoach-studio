@@ -202,4 +202,44 @@ class CustomExerciseRepository {
     }
     return items.length;
   }
+
+  /// Nulls [parentId] on live rows whose parent is missing or not in [liveIds].
+  ///
+  /// Safe repair for catalog soft-deletes that left children pointing at a
+  /// deleted folder — matches [getTree] orphan-lift display behavior.
+  /// Returns the number of entities updated.
+  Future<int> clearOrphanParentIds({
+    Set<String>? onlyEntityIds,
+  }) async {
+    final items = await listFlat();
+    final liveIds = {for (final item in items) item.id};
+    final targets = onlyEntityIds == null
+        ? items
+        : items.where((item) => onlyEntityIds.contains(item.id));
+
+    var updated = 0;
+    for (final item in targets) {
+      final parentId = item.parentId?.trim() ?? '';
+      if (parentId.isEmpty) continue;
+      if (liveIds.contains(parentId)) continue;
+      await update(item.id, <String, dynamic>{'parentId': null});
+      updated++;
+    }
+    return updated;
+  }
+
+  /// Nulls [parentId] when it is in [deletedParentIds] (e.g. before soft-delete).
+  /// Returns the number of entities updated.
+  Future<int> nullParentIdsPointingAt(Set<String> deletedParentIds) async {
+    if (deletedParentIds.isEmpty) return 0;
+    final items = await listFlat();
+    var updated = 0;
+    for (final item in items) {
+      final parentId = item.parentId?.trim() ?? '';
+      if (parentId.isEmpty || !deletedParentIds.contains(parentId)) continue;
+      await update(item.id, <String, dynamic>{'parentId': null});
+      updated++;
+    }
+    return updated;
+  }
 }

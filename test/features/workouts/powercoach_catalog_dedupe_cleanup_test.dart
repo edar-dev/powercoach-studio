@@ -23,6 +23,30 @@ class _FakeRepo extends CustomExerciseRepository {
   }
 
   @override
+  Future<void> update(String id, Map<String, dynamic> body) async {
+    final index = stored.indexWhere((e) => e['id'] == id);
+    if (index < 0) return;
+    stored[index] = <String, dynamic>{
+      ...stored[index],
+      ...body,
+      'id': id,
+    };
+  }
+
+  @override
+  Future<int> nullParentIdsPointingAt(Set<String> deletedParentIds) async {
+    if (deletedParentIds.isEmpty) return 0;
+    var updated = 0;
+    for (final row in stored) {
+      final parentId = row['parentId']?.toString().trim() ?? '';
+      if (parentId.isEmpty || !deletedParentIds.contains(parentId)) continue;
+      row['parentId'] = null;
+      updated++;
+    }
+    return updated;
+  }
+
+  @override
   Future<void> delete(String id) async {
     stored.removeWhere((e) => e['id'] == id);
   }
@@ -110,6 +134,55 @@ void main() {
     );
     expect(secondPass, 0);
     expect(repo.stored, hasLength(3));
+  });
+
+  test('nulls parentId on manuals pointing at soft-deleted powercoach parents',
+      () async {
+    final older = DateTime(2025, 1, 1).toIso8601String();
+    final newer = DateTime(2026, 6, 1).toIso8601String();
+    final repo = _FakeRepo()
+      ..stored.addAll([
+        {
+          'id': 'folder-a',
+          'name': 'Riscaldamento totale',
+          'isMobility': true,
+          'catalogSource': ExerciseCatalogSource.powercoach,
+          'createdAt': older,
+          'updatedAt': older,
+          'rowVersion': 1,
+        },
+        {
+          'id': 'folder-b',
+          'name': 'Riscaldamento totale',
+          'isMobility': true,
+          'catalogSource': ExerciseCatalogSource.powercoach,
+          'createdAt': newer,
+          'updatedAt': newer,
+          'rowVersion': 1,
+        },
+        {
+          'id': 'manual-child',
+          'name': 'Cobra stretch',
+          'parentId': 'folder-b',
+          'isMobility': true,
+          'catalogSource': ExerciseCatalogSource.manual,
+          'createdAt': newer,
+          'updatedAt': newer,
+          'rowVersion': 1,
+        },
+      ]);
+
+    final deleted = await ensurePowercoachCatalogDedupeCleanup(
+      exerciseRepo: repo,
+    );
+
+    expect(deleted, 1);
+    expect(
+      repo.stored.map((e) => e['id']).toSet(),
+      {'folder-a', 'manual-child'},
+    );
+    final manual = repo.stored.firstWhere((e) => e['id'] == 'manual-child');
+    expect(manual['parentId'], isNull);
   });
 
   test('skips work when prefs gate is already set', () async {

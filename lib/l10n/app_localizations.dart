@@ -6850,6 +6850,12 @@ abstract class AppLocalizations {
   /// **'+{count} more'**
   String dashboardDataHealthMoreCount(int count);
 
+  /// No description provided for @dashboardDataHealthMoreGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'+{findingCount} more across {groupCount} issue types'**
+  String dashboardDataHealthMoreGroups(int findingCount, int groupCount);
+
   /// No description provided for @dashboardBackupReminderMessage.
   ///
   /// In en, this message translates to:
@@ -9063,7 +9069,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataHealthSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Scan local data for integrity issues. Safe repair clears orphan pin and recent exercise ids only.'**
+  /// **'Scan local data for integrity issues. Safe repairs clear orphan pins/recents and null missing library parent folders — they do not recreate deleted exercises.'**
   String get dataHealthSubtitle;
 
   /// No description provided for @dataHealthScanAction.
@@ -9114,6 +9120,30 @@ abstract class AppLocalizations {
   /// **'Cleared {count} orphan exercise ids'**
   String dataHealthClearedOrphansSnack(int count);
 
+  /// No description provided for @dataHealthClearOrphanParentIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear orphan parent folders'**
+  String get dataHealthClearOrphanParentIds;
+
+  /// No description provided for @dataHealthClearOrphanParentIdsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear orphan parent links?'**
+  String get dataHealthClearOrphanParentIdsConfirmTitle;
+
+  /// No description provided for @dataHealthClearOrphanParentIdsConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets parentId to empty on library exercises whose parent folder is missing or soft-deleted. Exercises are kept; deleted parents are not recreated.'**
+  String get dataHealthClearOrphanParentIdsConfirmMessage;
+
+  /// No description provided for @dataHealthClearedOrphanParentIdsSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared parent links on {count} exercises'**
+  String dataHealthClearedOrphanParentIdsSnack(int count);
+
   /// No description provided for @dataHealthScanFailed.
   ///
   /// In en, this message translates to:
@@ -9123,7 +9153,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataHealthRepairFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not clear orphan pins and recents'**
+  /// **'Could not apply the safe repair'**
   String get dataHealthRepairFailed;
 
   /// No description provided for @dataHealthNotSignedIn.

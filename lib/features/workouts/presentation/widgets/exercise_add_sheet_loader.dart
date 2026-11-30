@@ -6,6 +6,7 @@ import '../../../exercise_library/data/pinned_exercises_store.dart';
 import '../../../exercise_library/data/recent_exercises_store.dart';
 import '../../../exercise_library/domain/default_exercise_catalog_seeder.dart';
 import '../../domain/exercise_picker_index_helpers.dart';
+import '../../domain/orphan_parent_id_repair.dart';
 import '../../domain/powercoach_catalog_dedupe_cleanup.dart';
 
 /// Loaded exercise picker state for the add-exercise sheet.
@@ -50,10 +51,14 @@ class ExerciseAddSheetLoader {
     // Client-side collapse makes the picker correct immediately; soft-delete
     // of residual powercoach dupes runs in the background (can be hundreds
     // of remote deletes on first open for heavily duplicated libraries).
+    // Dedupe first (nulls children of rows about to soft-delete), then one-shot
+    // orphan parentId repair for leftovers from earlier cleanup runs.
     unawaited(
       ensurePowercoachCatalogDedupeCleanup(
         exerciseRepo: _customExerciseRepo,
         rawRoots: items,
+      ).then(
+        (_) => ensureOrphanParentIdRepair(exerciseRepo: _customExerciseRepo),
       ),
     );
     final index = buildExercisePickerIndex(items);
