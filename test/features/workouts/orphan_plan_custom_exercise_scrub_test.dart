@@ -27,14 +27,14 @@ WorkoutRoutine _routineWithOrphans() {
     phases: [
       WorkoutRoutine.defaultPhase(
         weeks: [
-          Week(
+          const Week(
             id: 'w0',
             name: 'Week 1',
             days: [
               Day(
                 id: 'd0',
                 name: 'Day 1',
-                exercises: const [
+                exercises: [
                   Exercise(
                     id: 'ex-1',
                     name: 'Squat',
@@ -144,10 +144,10 @@ void main() {
         phases: [
           WorkoutRoutine.defaultPhase(
             weeks: [
-              Week(
+              const Week(
                 id: 'w0',
                 name: 'W1',
-                days: const [
+                days: [
                   Day(
                     id: 'd0',
                     name: 'D1',
