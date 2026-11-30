@@ -3,13 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:powercoach_studio/core/routing/app_paths.dart';
 import 'package:powercoach_studio/core/theme/stitch_m3_theme.dart';
+import 'package:powercoach_studio/features/coach_tools/domain/coach_tool_id.dart';
 import 'package:powercoach_studio/features/coach_tools/presentation/screens/coach_tool_shell_screen.dart';
 import 'package:powercoach_studio/features/coach_tools/presentation/screens/coach_tools_hub_screen.dart';
-import 'package:powercoach_studio/features/coach_tools/domain/coach_tool_id.dart';
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('hub lists six coach tools and opens a tool shell', (tester) async {
+  testWidgets('hub lists six coach tools and opens one-rm calculator',
+      (tester) async {
     final router = GoRouter(
       initialLocation: AppPaths.tools,
       routes: [
@@ -46,6 +47,10 @@ void main() {
     expect(find.text('Conversione bilanciere'), findsOneWidget);
     expect(find.text('Plate calculator'), findsOneWidget);
 
+    // Live tools must not advertise a coming-soon placeholder on the hub.
+    expect(find.textContaining('arrivo'), findsNothing);
+    expect(find.textContaining('Coming soon'), findsNothing);
+
     await tester.tap(find.text('Massimale da serie × reps × RPE'));
     await tester.pumpAndSettle();
 
@@ -54,7 +59,50 @@ void main() {
       find.text(
         'Gli input del calcolatore arriveranno in un aggiornamento successivo.',
       ),
-      findsOneWidget,
+      findsNothing,
+    );
+    // Result card uppercases its label.
+    expect(find.text('1RM STIMATO'), findsOneWidget);
+    expect(find.text('CARICO'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('load tool shows live calculator instead of placeholder',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.toolsLoad,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('SUGGESTED LOAD'), findsOneWidget);
+    expect(find.text('1RM'), findsWidgets);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(
+      find.text('Calculator inputs will appear here in a later update.'),
+      findsNothing,
     );
   });
 }

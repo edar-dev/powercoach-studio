@@ -3864,6 +3864,54 @@ class AppLocalizationsIt extends AppLocalizations {
       'Distribuisci i dischi per lato in kg o lb.';
 
   @override
+  String get coachToolsWeightLabel => 'Carico';
+
+  @override
+  String get coachToolsOneRmInputLabel => 'Massimale (1RM)';
+
+  @override
+  String get coachToolsRepsLabel => 'Ripetizioni';
+
+  @override
+  String get coachToolsRpeLabel => 'RPE';
+
+  @override
+  String get coachToolsUnitKg => 'kg';
+
+  @override
+  String get coachToolsEstimatedOneRm => '1RM stimato';
+
+  @override
+  String get coachToolsSuggestedLoad => 'Carico consigliato';
+
+  @override
+  String coachToolsPercentOfOneRm(String percent) {
+    return '$percent% dell\'1RM';
+  }
+
+  @override
+  String coachToolsResultKg(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String get coachToolsFormulaHint =>
+      'Epley con RPE→RIR (RIR = 10 − RPE). 1@10 = massimale vero.';
+
+  @override
+  String get coachToolsInvalidWeight => 'Inserisci un carico maggiore di 0.';
+
+  @override
+  String get coachToolsInvalidOneRm => 'Inserisci un 1RM maggiore di 0.';
+
+  @override
+  String get coachToolsInvalidReps =>
+      'Le ripetizioni devono essere tra 1 e 20.';
+
+  @override
+  String get coachToolsInvalidRpe => 'L\'RPE deve essere tra 6 e 10.';
+
+  @override
   String get dashboardDiaryAction => 'Storico';
 
   @override
