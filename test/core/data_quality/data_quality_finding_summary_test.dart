@@ -110,8 +110,8 @@ void main() {
     });
 
     test('orphan parent folder uses coach-facing Italian copy without ids', () {
-      final summary = DataQualityFindingSummary(
-        representative: const DataQualityFinding(
+      const summary = DataQualityFindingSummary(
+        representative: DataQualityFinding(
           ruleId: DataQualityRuleIds.orphanReference,
           severity: DataQualitySeverity.error,
           entityType: OfflineEntityType.customExercise,
@@ -134,8 +134,8 @@ void main() {
     });
 
     test('prefs orphans and plan exercise orphans get distinct copy', () {
-      final prefs = DataQualityFindingSummary(
-        representative: const DataQualityFinding(
+      const prefs = DataQualityFindingSummary(
+        representative: DataQualityFinding(
           ruleId: DataQualityRuleIds.orphanReference,
           severity: DataQualitySeverity.warning,
           message: 'Orphan customExercise id="x" in preferences.pins',
@@ -147,8 +147,8 @@ void main() {
         ),
         count: 2,
       );
-      final plan = DataQualityFindingSummary(
-        representative: const DataQualityFinding(
+      const plan = DataQualityFindingSummary(
+        representative: DataQualityFinding(
           ruleId: DataQualityRuleIds.orphanReference,
           severity: DataQualitySeverity.warning,
           message: 'Orphan customExerciseId="y" in planData.exercises[]',
