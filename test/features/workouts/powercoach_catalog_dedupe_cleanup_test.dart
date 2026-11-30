@@ -3,8 +3,24 @@ import 'package:powercoach_studio/core/settings/settings_prefs_keys.dart';
 import 'package:powercoach_studio/features/exercise_library/data/custom_exercise_item.dart';
 import 'package:powercoach_studio/features/exercise_library/data/custom_exercise_repository.dart';
 import 'package:powercoach_studio/features/exercise_library/domain/exercise_catalog_source.dart';
+import 'package:powercoach_studio/features/workouts/data/workout_plan_repository.dart';
 import 'package:powercoach_studio/features/workouts/domain/powercoach_catalog_dedupe_cleanup.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakePlanRepo extends WorkoutPlanRepository {
+  Set<String>? lastDeletedIds;
+  int clearCalls = 0;
+
+  @override
+  Future<int> clearCustomExerciseRefsPointingAt(
+    Set<String> deletedIds, {
+    CustomExerciseRepository? exerciseRepo,
+  }) async {
+    clearCalls++;
+    lastDeletedIds = deletedIds;
+    return 0;
+  }
+}
 
 class _FakeRepo extends CustomExerciseRepository {
   final List<Map<String, dynamic>> stored = [];
@@ -113,8 +129,10 @@ void main() {
         },
       ]);
 
+    final planRepo = _FakePlanRepo();
     final deleted = await ensurePowercoachCatalogDedupeCleanup(
       exerciseRepo: repo,
+      planRepo: planRepo,
     );
 
     expect(deleted, 2);
@@ -122,6 +140,8 @@ void main() {
       repo.stored.map((e) => e['id']).toSet(),
       {'squat-a', 'hb-a', 'manual-1'},
     );
+    expect(planRepo.clearCalls, 1);
+    expect(planRepo.lastDeletedIds, {'squat-b', 'hb-b'});
 
     final prefs = await SharedPreferences.getInstance();
     expect(
@@ -131,9 +151,11 @@ void main() {
 
     final secondPass = await ensurePowercoachCatalogDedupeCleanup(
       exerciseRepo: repo,
+      planRepo: planRepo,
     );
     expect(secondPass, 0);
     expect(repo.stored, hasLength(3));
+    expect(planRepo.clearCalls, 1);
   });
 
   test('nulls parentId on manuals pointing at soft-deleted powercoach parents',
@@ -172,8 +194,10 @@ void main() {
         },
       ]);
 
+    final planRepo = _FakePlanRepo();
     final deleted = await ensurePowercoachCatalogDedupeCleanup(
       exerciseRepo: repo,
+      planRepo: planRepo,
     );
 
     expect(deleted, 1);
@@ -183,6 +207,8 @@ void main() {
     );
     final manual = repo.stored.firstWhere((e) => e['id'] == 'manual-child');
     expect(manual['parentId'], isNull);
+    expect(planRepo.clearCalls, 1);
+    expect(planRepo.lastDeletedIds, {'folder-b'});
   });
 
   test('skips work when prefs gate is already set', () async {
@@ -209,11 +235,14 @@ void main() {
         'rowVersion': 1,
       });
 
+    final planRepo = _FakePlanRepo();
     final deleted = await ensurePowercoachCatalogDedupeCleanup(
       exerciseRepo: repo,
+      planRepo: planRepo,
     );
 
     expect(deleted, 0);
     expect(repo.stored, hasLength(2));
+    expect(planRepo.clearCalls, 0);
   });
 }

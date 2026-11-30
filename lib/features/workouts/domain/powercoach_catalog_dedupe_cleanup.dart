@@ -52,9 +52,20 @@ Future<int> ensurePowercoachCatalogDedupeCleanup({
     }
     // Clear plan/mobility/history soft-refs to deleted catalog rows so scanners
     // do not flag orphan customExerciseId after dedupe soft-delete.
+    // Isolated from catalog deletes: a plan-scrub failure must not roll back
+    // the soft-delete / prefs gate (tests also inject a no-op [planRepo]).
     if (toDelete.isNotEmpty) {
-      await (planRepo ?? WorkoutPlanRepository())
-          .clearCustomExerciseRefsPointingAt(toDelete, exerciseRepo: exerciseRepo);
+      try {
+        await (planRepo ?? WorkoutPlanRepository())
+            .clearCustomExerciseRefsPointingAt(
+          toDelete,
+          exerciseRepo: exerciseRepo,
+        );
+      } catch (e, st) {
+        debugPrint(
+          'powercoach catalog dedupe plan-ref scrub failed: $e\n$st',
+        );
+      }
     }
 
     await resolvedPrefs.setBool(
