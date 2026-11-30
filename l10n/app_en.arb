@@ -1710,6 +1710,34 @@
   "coachToolsBarConvertDescription": "Convert loads between straight bar and specialty bars.",
   "coachToolsPlatesTitle": "Plate calculator",
   "coachToolsPlatesDescription": "Load each side of the bar in kg or lb.",
+  "coachToolsWeightLabel": "Weight",
+  "coachToolsOneRmInputLabel": "1RM",
+  "coachToolsRepsLabel": "Reps",
+  "coachToolsRpeLabel": "RPE",
+  "coachToolsUnitKg": "kg",
+  "coachToolsEstimatedOneRm": "Estimated 1RM",
+  "coachToolsSuggestedLoad": "Suggested load",
+  "coachToolsPercentOfOneRm": "{percent}% of 1RM",
+  "@coachToolsPercentOfOneRm": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsResultKg": "{value} kg",
+  "@coachToolsResultKg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsFormulaHint": "Epley with RPE→RIR (RIR = 10 − RPE). 1@10 = true max.",
+  "coachToolsInvalidWeight": "Enter a weight greater than 0.",
+  "coachToolsInvalidOneRm": "Enter a 1RM greater than 0.",
+  "coachToolsInvalidReps": "Reps must be between 1 and 20.",
+  "coachToolsInvalidRpe": "RPE must be between 6 and 10.",
   "dashboardDiaryAction": "History",
   "dashboardDiarySubtitle": "{count} sessions (30d)",
   "@dashboardDiarySubtitle": {

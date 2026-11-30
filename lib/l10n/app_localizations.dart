@@ -6904,6 +6904,90 @@ abstract class AppLocalizations {
   /// **'Load each side of the bar in kg or lb.'**
   String get coachToolsPlatesDescription;
 
+  /// No description provided for @coachToolsWeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get coachToolsWeightLabel;
+
+  /// No description provided for @coachToolsOneRmInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'1RM'**
+  String get coachToolsOneRmInputLabel;
+
+  /// No description provided for @coachToolsRepsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get coachToolsRepsLabel;
+
+  /// No description provided for @coachToolsRpeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'RPE'**
+  String get coachToolsRpeLabel;
+
+  /// No description provided for @coachToolsUnitKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get coachToolsUnitKg;
+
+  /// No description provided for @coachToolsEstimatedOneRm.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated 1RM'**
+  String get coachToolsEstimatedOneRm;
+
+  /// No description provided for @coachToolsSuggestedLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested load'**
+  String get coachToolsSuggestedLoad;
+
+  /// No description provided for @coachToolsPercentOfOneRm.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of 1RM'**
+  String coachToolsPercentOfOneRm(String percent);
+
+  /// No description provided for @coachToolsResultKg.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kg'**
+  String coachToolsResultKg(String value);
+
+  /// No description provided for @coachToolsFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Epley with RPE→RIR (RIR = 10 − RPE). 1@10 = true max.'**
+  String get coachToolsFormulaHint;
+
+  /// No description provided for @coachToolsInvalidWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a weight greater than 0.'**
+  String get coachToolsInvalidWeight;
+
+  /// No description provided for @coachToolsInvalidOneRm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 1RM greater than 0.'**
+  String get coachToolsInvalidOneRm;
+
+  /// No description provided for @coachToolsInvalidReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps must be between 1 and 20.'**
+  String get coachToolsInvalidReps;
+
+  /// No description provided for @coachToolsInvalidRpe.
+  ///
+  /// In en, this message translates to:
+  /// **'RPE must be between 6 and 10.'**
+  String get coachToolsInvalidRpe;
+
   /// No description provided for @dashboardDiaryAction.
   ///
   /// In en, this message translates to:

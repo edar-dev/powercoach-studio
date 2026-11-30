@@ -1710,6 +1710,34 @@
   "coachToolsBarConvertDescription": "Converti i carichi tra bilanciere olimpico e varianti.",
   "coachToolsPlatesTitle": "Plate calculator",
   "coachToolsPlatesDescription": "Distribuisci i dischi per lato in kg o lb.",
+  "coachToolsWeightLabel": "Carico",
+  "coachToolsOneRmInputLabel": "Massimale (1RM)",
+  "coachToolsRepsLabel": "Ripetizioni",
+  "coachToolsRpeLabel": "RPE",
+  "coachToolsUnitKg": "kg",
+  "coachToolsEstimatedOneRm": "1RM stimato",
+  "coachToolsSuggestedLoad": "Carico consigliato",
+  "coachToolsPercentOfOneRm": "{percent}% dell'1RM",
+  "@coachToolsPercentOfOneRm": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsResultKg": "{value} kg",
+  "@coachToolsResultKg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsFormulaHint": "Epley con RPE→RIR (RIR = 10 − RPE). 1@10 = massimale vero.",
+  "coachToolsInvalidWeight": "Inserisci un carico maggiore di 0.",
+  "coachToolsInvalidOneRm": "Inserisci un 1RM maggiore di 0.",
+  "coachToolsInvalidReps": "Le ripetizioni devono essere tra 1 e 20.",
+  "coachToolsInvalidRpe": "L'RPE deve essere tra 6 e 10.",
   "dashboardDiaryAction": "Storico",
   "dashboardDiarySubtitle": "{count} sessioni (30 gg)",
   "@dashboardDiarySubtitle": {

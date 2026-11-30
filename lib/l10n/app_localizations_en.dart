@@ -3827,6 +3827,53 @@ class AppLocalizationsEn extends AppLocalizations {
       'Load each side of the bar in kg or lb.';
 
   @override
+  String get coachToolsWeightLabel => 'Weight';
+
+  @override
+  String get coachToolsOneRmInputLabel => '1RM';
+
+  @override
+  String get coachToolsRepsLabel => 'Reps';
+
+  @override
+  String get coachToolsRpeLabel => 'RPE';
+
+  @override
+  String get coachToolsUnitKg => 'kg';
+
+  @override
+  String get coachToolsEstimatedOneRm => 'Estimated 1RM';
+
+  @override
+  String get coachToolsSuggestedLoad => 'Suggested load';
+
+  @override
+  String coachToolsPercentOfOneRm(String percent) {
+    return '$percent% of 1RM';
+  }
+
+  @override
+  String coachToolsResultKg(String value) {
+    return '$value kg';
+  }
+
+  @override
+  String get coachToolsFormulaHint =>
+      'Epley with RPE→RIR (RIR = 10 − RPE). 1@10 = true max.';
+
+  @override
+  String get coachToolsInvalidWeight => 'Enter a weight greater than 0.';
+
+  @override
+  String get coachToolsInvalidOneRm => 'Enter a 1RM greater than 0.';
+
+  @override
+  String get coachToolsInvalidReps => 'Reps must be between 1 and 20.';
+
+  @override
+  String get coachToolsInvalidRpe => 'RPE must be between 6 and 10.';
+
+  @override
   String get dashboardDiaryAction => 'History';
 
   @override
