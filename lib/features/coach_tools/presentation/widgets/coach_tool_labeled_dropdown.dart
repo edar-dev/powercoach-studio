@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/marketing_dark_colors.dart';
+import 'coach_tool_field_decoration.dart';
 
 /// Uppercase label + dark dropdown shared by coach calculator forms.
 class CoachToolLabeledDropdown<T> extends StatelessWidget {
@@ -22,15 +23,7 @@ class CoachToolLabeledDropdown<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          label.toUpperCase(),
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.8,
-            color: MarketingDarkColors.slate300,
-          ),
-        ),
+        Text(label.toUpperCase(), style: coachToolFieldLabelStyle),
         const SizedBox(height: 6),
         DropdownButtonFormField<T>(
           initialValue: value,
@@ -43,31 +36,9 @@ class CoachToolLabeledDropdown<T> extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
           iconEnabledColor: MarketingDarkColors.slate400,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: MarketingDarkColors.surfaceInput,
+          decoration: coachToolFieldDecoration(
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius:
-                  BorderRadius.circular(MarketingDarkColors.radiusXl),
-              borderSide:
-                  const BorderSide(color: MarketingDarkColors.borderSubtle),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius:
-                  BorderRadius.circular(MarketingDarkColors.radiusXl),
-              borderSide:
-                  const BorderSide(color: MarketingDarkColors.borderSubtle),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius:
-                  BorderRadius.circular(MarketingDarkColors.radiusXl),
-              borderSide: const BorderSide(
-                color: MarketingDarkColors.brandMid,
-                width: 1.5,
-              ),
-            ),
           ),
         ),
       ],

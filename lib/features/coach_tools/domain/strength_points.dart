@@ -61,33 +61,56 @@ class _IpfGlCoeffs {
   final double c;
 }
 
-class _PolyClampCoeffs {
-  const _PolyClampCoeffs({
-    required this.coeffs,
+/// Polynomial coefficients in ascending power order + bodyweight clamp.
+class _PolyScoreModel {
+  const _PolyScoreModel({
+    required this.ascendingCoeffs,
     required this.minKg,
     required this.maxKg,
+    required this.scale,
+    required this.label,
   });
-  final List<double> coeffs;
+
+  final List<double> ascendingCoeffs;
   final double minKg;
   final double maxKg;
+  final double scale;
+  final String label;
 }
 
 const _ipfGlMale = _IpfGlCoeffs(1199.72839, 1025.18162, 0.00921);
 const _ipfGlFemale = _IpfGlCoeffs(610.32796, 1045.59282, 0.03048);
 
-const _dotsMale = _PolyClampCoeffs(
-  coeffs: [-0.000001093, 0.0007391293, -0.1918759221, 24.0900756, -307.75076],
+// DOTS published tables are high-power-first; store ascending for Horner eval.
+const _dotsMale = _PolyScoreModel(
+  ascendingCoeffs: [
+    -307.75076,
+    24.0900756,
+    -0.1918759221,
+    0.0007391293,
+    -0.000001093,
+  ],
   minKg: kDotsMaleMinKg,
   maxKg: kDotsMaleMaxKg,
+  scale: 500,
+  label: 'DOTS',
 );
-const _dotsFemale = _PolyClampCoeffs(
-  coeffs: [-0.0000010706, 0.0005158568, -0.1126655495, 13.6175032, -57.96288],
+const _dotsFemale = _PolyScoreModel(
+  ascendingCoeffs: [
+    -57.96288,
+    13.6175032,
+    -0.1126655495,
+    0.0005158568,
+    -0.0000010706,
+  ],
   minKg: kDotsFemaleMinKg,
   maxKg: kDotsFemaleMaxKg,
+  scale: 500,
+  label: 'DOTS',
 );
 
-const _wilksMale = _PolyClampCoeffs(
-  coeffs: [
+const _wilksMale = _PolyScoreModel(
+  ascendingCoeffs: [
     -216.0475144,
     16.2606339,
     -0.002388645,
@@ -97,9 +120,11 @@ const _wilksMale = _PolyClampCoeffs(
   ],
   minKg: kWilksMaleMinKg,
   maxKg: kWilksMaleMaxKg,
+  scale: 500,
+  label: 'Wilks',
 );
-const _wilksFemale = _PolyClampCoeffs(
-  coeffs: [
+const _wilksFemale = _PolyScoreModel(
+  ascendingCoeffs: [
     594.31747775582,
     -27.23842536447,
     0.82112226871,
@@ -109,6 +134,8 @@ const _wilksFemale = _PolyClampCoeffs(
   ],
   minKg: kWilksFemaleMinKg,
   maxKg: kWilksFemaleMaxKg,
+  scale: 500,
+  label: 'Wilks',
 );
 
 /// Validates calculator inputs; returns a machine-readable error code or null.
@@ -144,25 +171,34 @@ void _ensureValid({
   }
 }
 
-_IpfGlCoeffs _ipfGlFor(StrengthDivision division) {
-  return division == StrengthDivision.male ? _ipfGlMale : _ipfGlFemale;
-}
+_IpfGlCoeffs _ipfGlFor(StrengthDivision division) =>
+    division == StrengthDivision.male ? _ipfGlMale : _ipfGlFemale;
 
-_PolyClampCoeffs _dotsFor(StrengthDivision division) {
-  return division == StrengthDivision.male ? _dotsMale : _dotsFemale;
-}
+_PolyScoreModel _dotsModel(StrengthDivision division) =>
+    division == StrengthDivision.male ? _dotsMale : _dotsFemale;
 
-_PolyClampCoeffs _wilksFor(StrengthDivision division) {
-  return division == StrengthDivision.male ? _wilksMale : _wilksFemale;
-}
+_PolyScoreModel _wilksModel(StrengthDivision division) =>
+    division == StrengthDivision.male ? _wilksMale : _wilksFemale;
 
 double _evalPolyAscending(List<double> coeffs, double x) {
-  // coeffs[0] + coeffs[1]·x + … + coeffs[n]·x^n
   var acc = 0.0;
   for (var i = coeffs.length - 1; i >= 0; i--) {
     acc = acc * x + coeffs[i];
   }
   return acc;
+}
+
+double _polyScaledPoints({
+  required double bodyweightKg,
+  required double totalKg,
+  required _PolyScoreModel model,
+}) {
+  final bw = bodyweightKg.clamp(model.minKg, model.maxKg).toDouble();
+  final poly = _evalPolyAscending(model.ascendingCoeffs, bw);
+  if (!poly.isFinite || poly == 0) {
+    throw StateError('${model.label} polynomial is not usable for $bw kg');
+  }
+  return totalKg * model.scale / poly;
 }
 
 /// IPF GL Points (classic powerlifting coefficients, May 2020).
@@ -189,14 +225,11 @@ double calculateDotsPoints({
   required StrengthDivision division,
 }) {
   _ensureValid(bodyweightKg: bodyweightKg, totalKg: totalKg);
-  final c = _dotsFor(division);
-  final bw = bodyweightKg.clamp(c.minKg, c.maxKg).toDouble();
-  // DOTS stores highest power first: a·BW⁴ + b·BW³ + …
-  final poly = _evalPolyAscending(c.coeffs.reversed.toList(growable: false), bw);
-  if (!poly.isFinite || poly == 0) {
-    throw StateError('DOTS polynomial is not usable for $bw kg');
-  }
-  return totalKg * 500.0 / poly;
+  return _polyScaledPoints(
+    bodyweightKg: bodyweightKg,
+    totalKg: totalKg,
+    model: _dotsModel(division),
+  );
 }
 
 /// Classic Wilks points (original coefficients; not Wilks 2020).
@@ -206,13 +239,11 @@ double calculateWilksPoints({
   required StrengthDivision division,
 }) {
   _ensureValid(bodyweightKg: bodyweightKg, totalKg: totalKg);
-  final c = _wilksFor(division);
-  final bw = bodyweightKg.clamp(c.minKg, c.maxKg).toDouble();
-  final poly = _evalPolyAscending(c.coeffs, bw);
-  if (!poly.isFinite || poly == 0) {
-    throw StateError('Wilks polynomial is not usable for $bw kg');
-  }
-  return totalKg * 500.0 / poly;
+  return _polyScaledPoints(
+    bodyweightKg: bodyweightKg,
+    totalKg: totalKg,
+    model: _wilksModel(division),
+  );
 }
 
 double _roundToDecimals(double value, int decimals) {
