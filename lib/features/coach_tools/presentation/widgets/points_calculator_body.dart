@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/marketing_dark_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/strength_points.dart';
+import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 
@@ -103,12 +103,22 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 14),
-        _DivisionDropdown(
+        CoachToolLabeledDropdown<StrengthDivision>(
           label: l10n.coachToolsDivisionLabel,
           value: _division,
-          maleLabel: l10n.coachToolsDivisionMale,
-          femaleLabel: l10n.coachToolsDivisionFemale,
-          onChanged: (v) => setState(() => _division = v),
+          items: [
+            DropdownMenuItem(
+              value: StrengthDivision.male,
+              child: Text(l10n.coachToolsDivisionMale),
+            ),
+            DropdownMenuItem(
+              value: StrengthDivision.female,
+              child: Text(l10n.coachToolsDivisionFemale),
+            ),
+          ],
+          onChanged: (v) {
+            if (v != null) setState(() => _division = v);
+          },
         ),
         const SizedBox(height: 20),
         CoachToolResultCard(
@@ -127,90 +137,6 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
           label: l10n.coachToolsWilksResultLabel,
           valueText: wilksText,
           subtitle: wilksText != null ? l10n.coachToolsWilksClassicNote : null,
-        ),
-      ],
-    );
-  }
-}
-
-class _DivisionDropdown extends StatelessWidget {
-  const _DivisionDropdown({
-    required this.label,
-    required this.value,
-    required this.maleLabel,
-    required this.femaleLabel,
-    required this.onChanged,
-  });
-
-  final String label;
-  final StrengthDivision value;
-  final String maleLabel;
-  final String femaleLabel;
-  final ValueChanged<StrengthDivision> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          label.toUpperCase(),
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.8,
-            color: MarketingDarkColors.slate300,
-          ),
-        ),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<StrengthDivision>(
-          initialValue: value,
-          items: [
-            DropdownMenuItem(
-              value: StrengthDivision.male,
-              child: Text(maleLabel),
-            ),
-            DropdownMenuItem(
-              value: StrengthDivision.female,
-              child: Text(femaleLabel),
-            ),
-          ],
-          onChanged: (v) {
-            if (v != null) onChanged(v);
-          },
-          dropdownColor: MarketingDarkColors.surface800,
-          style: const TextStyle(
-            color: MarketingDarkColors.text,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-          iconEnabledColor: MarketingDarkColors.slate400,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: MarketingDarkColors.surfaceInput,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius:
-                  BorderRadius.circular(MarketingDarkColors.radiusXl),
-              borderSide:
-                  const BorderSide(color: MarketingDarkColors.borderSubtle),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius:
-                  BorderRadius.circular(MarketingDarkColors.radiusXl),
-              borderSide:
-                  const BorderSide(color: MarketingDarkColors.borderSubtle),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius:
-                  BorderRadius.circular(MarketingDarkColors.radiusXl),
-              borderSide: const BorderSide(
-                color: MarketingDarkColors.brandMid,
-                width: 1.5,
-              ),
-            ),
-          ),
         ),
       ],
     );

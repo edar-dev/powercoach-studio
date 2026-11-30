@@ -54,6 +54,63 @@ const double kWilksMaleMaxKg = 201.9;
 const double kWilksFemaleMinKg = 26.51;
 const double kWilksFemaleMaxKg = 154.53;
 
+class _IpfGlCoeffs {
+  const _IpfGlCoeffs(this.a, this.b, this.c);
+  final double a;
+  final double b;
+  final double c;
+}
+
+class _PolyClampCoeffs {
+  const _PolyClampCoeffs({
+    required this.coeffs,
+    required this.minKg,
+    required this.maxKg,
+  });
+  final List<double> coeffs;
+  final double minKg;
+  final double maxKg;
+}
+
+const _ipfGlMale = _IpfGlCoeffs(1199.72839, 1025.18162, 0.00921);
+const _ipfGlFemale = _IpfGlCoeffs(610.32796, 1045.59282, 0.03048);
+
+const _dotsMale = _PolyClampCoeffs(
+  coeffs: [-0.000001093, 0.0007391293, -0.1918759221, 24.0900756, -307.75076],
+  minKg: kDotsMaleMinKg,
+  maxKg: kDotsMaleMaxKg,
+);
+const _dotsFemale = _PolyClampCoeffs(
+  coeffs: [-0.0000010706, 0.0005158568, -0.1126655495, 13.6175032, -57.96288],
+  minKg: kDotsFemaleMinKg,
+  maxKg: kDotsFemaleMaxKg,
+);
+
+const _wilksMale = _PolyClampCoeffs(
+  coeffs: [
+    -216.0475144,
+    16.2606339,
+    -0.002388645,
+    -0.00113732,
+    0.00000701863,
+    -0.00000001291,
+  ],
+  minKg: kWilksMaleMinKg,
+  maxKg: kWilksMaleMaxKg,
+);
+const _wilksFemale = _PolyClampCoeffs(
+  coeffs: [
+    594.31747775582,
+    -27.23842536447,
+    0.82112226871,
+    -0.00930733913,
+    0.00004731582,
+    -0.00000009054,
+  ],
+  minKg: kWilksFemaleMinKg,
+  maxKg: kWilksFemaleMaxKg,
+);
+
 /// Validates calculator inputs; returns a machine-readable error code or null.
 String? validateStrengthPointsInputs({
   required double bodyweightKg,
@@ -87,12 +144,25 @@ void _ensureValid({
   }
 }
 
-double _clampBodyweight({
-  required double bodyweightKg,
-  required double minKg,
-  required double maxKg,
-}) {
-  return bodyweightKg.clamp(minKg, maxKg).toDouble();
+_IpfGlCoeffs _ipfGlFor(StrengthDivision division) {
+  return division == StrengthDivision.male ? _ipfGlMale : _ipfGlFemale;
+}
+
+_PolyClampCoeffs _dotsFor(StrengthDivision division) {
+  return division == StrengthDivision.male ? _dotsMale : _dotsFemale;
+}
+
+_PolyClampCoeffs _wilksFor(StrengthDivision division) {
+  return division == StrengthDivision.male ? _wilksMale : _wilksFemale;
+}
+
+double _evalPolyAscending(List<double> coeffs, double x) {
+  // coeffs[0] + coeffs[1]·x + … + coeffs[n]·x^n
+  var acc = 0.0;
+  for (var i = coeffs.length - 1; i >= 0; i--) {
+    acc = acc * x + coeffs[i];
+  }
+  return acc;
 }
 
 /// IPF GL Points (classic powerlifting coefficients, May 2020).
@@ -102,22 +172,8 @@ double calculateIpfGlPoints({
   required StrengthDivision division,
 }) {
   _ensureValid(bodyweightKg: bodyweightKg, totalKg: totalKg);
-
-  final double a;
-  final double b;
-  final double c;
-  switch (division) {
-    case StrengthDivision.male:
-      a = 1199.72839;
-      b = 1025.18162;
-      c = 0.00921;
-    case StrengthDivision.female:
-      a = 610.32796;
-      b = 1045.59282;
-      c = 0.03048;
-  }
-
-  final denom = a - b * math.exp(-c * bodyweightKg);
+  final c = _ipfGlFor(division);
+  final denom = c.a - c.b * math.exp(-c.c * bodyweightKg);
   if (!denom.isFinite || denom == 0) {
     throw StateError('IPF GL denominator is not usable for $bodyweightKg kg');
   }
@@ -133,39 +189,10 @@ double calculateDotsPoints({
   required StrengthDivision division,
 }) {
   _ensureValid(bodyweightKg: bodyweightKg, totalKg: totalKg);
-
-  final double a;
-  final double b;
-  final double c;
-  final double d;
-  final double e;
-  final double minKg;
-  final double maxKg;
-  switch (division) {
-    case StrengthDivision.male:
-      a = -0.000001093;
-      b = 0.0007391293;
-      c = -0.1918759221;
-      d = 24.0900756;
-      e = -307.75076;
-      minKg = kDotsMaleMinKg;
-      maxKg = kDotsMaleMaxKg;
-    case StrengthDivision.female:
-      a = -0.0000010706;
-      b = 0.0005158568;
-      c = -0.1126655495;
-      d = 13.6175032;
-      e = -57.96288;
-      minKg = kDotsFemaleMinKg;
-      maxKg = kDotsFemaleMaxKg;
-  }
-
-  final bw = _clampBodyweight(
-    bodyweightKg: bodyweightKg,
-    minKg: minKg,
-    maxKg: maxKg,
-  );
-  final poly = (((a * bw + b) * bw + c) * bw + d) * bw + e;
+  final c = _dotsFor(division);
+  final bw = bodyweightKg.clamp(c.minKg, c.maxKg).toDouble();
+  // DOTS stores highest power first: a·BW⁴ + b·BW³ + …
+  final poly = _evalPolyAscending(c.coeffs.reversed.toList(growable: false), bw);
   if (!poly.isFinite || poly == 0) {
     throw StateError('DOTS polynomial is not usable for $bw kg');
   }
@@ -179,43 +206,9 @@ double calculateWilksPoints({
   required StrengthDivision division,
 }) {
   _ensureValid(bodyweightKg: bodyweightKg, totalKg: totalKg);
-
-  final double a;
-  final double b;
-  final double c;
-  final double d;
-  final double e;
-  final double f;
-  final double minKg;
-  final double maxKg;
-  switch (division) {
-    case StrengthDivision.male:
-      a = -216.0475144;
-      b = 16.2606339;
-      c = -0.002388645;
-      d = -0.00113732;
-      e = 0.00000701863;
-      f = -0.00000001291;
-      minKg = kWilksMaleMinKg;
-      maxKg = kWilksMaleMaxKg;
-    case StrengthDivision.female:
-      a = 594.31747775582;
-      b = -27.23842536447;
-      c = 0.82112226871;
-      d = -0.00930733913;
-      e = 0.00004731582;
-      f = -0.00000009054;
-      minKg = kWilksFemaleMinKg;
-      maxKg = kWilksFemaleMaxKg;
-  }
-
-  final bw = _clampBodyweight(
-    bodyweightKg: bodyweightKg,
-    minKg: minKg,
-    maxKg: maxKg,
-  );
-  final poly =
-      a + b * bw + c * bw * bw + d * math.pow(bw, 3) + e * math.pow(bw, 4) + f * math.pow(bw, 5);
+  final c = _wilksFor(division);
+  final bw = bodyweightKg.clamp(c.minKg, c.maxKg).toDouble();
+  final poly = _evalPolyAscending(c.coeffs, bw);
   if (!poly.isFinite || poly == 0) {
     throw StateError('Wilks polynomial is not usable for $bw kg');
   }
