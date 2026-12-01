@@ -76,7 +76,13 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
       }
     }
 
-    final tableCells = buildRpePercentTable(maxReps: _maxReps);
+    // Expand the grid when the lookup lands past the selected max-reps filter
+    // so the highlighted cell stays visible.
+    final tableMaxReps = () {
+      final needed = lookup?.reps ?? _maxReps;
+      return needed > _maxReps ? needed.clamp(kMinReps, kMaxReps) : _maxReps;
+    }();
+    final tableCells = buildRpePercentTable(maxReps: tableMaxReps);
     final highlightReps = lookup?.reps;
     final highlightRpe = lookup?.rpe;
 
@@ -185,7 +191,7 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
           label: l10n.coachToolsRpeTableGridLabel,
           cells: tableCells,
           rpeColumns: kRpeHalfStepOptions,
-          maxReps: _maxReps,
+          maxReps: tableMaxReps,
           highlightReps: highlightReps,
           highlightRpe: highlightRpe,
           repsHeader: l10n.coachToolsRepsLabel,

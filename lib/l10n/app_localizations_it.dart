@@ -3846,13 +3846,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachToolsRpeTableModeLabel => 'Converti';
 
   @override
-  String get coachToolsRpeTableModePercent => '%1RM da RPE + reps';
+  String get coachToolsRpeTableModePercent => '%1RM da RPE + ripetizioni';
 
   @override
-  String get coachToolsRpeTableModeRpe => 'RPE da %1RM + reps';
+  String get coachToolsRpeTableModeRpe => 'RPE da %1RM + ripetizioni';
 
   @override
-  String get coachToolsRpeTableModeReps => 'Reps da %1RM + RPE';
+  String get coachToolsRpeTableModeReps => 'Ripetizioni da %1RM + RPE';
 
   @override
   String get coachToolsPercentOfOneRmLabel => '% dell\'1RM';
@@ -3864,14 +3864,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String coachToolsRpeTableMatchLine(String reps, String rpe, String percent) {
-    return '$reps reps @ RPE $rpe → $percent%';
+    return '$reps ripetizioni @ RPE $rpe → $percent%';
   }
 
   @override
   String get coachToolsRpeTableNearestNote => 'valore più vicino';
 
   @override
-  String get coachToolsRpeTableMaxRepsLabel => 'Righe tabella (max reps)';
+  String get coachToolsRpeTableMaxRepsLabel =>
+      'Righe tabella (max ripetizioni)';
 
   @override
   String get coachToolsRpeTableGridLabel => 'Riferimento %1RM';
