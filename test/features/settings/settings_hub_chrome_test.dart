@@ -63,6 +63,7 @@ void main() {
     expect(find.text('Informazioni personali'), findsOneWidget);
     expect(find.text('Brand PDF'), findsOneWidget);
     expect(find.text('Abbonamento'), findsOneWidget);
+    expect(find.text('Strumenti coach'), findsOneWidget);
     expect(find.text('Notifiche & Promemoria'), findsOneWidget);
     expect(find.text('Backup offline & Cloud'), findsOneWidget);
     expect(find.text('Salute dati'), findsOneWidget);
@@ -83,6 +84,10 @@ void main() {
     await tester.tap(find.text('Abbonamento'));
     await tester.pump();
     expect(selected, SettingsHubSection.subscription);
+
+    await tester.tap(find.text('Strumenti coach'));
+    await tester.pump();
+    expect(selected, SettingsHubSection.coachTools);
   });
 
   testWidgets('wide settings content shows short hub H1 and short subtitle', (

@@ -7,7 +7,7 @@ import 'package:powercoach_studio/core/theme/stitch_m3_theme.dart';
 import '../../domain/dashboard_coach_tools_hints.dart';
 import 'dashboard_section_header.dart';
 
-/// Quick entry point to workout History from the dashboard hub.
+/// Quick entry points to the coach tools hub and workout History.
 class DashboardCoachToolsSection extends StatefulWidget {
   const DashboardCoachToolsSection({
     super.key,
@@ -49,25 +49,60 @@ class _DashboardCoachToolsSectionState extends State<DashboardCoachToolsSection>
     final cs = theme.colorScheme;
     final hints = _hints;
 
+    final toolsCard = _CoachToolActionCard(
+      theme: theme,
+      colorScheme: cs,
+      icon: Icons.calculate_outlined,
+      title: l10n.coachToolsHubTitle,
+      subtitle: l10n.coachToolsHubSupport,
+      onTap: () {
+        HapticFeedback.mediumImpact();
+        navigateToTools(context);
+      },
+    );
+    final diaryCard = _CoachToolActionCard(
+      theme: theme,
+      colorScheme: cs,
+      icon: Icons.menu_book_outlined,
+      title: l10n.dashboardDiaryAction,
+      subtitle: hints == null
+          ? '—'
+          : l10n.dashboardDiarySubtitle(hints.loggedSessions30d),
+      onTap: () {
+        HapticFeedback.mediumImpact();
+        navigateTo(context, workoutDiaryPath());
+      },
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DashboardSectionHeader(
           title: l10n.dashboardCoachToolsTitle,
-          badge: l10n.dashboardCoachToolsAvailable(1),
+          badge: l10n.dashboardCoachToolsAvailable(2),
         ),
         const SizedBox(height: 12),
-        _CoachToolActionCard(
-          theme: theme,
-          colorScheme: cs,
-          icon: Icons.menu_book_outlined,
-          title: l10n.dashboardDiaryAction,
-          subtitle: hints == null
-              ? '—'
-              : l10n.dashboardDiarySubtitle(hints.loggedSessions30d),
-          onTap: () {
-            HapticFeedback.mediumImpact();
-            navigateTo(context, workoutDiaryPath());
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final sideBySide = constraints.maxWidth >= 520;
+            if (sideBySide) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: toolsCard),
+                  const SizedBox(width: 12),
+                  Expanded(child: diaryCard),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                toolsCard,
+                const SizedBox(height: 12),
+                diaryCard,
+              ],
+            );
           },
         ),
       ],

@@ -371,6 +371,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       case SettingsHubSection.subscription:
         navigateToSubscription(context);
         return;
+      case SettingsHubSection.coachTools:
+        navigateToTools(context);
+        return;
       case SettingsHubSection.pdfBrand:
         unawaited(_openPdfBrandIfPro());
         return;
