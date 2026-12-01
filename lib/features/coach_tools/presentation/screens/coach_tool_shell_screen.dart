@@ -13,6 +13,7 @@ import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/plates_calculator_body.dart';
 import '../widgets/points_calculator_body.dart';
 import '../widgets/points_target_calculator_body.dart';
+import '../widgets/rest_timer_calculator_body.dart';
 import '../widgets/rpe_table_calculator_body.dart';
 import '../widgets/tempo_density_calculator_body.dart';
 import '../widgets/warmup_calculator_body.dart';
@@ -45,6 +46,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsTempoDensityTitle;
       case CoachToolId.bodyComposition:
         return l10n.coachToolsBodyCompTitle;
+      case CoachToolId.restTimer:
+        return l10n.coachToolsRestTimerTitle;
     }
   }
 
@@ -70,6 +73,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsTempoDensityDescription;
       case CoachToolId.bodyComposition:
         return l10n.coachToolsBodyCompDescription;
+      case CoachToolId.restTimer:
+        return l10n.coachToolsRestTimerDescription;
     }
   }
 
@@ -95,6 +100,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return const TempoDensityCalculatorBody();
       case CoachToolId.bodyComposition:
         return const BodyCompositionCalculatorBody();
+      case CoachToolId.restTimer:
+        return const RestTimerCalculatorBody();
     }
   }
 
