@@ -7,6 +7,7 @@ import '../../../../core/theme/marketing_dark_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/bar_convert_calculator_body.dart';
+import '../widgets/body_composition_calculator_body.dart';
 import '../widgets/load_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/plates_calculator_body.dart';
@@ -42,6 +43,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsPlatesTitle;
       case CoachToolId.tempoDensity:
         return l10n.coachToolsTempoDensityTitle;
+      case CoachToolId.bodyComposition:
+        return l10n.coachToolsBodyCompTitle;
     }
   }
 
@@ -65,6 +68,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsPlatesDescription;
       case CoachToolId.tempoDensity:
         return l10n.coachToolsTempoDensityDescription;
+      case CoachToolId.bodyComposition:
+        return l10n.coachToolsBodyCompDescription;
     }
   }
 
@@ -88,6 +93,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return const BarConvertCalculatorBody();
       case CoachToolId.tempoDensity:
         return const TempoDensityCalculatorBody();
+      case CoachToolId.bodyComposition:
+        return const BodyCompositionCalculatorBody();
     }
   }
 

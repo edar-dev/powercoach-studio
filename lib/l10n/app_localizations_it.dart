@@ -4290,6 +4290,126 @@ class AppLocalizationsIt extends AppLocalizations {
       'Inserisci un TUT per serie maggiore di 0 e al massimo 600 secondi.';
 
   @override
+  String get coachToolsBodyCompTitle => 'BMI / FFMI / body comp';
+
+  @override
+  String get coachToolsBodyCompDescription =>
+      'BMI, indice di massa magra e fascia Tanner–MacDougall. Solo stime — non è un consiglio medico.';
+
+  @override
+  String get coachToolsBodyCompHeightLabel => 'Altezza';
+
+  @override
+  String get coachToolsBodyCompBodyFatLabel => 'Grasso corporeo';
+
+  @override
+  String get coachToolsBodyCompAgeLabel => 'Età (per stima BF%)';
+
+  @override
+  String get coachToolsUnitCm => 'cm';
+
+  @override
+  String get coachToolsUnitPercent => '%';
+
+  @override
+  String get coachToolsUnitYears => 'anni';
+
+  @override
+  String get coachToolsBodyCompBmiLabel => 'BMI';
+
+  @override
+  String get coachToolsBodyCompFfmiLabel => 'FFMI';
+
+  @override
+  String get coachToolsBodyCompBandLabel => 'Fascia stile Tanner–MacDougall';
+
+  @override
+  String get coachToolsBodyCompBmiUnderweight => 'Fascia sottopeso (stima)';
+
+  @override
+  String get coachToolsBodyCompBmiNormal => 'Fascia normale (stima)';
+
+  @override
+  String get coachToolsBodyCompBmiOverweight => 'Fascia sovrappeso (stima)';
+
+  @override
+  String get coachToolsBodyCompBmiObese => 'Fascia obesità (stima)';
+
+  @override
+  String coachToolsBodyCompFfmiValue(String ffmi, String normalized) {
+    return '$ffmi · norm $normalized';
+  }
+
+  @override
+  String coachToolsBodyCompFfmiSubtitle(String ffm, String bf, String source) {
+    return 'FFM $ffm kg · BF $bf% ($source)';
+  }
+
+  @override
+  String get coachToolsBodyCompBodyFatMeasured => 'inserito';
+
+  @override
+  String get coachToolsBodyCompBodyFatEstimated => 'stima Deurenberg';
+
+  @override
+  String coachToolsBodyCompBandSubtitle(String ffmi, String fmi) {
+    return 'FFMI norm. $ffmi · FMI $fmi';
+  }
+
+  @override
+  String get coachToolsBodyCompBandBelowAverage =>
+      'Massa magra sotto la media (stima)';
+
+  @override
+  String get coachToolsBodyCompBandAverage => 'Massa magra media (stima)';
+
+  @override
+  String get coachToolsBodyCompBandAboveAverage =>
+      'Massa magra sopra la media (stima)';
+
+  @override
+  String get coachToolsBodyCompBandAthletic => 'Massa magra atletica (stima)';
+
+  @override
+  String get coachToolsBodyCompBandAdvanced => 'Massa magra avanzata (stima)';
+
+  @override
+  String get coachToolsBodyCompBandUncommon =>
+      'Massa magra poco comune (stima)';
+
+  @override
+  String get coachToolsBodyCompLeanHint =>
+      'Inserisci la % di grasso per l\'FFMI, oppure l\'età per stimare la BF% (Deurenberg).';
+
+  @override
+  String get coachToolsBodyCompDisclaimer =>
+      'Non è un consiglio medico. BMI/FFMI/fasce sono stime indicative per il coaching — non diagnosi, composizione corporea da laboratorio o idoneità sanitaria.';
+
+  @override
+  String get coachToolsBodyCompFormulaHint =>
+      'FFMI = FFM ÷ altezza²; FFMI normalizzato a 1,8 m (Kouri). Senza BF% si usa Deurenberg (BMI+età+sesso). Le fasce sono solo euristiche.';
+
+  @override
+  String get coachToolsBodyCompBandHint =>
+      'Fascia di coaching euristica sull\'FFMI normalizzato — non è una scala di laboratorio Tanner–MacDougall né una classificazione medica.';
+
+  @override
+  String get coachToolsInvalidBodyCompHeight =>
+      'Inserisci un\'altezza tra 120 e 230 cm.';
+
+  @override
+  String get coachToolsInvalidBodyCompWeight =>
+      'Inserisci un peso corporeo tra 20 e 400 kg.';
+
+  @override
+  String get coachToolsInvalidBodyCompBodyFat =>
+      'Inserisci un grasso corporeo tra 1% e 60%, oppure lascia vuoto per stimarlo dall\'età.';
+
+  @override
+  String get coachToolsInvalidBodyCompAge =>
+      'Inserisci un\'età tra 16 e 80 anni per la stima della BF%, oppure lascia vuoto.';
+
+  @override
   String get dashboardDiaryAction => 'Storico';
 
   @override

@@ -27,7 +27,7 @@ Every **important full-page feature** must have its own **top-level GoRouter pat
 |---------|------|----------|
 | Subscription / billing | `/subscription` | `AppPaths.subscription` |
 | Coach tools hub | `/tools` | `AppPaths.tools` |
-| Coach tool calculators | `/tools/one-rm`, `/tools/load`, `/tools/rpe-table`, `/tools/points`, `/tools/points-target`, `/tools/warmup`, `/tools/bar-convert`, `/tools/plates`, `/tools/tempo-density` | `AppPaths.tools*` |
+| Coach tool calculators | `/tools/one-rm`, `/tools/load`, `/tools/rpe-table`, `/tools/points`, `/tools/points-target`, `/tools/warmup`, `/tools/bar-convert`, `/tools/plates`, `/tools/tempo-density`, `/tools/body-comp` | `AppPaths.tools*` |
 | Customers list | `/customers` | — |
 | Customer detail | `/customers/:id` | — |
 | Dashboard (Today) | `/dashboard` | — |
