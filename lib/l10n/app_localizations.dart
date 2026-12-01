@@ -6934,6 +6934,12 @@ abstract class AppLocalizations {
   /// **'kg'**
   String get coachToolsUnitKg;
 
+  /// No description provided for @coachToolsUnitLb.
+  ///
+  /// In en, this message translates to:
+  /// **'lb'**
+  String get coachToolsUnitLb;
+
   /// No description provided for @coachToolsEstimatedOneRm.
   ///
   /// In en, this message translates to:
@@ -7125,6 +7131,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a set count and start % that leave room below the target.'**
   String get coachToolsInvalidWarmupScheme;
+
+  /// No description provided for @coachToolsPlatesTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target load'**
+  String get coachToolsPlatesTargetLabel;
+
+  /// No description provided for @coachToolsPlatesBarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar'**
+  String get coachToolsPlatesBarLabel;
+
+  /// No description provided for @coachToolsPlatesUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get coachToolsPlatesUnitLabel;
+
+  /// No description provided for @coachToolsPlatesAvailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Available plates'**
+  String get coachToolsPlatesAvailableLabel;
+
+  /// No description provided for @coachToolsPlatesResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Plates per side'**
+  String get coachToolsPlatesResultLabel;
+
+  /// No description provided for @coachToolsPlatesSideLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} {unit} × {count}'**
+  String coachToolsPlatesSideLine(String weight, String unit, String count);
+
+  /// No description provided for @coachToolsPlatesEmptyBarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty bar — no plates needed.'**
+  String get coachToolsPlatesEmptyBarNote;
+
+  /// No description provided for @coachToolsPlatesAchievedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded total: {total} {unit}'**
+  String coachToolsPlatesAchievedLine(String total, String unit);
+
+  /// No description provided for @coachToolsPlatesRemainderLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remainder: {remainder} {unit} (cannot load exactly)'**
+  String coachToolsPlatesRemainderLine(String remainder, String unit);
+
+  /// No description provided for @coachToolsPlatesFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Olympic bar (20 kg / 45 lb). Toggle plates; leftover shows when the target is not exact.'**
+  String get coachToolsPlatesFormulaHint;
+
+  /// No description provided for @coachToolsInvalidPlatesTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a target load greater than 0.'**
+  String get coachToolsInvalidPlatesTarget;
+
+  /// No description provided for @coachToolsInvalidPlatesBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a bar weight greater than 0.'**
+  String get coachToolsInvalidPlatesBar;
+
+  /// No description provided for @coachToolsInvalidPlatesTargetBelowBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Target must be at least the bar weight.'**
+  String get coachToolsInvalidPlatesTargetBelowBar;
+
+  /// No description provided for @coachToolsInvalidPlatesDenominations.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one plate denomination.'**
+  String get coachToolsInvalidPlatesDenominations;
 
   /// No description provided for @dashboardDiaryAction.
   ///

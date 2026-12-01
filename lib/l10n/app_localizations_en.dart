@@ -3842,6 +3842,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachToolsUnitKg => 'kg';
 
   @override
+  String get coachToolsUnitLb => 'lb';
+
+  @override
   String get coachToolsEstimatedOneRm => 'Estimated 1RM';
 
   @override
@@ -3949,6 +3952,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachToolsInvalidWarmupScheme =>
       'Choose a set count and start % that leave room below the target.';
+
+  @override
+  String get coachToolsPlatesTargetLabel => 'Target load';
+
+  @override
+  String get coachToolsPlatesBarLabel => 'Bar';
+
+  @override
+  String get coachToolsPlatesUnitLabel => 'Unit';
+
+  @override
+  String get coachToolsPlatesAvailableLabel => 'Available plates';
+
+  @override
+  String get coachToolsPlatesResultLabel => 'Plates per side';
+
+  @override
+  String coachToolsPlatesSideLine(String weight, String unit, String count) {
+    return '$weight $unit × $count';
+  }
+
+  @override
+  String get coachToolsPlatesEmptyBarNote => 'Empty bar — no plates needed.';
+
+  @override
+  String coachToolsPlatesAchievedLine(String total, String unit) {
+    return 'Loaded total: $total $unit';
+  }
+
+  @override
+  String coachToolsPlatesRemainderLine(String remainder, String unit) {
+    return 'Remainder: $remainder $unit (cannot load exactly)';
+  }
+
+  @override
+  String get coachToolsPlatesFormulaHint =>
+      'Default Olympic bar (20 kg / 45 lb). Toggle plates; leftover shows when the target is not exact.';
+
+  @override
+  String get coachToolsInvalidPlatesTarget =>
+      'Enter a target load greater than 0.';
+
+  @override
+  String get coachToolsInvalidPlatesBar => 'Enter a bar weight greater than 0.';
+
+  @override
+  String get coachToolsInvalidPlatesTargetBelowBar =>
+      'Target must be at least the bar weight.';
+
+  @override
+  String get coachToolsInvalidPlatesDenominations =>
+      'Select at least one plate denomination.';
 
   @override
   String get dashboardDiaryAction => 'History';
