@@ -52,6 +52,12 @@ class CoachToolsHubScreen extends StatelessWidget {
         body: l10n.coachToolsPointsDescription,
       ),
       (
+        id: CoachToolId.pointsTarget,
+        icon: Icons.track_changes_outlined,
+        title: l10n.coachToolsPointsTargetTitle,
+        body: l10n.coachToolsPointsTargetDescription,
+      ),
+      (
         id: CoachToolId.warmup,
         icon: Icons.local_fire_department_outlined,
         title: l10n.coachToolsWarmupTitle,

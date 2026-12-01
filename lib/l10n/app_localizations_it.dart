@@ -3893,6 +3893,63 @@ class AppLocalizationsIt extends AppLocalizations {
       'Calcola la forza relativa su peso corporeo e totale.';
 
   @override
+  String get coachToolsPointsTargetTitle => 'Obiettivo punti / BW ideale';
+
+  @override
+  String get coachToolsPointsTargetDescription =>
+      'Trova il totale per un obiettivo di punti, o il peso corporeo che raggiunge uno score a un totale dato.';
+
+  @override
+  String get coachToolsPointsTargetModeLabel => 'Risolvi per';
+
+  @override
+  String get coachToolsPointsTargetModeTotal =>
+      'Totale richiesto (da BW + punti)';
+
+  @override
+  String get coachToolsPointsTargetModeBodyweight =>
+      'BW ideale (da totale + punti)';
+
+  @override
+  String get coachToolsPointsTargetFormulaLabel => 'Formula';
+
+  @override
+  String get coachToolsTargetPointsLabel => 'Punti obiettivo';
+
+  @override
+  String get coachToolsPointsTargetTotalResultLabel => 'Totale richiesto';
+
+  @override
+  String get coachToolsPointsTargetBwResultLabel => 'Peso corporeo ideale';
+
+  @override
+  String get coachToolsPointsTargetFormulaHint =>
+      'IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classico. La ricerca del BW usa i clamp della formula (DOTS/Wilks pubblicati; IPF GL soft 20–400 kg).';
+
+  @override
+  String coachToolsPointsTargetTotalHint(String points, String formula) {
+    return 'Totale necessario per $points $formula al peso corporeo inserito.';
+  }
+
+  @override
+  String coachToolsPointsTargetBwHint(
+    String points,
+    String formula,
+    String minBw,
+    String maxBw,
+  ) {
+    return 'Peso corporeo per $points $formula al totale inserito (clamp $minBw–$maxBw kg).';
+  }
+
+  @override
+  String get coachToolsInvalidTargetPoints =>
+      'Inserisci punti obiettivo tra 1 e 2000.';
+
+  @override
+  String get coachToolsPointsTargetUnreachable =>
+      'Questo obiettivo di punti è fuori dall\'intervallo risolvibile per questi input.';
+
+  @override
   String get coachToolsWarmupTitle => 'Rampa di warm-up';
 
   @override

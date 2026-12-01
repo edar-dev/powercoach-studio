@@ -6952,6 +6952,95 @@ abstract class AppLocalizations {
   /// **'Score relative strength across bodyweight and total.'**
   String get coachToolsPointsDescription;
 
+  /// No description provided for @coachToolsPointsTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Points target / ideal BW'**
+  String get coachToolsPointsTargetTitle;
+
+  /// No description provided for @coachToolsPointsTargetDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the total for a points goal, or the bodyweight that hits a score at a given total.'**
+  String get coachToolsPointsTargetDescription;
+
+  /// No description provided for @coachToolsPointsTargetModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve for'**
+  String get coachToolsPointsTargetModeLabel;
+
+  /// No description provided for @coachToolsPointsTargetModeTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Required total (from BW + points)'**
+  String get coachToolsPointsTargetModeTotal;
+
+  /// No description provided for @coachToolsPointsTargetModeBodyweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideal bodyweight (from total + points)'**
+  String get coachToolsPointsTargetModeBodyweight;
+
+  /// No description provided for @coachToolsPointsTargetFormulaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula'**
+  String get coachToolsPointsTargetFormulaLabel;
+
+  /// No description provided for @coachToolsTargetPointsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target points'**
+  String get coachToolsTargetPointsLabel;
+
+  /// No description provided for @coachToolsPointsTargetTotalResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Required total'**
+  String get coachToolsPointsTargetTotalResultLabel;
+
+  /// No description provided for @coachToolsPointsTargetBwResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideal bodyweight'**
+  String get coachToolsPointsTargetBwResultLabel;
+
+  /// No description provided for @coachToolsPointsTargetFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'IPF GL (classic/raw, May 2020) · DOTS · classic Wilks. Bodyweight solve uses formula clamps (DOTS/Wilks published; IPF GL soft 20–400 kg).'**
+  String get coachToolsPointsTargetFormulaHint;
+
+  /// No description provided for @coachToolsPointsTargetTotalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Total needed for {points} {formula} at the entered bodyweight.'**
+  String coachToolsPointsTargetTotalHint(String points, String formula);
+
+  /// No description provided for @coachToolsPointsTargetBwHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bodyweight for {points} {formula} at the entered total (clamp {minBw}–{maxBw} kg).'**
+  String coachToolsPointsTargetBwHint(
+    String points,
+    String formula,
+    String minBw,
+    String maxBw,
+  );
+
+  /// No description provided for @coachToolsInvalidTargetPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter target points between 1 and 2000.'**
+  String get coachToolsInvalidTargetPoints;
+
+  /// No description provided for @coachToolsPointsTargetUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'That points target is outside the solvable range for these inputs.'**
+  String get coachToolsPointsTargetUnreachable;
+
   /// No description provided for @coachToolsWarmupTitle.
   ///
   /// In en, this message translates to:

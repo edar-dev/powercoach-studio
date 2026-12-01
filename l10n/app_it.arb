@@ -1738,6 +1738,46 @@
   "coachToolsInvalidPercentOfOneRm": "Inserisci una percentuale tra 30 e 100.",
   "coachToolsPointsTitle": "IPF / DOTS / Wilks",
   "coachToolsPointsDescription": "Calcola la forza relativa su peso corporeo e totale.",
+  "coachToolsPointsTargetTitle": "Obiettivo punti / BW ideale",
+  "coachToolsPointsTargetDescription": "Trova il totale per un obiettivo di punti, o il peso corporeo che raggiunge uno score a un totale dato.",
+  "coachToolsPointsTargetModeLabel": "Risolvi per",
+  "coachToolsPointsTargetModeTotal": "Totale richiesto (da BW + punti)",
+  "coachToolsPointsTargetModeBodyweight": "BW ideale (da totale + punti)",
+  "coachToolsPointsTargetFormulaLabel": "Formula",
+  "coachToolsTargetPointsLabel": "Punti obiettivo",
+  "coachToolsPointsTargetTotalResultLabel": "Totale richiesto",
+  "coachToolsPointsTargetBwResultLabel": "Peso corporeo ideale",
+  "coachToolsPointsTargetFormulaHint": "IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classico. La ricerca del BW usa i clamp della formula (DOTS/Wilks pubblicati; IPF GL soft 20–400 kg).",
+  "coachToolsPointsTargetTotalHint": "Totale necessario per {points} {formula} al peso corporeo inserito.",
+  "@coachToolsPointsTargetTotalHint": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "formula": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPointsTargetBwHint": "Peso corporeo per {points} {formula} al totale inserito (clamp {minBw}–{maxBw} kg).",
+  "@coachToolsPointsTargetBwHint": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "formula": {
+        "type": "String"
+      },
+      "minBw": {
+        "type": "String"
+      },
+      "maxBw": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsInvalidTargetPoints": "Inserisci punti obiettivo tra 1 e 2000.",
+  "coachToolsPointsTargetUnreachable": "Questo obiettivo di punti è fuori dall'intervallo risolvibile per questi input.",
   "coachToolsWarmupTitle": "Rampa di warm-up",
   "coachToolsWarmupDescription": "Costruisci la rampa dal bilanciere vuoto al top set o all'1RM.",
   "coachToolsBarConvertTitle": "Conversione bilanciere",

@@ -38,6 +38,214 @@ const double kMaxBodyweightKg = 400.0;
 const double kMinTotalKg = 0.0;
 const double kMaxTotalKg = 2000.0;
 
+/// Soft target-points bounds accepted by the points-target calculator UI.
+const double kMinTargetPoints = 1.0;
+const double kMaxTargetPoints = 2000.0;
+
+/// Scoring formula selectable in the points / points-target tools.
+enum StrengthPointsFormula {
+  ipfGl,
+  dots,
+  wilksClassic,
+}
+
+/// Published (or soft UI) bodyweight clamp for [formula] + [division].
+({double minKg, double maxKg}) strengthPointsBodyweightClamp({
+  required StrengthPointsFormula formula,
+  required StrengthDivision division,
+}) {
+  switch (formula) {
+    case StrengthPointsFormula.ipfGl:
+      // IPF GL has no published BW clamp; reuse the calculator soft bounds.
+      return (minKg: kMinBodyweightKg, maxKg: kMaxBodyweightKg);
+    case StrengthPointsFormula.dots:
+      return division == StrengthDivision.male
+          ? (minKg: kDotsMaleMinKg, maxKg: kDotsMaleMaxKg)
+          : (minKg: kDotsFemaleMinKg, maxKg: kDotsFemaleMaxKg);
+    case StrengthPointsFormula.wilksClassic:
+      return division == StrengthDivision.male
+          ? (minKg: kWilksMaleMinKg, maxKg: kWilksMaleMaxKg)
+          : (minKg: kWilksFemaleMinKg, maxKg: kWilksFemaleMaxKg);
+  }
+}
+
+/// Dispatches to IPF GL / DOTS / classic Wilks for a single points value.
+double calculateStrengthPoints({
+  required StrengthPointsFormula formula,
+  required double bodyweightKg,
+  required double totalKg,
+  required StrengthDivision division,
+}) {
+  switch (formula) {
+    case StrengthPointsFormula.ipfGl:
+      return calculateIpfGlPoints(
+        bodyweightKg: bodyweightKg,
+        totalKg: totalKg,
+        division: division,
+      );
+    case StrengthPointsFormula.dots:
+      return calculateDotsPoints(
+        bodyweightKg: bodyweightKg,
+        totalKg: totalKg,
+        division: division,
+      );
+    case StrengthPointsFormula.wilksClassic:
+      return calculateWilksPoints(
+        bodyweightKg: bodyweightKg,
+        totalKg: totalKg,
+        division: division,
+      );
+  }
+}
+
+/// Validates target-points input; returns a machine-readable error code or null.
+String? validateTargetPointsInput(double targetPoints) {
+  if (!targetPoints.isFinite ||
+      targetPoints < kMinTargetPoints ||
+      targetPoints > kMaxTargetPoints) {
+    return 'target_points_out_of_range';
+  }
+  return null;
+}
+
+/// Competition total required to hit [targetPoints] at a fixed bodyweight.
+///
+/// Inverts `points = total × coefficient(BW)` using the same coefficient path
+/// as [calculateStrengthPoints] (unit-total probe).
+double requiredTotalForTargetPoints({
+  required double bodyweightKg,
+  required double targetPoints,
+  required StrengthDivision division,
+  required StrengthPointsFormula formula,
+}) {
+  final bwError = validateStrengthPointsInputs(
+    bodyweightKg: bodyweightKg,
+    totalKg: 1.0,
+  );
+  if (bwError == 'bodyweight_out_of_range') {
+    throw ArgumentError.value(bodyweightKg, 'bodyweightKg', bwError);
+  }
+  final pointsError = validateTargetPointsInput(targetPoints);
+  if (pointsError != null) {
+    throw ArgumentError.value(targetPoints, 'targetPoints', pointsError);
+  }
+
+  final unitPoints = calculateStrengthPoints(
+    formula: formula,
+    bodyweightKg: bodyweightKg,
+    totalKg: 1.0,
+    division: division,
+  );
+  if (!unitPoints.isFinite || unitPoints <= 0) {
+    throw StateError('Points coefficient is not usable for $bodyweightKg kg');
+  }
+  return targetPoints / unitPoints;
+}
+
+/// Outcome of solving bodyweight for a target points score at fixed total.
+class BodyweightSolveResult {
+  const BodyweightSolveResult._({this.bodyweightKg, this.errorCode});
+
+  const BodyweightSolveResult.ok(double bodyweightKg)
+      : this._(bodyweightKg: bodyweightKg);
+
+  const BodyweightSolveResult.error(String errorCode)
+      : this._(errorCode: errorCode);
+
+  final double? bodyweightKg;
+  final String? errorCode;
+
+  bool get isOk => bodyweightKg != null && errorCode == null;
+}
+
+/// Bodyweight (within published clamps) that yields [targetPoints] at [totalKg].
+///
+/// Relative-strength formulas are treated as monotonically decreasing in BW for
+/// a fixed total inside the published clamp. Returns
+/// `unreachable_too_light` / `unreachable_too_heavy` when the target lies
+/// outside the score range at the clamp endpoints.
+BodyweightSolveResult solveBodyweightForTargetPoints({
+  required double totalKg,
+  required double targetPoints,
+  required StrengthDivision division,
+  required StrengthPointsFormula formula,
+}) {
+  final totalError = validateStrengthPointsInputs(
+    bodyweightKg: kMinBodyweightKg,
+    totalKg: totalKg,
+  );
+  if (totalError == 'total_out_of_range') {
+    return const BodyweightSolveResult.error('total_out_of_range');
+  }
+  final pointsError = validateTargetPointsInput(targetPoints);
+  if (pointsError != null) {
+    return BodyweightSolveResult.error(pointsError);
+  }
+
+  final clamp = strengthPointsBodyweightClamp(
+    formula: formula,
+    division: division,
+  );
+  final pointsAtMin = calculateStrengthPoints(
+    formula: formula,
+    bodyweightKg: clamp.minKg,
+    totalKg: totalKg,
+    division: division,
+  );
+  final pointsAtMax = calculateStrengthPoints(
+    formula: formula,
+    bodyweightKg: clamp.maxKg,
+    totalKg: totalKg,
+    division: division,
+  );
+
+  // Higher points at lower BW (lighter athletes score more for the same total).
+  final highPoints = pointsAtMin >= pointsAtMax ? pointsAtMin : pointsAtMax;
+  final lowPoints = pointsAtMin >= pointsAtMax ? pointsAtMax : pointsAtMin;
+  const eps = 1e-6;
+
+  if (targetPoints > highPoints + eps) {
+    // Need a lighter BW than the clamp allows (or more total).
+    return const BodyweightSolveResult.error('unreachable_too_light');
+  }
+  if (targetPoints < lowPoints - eps) {
+    // Need a heavier BW than the clamp allows (or less total).
+    return const BodyweightSolveResult.error('unreachable_too_heavy');
+  }
+
+  var lo = clamp.minKg;
+  var hi = clamp.maxKg;
+  final decreasing = pointsAtMin >= pointsAtMax;
+
+  for (var i = 0; i < 80; i++) {
+    final mid = (lo + hi) / 2.0;
+    final midPoints = calculateStrengthPoints(
+      formula: formula,
+      bodyweightKg: mid,
+      totalKg: totalKg,
+      division: division,
+    );
+    if ((midPoints - targetPoints).abs() <= eps) {
+      return BodyweightSolveResult.ok(mid);
+    }
+    if (decreasing) {
+      if (midPoints > targetPoints) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    } else {
+      if (midPoints < targetPoints) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+  }
+
+  return BodyweightSolveResult.ok((lo + hi) / 2.0);
+}
+
 /// DOTS bodyweight clamp — men (kg).
 const double kDotsMaleMinKg = 40.0;
 const double kDotsMaleMaxKg = 210.0;

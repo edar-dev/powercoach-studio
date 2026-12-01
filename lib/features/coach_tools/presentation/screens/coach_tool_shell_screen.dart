@@ -11,6 +11,7 @@ import '../widgets/load_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/plates_calculator_body.dart';
 import '../widgets/points_calculator_body.dart';
+import '../widgets/points_target_calculator_body.dart';
 import '../widgets/rpe_table_calculator_body.dart';
 import '../widgets/warmup_calculator_body.dart';
 
@@ -30,6 +31,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsRpeTableTitle;
       case CoachToolId.points:
         return l10n.coachToolsPointsTitle;
+      case CoachToolId.pointsTarget:
+        return l10n.coachToolsPointsTargetTitle;
       case CoachToolId.warmup:
         return l10n.coachToolsWarmupTitle;
       case CoachToolId.barConvert:
@@ -49,6 +52,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsRpeTableDescription;
       case CoachToolId.points:
         return l10n.coachToolsPointsDescription;
+      case CoachToolId.pointsTarget:
+        return l10n.coachToolsPointsTargetDescription;
       case CoachToolId.warmup:
         return l10n.coachToolsWarmupDescription;
       case CoachToolId.barConvert:
@@ -68,6 +73,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return const RpeTableCalculatorBody();
       case CoachToolId.points:
         return const PointsCalculatorBody();
+      case CoachToolId.pointsTarget:
+        return const PointsTargetCalculatorBody();
       case CoachToolId.warmup:
         return const WarmupCalculatorBody();
       case CoachToolId.plates:

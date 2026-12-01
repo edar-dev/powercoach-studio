@@ -3855,6 +3855,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'Score relative strength across bodyweight and total.';
 
   @override
+  String get coachToolsPointsTargetTitle => 'Points target / ideal BW';
+
+  @override
+  String get coachToolsPointsTargetDescription =>
+      'Find the total for a points goal, or the bodyweight that hits a score at a given total.';
+
+  @override
+  String get coachToolsPointsTargetModeLabel => 'Solve for';
+
+  @override
+  String get coachToolsPointsTargetModeTotal =>
+      'Required total (from BW + points)';
+
+  @override
+  String get coachToolsPointsTargetModeBodyweight =>
+      'Ideal bodyweight (from total + points)';
+
+  @override
+  String get coachToolsPointsTargetFormulaLabel => 'Formula';
+
+  @override
+  String get coachToolsTargetPointsLabel => 'Target points';
+
+  @override
+  String get coachToolsPointsTargetTotalResultLabel => 'Required total';
+
+  @override
+  String get coachToolsPointsTargetBwResultLabel => 'Ideal bodyweight';
+
+  @override
+  String get coachToolsPointsTargetFormulaHint =>
+      'IPF GL (classic/raw, May 2020) · DOTS · classic Wilks. Bodyweight solve uses formula clamps (DOTS/Wilks published; IPF GL soft 20–400 kg).';
+
+  @override
+  String coachToolsPointsTargetTotalHint(String points, String formula) {
+    return 'Total needed for $points $formula at the entered bodyweight.';
+  }
+
+  @override
+  String coachToolsPointsTargetBwHint(
+    String points,
+    String formula,
+    String minBw,
+    String maxBw,
+  ) {
+    return 'Bodyweight for $points $formula at the entered total (clamp $minBw–$maxBw kg).';
+  }
+
+  @override
+  String get coachToolsInvalidTargetPoints =>
+      'Enter target points between 1 and 2000.';
+
+  @override
+  String get coachToolsPointsTargetUnreachable =>
+      'That points target is outside the solvable range for these inputs.';
+
+  @override
   String get coachToolsWarmupTitle => 'Warm-up ladder';
 
   @override

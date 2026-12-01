@@ -1738,6 +1738,46 @@
   "coachToolsInvalidPercentOfOneRm": "Enter a percent between 30 and 100.",
   "coachToolsPointsTitle": "IPF / DOTS / Wilks",
   "coachToolsPointsDescription": "Score relative strength across bodyweight and total.",
+  "coachToolsPointsTargetTitle": "Points target / ideal BW",
+  "coachToolsPointsTargetDescription": "Find the total for a points goal, or the bodyweight that hits a score at a given total.",
+  "coachToolsPointsTargetModeLabel": "Solve for",
+  "coachToolsPointsTargetModeTotal": "Required total (from BW + points)",
+  "coachToolsPointsTargetModeBodyweight": "Ideal bodyweight (from total + points)",
+  "coachToolsPointsTargetFormulaLabel": "Formula",
+  "coachToolsTargetPointsLabel": "Target points",
+  "coachToolsPointsTargetTotalResultLabel": "Required total",
+  "coachToolsPointsTargetBwResultLabel": "Ideal bodyweight",
+  "coachToolsPointsTargetFormulaHint": "IPF GL (classic/raw, May 2020) · DOTS · classic Wilks. Bodyweight solve uses formula clamps (DOTS/Wilks published; IPF GL soft 20–400 kg).",
+  "coachToolsPointsTargetTotalHint": "Total needed for {points} {formula} at the entered bodyweight.",
+  "@coachToolsPointsTargetTotalHint": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "formula": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPointsTargetBwHint": "Bodyweight for {points} {formula} at the entered total (clamp {minBw}–{maxBw} kg).",
+  "@coachToolsPointsTargetBwHint": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "formula": {
+        "type": "String"
+      },
+      "minBw": {
+        "type": "String"
+      },
+      "maxBw": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsInvalidTargetPoints": "Enter target points between 1 and 2000.",
+  "coachToolsPointsTargetUnreachable": "That points target is outside the solvable range for these inputs.",
   "coachToolsWarmupTitle": "Warm-up ladder",
   "coachToolsWarmupDescription": "Build a ramp from empty bar to top set or 1RM.",
   "coachToolsBarConvertTitle": "Bar conversion",
