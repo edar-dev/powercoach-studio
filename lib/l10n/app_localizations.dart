@@ -7620,7 +7620,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsInvalidTempoDensityTut.
   ///
   /// In en, this message translates to:
-  /// **'Enter TUT per set between 0 and 600 seconds.'**
+  /// **'Enter a TUT per set greater than 0 and at most 600 seconds.'**
   String get coachToolsInvalidTempoDensityTut;
 
   /// No description provided for @dashboardDiaryAction.

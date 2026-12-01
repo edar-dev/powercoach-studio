@@ -1978,7 +1978,7 @@
   "coachToolsInvalidTempoDensityLoad": "Enter a load greater than 0 kg.",
   "coachToolsInvalidTempoDensityRest": "Rest must be between 0 and 600 seconds.",
   "coachToolsInvalidTempoDensityTempo": "Enter a 4-phase tempo like 3-1-1-0 (each phase 0–30 s, sum > 0).",
-  "coachToolsInvalidTempoDensityTut": "Enter TUT per set between 0 and 600 seconds.",
+  "coachToolsInvalidTempoDensityTut": "Enter a TUT per set greater than 0 and at most 600 seconds.",
   "dashboardDiaryAction": "History",
   "dashboardDiarySubtitle": "{count} sessions (30d)",
   "@dashboardDiarySubtitle": {

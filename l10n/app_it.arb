@@ -1978,7 +1978,7 @@
   "coachToolsInvalidTempoDensityLoad": "Inserisci un carico maggiore di 0 kg.",
   "coachToolsInvalidTempoDensityRest": "Il recupero deve essere tra 0 e 600 secondi.",
   "coachToolsInvalidTempoDensityTempo": "Inserisci un tempo a 4 fasi come 3-1-1-0 (ogni fase 0–30 s, somma > 0).",
-  "coachToolsInvalidTempoDensityTut": "Inserisci un TUT per serie tra 0 e 600 secondi.",
+  "coachToolsInvalidTempoDensityTut": "Inserisci un TUT per serie maggiore di 0 e al massimo 600 secondi.",
   "dashboardDiaryAction": "Storico",
   "dashboardDiarySubtitle": "{count} sessioni (30 gg)",
   "@dashboardDiarySubtitle": {

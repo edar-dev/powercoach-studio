@@ -4287,7 +4287,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsInvalidTempoDensityTut =>
-      'Inserisci un TUT per serie tra 0 e 600 secondi.';
+      'Inserisci un TUT per serie maggiore di 0 e al massimo 600 secondi.';
 
   @override
   String get dashboardDiaryAction => 'Storico';
