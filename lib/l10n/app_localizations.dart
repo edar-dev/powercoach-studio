@@ -6856,6 +6856,90 @@ abstract class AppLocalizations {
   /// **'Prescribe a working weight from max, target RPE, and reps.'**
   String get coachToolsLoadDescription;
 
+  /// No description provided for @coachToolsRpeTableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'%1RM ↔ RPE table'**
+  String get coachToolsRpeTableTitle;
+
+  /// No description provided for @coachToolsRpeTableDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert between percent of 1RM, RPE, and reps with a quick-ref grid.'**
+  String get coachToolsRpeTableDescription;
+
+  /// No description provided for @coachToolsRpeTableModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert'**
+  String get coachToolsRpeTableModeLabel;
+
+  /// No description provided for @coachToolsRpeTableModePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'%1RM from RPE + reps'**
+  String get coachToolsRpeTableModePercent;
+
+  /// No description provided for @coachToolsRpeTableModeRpe.
+  ///
+  /// In en, this message translates to:
+  /// **'RPE from %1RM + reps'**
+  String get coachToolsRpeTableModeRpe;
+
+  /// No description provided for @coachToolsRpeTableModeReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps from %1RM + RPE'**
+  String get coachToolsRpeTableModeReps;
+
+  /// No description provided for @coachToolsPercentOfOneRmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'% of 1RM'**
+  String get coachToolsPercentOfOneRmLabel;
+
+  /// No description provided for @coachToolsPercentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String coachToolsPercentValue(String percent);
+
+  /// No description provided for @coachToolsRpeTableMatchLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{reps} reps @ RPE {rpe} → {percent}%'**
+  String coachToolsRpeTableMatchLine(String reps, String rpe, String percent);
+
+  /// No description provided for @coachToolsRpeTableNearestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'nearest match'**
+  String get coachToolsRpeTableNearestNote;
+
+  /// No description provided for @coachToolsRpeTableMaxRepsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Table rows (max reps)'**
+  String get coachToolsRpeTableMaxRepsLabel;
+
+  /// No description provided for @coachToolsRpeTableGridLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'%1RM reference'**
+  String get coachToolsRpeTableGridLabel;
+
+  /// No description provided for @coachToolsRpeTableGridHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows = reps, columns = RPE. Highlight follows the conversion result.'**
+  String get coachToolsRpeTableGridHint;
+
+  /// No description provided for @coachToolsInvalidPercentOfOneRm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percent between 30 and 100.'**
+  String get coachToolsInvalidPercentOfOneRm;
+
   /// No description provided for @coachToolsPointsTitle.
   ///
   /// In en, this message translates to:

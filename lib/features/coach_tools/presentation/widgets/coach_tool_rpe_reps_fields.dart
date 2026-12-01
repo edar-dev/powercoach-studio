@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/rpe_conversion_table.dart';
 import '../../domain/rpe_percent_1rm.dart';
 import 'coach_tool_labeled_dropdown.dart';
 
-/// Shared reps + RPE controls for the 1RM and load calculators.
+/// Shared reps + RPE controls for the 1RM, load, and RPE-table calculators.
 class CoachToolRpeRepsFields extends StatelessWidget {
   const CoachToolRpeRepsFields({
     super.key,
@@ -22,17 +23,8 @@ class CoachToolRpeRepsFields extends StatelessWidget {
   final ValueChanged<int> onRepsChanged;
   final ValueChanged<double> onRpeChanged;
 
-  static const List<double> rpeOptions = [
-    6.0,
-    6.5,
-    7.0,
-    7.5,
-    8.0,
-    8.5,
-    9.0,
-    9.5,
-    10.0,
-  ];
+  /// Alias kept for existing call sites / tests.
+  static const List<double> rpeOptions = kRpeHalfStepOptions;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +52,7 @@ class CoachToolRpeRepsFields extends StatelessWidget {
               for (final option in rpeOptions)
                 DropdownMenuItem(
                   value: option,
-                  child: Text(_formatRpe(option)),
+                  child: Text(formatRpeLabel(option)),
                 ),
             ],
             onChanged: (v) {
@@ -70,12 +62,5 @@ class CoachToolRpeRepsFields extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  static String _formatRpe(double value) {
-    if (value == value.roundToDouble()) {
-      return value.toStringAsFixed(0);
-    }
-    return value.toStringAsFixed(1);
   }
 }

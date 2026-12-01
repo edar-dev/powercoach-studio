@@ -1,9 +1,10 @@
 import 'package:powercoach_studio/core/routing/app_paths.dart';
 
-/// Identifiers for the six public coach calculator tools.
+/// Identifiers for the public coach calculator tools.
 enum CoachToolId {
   oneRm,
   load,
+  rpeTable,
   points,
   warmup,
   barConvert,
@@ -15,6 +16,8 @@ enum CoachToolId {
         return AppPaths.toolsOneRm;
       case CoachToolId.load:
         return AppPaths.toolsLoad;
+      case CoachToolId.rpeTable:
+        return AppPaths.toolsRpeTable;
       case CoachToolId.points:
         return AppPaths.toolsPoints;
       case CoachToolId.warmup:
@@ -33,6 +36,8 @@ enum CoachToolId {
         return 'one-rm';
       case CoachToolId.load:
         return 'load';
+      case CoachToolId.rpeTable:
+        return 'rpe-table';
       case CoachToolId.points:
         return 'points';
       case CoachToolId.warmup:

@@ -3836,6 +3836,55 @@ class AppLocalizationsIt extends AppLocalizations {
       'Prescrivi il carico di lavoro da massimale, RPE e ripetizioni.';
 
   @override
+  String get coachToolsRpeTableTitle => 'Tabella %1RM ↔ RPE';
+
+  @override
+  String get coachToolsRpeTableDescription =>
+      'Converti tra percentuale di 1RM, RPE e ripetizioni con griglia di riferimento.';
+
+  @override
+  String get coachToolsRpeTableModeLabel => 'Converti';
+
+  @override
+  String get coachToolsRpeTableModePercent => '%1RM da RPE + reps';
+
+  @override
+  String get coachToolsRpeTableModeRpe => 'RPE da %1RM + reps';
+
+  @override
+  String get coachToolsRpeTableModeReps => 'Reps da %1RM + RPE';
+
+  @override
+  String get coachToolsPercentOfOneRmLabel => '% dell\'1RM';
+
+  @override
+  String coachToolsPercentValue(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String coachToolsRpeTableMatchLine(String reps, String rpe, String percent) {
+    return '$reps reps @ RPE $rpe → $percent%';
+  }
+
+  @override
+  String get coachToolsRpeTableNearestNote => 'valore più vicino';
+
+  @override
+  String get coachToolsRpeTableMaxRepsLabel => 'Righe tabella (max reps)';
+
+  @override
+  String get coachToolsRpeTableGridLabel => 'Riferimento %1RM';
+
+  @override
+  String get coachToolsRpeTableGridHint =>
+      'Righe = ripetizioni, colonne = RPE. L\'evidenziazione segue il risultato della conversione.';
+
+  @override
+  String get coachToolsInvalidPercentOfOneRm =>
+      'Inserisci una percentuale tra 30 e 100.';
+
+  @override
   String get coachToolsPointsTitle => 'IPF / DOTS / Wilks';
 
   @override

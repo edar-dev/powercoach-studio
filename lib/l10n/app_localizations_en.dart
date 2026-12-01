@@ -3799,6 +3799,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prescribe a working weight from max, target RPE, and reps.';
 
   @override
+  String get coachToolsRpeTableTitle => '%1RM ↔ RPE table';
+
+  @override
+  String get coachToolsRpeTableDescription =>
+      'Convert between percent of 1RM, RPE, and reps with a quick-ref grid.';
+
+  @override
+  String get coachToolsRpeTableModeLabel => 'Convert';
+
+  @override
+  String get coachToolsRpeTableModePercent => '%1RM from RPE + reps';
+
+  @override
+  String get coachToolsRpeTableModeRpe => 'RPE from %1RM + reps';
+
+  @override
+  String get coachToolsRpeTableModeReps => 'Reps from %1RM + RPE';
+
+  @override
+  String get coachToolsPercentOfOneRmLabel => '% of 1RM';
+
+  @override
+  String coachToolsPercentValue(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String coachToolsRpeTableMatchLine(String reps, String rpe, String percent) {
+    return '$reps reps @ RPE $rpe → $percent%';
+  }
+
+  @override
+  String get coachToolsRpeTableNearestNote => 'nearest match';
+
+  @override
+  String get coachToolsRpeTableMaxRepsLabel => 'Table rows (max reps)';
+
+  @override
+  String get coachToolsRpeTableGridLabel => '%1RM reference';
+
+  @override
+  String get coachToolsRpeTableGridHint =>
+      'Rows = reps, columns = RPE. Highlight follows the conversion result.';
+
+  @override
+  String get coachToolsInvalidPercentOfOneRm =>
+      'Enter a percent between 30 and 100.';
+
+  @override
   String get coachToolsPointsTitle => 'IPF / DOTS / Wilks';
 
   @override
