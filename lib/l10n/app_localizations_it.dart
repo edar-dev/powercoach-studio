@@ -3857,6 +3857,56 @@ class AppLocalizationsIt extends AppLocalizations {
       'Converti i carichi tra bilanciere olimpico e varianti.';
 
   @override
+  String get coachToolsBarConvertLoadLabel => 'Carico di partenza';
+
+  @override
+  String get coachToolsBarConvertSourceLabel => 'Da bilanciere';
+
+  @override
+  String get coachToolsBarConvertTargetLabel => 'A bilanciere';
+
+  @override
+  String get coachToolsBarConvertSourceFactorLabel => 'Fattore origine';
+
+  @override
+  String get coachToolsBarConvertTargetFactorLabel => 'Fattore destinazione';
+
+  @override
+  String get coachToolsBarConvertResultLabel => 'Carico equivalente';
+
+  @override
+  String coachToolsBarConvertStraightEquiv(String value) {
+    return '≈ $value kg su bilanciere olimpico';
+  }
+
+  @override
+  String get coachToolsBarConvertFormulaHint =>
+      'I fattori sono stime regolabili del coach (non scienza assoluta). Default: olimpico 1,00 · SSB 1,10 · trap 0,92 · cambered 1,08 · swiss 0,97. Conversione via pivot olimpico, arrotondamento a 0,5 kg.';
+
+  @override
+  String get coachToolsBarStraight => 'Olimpico / dritto';
+
+  @override
+  String get coachToolsBarSafetySquat => 'Safety squat (SSB)';
+
+  @override
+  String get coachToolsBarTrapHex => 'Trap / hex';
+
+  @override
+  String get coachToolsBarCambered => 'Cambered';
+
+  @override
+  String get coachToolsBarSwissFootball => 'Swiss / football';
+
+  @override
+  String get coachToolsInvalidBarConvertLoad =>
+      'Inserisci un carico maggiore di 0.';
+
+  @override
+  String get coachToolsInvalidBarConvertFactor =>
+      'Inserisci un fattore tra 0,1 e 3,0.';
+
+  @override
   String get coachToolsPlatesTitle => 'Calcolo dischi';
 
   @override

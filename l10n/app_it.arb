@@ -1708,6 +1708,28 @@
   "coachToolsWarmupDescription": "Costruisci la rampa dal bilanciere vuoto al top set o all'1RM.",
   "coachToolsBarConvertTitle": "Conversione bilanciere",
   "coachToolsBarConvertDescription": "Converti i carichi tra bilanciere olimpico e varianti.",
+  "coachToolsBarConvertLoadLabel": "Carico di partenza",
+  "coachToolsBarConvertSourceLabel": "Da bilanciere",
+  "coachToolsBarConvertTargetLabel": "A bilanciere",
+  "coachToolsBarConvertSourceFactorLabel": "Fattore origine",
+  "coachToolsBarConvertTargetFactorLabel": "Fattore destinazione",
+  "coachToolsBarConvertResultLabel": "Carico equivalente",
+  "coachToolsBarConvertStraightEquiv": "≈ {value} kg su bilanciere olimpico",
+  "@coachToolsBarConvertStraightEquiv": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsBarConvertFormulaHint": "I fattori sono stime regolabili del coach (non scienza assoluta). Default: olimpico 1,00 · SSB 1,10 · trap 0,92 · cambered 1,08 · swiss 0,97. Conversione via pivot olimpico, arrotondamento a 0,5 kg.",
+  "coachToolsBarStraight": "Olimpico / dritto",
+  "coachToolsBarSafetySquat": "Safety squat (SSB)",
+  "coachToolsBarTrapHex": "Trap / hex",
+  "coachToolsBarCambered": "Cambered",
+  "coachToolsBarSwissFootball": "Swiss / football",
+  "coachToolsInvalidBarConvertLoad": "Inserisci un carico maggiore di 0.",
+  "coachToolsInvalidBarConvertFactor": "Inserisci un fattore tra 0,1 e 3,0.",
   "coachToolsPlatesTitle": "Calcolo dischi",
   "coachToolsPlatesDescription": "Distribuisci i dischi per lato in kg o lb.",
   "coachToolsWeightLabel": "Carico",

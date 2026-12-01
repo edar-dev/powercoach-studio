@@ -3820,6 +3820,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'Convert loads between straight bar and specialty bars.';
 
   @override
+  String get coachToolsBarConvertLoadLabel => 'Source load';
+
+  @override
+  String get coachToolsBarConvertSourceLabel => 'From bar';
+
+  @override
+  String get coachToolsBarConvertTargetLabel => 'To bar';
+
+  @override
+  String get coachToolsBarConvertSourceFactorLabel => 'Source factor';
+
+  @override
+  String get coachToolsBarConvertTargetFactorLabel => 'Target factor';
+
+  @override
+  String get coachToolsBarConvertResultLabel => 'Equivalent load';
+
+  @override
+  String coachToolsBarConvertStraightEquiv(String value) {
+    return '≈ $value kg on straight bar';
+  }
+
+  @override
+  String get coachToolsBarConvertFormulaHint =>
+      'Factors are adjustable coach estimates (not absolute science). Default: straight 1.00 · SSB 1.10 · trap 0.92 · cambered 1.08 · swiss 0.97. Converted via straight-bar pivot, rounded to 0.5 kg.';
+
+  @override
+  String get coachToolsBarStraight => 'Straight / Olympic';
+
+  @override
+  String get coachToolsBarSafetySquat => 'Safety squat (SSB)';
+
+  @override
+  String get coachToolsBarTrapHex => 'Trap / hex';
+
+  @override
+  String get coachToolsBarCambered => 'Cambered';
+
+  @override
+  String get coachToolsBarSwissFootball => 'Swiss / football';
+
+  @override
+  String get coachToolsInvalidBarConvertLoad => 'Enter a load greater than 0.';
+
+  @override
+  String get coachToolsInvalidBarConvertFactor =>
+      'Enter a factor between 0.1 and 3.0.';
+
+  @override
   String get coachToolsPlatesTitle => 'Plate calculator';
 
   @override

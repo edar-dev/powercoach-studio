@@ -6,6 +6,7 @@ import '../../../../core/routing/app_paths.dart';
 import '../../../../core/theme/marketing_dark_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
+import '../widgets/bar_convert_calculator_body.dart';
 import '../widgets/load_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/plates_calculator_body.dart';
@@ -52,7 +53,7 @@ class CoachToolShellScreen extends StatelessWidget {
     }
   }
 
-  Widget _body(AppLocalizations l10n) {
+  Widget _body() {
     switch (toolId) {
       case CoachToolId.oneRm:
         return const OneRmCalculatorBody();
@@ -65,24 +66,7 @@ class CoachToolShellScreen extends StatelessWidget {
       case CoachToolId.plates:
         return const PlatesCalculatorBody();
       case CoachToolId.barConvert:
-        return Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color:
-                MarketingDarkColors.surfaceElevated.withValues(alpha: 0.45),
-            borderRadius:
-                BorderRadius.circular(MarketingDarkColors.radius2xl),
-            border: Border.all(color: MarketingDarkColors.border),
-          ),
-          child: Text(
-            l10n.coachToolsShellPlaceholder,
-            style: const TextStyle(
-              color: MarketingDarkColors.slate300,
-              height: 1.4,
-              fontSize: 14,
-            ),
-          ),
-        );
+        return const BarConvertCalculatorBody();
     }
   }
 
@@ -140,7 +124,7 @@ class CoachToolShellScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-                _body(l10n),
+                _body(),
               ],
             ),
           ),

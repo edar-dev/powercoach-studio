@@ -6892,6 +6892,96 @@ abstract class AppLocalizations {
   /// **'Convert loads between straight bar and specialty bars.'**
   String get coachToolsBarConvertDescription;
 
+  /// No description provided for @coachToolsBarConvertLoadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source load'**
+  String get coachToolsBarConvertLoadLabel;
+
+  /// No description provided for @coachToolsBarConvertSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From bar'**
+  String get coachToolsBarConvertSourceLabel;
+
+  /// No description provided for @coachToolsBarConvertTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'To bar'**
+  String get coachToolsBarConvertTargetLabel;
+
+  /// No description provided for @coachToolsBarConvertSourceFactorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source factor'**
+  String get coachToolsBarConvertSourceFactorLabel;
+
+  /// No description provided for @coachToolsBarConvertTargetFactorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target factor'**
+  String get coachToolsBarConvertTargetFactorLabel;
+
+  /// No description provided for @coachToolsBarConvertResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent load'**
+  String get coachToolsBarConvertResultLabel;
+
+  /// No description provided for @coachToolsBarConvertStraightEquiv.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {value} kg on straight bar'**
+  String coachToolsBarConvertStraightEquiv(String value);
+
+  /// No description provided for @coachToolsBarConvertFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Factors are adjustable coach estimates (not absolute science). Default: straight 1.00 · SSB 1.10 · trap 0.92 · cambered 1.08 · swiss 0.97. Converted via straight-bar pivot, rounded to 0.5 kg.'**
+  String get coachToolsBarConvertFormulaHint;
+
+  /// No description provided for @coachToolsBarStraight.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight / Olympic'**
+  String get coachToolsBarStraight;
+
+  /// No description provided for @coachToolsBarSafetySquat.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety squat (SSB)'**
+  String get coachToolsBarSafetySquat;
+
+  /// No description provided for @coachToolsBarTrapHex.
+  ///
+  /// In en, this message translates to:
+  /// **'Trap / hex'**
+  String get coachToolsBarTrapHex;
+
+  /// No description provided for @coachToolsBarCambered.
+  ///
+  /// In en, this message translates to:
+  /// **'Cambered'**
+  String get coachToolsBarCambered;
+
+  /// No description provided for @coachToolsBarSwissFootball.
+  ///
+  /// In en, this message translates to:
+  /// **'Swiss / football'**
+  String get coachToolsBarSwissFootball;
+
+  /// No description provided for @coachToolsInvalidBarConvertLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a load greater than 0.'**
+  String get coachToolsInvalidBarConvertLoad;
+
+  /// No description provided for @coachToolsInvalidBarConvertFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a factor between 0.1 and 3.0.'**
+  String get coachToolsInvalidBarConvertFactor;
+
   /// No description provided for @coachToolsPlatesTitle.
   ///
   /// In en, this message translates to:

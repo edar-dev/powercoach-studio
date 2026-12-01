@@ -1708,6 +1708,28 @@
   "coachToolsWarmupDescription": "Build a ramp from empty bar to top set or 1RM.",
   "coachToolsBarConvertTitle": "Bar conversion",
   "coachToolsBarConvertDescription": "Convert loads between straight bar and specialty bars.",
+  "coachToolsBarConvertLoadLabel": "Source load",
+  "coachToolsBarConvertSourceLabel": "From bar",
+  "coachToolsBarConvertTargetLabel": "To bar",
+  "coachToolsBarConvertSourceFactorLabel": "Source factor",
+  "coachToolsBarConvertTargetFactorLabel": "Target factor",
+  "coachToolsBarConvertResultLabel": "Equivalent load",
+  "coachToolsBarConvertStraightEquiv": "≈ {value} kg on straight bar",
+  "@coachToolsBarConvertStraightEquiv": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsBarConvertFormulaHint": "Factors are adjustable coach estimates (not absolute science). Default: straight 1.00 · SSB 1.10 · trap 0.92 · cambered 1.08 · swiss 0.97. Converted via straight-bar pivot, rounded to 0.5 kg.",
+  "coachToolsBarStraight": "Straight / Olympic",
+  "coachToolsBarSafetySquat": "Safety squat (SSB)",
+  "coachToolsBarTrapHex": "Trap / hex",
+  "coachToolsBarCambered": "Cambered",
+  "coachToolsBarSwissFootball": "Swiss / football",
+  "coachToolsInvalidBarConvertLoad": "Enter a load greater than 0.",
+  "coachToolsInvalidBarConvertFactor": "Enter a factor between 0.1 and 3.0.",
   "coachToolsPlatesTitle": "Plate calculator",
   "coachToolsPlatesDescription": "Load each side of the bar in kg or lb.",
   "coachToolsWeightLabel": "Weight",

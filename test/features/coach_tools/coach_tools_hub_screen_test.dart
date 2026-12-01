@@ -224,4 +224,45 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('bar convert tool shows live calculator instead of placeholder',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.toolsBarConvert,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('EQUIVALENT LOAD'), findsOneWidget);
+    expect(find.text('SOURCE LOAD'), findsOneWidget);
+    expect(find.text('FROM BAR'), findsOneWidget);
+    expect(find.text('TO BAR'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(3));
+    expect(
+      find.text('Calculator inputs will appear here in a later update.'),
+      findsNothing,
+    );
+  });
 }
