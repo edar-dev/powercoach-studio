@@ -3912,6 +3912,45 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachToolsInvalidRpe => 'L\'RPE deve essere tra 6 e 10.';
 
   @override
+  String get coachToolsBodyweightLabel => 'Peso corporeo';
+
+  @override
+  String get coachToolsTotalLabel => 'Totale';
+
+  @override
+  String get coachToolsDivisionLabel => 'Sesso';
+
+  @override
+  String get coachToolsDivisionMale => 'Uomo';
+
+  @override
+  String get coachToolsDivisionFemale => 'Donna';
+
+  @override
+  String get coachToolsIpfGlResultLabel => 'Punti IPF GL';
+
+  @override
+  String get coachToolsDotsResultLabel => 'DOTS';
+
+  @override
+  String get coachToolsWilksResultLabel => 'Wilks (classico)';
+
+  @override
+  String get coachToolsWilksClassicNote =>
+      'Coefficienti Wilks classici — non Wilks 2020.';
+
+  @override
+  String get coachToolsPointsFormulaHint =>
+      'IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classico. Totale = totale gara in kg.';
+
+  @override
+  String get coachToolsInvalidBodyweight =>
+      'Inserisci un peso corporeo tra 20 e 400 kg.';
+
+  @override
+  String get coachToolsInvalidTotal => 'Inserisci un totale maggiore di 0.';
+
+  @override
   String get dashboardDiaryAction => 'Storico';
 
   @override

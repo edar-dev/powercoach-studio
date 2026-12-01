@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/marketing_dark_colors.dart';
+import 'coach_tool_field_decoration.dart';
 
 /// Uppercase label + dark numeric field for public coach calculators.
 class CoachToolNumericField extends StatelessWidget {
@@ -27,15 +28,7 @@ class CoachToolNumericField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          label.toUpperCase(),
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.8,
-            color: MarketingDarkColors.slate300,
-          ),
-        ),
+        Text(label.toUpperCase(), style: coachToolFieldLabelStyle),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
@@ -51,42 +44,9 @@ class CoachToolNumericField extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
           cursorColor: MarketingDarkColors.brandLight,
-          decoration: InputDecoration(
+          decoration: coachToolFieldDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
-              color: MarketingDarkColors.slate500,
-              fontSize: 14,
-            ),
             suffixText: suffixText,
-            suffixStyle: const TextStyle(
-              color: MarketingDarkColors.slate400,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-            filled: true,
-            fillColor: MarketingDarkColors.surfaceInput,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            border: OutlineInputBorder(
-              borderRadius:
-                  BorderRadius.circular(MarketingDarkColors.radiusXl),
-              borderSide:
-                  const BorderSide(color: MarketingDarkColors.borderSubtle),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius:
-                  BorderRadius.circular(MarketingDarkColors.radiusXl),
-              borderSide:
-                  const BorderSide(color: MarketingDarkColors.borderSubtle),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius:
-                  BorderRadius.circular(MarketingDarkColors.radiusXl),
-              borderSide: const BorderSide(
-                color: MarketingDarkColors.brandMid,
-                width: 1.5,
-              ),
-            ),
           ),
         ),
       ],

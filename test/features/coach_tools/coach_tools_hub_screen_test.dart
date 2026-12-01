@@ -105,4 +105,44 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('points tool shows live calculator instead of placeholder',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.toolsPoints,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('IPF GL POINTS'), findsOneWidget);
+    expect(find.text('DOTS'), findsOneWidget);
+    expect(find.text('WILKS (CLASSIC)'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(
+      find.text('Calculator inputs will appear here in a later update.'),
+      findsNothing,
+    );
+  });
 }

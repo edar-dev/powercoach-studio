@@ -6988,6 +6988,78 @@ abstract class AppLocalizations {
   /// **'RPE must be between 6 and 10.'**
   String get coachToolsInvalidRpe;
 
+  /// No description provided for @coachToolsBodyweightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bodyweight'**
+  String get coachToolsBodyweightLabel;
+
+  /// No description provided for @coachToolsTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get coachToolsTotalLabel;
+
+  /// No description provided for @coachToolsDivisionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get coachToolsDivisionLabel;
+
+  /// No description provided for @coachToolsDivisionMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get coachToolsDivisionMale;
+
+  /// No description provided for @coachToolsDivisionFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get coachToolsDivisionFemale;
+
+  /// No description provided for @coachToolsIpfGlResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'IPF GL points'**
+  String get coachToolsIpfGlResultLabel;
+
+  /// No description provided for @coachToolsDotsResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'DOTS'**
+  String get coachToolsDotsResultLabel;
+
+  /// No description provided for @coachToolsWilksResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wilks (classic)'**
+  String get coachToolsWilksResultLabel;
+
+  /// No description provided for @coachToolsWilksClassicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Wilks coefficients — not Wilks 2020.'**
+  String get coachToolsWilksClassicNote;
+
+  /// No description provided for @coachToolsPointsFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'IPF GL (classic/raw, May 2020) · DOTS · classic Wilks. Total = competition total in kg.'**
+  String get coachToolsPointsFormulaHint;
+
+  /// No description provided for @coachToolsInvalidBodyweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a bodyweight between 20 and 400 kg.'**
+  String get coachToolsInvalidBodyweight;
+
+  /// No description provided for @coachToolsInvalidTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a total greater than 0.'**
+  String get coachToolsInvalidTotal;
+
   /// No description provided for @dashboardDiaryAction.
   ///
   /// In en, this message translates to:

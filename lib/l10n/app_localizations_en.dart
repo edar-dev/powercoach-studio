@@ -3874,6 +3874,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachToolsInvalidRpe => 'RPE must be between 6 and 10.';
 
   @override
+  String get coachToolsBodyweightLabel => 'Bodyweight';
+
+  @override
+  String get coachToolsTotalLabel => 'Total';
+
+  @override
+  String get coachToolsDivisionLabel => 'Sex';
+
+  @override
+  String get coachToolsDivisionMale => 'Male';
+
+  @override
+  String get coachToolsDivisionFemale => 'Female';
+
+  @override
+  String get coachToolsIpfGlResultLabel => 'IPF GL points';
+
+  @override
+  String get coachToolsDotsResultLabel => 'DOTS';
+
+  @override
+  String get coachToolsWilksResultLabel => 'Wilks (classic)';
+
+  @override
+  String get coachToolsWilksClassicNote =>
+      'Classic Wilks coefficients — not Wilks 2020.';
+
+  @override
+  String get coachToolsPointsFormulaHint =>
+      'IPF GL (classic/raw, May 2020) · DOTS · classic Wilks. Total = competition total in kg.';
+
+  @override
+  String get coachToolsInvalidBodyweight =>
+      'Enter a bodyweight between 20 and 400 kg.';
+
+  @override
+  String get coachToolsInvalidTotal => 'Enter a total greater than 0.';
+
+  @override
   String get dashboardDiaryAction => 'History';
 
   @override
