@@ -1918,6 +1918,67 @@
   "coachToolsInvalidPlatesBar": "Enter a bar weight greater than 0.",
   "coachToolsInvalidPlatesTargetBelowBar": "Target must be at least the bar weight.",
   "coachToolsInvalidPlatesDenominations": "Select at least one plate denomination.",
+  "coachToolsTempoDensityTitle": "Tempo / density",
+  "coachToolsTempoDensityDescription": "Work:rest ratio and tonnage density for a set block.",
+  "coachToolsTempoDensitySetsLabel": "Sets",
+  "coachToolsTempoDensityLoadLabel": "Load",
+  "coachToolsTempoDensityRestLabel": "Rest between sets",
+  "coachToolsTempoDensityModeLabel": "TUT input",
+  "coachToolsTempoDensityModeTempo": "Tempo (ecc-pause-conc-pause)",
+  "coachToolsTempoDensityModeTut": "TUT per set (sec)",
+  "coachToolsTempoDensityTempoLabel": "Tempo",
+  "coachToolsTempoDensityTutLabel": "TUT per set",
+  "coachToolsTempoDensityDensityLabel": "Density (work)",
+  "coachToolsTempoDensityRatioLabel": "Work : rest",
+  "coachToolsTempoDensityKgPerMin": "{value} kg/min",
+  "@coachToolsTempoDensityKgPerMin": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsTempoDensityRatioValue": "1 : {ratio}",
+  "@coachToolsTempoDensityRatioValue": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsTempoDensitySessionLine": "Session (with rest): {session} kg/min · tonnage {tonnage} kg",
+  "@coachToolsTempoDensitySessionLine": {
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "tonnage": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsTempoDensityTimesLine": "Work {work}s · rest {rest}s · TUT/set {tut}s",
+  "@coachToolsTempoDensityTimesLine": {
+    "placeholders": {
+      "work": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      },
+      "tut": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsTempoDensityFormulaHint": "Density = tonnage ÷ minutes of work (sets × TUT). Tempo is ecc-pause-conc-pause; rest is between sets only. Standalone calculator — not workout-builder EMOM.",
+  "coachToolsUnitSec": "sec",
+  "coachToolsInvalidTempoDensitySets": "Sets must be a whole number between 1 and 20.",
+  "coachToolsInvalidTempoDensityReps": "Reps must be a whole number between 1 and 50.",
+  "coachToolsInvalidTempoDensityLoad": "Enter a load greater than 0 kg.",
+  "coachToolsInvalidTempoDensityRest": "Rest must be between 0 and 600 seconds.",
+  "coachToolsInvalidTempoDensityTempo": "Enter a 4-phase tempo like 3-1-1-0 (each phase 0–30 s, sum > 0).",
+  "coachToolsInvalidTempoDensityTut": "Enter a TUT per set greater than 0 and at most 600 seconds.",
   "dashboardDiaryAction": "History",
   "dashboardDiarySubtitle": "{count} sessions (30d)",
   "@dashboardDiarySubtitle": {

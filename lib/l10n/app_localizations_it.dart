@@ -4202,6 +4202,94 @@ class AppLocalizationsIt extends AppLocalizations {
       'Seleziona almeno una denominazione di disco.';
 
   @override
+  String get coachToolsTempoDensityTitle => 'Tempo / densità';
+
+  @override
+  String get coachToolsTempoDensityDescription =>
+      'Rapporto lavoro:recupero e densità di tonnellaggio per un blocco di serie.';
+
+  @override
+  String get coachToolsTempoDensitySetsLabel => 'Serie';
+
+  @override
+  String get coachToolsTempoDensityLoadLabel => 'Carico';
+
+  @override
+  String get coachToolsTempoDensityRestLabel => 'Recupero tra le serie';
+
+  @override
+  String get coachToolsTempoDensityModeLabel => 'Input TUT';
+
+  @override
+  String get coachToolsTempoDensityModeTempo => 'Tempo (ecc-pausa-conc-pausa)';
+
+  @override
+  String get coachToolsTempoDensityModeTut => 'TUT per serie (sec)';
+
+  @override
+  String get coachToolsTempoDensityTempoLabel => 'Tempo';
+
+  @override
+  String get coachToolsTempoDensityTutLabel => 'TUT per serie';
+
+  @override
+  String get coachToolsTempoDensityDensityLabel => 'Densità (lavoro)';
+
+  @override
+  String get coachToolsTempoDensityRatioLabel => 'Lavoro : recupero';
+
+  @override
+  String coachToolsTempoDensityKgPerMin(String value) {
+    return '$value kg/min';
+  }
+
+  @override
+  String coachToolsTempoDensityRatioValue(String ratio) {
+    return '1 : $ratio';
+  }
+
+  @override
+  String coachToolsTempoDensitySessionLine(String session, String tonnage) {
+    return 'Sessione (con recupero): $session kg/min · tonnellaggio $tonnage kg';
+  }
+
+  @override
+  String coachToolsTempoDensityTimesLine(String work, String rest, String tut) {
+    return 'Lavoro ${work}s · recupero ${rest}s · TUT/serie ${tut}s';
+  }
+
+  @override
+  String get coachToolsTempoDensityFormulaHint =>
+      'Densità = tonnellaggio ÷ minuti di lavoro (serie × TUT). Tempo = ecc-pausa-conc-pausa; il recupero è solo tra le serie. Calcolatore standalone — non reintroduce EMOM del builder.';
+
+  @override
+  String get coachToolsUnitSec => 'sec';
+
+  @override
+  String get coachToolsInvalidTempoDensitySets =>
+      'Le serie devono essere un intero tra 1 e 20.';
+
+  @override
+  String get coachToolsInvalidTempoDensityReps =>
+      'Le ripetizioni devono essere un intero tra 1 e 50.';
+
+  @override
+  String get coachToolsInvalidTempoDensityLoad =>
+      'Inserisci un carico maggiore di 0 kg.';
+
+  @override
+  String get coachToolsInvalidTempoDensityRest =>
+      'Il recupero deve essere tra 0 e 600 secondi.';
+
+  @override
+  String get coachToolsInvalidTempoDensityTempo =>
+      'Inserisci un tempo a 4 fasi come 3-1-1-0 (ogni fase 0–30 s, somma > 0).';
+
+  @override
+  String get coachToolsInvalidTempoDensityTut =>
+      'Inserisci un TUT per serie maggiore di 0 e al massimo 600 secondi.';
+
+  @override
   String get dashboardDiaryAction => 'Storico';
 
   @override

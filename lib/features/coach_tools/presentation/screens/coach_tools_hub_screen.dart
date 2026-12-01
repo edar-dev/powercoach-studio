@@ -75,6 +75,12 @@ class CoachToolsHubScreen extends StatelessWidget {
         title: l10n.coachToolsPlatesTitle,
         body: l10n.coachToolsPlatesDescription,
       ),
+      (
+        id: CoachToolId.tempoDensity,
+        icon: Icons.speed_outlined,
+        title: l10n.coachToolsTempoDensityTitle,
+        body: l10n.coachToolsTempoDensityDescription,
+      ),
     ];
 
     return Scaffold(
