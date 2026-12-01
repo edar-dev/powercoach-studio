@@ -7479,6 +7479,150 @@ abstract class AppLocalizations {
   /// **'Select at least one plate denomination.'**
   String get coachToolsInvalidPlatesDenominations;
 
+  /// No description provided for @coachToolsTempoDensityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo / density'**
+  String get coachToolsTempoDensityTitle;
+
+  /// No description provided for @coachToolsTempoDensityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Work:rest ratio and tonnage density for a set block.'**
+  String get coachToolsTempoDensityDescription;
+
+  /// No description provided for @coachToolsTempoDensitySetsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get coachToolsTempoDensitySetsLabel;
+
+  /// No description provided for @coachToolsTempoDensityLoadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get coachToolsTempoDensityLoadLabel;
+
+  /// No description provided for @coachToolsTempoDensityRestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest between sets'**
+  String get coachToolsTempoDensityRestLabel;
+
+  /// No description provided for @coachToolsTempoDensityModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'TUT input'**
+  String get coachToolsTempoDensityModeLabel;
+
+  /// No description provided for @coachToolsTempoDensityModeTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo (ecc-pause-conc-pause)'**
+  String get coachToolsTempoDensityModeTempo;
+
+  /// No description provided for @coachToolsTempoDensityModeTut.
+  ///
+  /// In en, this message translates to:
+  /// **'TUT per set (sec)'**
+  String get coachToolsTempoDensityModeTut;
+
+  /// No description provided for @coachToolsTempoDensityTempoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get coachToolsTempoDensityTempoLabel;
+
+  /// No description provided for @coachToolsTempoDensityTutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'TUT per set'**
+  String get coachToolsTempoDensityTutLabel;
+
+  /// No description provided for @coachToolsTempoDensityDensityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Density (work)'**
+  String get coachToolsTempoDensityDensityLabel;
+
+  /// No description provided for @coachToolsTempoDensityRatioLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Work : rest'**
+  String get coachToolsTempoDensityRatioLabel;
+
+  /// No description provided for @coachToolsTempoDensityKgPerMin.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kg/min'**
+  String coachToolsTempoDensityKgPerMin(String value);
+
+  /// No description provided for @coachToolsTempoDensityRatioValue.
+  ///
+  /// In en, this message translates to:
+  /// **'1 : {ratio}'**
+  String coachToolsTempoDensityRatioValue(String ratio);
+
+  /// No description provided for @coachToolsTempoDensitySessionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Session (with rest): {session} kg/min · tonnage {tonnage} kg'**
+  String coachToolsTempoDensitySessionLine(String session, String tonnage);
+
+  /// No description provided for @coachToolsTempoDensityTimesLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Work {work}s · rest {rest}s · TUT/set {tut}s'**
+  String coachToolsTempoDensityTimesLine(String work, String rest, String tut);
+
+  /// No description provided for @coachToolsTempoDensityFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Density = tonnage ÷ minutes of work (sets × TUT). Tempo is ecc-pause-conc-pause; rest is between sets only. Standalone calculator — not workout-builder EMOM.'**
+  String get coachToolsTempoDensityFormulaHint;
+
+  /// No description provided for @coachToolsUnitSec.
+  ///
+  /// In en, this message translates to:
+  /// **'sec'**
+  String get coachToolsUnitSec;
+
+  /// No description provided for @coachToolsInvalidTempoDensitySets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets must be a whole number between 1 and 20.'**
+  String get coachToolsInvalidTempoDensitySets;
+
+  /// No description provided for @coachToolsInvalidTempoDensityReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps must be a whole number between 1 and 50.'**
+  String get coachToolsInvalidTempoDensityReps;
+
+  /// No description provided for @coachToolsInvalidTempoDensityLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a load greater than 0 kg.'**
+  String get coachToolsInvalidTempoDensityLoad;
+
+  /// No description provided for @coachToolsInvalidTempoDensityRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest must be between 0 and 600 seconds.'**
+  String get coachToolsInvalidTempoDensityRest;
+
+  /// No description provided for @coachToolsInvalidTempoDensityTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 4-phase tempo like 3-1-1-0 (each phase 0–30 s, sum > 0).'**
+  String get coachToolsInvalidTempoDensityTempo;
+
+  /// No description provided for @coachToolsInvalidTempoDensityTut.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter TUT per set between 0 and 600 seconds.'**
+  String get coachToolsInvalidTempoDensityTut;
+
   /// No description provided for @dashboardDiaryAction.
   ///
   /// In en, this message translates to:

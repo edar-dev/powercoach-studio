@@ -4161,6 +4161,94 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select at least one plate denomination.';
 
   @override
+  String get coachToolsTempoDensityTitle => 'Tempo / density';
+
+  @override
+  String get coachToolsTempoDensityDescription =>
+      'Work:rest ratio and tonnage density for a set block.';
+
+  @override
+  String get coachToolsTempoDensitySetsLabel => 'Sets';
+
+  @override
+  String get coachToolsTempoDensityLoadLabel => 'Load';
+
+  @override
+  String get coachToolsTempoDensityRestLabel => 'Rest between sets';
+
+  @override
+  String get coachToolsTempoDensityModeLabel => 'TUT input';
+
+  @override
+  String get coachToolsTempoDensityModeTempo => 'Tempo (ecc-pause-conc-pause)';
+
+  @override
+  String get coachToolsTempoDensityModeTut => 'TUT per set (sec)';
+
+  @override
+  String get coachToolsTempoDensityTempoLabel => 'Tempo';
+
+  @override
+  String get coachToolsTempoDensityTutLabel => 'TUT per set';
+
+  @override
+  String get coachToolsTempoDensityDensityLabel => 'Density (work)';
+
+  @override
+  String get coachToolsTempoDensityRatioLabel => 'Work : rest';
+
+  @override
+  String coachToolsTempoDensityKgPerMin(String value) {
+    return '$value kg/min';
+  }
+
+  @override
+  String coachToolsTempoDensityRatioValue(String ratio) {
+    return '1 : $ratio';
+  }
+
+  @override
+  String coachToolsTempoDensitySessionLine(String session, String tonnage) {
+    return 'Session (with rest): $session kg/min · tonnage $tonnage kg';
+  }
+
+  @override
+  String coachToolsTempoDensityTimesLine(String work, String rest, String tut) {
+    return 'Work ${work}s · rest ${rest}s · TUT/set ${tut}s';
+  }
+
+  @override
+  String get coachToolsTempoDensityFormulaHint =>
+      'Density = tonnage ÷ minutes of work (sets × TUT). Tempo is ecc-pause-conc-pause; rest is between sets only. Standalone calculator — not workout-builder EMOM.';
+
+  @override
+  String get coachToolsUnitSec => 'sec';
+
+  @override
+  String get coachToolsInvalidTempoDensitySets =>
+      'Sets must be a whole number between 1 and 20.';
+
+  @override
+  String get coachToolsInvalidTempoDensityReps =>
+      'Reps must be a whole number between 1 and 50.';
+
+  @override
+  String get coachToolsInvalidTempoDensityLoad =>
+      'Enter a load greater than 0 kg.';
+
+  @override
+  String get coachToolsInvalidTempoDensityRest =>
+      'Rest must be between 0 and 600 seconds.';
+
+  @override
+  String get coachToolsInvalidTempoDensityTempo =>
+      'Enter a 4-phase tempo like 3-1-1-0 (each phase 0–30 s, sum > 0).';
+
+  @override
+  String get coachToolsInvalidTempoDensityTut =>
+      'Enter TUT per set between 0 and 600 seconds.';
+
+  @override
   String get dashboardDiaryAction => 'History';
 
   @override
