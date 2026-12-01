@@ -87,6 +87,12 @@ class CoachToolsHubScreen extends StatelessWidget {
         title: l10n.coachToolsBodyCompTitle,
         body: l10n.coachToolsBodyCompDescription,
       ),
+      (
+        id: CoachToolId.restTimer,
+        icon: Icons.timer_outlined,
+        title: l10n.coachToolsRestTimerTitle,
+        body: l10n.coachToolsRestTimerDescription,
+      ),
     ];
 
     return Scaffold(

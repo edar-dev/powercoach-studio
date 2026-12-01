@@ -7827,6 +7827,156 @@ abstract class AppLocalizations {
   /// **'Enter an age between 16 and 80 years for the BF% estimate, or leave blank.'**
   String get coachToolsInvalidBodyCompAge;
 
+  /// No description provided for @coachToolsRestTimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest timer + set notes'**
+  String get coachToolsRestTimerTitle;
+
+  /// No description provided for @coachToolsRestTimerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown rest with quick presets and ephemeral set notes for this screen only.'**
+  String get coachToolsRestTimerDescription;
+
+  /// No description provided for @coachToolsRestTimerCountdownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get coachToolsRestTimerCountdownLabel;
+
+  /// No description provided for @coachToolsRestTimerPresetsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get coachToolsRestTimerPresetsLabel;
+
+  /// No description provided for @coachToolsRestTimerCustomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom duration'**
+  String get coachToolsRestTimerCustomLabel;
+
+  /// No description provided for @coachToolsRestTimerCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 75'**
+  String get coachToolsRestTimerCustomHint;
+
+  /// No description provided for @coachToolsRestTimerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get coachToolsRestTimerStart;
+
+  /// No description provided for @coachToolsRestTimerPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get coachToolsRestTimerPause;
+
+  /// No description provided for @coachToolsRestTimerResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get coachToolsRestTimerResume;
+
+  /// No description provided for @coachToolsRestTimerReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get coachToolsRestTimerReset;
+
+  /// No description provided for @coachToolsRestTimerReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get coachToolsRestTimerReady;
+
+  /// No description provided for @coachToolsRestTimerRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get coachToolsRestTimerRunning;
+
+  /// No description provided for @coachToolsRestTimerPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get coachToolsRestTimerPaused;
+
+  /// No description provided for @coachToolsRestTimerComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest complete'**
+  String get coachToolsRestTimerComplete;
+
+  /// No description provided for @coachToolsRestTimerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional haptic / system alert on finish when the platform supports it.'**
+  String get coachToolsRestTimerHint;
+
+  /// No description provided for @coachToolsRestTimerNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set notes'**
+  String get coachToolsRestTimerNotesTitle;
+
+  /// No description provided for @coachToolsRestTimerNotesSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Local to this screen session only — not saved to the cloud or coach data.'**
+  String get coachToolsRestTimerNotesSupport;
+
+  /// No description provided for @coachToolsRestTimerNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get coachToolsRestTimerNoteLabel;
+
+  /// No description provided for @coachToolsRestTimerNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. bar felt heavy / keep elbows in'**
+  String get coachToolsRestTimerNoteHint;
+
+  /// No description provided for @coachToolsRestTimerAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get coachToolsRestTimerAddNote;
+
+  /// No description provided for @coachToolsRestTimerClearNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get coachToolsRestTimerClearNotes;
+
+  /// No description provided for @coachToolsRestTimerRemoveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove note'**
+  String get coachToolsRestTimerRemoveNote;
+
+  /// No description provided for @coachToolsRestTimerNotesLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep up to 20 notes in this session.'**
+  String get coachToolsRestTimerNotesLimit;
+
+  /// No description provided for @coachToolsInvalidRestTimerDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole duration between 1 and 3600 seconds.'**
+  String get coachToolsInvalidRestTimerDuration;
+
+  /// No description provided for @coachToolsInvalidRestTimerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep each note under 280 characters.'**
+  String get coachToolsInvalidRestTimerNote;
+
   /// No description provided for @dashboardDiaryAction.
   ///
   /// In en, this message translates to:

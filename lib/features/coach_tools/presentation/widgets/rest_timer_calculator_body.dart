@@ -1,0 +1,515 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/ui/haptics.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../domain/rest_timer.dart';
+import 'coach_tool_field_decoration.dart';
+import 'coach_tool_numeric_field.dart';
+import 'coach_tool_result_card.dart';
+
+/// Live rest countdown with ephemeral (in-memory) set notes.
+class RestTimerCalculatorBody extends StatefulWidget {
+  const RestTimerCalculatorBody({super.key});
+
+  @override
+  State<RestTimerCalculatorBody> createState() =>
+      _RestTimerCalculatorBodyState();
+}
+
+class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
+  late final TextEditingController _customSecController;
+  final _noteDraftController = TextEditingController();
+
+  static const _tickEvery = Duration(milliseconds: 200);
+
+  int _durationSec = kDefaultRestTimerSec;
+  int _elapsedMs = 0;
+  bool _running = false;
+  bool _completed = false;
+  Timer? _ticker;
+  int _elapsedBeforePauseMs = 0;
+
+  /// Session-only notes — never written to prefs / coach_entities.
+  final List<String> _setNotes = <String>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _customSecController =
+        TextEditingController(text: '$_durationSec');
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    _customSecController.dispose();
+    _noteDraftController.dispose();
+    super.dispose();
+  }
+
+  int get _remainingSec => remainingRestTimerSeconds(
+        durationSec: _durationSec,
+        elapsedMs: _elapsedMs,
+      );
+
+  void _onTick(Timer timer) {
+    if (!mounted) return;
+    // Drive elapsed from tick count so fake-async widget tests advance
+    // reliably (avoids DateTime.now() / wall-clock drift).
+    _elapsedMs =
+        _elapsedBeforePauseMs + (timer.tick * _tickEvery.inMilliseconds);
+    final remaining = remainingRestTimerSeconds(
+      durationSec: _durationSec,
+      elapsedMs: _elapsedMs,
+    );
+    if (remaining <= 0 ||
+        isRestTimerComplete(
+          durationSec: _durationSec,
+          elapsedMs: _elapsedMs,
+        )) {
+      _ticker?.cancel();
+      _ticker = null;
+      _running = false;
+      _completed = true;
+      _elapsedMs = _durationSec * 1000;
+      unawaited(_signalComplete());
+    }
+    setState(() {});
+  }
+
+  Future<void> _signalComplete() async {
+    await AppHaptics.heavy();
+    // Built-in system alert — silent on platforms that ignore it (e.g. web).
+    try {
+      await SystemSound.play(SystemSoundType.alert);
+    } catch (_) {
+      // Best-effort cue; countdown UI remains the source of truth.
+    }
+  }
+
+  void _applyDuration(int seconds, {required bool fromPreset}) {
+    final validation = validateRestTimerDurationSec(seconds);
+    if (validation != null) return;
+
+    _ticker?.cancel();
+    _ticker = null;
+    setState(() {
+      _durationSec = seconds;
+      _elapsedMs = 0;
+      _elapsedBeforePauseMs = 0;
+      _running = false;
+      _completed = false;
+      if (fromPreset) {
+        _customSecController.text = '$seconds';
+      }
+    });
+  }
+
+  void _onCustomDurationChanged(String raw) {
+    final n = parseCoachToolNumber(raw);
+    if (n == null) return;
+    if ((n - n.roundToDouble()).abs() > 1e-9) return;
+    final seconds = n.round();
+    if (validateRestTimerDurationSec(seconds) != null) return;
+    if (_running) return;
+    setState(() {
+      _durationSec = seconds;
+      _elapsedMs = 0;
+      _elapsedBeforePauseMs = 0;
+      _completed = false;
+    });
+  }
+
+  void _startOrResume() {
+    if (_running) return;
+    if (validateRestTimerDurationSec(_durationSec) != null) return;
+
+    if (_completed || _remainingSec <= 0) {
+      _elapsedMs = 0;
+      _elapsedBeforePauseMs = 0;
+      _completed = false;
+    }
+
+    _elapsedBeforePauseMs = _elapsedMs;
+    _running = true;
+    _ticker?.cancel();
+    _ticker = Timer.periodic(_tickEvery, _onTick);
+    setState(() {});
+    unawaited(AppHaptics.selection());
+  }
+
+  void _pause() {
+    if (!_running) return;
+    _ticker?.cancel();
+    _ticker = null;
+    _elapsedBeforePauseMs = _elapsedMs;
+    _running = false;
+    setState(() {});
+    unawaited(AppHaptics.selection());
+  }
+
+  void _reset() {
+    _ticker?.cancel();
+    _ticker = null;
+    setState(() {
+      _elapsedMs = 0;
+      _elapsedBeforePauseMs = 0;
+      _running = false;
+      _completed = false;
+    });
+    unawaited(AppHaptics.medium());
+  }
+
+  void _addNote() {
+    final code = validateRestTimerSetNote(
+      currentCount: _setNotes.length,
+      raw: _noteDraftController.text,
+    );
+    if (code != null) {
+      setState(() {});
+      return;
+    }
+    final note = normalizeRestTimerSetNote(_noteDraftController.text);
+    if (note == null) return;
+    setState(() {
+      _setNotes.add(note);
+      _noteDraftController.clear();
+    });
+    unawaited(AppHaptics.selection());
+  }
+
+  void _removeNoteAt(int index) {
+    if (index < 0 || index >= _setNotes.length) return;
+    setState(() => _setNotes.removeAt(index));
+    unawaited(AppHaptics.selection());
+  }
+
+  void _clearNotes() {
+    if (_setNotes.isEmpty) return;
+    setState(() => _setNotes.clear());
+    unawaited(AppHaptics.medium());
+  }
+
+  String? _durationError(AppLocalizations l10n) {
+    final raw = _customSecController.text.trim();
+    if (raw.isEmpty) return l10n.coachToolsInvalidRestTimerDuration;
+    final n = parseCoachToolNumber(raw);
+    if (n == null || (n - n.roundToDouble()).abs() > 1e-9) {
+      return l10n.coachToolsInvalidRestTimerDuration;
+    }
+    if (validateRestTimerDurationSec(n.round()) != null) {
+      return l10n.coachToolsInvalidRestTimerDuration;
+    }
+    return null;
+  }
+
+  String? _noteError(AppLocalizations l10n) {
+    final draft = _noteDraftController.text;
+    if (draft.trim().isEmpty) return null;
+    final code = validateRestTimerSetNote(
+      currentCount: _setNotes.length,
+      raw: draft,
+    );
+    if (code == 'notes_limit_reached') {
+      return l10n.coachToolsRestTimerNotesLimit;
+    }
+    if (code == 'note_too_long') {
+      return l10n.coachToolsInvalidRestTimerNote;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final durationError = _durationError(l10n);
+    final noteError = _noteError(l10n);
+    final remaining = _remainingSec;
+    final statusSubtitle = _completed
+        ? l10n.coachToolsRestTimerComplete
+        : _running
+            ? l10n.coachToolsRestTimerRunning
+            : _elapsedMs > 0
+                ? l10n.coachToolsRestTimerPaused
+                : l10n.coachToolsRestTimerReady;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CoachToolResultCard(
+          label: l10n.coachToolsRestTimerCountdownLabel,
+          valueText: formatRestTimerMmSs(remaining),
+          subtitle: statusSubtitle,
+          hint: l10n.coachToolsRestTimerHint,
+        ),
+        const SizedBox(height: 20),
+        Text(
+          l10n.coachToolsRestTimerPresetsLabel.toUpperCase(),
+          style: coachToolFieldLabelStyle,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final preset in kRestTimerPresetSec)
+              _PresetChip(
+                label: formatRestTimerMmSs(preset),
+                selected: !_running &&
+                    durationError == null &&
+                    _durationSec == preset &&
+                    !_completed &&
+                    _elapsedMs == 0,
+                enabled: !_running,
+                onTap: () => _applyDuration(preset, fromPreset: true),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        CoachToolNumericField(
+          label: l10n.coachToolsRestTimerCustomLabel,
+          controller: _customSecController,
+          suffixText: l10n.coachToolsUnitSec,
+          hint: l10n.coachToolsRestTimerCustomHint,
+          onChanged: _running ? null : _onCustomDurationChanged,
+          textInputAction: TextInputAction.done,
+        ),
+        if (durationError != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            durationError,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: const Color(0xFFFCA5A5),
+            ),
+          ),
+        ],
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton(
+                onPressed: durationError != null
+                    ? null
+                    : _running
+                        ? _pause
+                        : _startOrResume,
+                child: Text(
+                  _running
+                      ? l10n.coachToolsRestTimerPause
+                      : (_elapsedMs > 0 && !_completed)
+                          ? l10n.coachToolsRestTimerResume
+                          : l10n.coachToolsRestTimerStart,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: (_elapsedMs == 0 && !_running && !_completed)
+                    ? null
+                    : _reset,
+                child: Text(l10n.coachToolsRestTimerReset),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 32),
+        Text(
+          l10n.coachToolsRestTimerNotesTitle,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.coachToolsRestTimerNotesSupport,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: MarketingDarkColors.textMuted,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          l10n.coachToolsRestTimerNoteLabel.toUpperCase(),
+          style: coachToolFieldLabelStyle,
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: _noteDraftController,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: kMaxRestTimerSetNoteLength,
+          textInputAction: TextInputAction.done,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) => _addNote(),
+          style: const TextStyle(
+            color: MarketingDarkColors.text,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            height: 1.35,
+          ),
+          cursorColor: MarketingDarkColors.brandLight,
+          decoration: coachToolFieldDecoration(
+            hintText: l10n.coachToolsRestTimerNoteHint,
+          ).copyWith(counterText: ''),
+        ),
+        if (noteError != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            noteError,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: const Color(0xFFFCA5A5),
+            ),
+          ),
+        ],
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: noteError != null ||
+                        _noteDraftController.text.trim().isEmpty ||
+                        _setNotes.length >= kMaxRestTimerSetNotes
+                    ? null
+                    : _addNote,
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(l10n.coachToolsRestTimerAddNote),
+              ),
+            ),
+            const SizedBox(width: 12),
+            OutlinedButton(
+              onPressed: _setNotes.isEmpty ? null : _clearNotes,
+              child: Text(l10n.coachToolsRestTimerClearNotes),
+            ),
+          ],
+        ),
+        if (_setNotes.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          for (var i = 0; i < _setNotes.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            _SetNoteTile(
+              index: i + 1,
+              text: _setNotes[i],
+              onRemove: () => _removeNoteAt(i),
+              removeTooltip: l10n.coachToolsRestTimerRemoveNote,
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _PresetChip extends StatelessWidget {
+  const _PresetChip({
+    required this.label,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = selected
+        ? MarketingDarkColors.brandMid
+        : MarketingDarkColors.borderSubtle;
+    final bg = selected
+        ? MarketingDarkColors.brandMid.withValues(alpha: 0.22)
+        : MarketingDarkColors.surfaceInput;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(MarketingDarkColors.radiusXl),
+        child: Ink(
+          decoration: BoxDecoration(
+            color: enabled ? bg : bg.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(MarketingDarkColors.radiusXl),
+            border: Border.all(color: border),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: enabled
+                    ? Colors.white
+                    : MarketingDarkColors.slate500,
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SetNoteTile extends StatelessWidget {
+  const _SetNoteTile({
+    required this.index,
+    required this.text,
+    required this.onRemove,
+    required this.removeTooltip,
+  });
+
+  final int index;
+  final String text;
+  final VoidCallback onRemove;
+  final String removeTooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+      decoration: BoxDecoration(
+        color: MarketingDarkColors.surfaceElevated.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(MarketingDarkColors.radiusXl),
+        border: Border.all(color: MarketingDarkColors.borderSubtle),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$index.',
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: MarketingDarkColors.brandSoft,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: MarketingDarkColors.slate300,
+                height: 1.35,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: removeTooltip,
+            onPressed: onRemove,
+            icon: const Icon(Icons.close, size: 18),
+            color: MarketingDarkColors.slate400,
+          ),
+        ],
+      ),
+    );
+  }
+}

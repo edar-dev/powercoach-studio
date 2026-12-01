@@ -11,7 +11,8 @@ enum CoachToolId {
   barConvert,
   plates,
   tempoDensity,
-  bodyComposition;
+  bodyComposition,
+  restTimer;
 
   String get path {
     switch (this) {
@@ -35,6 +36,8 @@ enum CoachToolId {
         return AppPaths.toolsTempoDensity;
       case CoachToolId.bodyComposition:
         return AppPaths.toolsBodyComp;
+      case CoachToolId.restTimer:
+        return AppPaths.toolsRestTimer;
     }
   }
 
@@ -61,6 +64,8 @@ enum CoachToolId {
         return 'tempo-density';
       case CoachToolId.bodyComposition:
         return 'body-comp';
+      case CoachToolId.restTimer:
+        return 'rest-timer';
     }
   }
 }

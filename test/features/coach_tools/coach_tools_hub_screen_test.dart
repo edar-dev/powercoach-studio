@@ -9,7 +9,7 @@ import 'package:powercoach_studio/features/coach_tools/presentation/screens/coac
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('hub lists ten coach tools and opens one-rm calculator',
+  testWidgets('hub lists eleven coach tools and opens one-rm calculator',
       (tester) async {
     final router = GoRouter(
       initialLocation: AppPaths.tools,
@@ -50,6 +50,7 @@ void main() {
     expect(find.text('Calcolo dischi'), findsOneWidget);
     expect(find.text('Tempo / densità'), findsOneWidget);
     expect(find.text('BMI / FFMI / body comp'), findsOneWidget);
+    expect(find.text('Timer di recupero + note serie'), findsOneWidget);
 
     // Live tools must not advertise a coming-soon placeholder on the hub.
     expect(find.textContaining('arrivo'), findsNothing);
@@ -425,6 +426,47 @@ void main() {
     expect(find.text('TANNER–MACDOUGALL-STYLE BAND'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(4));
     expect(find.textContaining('Not medical advice'), findsOneWidget);
+    expect(
+      find.text('Calculator inputs will appear here in a later update.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('rest-timer tool shows live countdown instead of placeholder',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.toolsRestTimer,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('Rest timer + set notes'), findsWidgets);
+    expect(find.text('REMAINING'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.text('Set notes'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
     expect(
       find.text('Calculator inputs will appear here in a later update.'),
       findsNothing,

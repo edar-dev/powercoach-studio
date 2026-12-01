@@ -4,7 +4,7 @@ import 'package:powercoach_studio/features/coach_tools/domain/coach_tool_id.dart
 
 void main() {
   test('CoachToolId paths and route segments stay aligned with AppPaths', () {
-    expect(CoachToolId.values, hasLength(10));
+    expect(CoachToolId.values, hasLength(11));
 
     for (final tool in CoachToolId.values) {
       expect(tool.path.startsWith('${AppPaths.tools}/'), isTrue);
@@ -21,5 +21,6 @@ void main() {
     expect(CoachToolId.plates.path, AppPaths.toolsPlates);
     expect(CoachToolId.tempoDensity.path, AppPaths.toolsTempoDensity);
     expect(CoachToolId.bodyComposition.path, AppPaths.toolsBodyComp);
+    expect(CoachToolId.restTimer.path, AppPaths.toolsRestTimer);
   });
 }

@@ -4410,6 +4410,88 @@ class AppLocalizationsIt extends AppLocalizations {
       'Inserisci un\'età tra 16 e 80 anni per la stima della BF%, oppure lascia vuoto.';
 
   @override
+  String get coachToolsRestTimerTitle => 'Timer di recupero + note serie';
+
+  @override
+  String get coachToolsRestTimerDescription =>
+      'Countdown di recupero con preset rapidi e note serie effimere solo per questa schermata.';
+
+  @override
+  String get coachToolsRestTimerCountdownLabel => 'Rimanente';
+
+  @override
+  String get coachToolsRestTimerPresetsLabel => 'Preset';
+
+  @override
+  String get coachToolsRestTimerCustomLabel => 'Durata personalizzata';
+
+  @override
+  String get coachToolsRestTimerCustomHint => 'es. 75';
+
+  @override
+  String get coachToolsRestTimerStart => 'Avvia';
+
+  @override
+  String get coachToolsRestTimerPause => 'Pausa';
+
+  @override
+  String get coachToolsRestTimerResume => 'Riprendi';
+
+  @override
+  String get coachToolsRestTimerReset => 'Azzera';
+
+  @override
+  String get coachToolsRestTimerReady => 'Pronto';
+
+  @override
+  String get coachToolsRestTimerRunning => 'In corso';
+
+  @override
+  String get coachToolsRestTimerPaused => 'In pausa';
+
+  @override
+  String get coachToolsRestTimerComplete => 'Recupero completato';
+
+  @override
+  String get coachToolsRestTimerHint =>
+      'Haptic / suono di sistema a fine timer se supportati dalla piattaforma.';
+
+  @override
+  String get coachToolsRestTimerNotesTitle => 'Note serie';
+
+  @override
+  String get coachToolsRestTimerNotesSupport =>
+      'Solo per questa sessione di schermata — non salvate sul cloud né nei dati coach.';
+
+  @override
+  String get coachToolsRestTimerNoteLabel => 'Nota';
+
+  @override
+  String get coachToolsRestTimerNoteHint =>
+      'es. bilanciere pesante / gomiti dentro';
+
+  @override
+  String get coachToolsRestTimerAddNote => 'Aggiungi nota';
+
+  @override
+  String get coachToolsRestTimerClearNotes => 'Svuota';
+
+  @override
+  String get coachToolsRestTimerRemoveNote => 'Rimuovi nota';
+
+  @override
+  String get coachToolsRestTimerNotesLimit =>
+      'Puoi tenere fino a 20 note in questa sessione.';
+
+  @override
+  String get coachToolsInvalidRestTimerDuration =>
+      'Inserisci una durata intera tra 1 e 3600 secondi.';
+
+  @override
+  String get coachToolsInvalidRestTimerNote =>
+      'Ogni nota deve stare sotto i 280 caratteri.';
+
+  @override
   String get dashboardDiaryAction => 'Storico';
 
   @override

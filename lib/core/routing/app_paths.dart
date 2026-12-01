@@ -49,6 +49,8 @@ abstract final class AppPaths {
 
   static const toolsBodyComp = '/tools/body-comp';
 
+  static const toolsRestTimer = '/tools/rest-timer';
+
   /// Legacy nested path; kept for redirects and external bookmarks.
   static const subscriptionLegacy = '/settings/subscription';
 
