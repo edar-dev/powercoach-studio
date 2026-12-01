@@ -3857,7 +3857,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Converti i carichi tra bilanciere olimpico e varianti.';
 
   @override
-  String get coachToolsPlatesTitle => 'Plate calculator';
+  String get coachToolsPlatesTitle => 'Calcolo dischi';
 
   @override
   String get coachToolsPlatesDescription =>
@@ -3877,6 +3877,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsUnitKg => 'kg';
+
+  @override
+  String get coachToolsUnitLb => 'lb';
 
   @override
   String get coachToolsEstimatedOneRm => '1RM stimato';
@@ -3987,6 +3990,59 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get coachToolsInvalidWarmupScheme =>
       'Scegli un numero di serie e una % iniziale che lasci spazio sotto il target.';
+
+  @override
+  String get coachToolsPlatesTargetLabel => 'Carico target';
+
+  @override
+  String get coachToolsPlatesBarLabel => 'Bilanciere';
+
+  @override
+  String get coachToolsPlatesUnitLabel => 'Unità';
+
+  @override
+  String get coachToolsPlatesAvailableLabel => 'Dischi disponibili';
+
+  @override
+  String get coachToolsPlatesResultLabel => 'Dischi per lato';
+
+  @override
+  String coachToolsPlatesSideLine(String weight, String unit, String count) {
+    return '$weight $unit × $count';
+  }
+
+  @override
+  String get coachToolsPlatesEmptyBarNote => 'Bilanciere vuoto — nessun disco.';
+
+  @override
+  String coachToolsPlatesAchievedLine(String total, String unit) {
+    return 'Totale caricato: $total $unit';
+  }
+
+  @override
+  String coachToolsPlatesRemainderLine(String remainder, String unit) {
+    return 'Resto: $remainder $unit (non esatto)';
+  }
+
+  @override
+  String get coachToolsPlatesFormulaHint =>
+      'Bilanciere olimpico di default (20 kg / 45 lb). Attiva/disattiva i dischi; il resto appare se il target non è esatto.';
+
+  @override
+  String get coachToolsInvalidPlatesTarget =>
+      'Inserisci un carico target maggiore di 0.';
+
+  @override
+  String get coachToolsInvalidPlatesBar =>
+      'Inserisci un bilanciere maggiore di 0.';
+
+  @override
+  String get coachToolsInvalidPlatesTargetBelowBar =>
+      'Il target deve essere almeno il peso del bilanciere.';
+
+  @override
+  String get coachToolsInvalidPlatesDenominations =>
+      'Seleziona almeno una denominazione di disco.';
 
   @override
   String get dashboardDiaryAction => 'Storico';

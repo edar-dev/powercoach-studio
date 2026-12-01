@@ -1715,6 +1715,7 @@
   "coachToolsRepsLabel": "Reps",
   "coachToolsRpeLabel": "RPE",
   "coachToolsUnitKg": "kg",
+  "coachToolsUnitLb": "lb",
   "coachToolsEstimatedOneRm": "Estimated 1RM",
   "coachToolsSuggestedLoad": "Suggested load",
   "coachToolsPercentOfOneRm": "{percent}% of 1RM",
@@ -1774,6 +1775,53 @@
   "coachToolsWarmupFormulaHint": "Default: 5 sets at 40 / 55 / 70 / 80 / 90% of target, rounded to 2.5 kg. Last ramp stays below the top set.",
   "coachToolsInvalidWarmupTarget": "Enter a target load greater than 0.",
   "coachToolsInvalidWarmupScheme": "Choose a set count and start % that leave room below the target.",
+  "coachToolsPlatesTargetLabel": "Target load",
+  "coachToolsPlatesBarLabel": "Bar",
+  "coachToolsPlatesUnitLabel": "Unit",
+  "coachToolsPlatesAvailableLabel": "Available plates",
+  "coachToolsPlatesResultLabel": "Plates per side",
+  "coachToolsPlatesSideLine": "{weight} {unit} × {count}",
+  "@coachToolsPlatesSideLine": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPlatesEmptyBarNote": "Empty bar — no plates needed.",
+  "coachToolsPlatesAchievedLine": "Loaded total: {total} {unit}",
+  "@coachToolsPlatesAchievedLine": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPlatesRemainderLine": "Remainder: {remainder} {unit} (cannot load exactly)",
+  "@coachToolsPlatesRemainderLine": {
+    "placeholders": {
+      "remainder": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPlatesFormulaHint": "Default Olympic bar (20 kg / 45 lb). Toggle plates; leftover shows when the target is not exact.",
+  "coachToolsInvalidPlatesTarget": "Enter a target load greater than 0.",
+  "coachToolsInvalidPlatesBar": "Enter a bar weight greater than 0.",
+  "coachToolsInvalidPlatesTargetBelowBar": "Target must be at least the bar weight.",
+  "coachToolsInvalidPlatesDenominations": "Select at least one plate denomination.",
   "dashboardDiaryAction": "History",
   "dashboardDiarySubtitle": "{count} sessions (30d)",
   "@dashboardDiarySubtitle": {

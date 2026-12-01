@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/load_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
+import '../widgets/plates_calculator_body.dart';
 import '../widgets/points_calculator_body.dart';
 import '../widgets/warmup_calculator_body.dart';
 
@@ -61,8 +62,9 @@ class CoachToolShellScreen extends StatelessWidget {
         return const PointsCalculatorBody();
       case CoachToolId.warmup:
         return const WarmupCalculatorBody();
-      case CoachToolId.barConvert:
       case CoachToolId.plates:
+        return const PlatesCalculatorBody();
+      case CoachToolId.barConvert:
         return Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
