@@ -1750,6 +1750,30 @@
   "coachToolsPointsFormulaHint": "IPF GL (classic/raw, May 2020) · DOTS · classic Wilks. Total = competition total in kg.",
   "coachToolsInvalidBodyweight": "Enter a bodyweight between 20 and 400 kg.",
   "coachToolsInvalidTotal": "Enter a total greater than 0.",
+  "coachToolsTopSetLabel": "Top set",
+  "coachToolsWarmupBasisLabel": "Target",
+  "coachToolsWarmupBasisTopSet": "Top set",
+  "coachToolsWarmupBasisOneRm": "1RM",
+  "coachToolsWarmupSetCountLabel": "Ladder length",
+  "coachToolsWarmupStartPercentLabel": "Start %",
+  "coachToolsWarmupResultLabel": "Warm-up sets",
+  "coachToolsWarmupSetLine": "{percent}% · {load} kg × {reps}",
+  "@coachToolsWarmupSetLine": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "load": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWarmupFormulaHint": "Default: 5 sets at 40 / 55 / 70 / 80 / 90% of target, rounded to 2.5 kg. Last ramp stays below the top set.",
+  "coachToolsInvalidWarmupTarget": "Enter a target load greater than 0.",
+  "coachToolsInvalidWarmupScheme": "Choose a set count and start % that leave room below the target.",
   "dashboardDiaryAction": "History",
   "dashboardDiarySubtitle": "{count} sessions (30d)",
   "@dashboardDiarySubtitle": {

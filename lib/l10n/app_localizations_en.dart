@@ -3913,6 +3913,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachToolsInvalidTotal => 'Enter a total greater than 0.';
 
   @override
+  String get coachToolsTopSetLabel => 'Top set';
+
+  @override
+  String get coachToolsWarmupBasisLabel => 'Target';
+
+  @override
+  String get coachToolsWarmupBasisTopSet => 'Top set';
+
+  @override
+  String get coachToolsWarmupBasisOneRm => '1RM';
+
+  @override
+  String get coachToolsWarmupSetCountLabel => 'Ladder length';
+
+  @override
+  String get coachToolsWarmupStartPercentLabel => 'Start %';
+
+  @override
+  String get coachToolsWarmupResultLabel => 'Warm-up sets';
+
+  @override
+  String coachToolsWarmupSetLine(String percent, String load, String reps) {
+    return '$percent% · $load kg × $reps';
+  }
+
+  @override
+  String get coachToolsWarmupFormulaHint =>
+      'Default: 5 sets at 40 / 55 / 70 / 80 / 90% of target, rounded to 2.5 kg. Last ramp stays below the top set.';
+
+  @override
+  String get coachToolsInvalidWarmupTarget =>
+      'Enter a target load greater than 0.';
+
+  @override
+  String get coachToolsInvalidWarmupScheme =>
+      'Choose a set count and start % that leave room below the target.';
+
+  @override
   String get dashboardDiaryAction => 'History';
 
   @override

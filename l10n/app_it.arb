@@ -1704,7 +1704,7 @@
   "coachToolsLoadDescription": "Prescrivi il carico di lavoro da massimale, RPE e ripetizioni.",
   "coachToolsPointsTitle": "IPF / DOTS / Wilks",
   "coachToolsPointsDescription": "Calcola la forza relativa su peso corporeo e totale.",
-  "coachToolsWarmupTitle": "Warm-up ladder",
+  "coachToolsWarmupTitle": "Rampa di warm-up",
   "coachToolsWarmupDescription": "Costruisci la rampa dal bilanciere vuoto al top set o all'1RM.",
   "coachToolsBarConvertTitle": "Conversione bilanciere",
   "coachToolsBarConvertDescription": "Converti i carichi tra bilanciere olimpico e varianti.",
@@ -1750,6 +1750,30 @@
   "coachToolsPointsFormulaHint": "IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classico. Totale = totale gara in kg.",
   "coachToolsInvalidBodyweight": "Inserisci un peso corporeo tra 20 e 400 kg.",
   "coachToolsInvalidTotal": "Inserisci un totale maggiore di 0.",
+  "coachToolsTopSetLabel": "Top set",
+  "coachToolsWarmupBasisLabel": "Riferimento",
+  "coachToolsWarmupBasisTopSet": "Top set",
+  "coachToolsWarmupBasisOneRm": "1RM",
+  "coachToolsWarmupSetCountLabel": "Lunghezza rampa",
+  "coachToolsWarmupStartPercentLabel": "% iniziale",
+  "coachToolsWarmupResultLabel": "Serie di warm-up",
+  "coachToolsWarmupSetLine": "{percent}% · {load} kg × {reps}",
+  "@coachToolsWarmupSetLine": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "load": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWarmupFormulaHint": "Default: 5 serie a 40 / 55 / 70 / 80 / 90% del target, arrotondate a 2,5 kg. L'ultima rampa resta sotto il top set.",
+  "coachToolsInvalidWarmupTarget": "Inserisci un carico target maggiore di 0.",
+  "coachToolsInvalidWarmupScheme": "Scegli un numero di serie e una % iniziale che lasci spazio sotto il target.",
   "dashboardDiaryAction": "Storico",
   "dashboardDiarySubtitle": "{count} sessioni (30 gg)",
   "@dashboardDiarySubtitle": {

@@ -43,7 +43,7 @@ void main() {
     expect(find.text('Massimale da serie × reps × RPE'), findsOneWidget);
     expect(find.text('Carico da massimale + RPE + reps'), findsOneWidget);
     expect(find.text('IPF / DOTS / Wilks'), findsOneWidget);
-    expect(find.text('Warm-up ladder'), findsOneWidget);
+    expect(find.text('Rampa di warm-up'), findsOneWidget);
     expect(find.text('Conversione bilanciere'), findsOneWidget);
     expect(find.text('Plate calculator'), findsOneWidget);
 
@@ -140,6 +140,45 @@ void main() {
     expect(find.text('DOTS'), findsOneWidget);
     expect(find.text('WILKS (CLASSIC)'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(2));
+    expect(
+      find.text('Calculator inputs will appear here in a later update.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('warmup tool shows live calculator instead of placeholder',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.toolsWarmup,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('WARM-UP SETS'), findsOneWidget);
+    expect(find.text('TARGET'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
     expect(
       find.text('Calculator inputs will appear here in a later update.'),
       findsNothing,

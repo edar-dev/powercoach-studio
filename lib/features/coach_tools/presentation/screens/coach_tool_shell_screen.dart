@@ -9,6 +9,7 @@ import '../../domain/coach_tool_id.dart';
 import '../widgets/load_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/points_calculator_body.dart';
+import '../widgets/warmup_calculator_body.dart';
 
 /// Shell for an individual coach tool route (public + authenticated).
 class CoachToolShellScreen extends StatelessWidget {
@@ -59,6 +60,7 @@ class CoachToolShellScreen extends StatelessWidget {
       case CoachToolId.points:
         return const PointsCalculatorBody();
       case CoachToolId.warmup:
+        return const WarmupCalculatorBody();
       case CoachToolId.barConvert:
       case CoachToolId.plates:
         return Container(
