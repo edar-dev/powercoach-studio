@@ -1918,6 +1918,67 @@
   "coachToolsInvalidPlatesBar": "Inserisci un bilanciere maggiore di 0.",
   "coachToolsInvalidPlatesTargetBelowBar": "Il target deve essere almeno il peso del bilanciere.",
   "coachToolsInvalidPlatesDenominations": "Seleziona almeno una denominazione di disco.",
+  "coachToolsTempoDensityTitle": "Tempo / densità",
+  "coachToolsTempoDensityDescription": "Rapporto lavoro:recupero e densità di tonnellaggio per un blocco di serie.",
+  "coachToolsTempoDensitySetsLabel": "Serie",
+  "coachToolsTempoDensityLoadLabel": "Carico",
+  "coachToolsTempoDensityRestLabel": "Recupero tra le serie",
+  "coachToolsTempoDensityModeLabel": "Input TUT",
+  "coachToolsTempoDensityModeTempo": "Tempo (ecc-pausa-conc-pausa)",
+  "coachToolsTempoDensityModeTut": "TUT per serie (sec)",
+  "coachToolsTempoDensityTempoLabel": "Tempo",
+  "coachToolsTempoDensityTutLabel": "TUT per serie",
+  "coachToolsTempoDensityDensityLabel": "Densità (lavoro)",
+  "coachToolsTempoDensityRatioLabel": "Lavoro : recupero",
+  "coachToolsTempoDensityKgPerMin": "{value} kg/min",
+  "@coachToolsTempoDensityKgPerMin": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsTempoDensityRatioValue": "1 : {ratio}",
+  "@coachToolsTempoDensityRatioValue": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsTempoDensitySessionLine": "Sessione (con recupero): {session} kg/min · tonnellaggio {tonnage} kg",
+  "@coachToolsTempoDensitySessionLine": {
+    "placeholders": {
+      "session": {
+        "type": "String"
+      },
+      "tonnage": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsTempoDensityTimesLine": "Lavoro {work}s · recupero {rest}s · TUT/serie {tut}s",
+  "@coachToolsTempoDensityTimesLine": {
+    "placeholders": {
+      "work": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      },
+      "tut": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsTempoDensityFormulaHint": "Densità = tonnellaggio ÷ minuti di lavoro (serie × TUT). Tempo = ecc-pausa-conc-pausa; il recupero è solo tra le serie. Calcolatore standalone — non reintroduce EMOM del builder.",
+  "coachToolsUnitSec": "sec",
+  "coachToolsInvalidTempoDensitySets": "Le serie devono essere un intero tra 1 e 20.",
+  "coachToolsInvalidTempoDensityReps": "Le ripetizioni devono essere un intero tra 1 e 50.",
+  "coachToolsInvalidTempoDensityLoad": "Inserisci un carico maggiore di 0 kg.",
+  "coachToolsInvalidTempoDensityRest": "Il recupero deve essere tra 0 e 600 secondi.",
+  "coachToolsInvalidTempoDensityTempo": "Inserisci un tempo a 4 fasi come 3-1-1-0 (ogni fase 0–30 s, somma > 0).",
+  "coachToolsInvalidTempoDensityTut": "Inserisci un TUT per serie tra 0 e 600 secondi.",
   "dashboardDiaryAction": "Storico",
   "dashboardDiarySubtitle": "{count} sessioni (30 gg)",
   "@dashboardDiarySubtitle": {

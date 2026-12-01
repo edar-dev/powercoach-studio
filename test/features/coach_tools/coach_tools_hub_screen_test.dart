@@ -9,7 +9,7 @@ import 'package:powercoach_studio/features/coach_tools/presentation/screens/coac
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('hub lists eight coach tools and opens one-rm calculator',
+  testWidgets('hub lists nine coach tools and opens one-rm calculator',
       (tester) async {
     final router = GoRouter(
       initialLocation: AppPaths.tools,
@@ -48,6 +48,7 @@ void main() {
     expect(find.text('Rampa di warm-up'), findsOneWidget);
     expect(find.text('Conversione bilanciere'), findsOneWidget);
     expect(find.text('Calcolo dischi'), findsOneWidget);
+    expect(find.text('Tempo / densità'), findsOneWidget);
 
     // Live tools must not advertise a coming-soon placeholder on the hub.
     expect(find.textContaining('arrivo'), findsNothing);
@@ -341,6 +342,46 @@ void main() {
     expect(find.text('%1RM ↔ RPE table'), findsWidgets);
     expect(find.text('% OF 1RM'), findsWidgets);
     expect(find.text('%1RM REFERENCE'), findsOneWidget);
+    expect(
+      find.text('Calculator inputs will appear here in a later update.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('tempo-density tool shows live calculator instead of placeholder',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.toolsTempoDensity,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('Tempo / density'), findsWidgets);
+    expect(find.text('DENSITY (WORK)'), findsOneWidget);
+    expect(find.text('WORK : REST'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(5));
     expect(
       find.text('Calculator inputs will appear here in a later update.'),
       findsNothing,

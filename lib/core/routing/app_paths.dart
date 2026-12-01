@@ -45,6 +45,8 @@ abstract final class AppPaths {
 
   static const toolsPlates = '/tools/plates';
 
+  static const toolsTempoDensity = '/tools/tempo-density';
+
   /// Legacy nested path; kept for redirects and external bookmarks.
   static const subscriptionLegacy = '/settings/subscription';
 

@@ -13,6 +13,7 @@ import '../widgets/plates_calculator_body.dart';
 import '../widgets/points_calculator_body.dart';
 import '../widgets/points_target_calculator_body.dart';
 import '../widgets/rpe_table_calculator_body.dart';
+import '../widgets/tempo_density_calculator_body.dart';
 import '../widgets/warmup_calculator_body.dart';
 
 /// Shell for an individual coach tool route (public + authenticated).
@@ -39,6 +40,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsBarConvertTitle;
       case CoachToolId.plates:
         return l10n.coachToolsPlatesTitle;
+      case CoachToolId.tempoDensity:
+        return l10n.coachToolsTempoDensityTitle;
     }
   }
 
@@ -60,6 +63,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsBarConvertDescription;
       case CoachToolId.plates:
         return l10n.coachToolsPlatesDescription;
+      case CoachToolId.tempoDensity:
+        return l10n.coachToolsTempoDensityDescription;
     }
   }
 
@@ -81,6 +86,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return const PlatesCalculatorBody();
       case CoachToolId.barConvert:
         return const BarConvertCalculatorBody();
+      case CoachToolId.tempoDensity:
+        return const TempoDensityCalculatorBody();
     }
   }
 
