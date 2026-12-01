@@ -37,6 +37,8 @@ abstract final class AppPaths {
 
   static const toolsPoints = '/tools/points';
 
+  static const toolsPointsTarget = '/tools/points-target';
+
   static const toolsWarmup = '/tools/warmup';
 
   static const toolsBarConvert = '/tools/bar-convert';

@@ -6,6 +6,7 @@ enum CoachToolId {
   load,
   rpeTable,
   points,
+  pointsTarget,
   warmup,
   barConvert,
   plates;
@@ -20,6 +21,8 @@ enum CoachToolId {
         return AppPaths.toolsRpeTable;
       case CoachToolId.points:
         return AppPaths.toolsPoints;
+      case CoachToolId.pointsTarget:
+        return AppPaths.toolsPointsTarget;
       case CoachToolId.warmup:
         return AppPaths.toolsWarmup;
       case CoachToolId.barConvert:
@@ -40,6 +43,8 @@ enum CoachToolId {
         return 'rpe-table';
       case CoachToolId.points:
         return 'points';
+      case CoachToolId.pointsTarget:
+        return 'points-target';
       case CoachToolId.warmup:
         return 'warmup';
       case CoachToolId.barConvert:

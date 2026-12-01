@@ -9,7 +9,7 @@ import 'package:powercoach_studio/features/coach_tools/presentation/screens/coac
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('hub lists seven coach tools and opens one-rm calculator',
+  testWidgets('hub lists eight coach tools and opens one-rm calculator',
       (tester) async {
     final router = GoRouter(
       initialLocation: AppPaths.tools,
@@ -44,6 +44,7 @@ void main() {
     expect(find.text('Carico da massimale + RPE + reps'), findsOneWidget);
     expect(find.text('Tabella %1RM ↔ RPE'), findsOneWidget);
     expect(find.text('IPF / DOTS / Wilks'), findsOneWidget);
+    expect(find.text('Obiettivo punti / BW ideale'), findsOneWidget);
     expect(find.text('Rampa di warm-up'), findsOneWidget);
     expect(find.text('Conversione bilanciere'), findsOneWidget);
     expect(find.text('Calcolo dischi'), findsOneWidget);
@@ -261,6 +262,46 @@ void main() {
     expect(find.text('FROM BAR'), findsOneWidget);
     expect(find.text('TO BAR'), findsOneWidget);
     expect(find.byType(TextField), findsNWidgets(3));
+    expect(
+      find.text('Calculator inputs will appear here in a later update.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('points-target tool shows live calculator instead of placeholder',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.toolsPointsTarget,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('Points target / ideal BW'), findsWidgets);
+    expect(find.text('REQUIRED TOTAL'), findsOneWidget);
+    expect(find.text('TARGET POINTS'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
     expect(
       find.text('Calculator inputs will appear here in a later update.'),
       findsNothing,

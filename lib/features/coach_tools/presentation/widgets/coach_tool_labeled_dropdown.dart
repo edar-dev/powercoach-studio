@@ -29,6 +29,7 @@ class CoachToolLabeledDropdown<T> extends StatelessWidget {
           initialValue: value,
           items: items,
           onChanged: onChanged,
+          isExpanded: true,
           dropdownColor: MarketingDarkColors.surface800,
           style: const TextStyle(
             color: MarketingDarkColors.text,
