@@ -3843,7 +3843,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Calcola la forza relativa su peso corporeo e totale.';
 
   @override
-  String get coachToolsWarmupTitle => 'Warm-up ladder';
+  String get coachToolsWarmupTitle => 'Rampa di warm-up';
 
   @override
   String get coachToolsWarmupDescription =>
@@ -3949,6 +3949,44 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsInvalidTotal => 'Inserisci un totale maggiore di 0.';
+
+  @override
+  String get coachToolsTopSetLabel => 'Top set';
+
+  @override
+  String get coachToolsWarmupBasisLabel => 'Riferimento';
+
+  @override
+  String get coachToolsWarmupBasisTopSet => 'Top set';
+
+  @override
+  String get coachToolsWarmupBasisOneRm => '1RM';
+
+  @override
+  String get coachToolsWarmupSetCountLabel => 'Lunghezza rampa';
+
+  @override
+  String get coachToolsWarmupStartPercentLabel => '% iniziale';
+
+  @override
+  String get coachToolsWarmupResultLabel => 'Serie di warm-up';
+
+  @override
+  String coachToolsWarmupSetLine(String percent, String load, String reps) {
+    return '$percent% · $load kg × $reps';
+  }
+
+  @override
+  String get coachToolsWarmupFormulaHint =>
+      'Default: 5 serie a 40 / 55 / 70 / 80 / 90% del target, arrotondate a 2,5 kg. L\'ultima rampa resta sotto il top set.';
+
+  @override
+  String get coachToolsInvalidWarmupTarget =>
+      'Inserisci un carico target maggiore di 0.';
+
+  @override
+  String get coachToolsInvalidWarmupScheme =>
+      'Scegli un numero di serie e una % iniziale che lasci spazio sotto il target.';
 
   @override
   String get dashboardDiaryAction => 'Storico';

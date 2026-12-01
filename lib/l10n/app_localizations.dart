@@ -7060,6 +7060,72 @@ abstract class AppLocalizations {
   /// **'Enter a total greater than 0.'**
   String get coachToolsInvalidTotal;
 
+  /// No description provided for @coachToolsTopSetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Top set'**
+  String get coachToolsTopSetLabel;
+
+  /// No description provided for @coachToolsWarmupBasisLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get coachToolsWarmupBasisLabel;
+
+  /// No description provided for @coachToolsWarmupBasisTopSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Top set'**
+  String get coachToolsWarmupBasisTopSet;
+
+  /// No description provided for @coachToolsWarmupBasisOneRm.
+  ///
+  /// In en, this message translates to:
+  /// **'1RM'**
+  String get coachToolsWarmupBasisOneRm;
+
+  /// No description provided for @coachToolsWarmupSetCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ladder length'**
+  String get coachToolsWarmupSetCountLabel;
+
+  /// No description provided for @coachToolsWarmupStartPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start %'**
+  String get coachToolsWarmupStartPercentLabel;
+
+  /// No description provided for @coachToolsWarmupResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up sets'**
+  String get coachToolsWarmupResultLabel;
+
+  /// No description provided for @coachToolsWarmupSetLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% · {load} kg × {reps}'**
+  String coachToolsWarmupSetLine(String percent, String load, String reps);
+
+  /// No description provided for @coachToolsWarmupFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: 5 sets at 40 / 55 / 70 / 80 / 90% of target, rounded to 2.5 kg. Last ramp stays below the top set.'**
+  String get coachToolsWarmupFormulaHint;
+
+  /// No description provided for @coachToolsInvalidWarmupTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a target load greater than 0.'**
+  String get coachToolsInvalidWarmupTarget;
+
+  /// No description provided for @coachToolsInvalidWarmupScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a set count and start % that leave room below the target.'**
+  String get coachToolsInvalidWarmupScheme;
+
   /// No description provided for @dashboardDiaryAction.
   ///
   /// In en, this message translates to:
