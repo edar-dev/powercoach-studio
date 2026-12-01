@@ -134,6 +134,9 @@ Future<void> navigateSettingsHubSection(
     case SettingsHubSection.subscription:
       navigateToSubscription(context);
       return;
+    case SettingsHubSection.coachTools:
+      navigateToTools(context);
+      return;
     case SettingsHubSection.privacy:
       openPrivacyPolicy();
       return;

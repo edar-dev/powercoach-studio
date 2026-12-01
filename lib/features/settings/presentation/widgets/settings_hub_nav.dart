@@ -7,6 +7,7 @@ enum SettingsHubSection {
   personalInfo,
   pdfBrand,
   subscription,
+  coachTools,
   notifications,
   backup,
   dataHealth,
@@ -49,6 +50,11 @@ class SettingsHubNav extends StatelessWidget {
         label: l10n.settingsNavSubscription,
         icon: Icons.credit_card_outlined,
         badge: l10n.settingsProBadge,
+      ),
+      _NavItem(
+        section: SettingsHubSection.coachTools,
+        label: l10n.settingsNavCoachTools,
+        icon: Icons.calculate_outlined,
       ),
       _NavItem(
         section: SettingsHubSection.notifications,

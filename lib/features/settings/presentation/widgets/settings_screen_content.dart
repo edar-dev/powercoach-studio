@@ -546,6 +546,11 @@ class _PhoneOtherLinks extends StatelessWidget {
           onTap: () => onSectionSelected(SettingsHubSection.subscription),
         ),
         tile(
+          icon: Icons.calculate_outlined,
+          title: l10n.settingsNavCoachTools,
+          onTap: () => onSectionSelected(SettingsHubSection.coachTools),
+        ),
+        tile(
           icon: Icons.privacy_tip_outlined,
           title: l10n.settingsLegalPrivacy,
           trailing: const Icon(

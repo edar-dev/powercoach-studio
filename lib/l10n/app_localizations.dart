@@ -9299,6 +9299,12 @@ abstract class AppLocalizations {
   /// **'Subscription'**
   String get settingsNavSubscription;
 
+  /// No description provided for @settingsNavCoachTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach tools'**
+  String get settingsNavCoachTools;
+
   /// No description provided for @settingsNavNotifications.
   ///
   /// In en, this message translates to:

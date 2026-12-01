@@ -5346,6 +5346,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsNavSubscription => 'Abbonamento';
 
   @override
+  String get settingsNavCoachTools => 'Strumenti coach';
+
+  @override
   String get settingsNavNotifications => 'Notifiche & Promemoria';
 
   @override
