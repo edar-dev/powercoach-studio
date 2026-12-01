@@ -33,6 +33,8 @@ abstract final class AppPaths {
 
   static const toolsLoad = '/tools/load';
 
+  static const toolsRpeTable = '/tools/rpe-table';
+
   static const toolsPoints = '/tools/points';
 
   static const toolsWarmup = '/tools/warmup';

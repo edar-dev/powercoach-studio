@@ -1702,6 +1702,40 @@
   "coachToolsOneRmDescription": "Estimate a one-rep max from a working set and RPE.",
   "coachToolsLoadTitle": "Load from 1RM + RPE + reps",
   "coachToolsLoadDescription": "Prescribe a working weight from max, target RPE, and reps.",
+  "coachToolsRpeTableTitle": "%1RM ↔ RPE table",
+  "coachToolsRpeTableDescription": "Convert between percent of 1RM, RPE, and reps with a quick-ref grid.",
+  "coachToolsRpeTableModeLabel": "Convert",
+  "coachToolsRpeTableModePercent": "%1RM from RPE + reps",
+  "coachToolsRpeTableModeRpe": "RPE from %1RM + reps",
+  "coachToolsRpeTableModeReps": "Reps from %1RM + RPE",
+  "coachToolsPercentOfOneRmLabel": "% of 1RM",
+  "coachToolsPercentValue": "{percent}%",
+  "@coachToolsPercentValue": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsRpeTableMatchLine": "{reps} reps @ RPE {rpe} → {percent}%",
+  "@coachToolsRpeTableMatchLine": {
+    "placeholders": {
+      "reps": {
+        "type": "String"
+      },
+      "rpe": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsRpeTableNearestNote": "nearest match",
+  "coachToolsRpeTableMaxRepsLabel": "Table rows (max reps)",
+  "coachToolsRpeTableGridLabel": "%1RM reference",
+  "coachToolsRpeTableGridHint": "Rows = reps, columns = RPE. Highlight follows the conversion result.",
+  "coachToolsInvalidPercentOfOneRm": "Enter a percent between 30 and 100.",
   "coachToolsPointsTitle": "IPF / DOTS / Wilks",
   "coachToolsPointsDescription": "Score relative strength across bodyweight and total.",
   "coachToolsWarmupTitle": "Warm-up ladder",

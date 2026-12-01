@@ -1702,6 +1702,40 @@
   "coachToolsOneRmDescription": "Stima l'1RM da una serie di lavoro e dall'RPE.",
   "coachToolsLoadTitle": "Carico da massimale + RPE + reps",
   "coachToolsLoadDescription": "Prescrivi il carico di lavoro da massimale, RPE e ripetizioni.",
+  "coachToolsRpeTableTitle": "Tabella %1RM ↔ RPE",
+  "coachToolsRpeTableDescription": "Converti tra percentuale di 1RM, RPE e ripetizioni con griglia di riferimento.",
+  "coachToolsRpeTableModeLabel": "Converti",
+  "coachToolsRpeTableModePercent": "%1RM da RPE + ripetizioni",
+  "coachToolsRpeTableModeRpe": "RPE da %1RM + ripetizioni",
+  "coachToolsRpeTableModeReps": "Ripetizioni da %1RM + RPE",
+  "coachToolsPercentOfOneRmLabel": "% dell'1RM",
+  "coachToolsPercentValue": "{percent}%",
+  "@coachToolsPercentValue": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsRpeTableMatchLine": "{reps} ripetizioni @ RPE {rpe} → {percent}%",
+  "@coachToolsRpeTableMatchLine": {
+    "placeholders": {
+      "reps": {
+        "type": "String"
+      },
+      "rpe": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsRpeTableNearestNote": "valore più vicino",
+  "coachToolsRpeTableMaxRepsLabel": "Righe tabella (max ripetizioni)",
+  "coachToolsRpeTableGridLabel": "Riferimento %1RM",
+  "coachToolsRpeTableGridHint": "Righe = ripetizioni, colonne = RPE. L'evidenziazione segue il risultato della conversione.",
+  "coachToolsInvalidPercentOfOneRm": "Inserisci una percentuale tra 30 e 100.",
   "coachToolsPointsTitle": "IPF / DOTS / Wilks",
   "coachToolsPointsDescription": "Calcola la forza relativa su peso corporeo e totale.",
   "coachToolsWarmupTitle": "Rampa di warm-up",

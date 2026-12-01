@@ -8,7 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/coach_tool_list_tile.dart';
 
-/// Public (and authenticated) hub listing the six coach calculators.
+/// Public (and authenticated) hub listing the coach calculators.
 class CoachToolsHubScreen extends StatelessWidget {
   const CoachToolsHubScreen({super.key});
 
@@ -38,6 +38,12 @@ class CoachToolsHubScreen extends StatelessWidget {
         icon: Icons.monitor_weight_outlined,
         title: l10n.coachToolsLoadTitle,
         body: l10n.coachToolsLoadDescription,
+      ),
+      (
+        id: CoachToolId.rpeTable,
+        icon: Icons.grid_on_outlined,
+        title: l10n.coachToolsRpeTableTitle,
+        body: l10n.coachToolsRpeTableDescription,
       ),
       (
         id: CoachToolId.points,

@@ -11,6 +11,7 @@ import '../widgets/load_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/plates_calculator_body.dart';
 import '../widgets/points_calculator_body.dart';
+import '../widgets/rpe_table_calculator_body.dart';
 import '../widgets/warmup_calculator_body.dart';
 
 /// Shell for an individual coach tool route (public + authenticated).
@@ -25,6 +26,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsOneRmTitle;
       case CoachToolId.load:
         return l10n.coachToolsLoadTitle;
+      case CoachToolId.rpeTable:
+        return l10n.coachToolsRpeTableTitle;
       case CoachToolId.points:
         return l10n.coachToolsPointsTitle;
       case CoachToolId.warmup:
@@ -42,6 +45,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsOneRmDescription;
       case CoachToolId.load:
         return l10n.coachToolsLoadDescription;
+      case CoachToolId.rpeTable:
+        return l10n.coachToolsRpeTableDescription;
       case CoachToolId.points:
         return l10n.coachToolsPointsDescription;
       case CoachToolId.warmup:
@@ -59,6 +64,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return const OneRmCalculatorBody();
       case CoachToolId.load:
         return const LoadCalculatorBody();
+      case CoachToolId.rpeTable:
+        return const RpeTableCalculatorBody();
       case CoachToolId.points:
         return const PointsCalculatorBody();
       case CoachToolId.warmup:
@@ -104,7 +111,9 @@ class CoachToolShellScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
+            constraints: BoxConstraints(
+              maxWidth: toolId == CoachToolId.rpeTable ? 720 : 560,
+            ),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
               children: [
