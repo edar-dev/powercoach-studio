@@ -1979,6 +1979,73 @@
   "coachToolsInvalidTempoDensityRest": "Rest must be between 0 and 600 seconds.",
   "coachToolsInvalidTempoDensityTempo": "Enter a 4-phase tempo like 3-1-1-0 (each phase 0–30 s, sum > 0).",
   "coachToolsInvalidTempoDensityTut": "Enter a TUT per set greater than 0 and at most 600 seconds.",
+  "coachToolsBodyCompTitle": "BMI / FFMI / body comp",
+  "coachToolsBodyCompDescription": "BMI, fat-free mass index, and a Tanner–MacDougall-style lean-mass band. Estimates only — not medical advice.",
+  "coachToolsBodyCompHeightLabel": "Height",
+  "coachToolsBodyCompBodyFatLabel": "Body fat",
+  "coachToolsBodyCompAgeLabel": "Age (for BF% estimate)",
+  "coachToolsUnitCm": "cm",
+  "coachToolsUnitPercent": "%",
+  "coachToolsUnitYears": "yr",
+  "coachToolsBodyCompBmiLabel": "BMI",
+  "coachToolsBodyCompFfmiLabel": "FFMI",
+  "coachToolsBodyCompBandLabel": "Tanner–MacDougall-style band",
+  "coachToolsBodyCompBmiUnderweight": "Underweight range (estimate)",
+  "coachToolsBodyCompBmiNormal": "Normal range (estimate)",
+  "coachToolsBodyCompBmiOverweight": "Overweight range (estimate)",
+  "coachToolsBodyCompBmiObese": "Obesity range (estimate)",
+  "coachToolsBodyCompFfmiValue": "{ffmi} · norm {normalized}",
+  "@coachToolsBodyCompFfmiValue": {
+    "placeholders": {
+      "ffmi": {
+        "type": "String"
+      },
+      "normalized": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsBodyCompFfmiSubtitle": "FFM {ffm} kg · BF {bf}% ({source})",
+  "@coachToolsBodyCompFfmiSubtitle": {
+    "placeholders": {
+      "ffm": {
+        "type": "String"
+      },
+      "bf": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsBodyCompBodyFatMeasured": "entered",
+  "coachToolsBodyCompBodyFatEstimated": "Deurenberg estimate",
+  "coachToolsBodyCompBandSubtitle": "Norm. FFMI {ffmi} · FMI {fmi}",
+  "@coachToolsBodyCompBandSubtitle": {
+    "placeholders": {
+      "ffmi": {
+        "type": "String"
+      },
+      "fmi": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsBodyCompBandBelowAverage": "Below average lean (estimate)",
+  "coachToolsBodyCompBandAverage": "Average lean (estimate)",
+  "coachToolsBodyCompBandAboveAverage": "Above average lean (estimate)",
+  "coachToolsBodyCompBandAthletic": "Athletic lean (estimate)",
+  "coachToolsBodyCompBandAdvanced": "Advanced lean (estimate)",
+  "coachToolsBodyCompBandUncommon": "Uncommon lean (estimate)",
+  "coachToolsBodyCompLeanHint": "Enter body fat % for FFMI, or age to estimate BF% (Deurenberg).",
+  "coachToolsBodyCompDisclaimer": "Not medical advice. BMI/FFMI/bands are rough coaching estimates — not diagnosis, lab body composition, or health clearance.",
+  "coachToolsBodyCompFormulaHint": "FFMI = FFM ÷ height²; normalized FFMI adjusts to 1.8 m (Kouri). Missing BF% uses Deurenberg (BMI+age+sex). Bands are heuristic only.",
+  "coachToolsBodyCompBandHint": "Heuristic coaching band on normalized FFMI — not a Tanner–MacDougall lab scale or medical classification.",
+  "coachToolsInvalidBodyCompHeight": "Enter a height between 120 and 230 cm.",
+  "coachToolsInvalidBodyCompWeight": "Enter a bodyweight between 20 and 400 kg.",
+  "coachToolsInvalidBodyCompBodyFat": "Enter body fat between 1% and 60%, or leave blank to estimate from age.",
+  "coachToolsInvalidBodyCompAge": "Enter an age between 16 and 80 years for the BF% estimate, or leave blank.",
   "dashboardDiaryAction": "History",
   "dashboardDiarySubtitle": "{count} sessions (30d)",
   "@dashboardDiarySubtitle": {

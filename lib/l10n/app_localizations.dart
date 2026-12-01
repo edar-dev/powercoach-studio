@@ -7623,6 +7623,210 @@ abstract class AppLocalizations {
   /// **'Enter a TUT per set greater than 0 and at most 600 seconds.'**
   String get coachToolsInvalidTempoDensityTut;
 
+  /// No description provided for @coachToolsBodyCompTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'BMI / FFMI / body comp'**
+  String get coachToolsBodyCompTitle;
+
+  /// No description provided for @coachToolsBodyCompDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'BMI, fat-free mass index, and a Tanner–MacDougall-style lean-mass band. Estimates only — not medical advice.'**
+  String get coachToolsBodyCompDescription;
+
+  /// No description provided for @coachToolsBodyCompHeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get coachToolsBodyCompHeightLabel;
+
+  /// No description provided for @coachToolsBodyCompBodyFatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat'**
+  String get coachToolsBodyCompBodyFatLabel;
+
+  /// No description provided for @coachToolsBodyCompAgeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Age (for BF% estimate)'**
+  String get coachToolsBodyCompAgeLabel;
+
+  /// No description provided for @coachToolsUnitCm.
+  ///
+  /// In en, this message translates to:
+  /// **'cm'**
+  String get coachToolsUnitCm;
+
+  /// No description provided for @coachToolsUnitPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'%'**
+  String get coachToolsUnitPercent;
+
+  /// No description provided for @coachToolsUnitYears.
+  ///
+  /// In en, this message translates to:
+  /// **'yr'**
+  String get coachToolsUnitYears;
+
+  /// No description provided for @coachToolsBodyCompBmiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BMI'**
+  String get coachToolsBodyCompBmiLabel;
+
+  /// No description provided for @coachToolsBodyCompFfmiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'FFMI'**
+  String get coachToolsBodyCompFfmiLabel;
+
+  /// No description provided for @coachToolsBodyCompBandLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tanner–MacDougall-style band'**
+  String get coachToolsBodyCompBandLabel;
+
+  /// No description provided for @coachToolsBodyCompBmiUnderweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Underweight range (estimate)'**
+  String get coachToolsBodyCompBmiUnderweight;
+
+  /// No description provided for @coachToolsBodyCompBmiNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal range (estimate)'**
+  String get coachToolsBodyCompBmiNormal;
+
+  /// No description provided for @coachToolsBodyCompBmiOverweight.
+  ///
+  /// In en, this message translates to:
+  /// **'Overweight range (estimate)'**
+  String get coachToolsBodyCompBmiOverweight;
+
+  /// No description provided for @coachToolsBodyCompBmiObese.
+  ///
+  /// In en, this message translates to:
+  /// **'Obesity range (estimate)'**
+  String get coachToolsBodyCompBmiObese;
+
+  /// No description provided for @coachToolsBodyCompFfmiValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{ffmi} · norm {normalized}'**
+  String coachToolsBodyCompFfmiValue(String ffmi, String normalized);
+
+  /// No description provided for @coachToolsBodyCompFfmiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FFM {ffm} kg · BF {bf}% ({source})'**
+  String coachToolsBodyCompFfmiSubtitle(String ffm, String bf, String source);
+
+  /// No description provided for @coachToolsBodyCompBodyFatMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'entered'**
+  String get coachToolsBodyCompBodyFatMeasured;
+
+  /// No description provided for @coachToolsBodyCompBodyFatEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Deurenberg estimate'**
+  String get coachToolsBodyCompBodyFatEstimated;
+
+  /// No description provided for @coachToolsBodyCompBandSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Norm. FFMI {ffmi} · FMI {fmi}'**
+  String coachToolsBodyCompBandSubtitle(String ffmi, String fmi);
+
+  /// No description provided for @coachToolsBodyCompBandBelowAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Below average lean (estimate)'**
+  String get coachToolsBodyCompBandBelowAverage;
+
+  /// No description provided for @coachToolsBodyCompBandAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average lean (estimate)'**
+  String get coachToolsBodyCompBandAverage;
+
+  /// No description provided for @coachToolsBodyCompBandAboveAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Above average lean (estimate)'**
+  String get coachToolsBodyCompBandAboveAverage;
+
+  /// No description provided for @coachToolsBodyCompBandAthletic.
+  ///
+  /// In en, this message translates to:
+  /// **'Athletic lean (estimate)'**
+  String get coachToolsBodyCompBandAthletic;
+
+  /// No description provided for @coachToolsBodyCompBandAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced lean (estimate)'**
+  String get coachToolsBodyCompBandAdvanced;
+
+  /// No description provided for @coachToolsBodyCompBandUncommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncommon lean (estimate)'**
+  String get coachToolsBodyCompBandUncommon;
+
+  /// No description provided for @coachToolsBodyCompLeanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter body fat % for FFMI, or age to estimate BF% (Deurenberg).'**
+  String get coachToolsBodyCompLeanHint;
+
+  /// No description provided for @coachToolsBodyCompDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not medical advice. BMI/FFMI/bands are rough coaching estimates — not diagnosis, lab body composition, or health clearance.'**
+  String get coachToolsBodyCompDisclaimer;
+
+  /// No description provided for @coachToolsBodyCompFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'FFMI = FFM ÷ height²; normalized FFMI adjusts to 1.8 m (Kouri). Missing BF% uses Deurenberg (BMI+age+sex). Bands are heuristic only.'**
+  String get coachToolsBodyCompFormulaHint;
+
+  /// No description provided for @coachToolsBodyCompBandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Heuristic coaching band on normalized FFMI — not a Tanner–MacDougall lab scale or medical classification.'**
+  String get coachToolsBodyCompBandHint;
+
+  /// No description provided for @coachToolsInvalidBodyCompHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a height between 120 and 230 cm.'**
+  String get coachToolsInvalidBodyCompHeight;
+
+  /// No description provided for @coachToolsInvalidBodyCompWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a bodyweight between 20 and 400 kg.'**
+  String get coachToolsInvalidBodyCompWeight;
+
+  /// No description provided for @coachToolsInvalidBodyCompBodyFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter body fat between 1% and 60%, or leave blank to estimate from age.'**
+  String get coachToolsInvalidBodyCompBodyFat;
+
+  /// No description provided for @coachToolsInvalidBodyCompAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an age between 16 and 80 years for the BF% estimate, or leave blank.'**
+  String get coachToolsInvalidBodyCompAge;
+
   /// No description provided for @dashboardDiaryAction.
   ///
   /// In en, this message translates to:

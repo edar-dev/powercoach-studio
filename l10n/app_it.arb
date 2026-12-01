@@ -1979,6 +1979,73 @@
   "coachToolsInvalidTempoDensityRest": "Il recupero deve essere tra 0 e 600 secondi.",
   "coachToolsInvalidTempoDensityTempo": "Inserisci un tempo a 4 fasi come 3-1-1-0 (ogni fase 0–30 s, somma > 0).",
   "coachToolsInvalidTempoDensityTut": "Inserisci un TUT per serie maggiore di 0 e al massimo 600 secondi.",
+  "coachToolsBodyCompTitle": "BMI / FFMI / body comp",
+  "coachToolsBodyCompDescription": "BMI, indice di massa magra e fascia Tanner–MacDougall. Solo stime — non è un consiglio medico.",
+  "coachToolsBodyCompHeightLabel": "Altezza",
+  "coachToolsBodyCompBodyFatLabel": "Grasso corporeo",
+  "coachToolsBodyCompAgeLabel": "Età (per stima BF%)",
+  "coachToolsUnitCm": "cm",
+  "coachToolsUnitPercent": "%",
+  "coachToolsUnitYears": "anni",
+  "coachToolsBodyCompBmiLabel": "BMI",
+  "coachToolsBodyCompFfmiLabel": "FFMI",
+  "coachToolsBodyCompBandLabel": "Fascia stile Tanner–MacDougall",
+  "coachToolsBodyCompBmiUnderweight": "Fascia sottopeso (stima)",
+  "coachToolsBodyCompBmiNormal": "Fascia normale (stima)",
+  "coachToolsBodyCompBmiOverweight": "Fascia sovrappeso (stima)",
+  "coachToolsBodyCompBmiObese": "Fascia obesità (stima)",
+  "coachToolsBodyCompFfmiValue": "{ffmi} · norm {normalized}",
+  "@coachToolsBodyCompFfmiValue": {
+    "placeholders": {
+      "ffmi": {
+        "type": "String"
+      },
+      "normalized": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsBodyCompFfmiSubtitle": "FFM {ffm} kg · BF {bf}% ({source})",
+  "@coachToolsBodyCompFfmiSubtitle": {
+    "placeholders": {
+      "ffm": {
+        "type": "String"
+      },
+      "bf": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsBodyCompBodyFatMeasured": "inserito",
+  "coachToolsBodyCompBodyFatEstimated": "stima Deurenberg",
+  "coachToolsBodyCompBandSubtitle": "FFMI norm. {ffmi} · FMI {fmi}",
+  "@coachToolsBodyCompBandSubtitle": {
+    "placeholders": {
+      "ffmi": {
+        "type": "String"
+      },
+      "fmi": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsBodyCompBandBelowAverage": "Massa magra sotto la media (stima)",
+  "coachToolsBodyCompBandAverage": "Massa magra media (stima)",
+  "coachToolsBodyCompBandAboveAverage": "Massa magra sopra la media (stima)",
+  "coachToolsBodyCompBandAthletic": "Massa magra atletica (stima)",
+  "coachToolsBodyCompBandAdvanced": "Massa magra avanzata (stima)",
+  "coachToolsBodyCompBandUncommon": "Massa magra poco comune (stima)",
+  "coachToolsBodyCompLeanHint": "Inserisci la % di grasso per l'FFMI, oppure l'età per stimare la BF% (Deurenberg).",
+  "coachToolsBodyCompDisclaimer": "Non è un consiglio medico. BMI/FFMI/fasce sono stime indicative per il coaching — non diagnosi, composizione corporea da laboratorio o idoneità sanitaria.",
+  "coachToolsBodyCompFormulaHint": "FFMI = FFM ÷ altezza²; FFMI normalizzato a 1,8 m (Kouri). Senza BF% si usa Deurenberg (BMI+età+sesso). Le fasce sono solo euristiche.",
+  "coachToolsBodyCompBandHint": "Fascia di coaching euristica sull'FFMI normalizzato — non è una scala di laboratorio Tanner–MacDougall né una classificazione medica.",
+  "coachToolsInvalidBodyCompHeight": "Inserisci un'altezza tra 120 e 230 cm.",
+  "coachToolsInvalidBodyCompWeight": "Inserisci un peso corporeo tra 20 e 400 kg.",
+  "coachToolsInvalidBodyCompBodyFat": "Inserisci un grasso corporeo tra 1% e 60%, oppure lascia vuoto per stimarlo dall'età.",
+  "coachToolsInvalidBodyCompAge": "Inserisci un'età tra 16 e 80 anni per la stima della BF%, oppure lascia vuoto.",
   "dashboardDiaryAction": "Storico",
   "dashboardDiarySubtitle": "{count} sessioni (30 gg)",
   "@dashboardDiarySubtitle": {

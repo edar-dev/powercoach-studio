@@ -4249,6 +4249,125 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a TUT per set greater than 0 and at most 600 seconds.';
 
   @override
+  String get coachToolsBodyCompTitle => 'BMI / FFMI / body comp';
+
+  @override
+  String get coachToolsBodyCompDescription =>
+      'BMI, fat-free mass index, and a Tanner–MacDougall-style lean-mass band. Estimates only — not medical advice.';
+
+  @override
+  String get coachToolsBodyCompHeightLabel => 'Height';
+
+  @override
+  String get coachToolsBodyCompBodyFatLabel => 'Body fat';
+
+  @override
+  String get coachToolsBodyCompAgeLabel => 'Age (for BF% estimate)';
+
+  @override
+  String get coachToolsUnitCm => 'cm';
+
+  @override
+  String get coachToolsUnitPercent => '%';
+
+  @override
+  String get coachToolsUnitYears => 'yr';
+
+  @override
+  String get coachToolsBodyCompBmiLabel => 'BMI';
+
+  @override
+  String get coachToolsBodyCompFfmiLabel => 'FFMI';
+
+  @override
+  String get coachToolsBodyCompBandLabel => 'Tanner–MacDougall-style band';
+
+  @override
+  String get coachToolsBodyCompBmiUnderweight => 'Underweight range (estimate)';
+
+  @override
+  String get coachToolsBodyCompBmiNormal => 'Normal range (estimate)';
+
+  @override
+  String get coachToolsBodyCompBmiOverweight => 'Overweight range (estimate)';
+
+  @override
+  String get coachToolsBodyCompBmiObese => 'Obesity range (estimate)';
+
+  @override
+  String coachToolsBodyCompFfmiValue(String ffmi, String normalized) {
+    return '$ffmi · norm $normalized';
+  }
+
+  @override
+  String coachToolsBodyCompFfmiSubtitle(String ffm, String bf, String source) {
+    return 'FFM $ffm kg · BF $bf% ($source)';
+  }
+
+  @override
+  String get coachToolsBodyCompBodyFatMeasured => 'entered';
+
+  @override
+  String get coachToolsBodyCompBodyFatEstimated => 'Deurenberg estimate';
+
+  @override
+  String coachToolsBodyCompBandSubtitle(String ffmi, String fmi) {
+    return 'Norm. FFMI $ffmi · FMI $fmi';
+  }
+
+  @override
+  String get coachToolsBodyCompBandBelowAverage =>
+      'Below average lean (estimate)';
+
+  @override
+  String get coachToolsBodyCompBandAverage => 'Average lean (estimate)';
+
+  @override
+  String get coachToolsBodyCompBandAboveAverage =>
+      'Above average lean (estimate)';
+
+  @override
+  String get coachToolsBodyCompBandAthletic => 'Athletic lean (estimate)';
+
+  @override
+  String get coachToolsBodyCompBandAdvanced => 'Advanced lean (estimate)';
+
+  @override
+  String get coachToolsBodyCompBandUncommon => 'Uncommon lean (estimate)';
+
+  @override
+  String get coachToolsBodyCompLeanHint =>
+      'Enter body fat % for FFMI, or age to estimate BF% (Deurenberg).';
+
+  @override
+  String get coachToolsBodyCompDisclaimer =>
+      'Not medical advice. BMI/FFMI/bands are rough coaching estimates — not diagnosis, lab body composition, or health clearance.';
+
+  @override
+  String get coachToolsBodyCompFormulaHint =>
+      'FFMI = FFM ÷ height²; normalized FFMI adjusts to 1.8 m (Kouri). Missing BF% uses Deurenberg (BMI+age+sex). Bands are heuristic only.';
+
+  @override
+  String get coachToolsBodyCompBandHint =>
+      'Heuristic coaching band on normalized FFMI — not a Tanner–MacDougall lab scale or medical classification.';
+
+  @override
+  String get coachToolsInvalidBodyCompHeight =>
+      'Enter a height between 120 and 230 cm.';
+
+  @override
+  String get coachToolsInvalidBodyCompWeight =>
+      'Enter a bodyweight between 20 and 400 kg.';
+
+  @override
+  String get coachToolsInvalidBodyCompBodyFat =>
+      'Enter body fat between 1% and 60%, or leave blank to estimate from age.';
+
+  @override
+  String get coachToolsInvalidBodyCompAge =>
+      'Enter an age between 16 and 80 years for the BF% estimate, or leave blank.';
+
+  @override
   String get dashboardDiaryAction => 'History';
 
   @override
