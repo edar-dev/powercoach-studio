@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/auth/supabase_bootstrap.dart';
 import '../../../../core/routing/app_navigation.dart';
 import '../../../../core/routing/app_paths.dart';
+import '../../../../core/routing/hub_chrome.dart';
+import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
+import '../../../../core/ui/widgets/stitch_app_bar.dart';
+import '../../../../core/ui/widgets/stitch_secondary_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/bar_convert_calculator_body.dart';
@@ -110,61 +115,172 @@ class CoachToolShellScreen extends StatelessWidget {
     navigateTo(context, AppPaths.tools);
   }
 
+  double get _maxContentWidth =>
+      toolId == CoachToolId.rpeTable ? 720 : 560;
+
+  Widget _titleBlock(
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required ThemeData theme,
+    required String title,
+    required bool showBreadcrumb,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showBreadcrumb) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => _backToHub(context),
+              style: TextButton.styleFrom(
+                foregroundColor: StitchMobileColors.primary,
+                padding: EdgeInsets.zero,
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+              ),
+              icon: const Icon(Icons.arrow_back, size: 16),
+              label: Text(l10n.coachToolsBackToHub),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        Text(
+          title,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            color: StitchMobileColors.onSurface,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          _description(l10n),
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: StitchMobileColors.onSurfaceVariant,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 24),
+        _body(),
+      ],
+    );
+  }
+
+  Widget _brandEyebrow(AppLocalizations l10n, ThemeData theme) {
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: l10n.landingBrandPowerCoach,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: StitchMobileColors.onSurface,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.6,
+            ),
+          ),
+          TextSpan(
+            text: ' ${l10n.landingBrandStudio}',
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: StitchM3Theme.accent,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final title = _title(l10n);
+    final loggedIn = SupabaseBootstrap.currentUser != null;
 
-    return Scaffold(
-      backgroundColor: StitchMobileColors.surface,
-      appBar: AppBar(
+    if (!loggedIn) {
+      return Scaffold(
         backgroundColor: StitchMobileColors.surface,
-        foregroundColor: StitchMobileColors.onSurfaceVariant,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => _backToHub(context),
-          icon: const Icon(Icons.arrow_back),
-        ),
-        title: Text(
-          title,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: StitchMobileColors.onSurface,
-            fontWeight: FontWeight.w700,
+        body: SafeArea(
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        tooltip: MaterialLocalizations.of(context)
+                            .backButtonTooltip,
+                        onPressed: () => _backToHub(context),
+                        icon: const Icon(Icons.arrow_back),
+                        color: StitchMobileColors.onSurfaceVariant,
+                      ),
+                      const Spacer(),
+                    ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
+                sliver: SliverToBoxAdapter(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: _maxContentWidth),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _brandEyebrow(l10n, theme),
+                          const SizedBox(height: 16),
+                          _titleBlock(
+                            context,
+                            l10n: l10n,
+                            theme: theme,
+                            title: title,
+                            showBreadcrumb: false,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      ),
+      );
+    }
+
+    final slimHub = primaryShellUsesRail(context);
+    return Scaffold(
+      backgroundColor: hubPageBackground(context),
+      appBar: slimHub
+          ? StitchAppBar(
+              title: title,
+              showLogo: false,
+              showTitle: false,
+            )
+          : StitchSecondaryAppBar(title: title),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: toolId == CoachToolId.rpeTable ? 720 : 560,
-            ),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: StitchMobileColors.onSurface,
-                    fontWeight: FontWeight.w800,
-                  ),
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: _maxContentWidth),
+                child: _titleBlock(
+                  context,
+                  l10n: l10n,
+                  theme: theme,
+                  title: title,
+                  showBreadcrumb: true,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  _description(l10n),
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: StitchMobileColors.onSurfaceVariant,
-                    height: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _body(),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

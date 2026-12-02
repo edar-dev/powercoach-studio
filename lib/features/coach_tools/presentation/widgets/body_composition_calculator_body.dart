@@ -5,6 +5,7 @@ import '../../domain/body_composition.dart';
 import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
+import 'coach_tool_section_card.dart';
 
 /// Live calculator: height / weight / sex → BMI, FFMI, Tanner–MacDougall band.
 class BodyCompositionCalculatorBody extends StatefulWidget {
@@ -178,71 +179,78 @@ class _BodyCompositionCalculatorBodyState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: CoachToolNumericField(
-                label: l10n.coachToolsBodyCompHeightLabel,
-                controller: _heightController,
-                suffixText: l10n.coachToolsUnitCm,
-                hint: '178',
-                onChanged: (_) => setState(() {}),
+        CoachToolSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: CoachToolNumericField(
+                      label: l10n.coachToolsBodyCompHeightLabel,
+                      controller: _heightController,
+                      suffixText: l10n.coachToolsUnitCm,
+                      hint: '178',
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: CoachToolNumericField(
+                      label: l10n.coachToolsBodyweightLabel,
+                      controller: _weightController,
+                      suffixText: l10n.coachToolsUnitKg,
+                      hint: '80',
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: CoachToolNumericField(
-                label: l10n.coachToolsBodyweightLabel,
-                controller: _weightController,
-                suffixText: l10n.coachToolsUnitKg,
-                hint: '80',
-                onChanged: (_) => setState(() {}),
+              const SizedBox(height: 14),
+              CoachToolLabeledDropdown<StrengthDivision>(
+                label: l10n.coachToolsDivisionLabel,
+                value: _division,
+                items: [
+                  DropdownMenuItem(
+                    value: StrengthDivision.male,
+                    child: Text(l10n.coachToolsDivisionMale),
+                  ),
+                  DropdownMenuItem(
+                    value: StrengthDivision.female,
+                    child: Text(l10n.coachToolsDivisionFemale),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _division = v);
+                },
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        CoachToolLabeledDropdown<StrengthDivision>(
-          label: l10n.coachToolsDivisionLabel,
-          value: _division,
-          items: [
-            DropdownMenuItem(
-              value: StrengthDivision.male,
-              child: Text(l10n.coachToolsDivisionMale),
-            ),
-            DropdownMenuItem(
-              value: StrengthDivision.female,
-              child: Text(l10n.coachToolsDivisionFemale),
-            ),
-          ],
-          onChanged: (v) {
-            if (v != null) setState(() => _division = v);
-          },
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: CoachToolNumericField(
-                label: l10n.coachToolsBodyCompBodyFatLabel,
-                controller: _bodyFatController,
-                suffixText: l10n.coachToolsUnitPercent,
-                hint: '15',
-                onChanged: (_) => setState(() {}),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: CoachToolNumericField(
+                      label: l10n.coachToolsBodyCompBodyFatLabel,
+                      controller: _bodyFatController,
+                      suffixText: l10n.coachToolsUnitPercent,
+                      hint: '15',
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: CoachToolNumericField(
+                      label: l10n.coachToolsBodyCompAgeLabel,
+                      controller: _ageController,
+                      suffixText: l10n.coachToolsUnitYears,
+                      hint: '30',
+                      textInputAction: TextInputAction.done,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: CoachToolNumericField(
-                label: l10n.coachToolsBodyCompAgeLabel,
-                controller: _ageController,
-                suffixText: l10n.coachToolsUnitYears,
-                hint: '30',
-                textInputAction: TextInputAction.done,
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 20),
         CoachToolResultCard(

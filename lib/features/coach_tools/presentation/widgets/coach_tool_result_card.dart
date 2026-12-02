@@ -12,6 +12,7 @@ class CoachToolResultCard extends StatelessWidget {
     this.subtitle,
     this.hint,
     this.errorText,
+    this.footer,
   });
 
   final String label;
@@ -19,12 +20,12 @@ class CoachToolResultCard extends StatelessWidget {
   final String? subtitle;
   final String? hint;
   final String? errorText;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final hasError = errorText != null && errorText!.isNotEmpty;
-    final scheme = theme.colorScheme;
 
     return Container(
       width: double.infinity,
@@ -34,7 +35,7 @@ class CoachToolResultCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
         border: Border.all(
           color: hasError
-              ? scheme.error.withValues(alpha: 0.55)
+              ? StitchMobileColors.error.withValues(alpha: 0.55)
               : StitchM3Theme.accent.withValues(alpha: 0.45),
         ),
       ),
@@ -55,7 +56,7 @@ class CoachToolResultCard extends StatelessWidget {
             Text(
               errorText!,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.error,
+                color: StitchMobileColors.error,
                 height: 1.4,
               ),
             )
@@ -86,6 +87,10 @@ class CoachToolResultCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
+          if (!hasError && footer != null) ...[
+            const SizedBox(height: 14),
+            footer!,
+          ],
           if (hint != null && !hasError) ...[
             const SizedBox(height: 14),
             Text(

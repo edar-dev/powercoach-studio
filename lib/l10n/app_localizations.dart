@@ -6832,6 +6832,12 @@ abstract class AppLocalizations {
   /// **'Search tools...'**
   String get coachToolsHubSearchHint;
 
+  /// No description provided for @coachToolsBackToHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Tools'**
+  String get coachToolsBackToHub;
+
   /// No description provided for @coachToolsShellPlaceholder.
   ///
   /// In en, this message translates to:

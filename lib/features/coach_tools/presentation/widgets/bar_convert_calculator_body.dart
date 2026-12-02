@@ -6,6 +6,7 @@ import '../../domain/bar_conversion.dart';
 import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
+import 'coach_tool_section_card.dart';
 
 /// Live calculator: convert load between straight bar and specialty variants.
 class BarConvertCalculatorBody extends StatefulWidget {
@@ -132,40 +133,47 @@ class _BarConvertCalculatorBodyState extends State<BarConvertCalculatorBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CoachToolNumericField(
-          label: l10n.coachToolsBarConvertLoadLabel,
-          controller: _loadController,
-          suffixText: l10n.coachToolsUnitKg,
-          hint: '100',
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 14),
-        CoachToolLabeledDropdown<BarVariant>(
-          label: l10n.coachToolsBarConvertSourceLabel,
-          value: _source,
-          items: _variantItems(l10n),
-          onChanged: _onSourceChanged,
-        ),
-        const SizedBox(height: 14),
-        CoachToolNumericField(
-          label: l10n.coachToolsBarConvertSourceFactorLabel,
-          controller: _sourceFactorController,
-          hint: formatBarFactor(defaultBarFactor(_source)),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 14),
-        CoachToolLabeledDropdown<BarVariant>(
-          label: l10n.coachToolsBarConvertTargetLabel,
-          value: _target,
-          items: _variantItems(l10n),
-          onChanged: _onTargetChanged,
-        ),
-        const SizedBox(height: 14),
-        CoachToolNumericField(
-          label: l10n.coachToolsBarConvertTargetFactorLabel,
-          controller: _targetFactorController,
-          hint: formatBarFactor(defaultBarFactor(_target)),
-          onChanged: (_) => setState(() {}),
+        CoachToolSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CoachToolNumericField(
+                label: l10n.coachToolsBarConvertLoadLabel,
+                controller: _loadController,
+                suffixText: l10n.coachToolsUnitKg,
+                hint: '100',
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 14),
+              CoachToolLabeledDropdown<BarVariant>(
+                label: l10n.coachToolsBarConvertSourceLabel,
+                value: _source,
+                items: _variantItems(l10n),
+                onChanged: _onSourceChanged,
+              ),
+              const SizedBox(height: 14),
+              CoachToolNumericField(
+                label: l10n.coachToolsBarConvertSourceFactorLabel,
+                controller: _sourceFactorController,
+                hint: formatBarFactor(defaultBarFactor(_source)),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 14),
+              CoachToolLabeledDropdown<BarVariant>(
+                label: l10n.coachToolsBarConvertTargetLabel,
+                value: _target,
+                items: _variantItems(l10n),
+                onChanged: _onTargetChanged,
+              ),
+              const SizedBox(height: 14),
+              CoachToolNumericField(
+                label: l10n.coachToolsBarConvertTargetFactorLabel,
+                controller: _targetFactorController,
+                hint: formatBarFactor(defaultBarFactor(_target)),
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 20),
         CoachToolResultCard(
