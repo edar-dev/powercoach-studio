@@ -6817,20 +6817,92 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsHubTitle.
   ///
   /// In en, this message translates to:
-  /// **'Coach tools'**
+  /// **'Tools'**
   String get coachToolsHubTitle;
 
   /// No description provided for @coachToolsHubSupport.
   ///
   /// In en, this message translates to:
-  /// **'Quick calculators for programming and the platform. Open a tool to get started.'**
+  /// **'Quick calculators and utilities for programming and load calculations in the weight room.'**
   String get coachToolsHubSupport;
+
+  /// No description provided for @coachToolsHubSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tools...'**
+  String get coachToolsHubSearchHint;
 
   /// No description provided for @coachToolsShellPlaceholder.
   ///
   /// In en, this message translates to:
   /// **'Calculator inputs will appear here in a later update.'**
   String get coachToolsShellPlaceholder;
+
+  /// No description provided for @coachToolsOneRmShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1RM'**
+  String get coachToolsOneRmShortTitle;
+
+  /// No description provided for @coachToolsLoadShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get coachToolsLoadShortTitle;
+
+  /// No description provided for @coachToolsRpeTableShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'RPE table'**
+  String get coachToolsRpeTableShortTitle;
+
+  /// No description provided for @coachToolsPointsShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength points'**
+  String get coachToolsPointsShortTitle;
+
+  /// No description provided for @coachToolsPointsTargetShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Points target'**
+  String get coachToolsPointsTargetShortTitle;
+
+  /// No description provided for @coachToolsWarmupShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up'**
+  String get coachToolsWarmupShortTitle;
+
+  /// No description provided for @coachToolsBarConvertShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar conversion'**
+  String get coachToolsBarConvertShortTitle;
+
+  /// No description provided for @coachToolsPlatesShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plates'**
+  String get coachToolsPlatesShortTitle;
+
+  /// No description provided for @coachToolsTempoDensityShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo & density'**
+  String get coachToolsTempoDensityShortTitle;
+
+  /// No description provided for @coachToolsBodyCompShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Body composition'**
+  String get coachToolsBodyCompShortTitle;
+
+  /// No description provided for @coachToolsRestTimerShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest timer'**
+  String get coachToolsRestTimerShortTitle;
 
   /// No description provided for @coachToolsOneRmTitle.
   ///

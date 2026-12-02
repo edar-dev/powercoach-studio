@@ -3774,15 +3774,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardCoachToolsTitle => 'Coach tools';
 
   @override
-  String get coachToolsHubTitle => 'Coach tools';
+  String get coachToolsHubTitle => 'Tools';
 
   @override
   String get coachToolsHubSupport =>
-      'Quick calculators for programming and the platform. Open a tool to get started.';
+      'Quick calculators and utilities for programming and load calculations in the weight room.';
+
+  @override
+  String get coachToolsHubSearchHint => 'Search tools...';
 
   @override
   String get coachToolsShellPlaceholder =>
       'Calculator inputs will appear here in a later update.';
+
+  @override
+  String get coachToolsOneRmShortTitle => '1RM';
+
+  @override
+  String get coachToolsLoadShortTitle => 'Load';
+
+  @override
+  String get coachToolsRpeTableShortTitle => 'RPE table';
+
+  @override
+  String get coachToolsPointsShortTitle => 'Strength points';
+
+  @override
+  String get coachToolsPointsTargetShortTitle => 'Points target';
+
+  @override
+  String get coachToolsWarmupShortTitle => 'Warm-up';
+
+  @override
+  String get coachToolsBarConvertShortTitle => 'Bar conversion';
+
+  @override
+  String get coachToolsPlatesShortTitle => 'Plates';
+
+  @override
+  String get coachToolsTempoDensityShortTitle => 'Tempo & density';
+
+  @override
+  String get coachToolsBodyCompShortTitle => 'Body composition';
+
+  @override
+  String get coachToolsRestTimerShortTitle => 'Rest timer';
 
   @override
   String get coachToolsOneRmTitle => '1RM from set × reps × RPE';

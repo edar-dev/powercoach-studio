@@ -7,16 +7,24 @@ const int primaryShellBranchWorkouts = 2;
 const int primaryShellBranchDiary = 3;
 
 /// Settings lives in the shell so the rail stays visible, but is opened via the
-/// trailing gear (not a 5th tab). Phone bottom nav hides on this branch.
+/// trailing gear (not a primary tab). Phone bottom nav hides on this branch.
 const int primaryShellBranchSettings = 4;
+
+/// Coach tools hub — secondary chrome like Settings (not a primary tab).
+/// Phone bottom nav hides on this branch; public (logged-out) visitors get
+/// hub content without rail / bottom nav (see [PrimaryShellScaffold]).
+const int primaryShellBranchTools = 5;
 
 /// Maps a location path to the primary shell [StatefulShellBranch] index.
 ///
-/// Indices: 0 Today, 1 Clienti, 2 Schede, 3 Diario, 4 Settings.
+/// Indices: 0 Today, 1 Clienti, 2 Schede, 3 Diario, 4 Settings, 5 Tools.
 int primaryShellBranchForPath(String path) {
   if (path == AppPaths.settings ||
       path.startsWith('${AppPaths.settings}/')) {
     return primaryShellBranchSettings;
+  }
+  if (path == AppPaths.tools || path.startsWith('${AppPaths.tools}/')) {
+    return primaryShellBranchTools;
   }
   if (path == AppPaths.customers) {
     return primaryShellBranchCustomers;

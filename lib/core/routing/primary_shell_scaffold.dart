@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../auth/supabase_bootstrap.dart';
 import '../theme/stitch_m3_theme.dart';
 import '../ui/breakpoints.dart';
 import '../ui/widgets/stitch_brand_mark.dart';
@@ -15,7 +16,7 @@ import 'primary_shell_top_chrome.dart';
 ///
 /// Owns nav chrome only — hub screens supply a slim title bar on tablet+.
 /// Wide layouts also show [PrimaryShellTopChrome] search above hub content.
-/// Settings is shell branch 4 (rail stays; not a primary tab).
+/// Settings is shell branch 4; Tools is branch 5 (secondary chrome, not tabs).
 class PrimaryShellScaffold extends StatelessWidget {
   const PrimaryShellScaffold({
     super.key,
@@ -26,6 +27,12 @@ class PrimaryShellScaffold extends StatelessWidget {
 
   bool get _onSettings =>
       navigationShell.currentIndex == primaryShellBranchSettings;
+
+  bool get _onTools =>
+      navigationShell.currentIndex == primaryShellBranchTools;
+
+  /// Settings and tools share secondary chrome (no primary tab highlight).
+  bool get _onSecondary => _onSettings || _onTools;
 
   void _onDestinationSelected(int index) {
     navigationShell.goBranch(
@@ -54,10 +61,15 @@ class PrimaryShellScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Public tools hub: no rail, bottom nav, or top chrome for logged-out users.
+    if (_onTools && SupabaseBootstrap.currentUser == null) {
+      return navigationShell;
+    }
+
     final l10n = AppLocalizations.of(context);
     final wide = Breakpoints.isTabletOrWider(context);
-    // Rail/bar have 4 destinations; settings is branch 4 → no tab selected.
-    final selectedIndex = _onSettings ? null : navigationShell.currentIndex;
+    // Rail/bar have 4 destinations; secondary branches → no tab selected.
+    final selectedIndex = _onSecondary ? null : navigationShell.currentIndex;
 
     if (wide) {
       final cs = Theme.of(context).colorScheme;
@@ -140,8 +152,8 @@ class PrimaryShellScaffold extends StatelessWidget {
 
     return Scaffold(
       body: navigationShell,
-      // Settings is not a phone tab; hide bar so secondary chrome owns escape.
-      bottomNavigationBar: _onSettings
+      // Secondary branches are not phone tabs; hide bar so page chrome owns escape.
+      bottomNavigationBar: _onSecondary
           ? null
           : NavigationBar(
               // Stitch mobile: compact labeled 4-tab bar with circular indicator.

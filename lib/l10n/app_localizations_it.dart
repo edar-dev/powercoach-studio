@@ -3811,15 +3811,51 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboardCoachToolsTitle => 'Strumenti coach';
 
   @override
-  String get coachToolsHubTitle => 'Strumenti coach';
+  String get coachToolsHubTitle => 'Strumenti';
 
   @override
   String get coachToolsHubSupport =>
-      'Calcolatori rapidi per la programmazione e la piattaforma. Apri uno strumento per iniziare.';
+      'Calcolatori e utility rapide per la programmazione e il calcolo dei carichi in sala pesi.';
+
+  @override
+  String get coachToolsHubSearchHint => 'Cerca strumento...';
 
   @override
   String get coachToolsShellPlaceholder =>
       'Gli input del calcolatore arriveranno in un aggiornamento successivo.';
+
+  @override
+  String get coachToolsOneRmShortTitle => '1RM';
+
+  @override
+  String get coachToolsLoadShortTitle => 'Carico';
+
+  @override
+  String get coachToolsRpeTableShortTitle => 'Tabella RPE';
+
+  @override
+  String get coachToolsPointsShortTitle => 'Punti forza';
+
+  @override
+  String get coachToolsPointsTargetShortTitle => 'Target punti';
+
+  @override
+  String get coachToolsWarmupShortTitle => 'Riscaldamento';
+
+  @override
+  String get coachToolsBarConvertShortTitle => 'Conversione bilanciere';
+
+  @override
+  String get coachToolsPlatesShortTitle => 'Dischi';
+
+  @override
+  String get coachToolsTempoDensityShortTitle => 'Tempo e densità';
+
+  @override
+  String get coachToolsBodyCompShortTitle => 'Composizione corporea';
+
+  @override
+  String get coachToolsRestTimerShortTitle => 'Timer riposo';
 
   @override
   String get coachToolsOneRmTitle => 'Massimale da serie × reps × RPE';
