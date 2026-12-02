@@ -48,14 +48,14 @@ void main() {
     expect(find.text('2 tools available'), findsOneWidget);
     expect(find.text('Coach tools'), findsWidgets);
     expect(
-      find.textContaining('Quick calculators for programming'),
+      find.textContaining('Quick calculators and utilities'),
       findsOneWidget,
     );
     expect(find.text('3 sessions (30d)'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
     expect(find.text('Coach stats'), findsNothing);
 
-    await tester.tap(find.textContaining('Quick calculators for programming'));
+    await tester.tap(find.textContaining('Quick calculators and utilities'));
     await tester.pumpAndSettle();
     expect(find.text('Tools hub destination'), findsOneWidget);
     expect(router.state.uri.path, AppPaths.tools);
