@@ -3821,6 +3821,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachToolsHubSearchHint => 'Cerca strumento...';
 
   @override
+  String get coachToolsHubCategoryStrength => 'Forza';
+
+  @override
+  String get coachToolsHubCategoryLoads => 'Carichi';
+
+  @override
+  String get coachToolsHubCategoryTimer => 'Timer';
+
+  @override
+  String get coachToolsHubCategoryBody => 'Body';
+
+  @override
   String get coachToolsBackToHub => 'Torna a Strumenti';
 
   @override
@@ -4507,6 +4519,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsRestTimerComplete => 'Recupero completato';
+
+  @override
+  String get coachToolsRestTimerNotificationTitle => 'Timer riposo PowerCoach';
 
   @override
   String get coachToolsRestTimerHint =>

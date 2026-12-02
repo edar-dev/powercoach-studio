@@ -26,7 +26,8 @@ void main() {
 
     // Prefills: sets=3, reps=8, rest=90, tempo=3-1-1-0 — enter load.
     await tester.enterText(find.byType(TextField).at(2), '100');
-    await tester.pump();
+    // Numeric fields debounce setState (~250ms).
+    await tester.pump(const Duration(milliseconds: 300));
 
     final result = calculateTempoDensity(
       sets: 3,

@@ -154,21 +154,57 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
     );
   }
 
-  Widget _toolList(
+  String _categoryLabel(AppLocalizations l10n, CoachToolCategory category) {
+    switch (category) {
+      case CoachToolCategory.strength:
+        return l10n.coachToolsHubCategoryStrength;
+      case CoachToolCategory.loads:
+        return l10n.coachToolsHubCategoryLoads;
+      case CoachToolCategory.timer:
+        return l10n.coachToolsHubCategoryTimer;
+      case CoachToolCategory.body:
+        return l10n.coachToolsHubCategoryBody;
+    }
+  }
+
+  Widget _categorizedToolList(
     BuildContext context,
+    AppLocalizations l10n,
     List<({CoachToolId id, IconData icon, String title, String body})> tools,
   ) {
+    final theme = Theme.of(context);
+    final sections = <CoachToolCategory, List<({CoachToolId id, IconData icon, String title, String body})>>{};
+    for (final category in CoachToolCategory.values) {
+      final inCategory = tools.where((t) => t.id.category == category).toList();
+      if (inCategory.isNotEmpty) {
+        sections[category] = inCategory;
+      }
+    }
+
+    final entries = sections.entries.toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < tools.length; i++) ...[
-          if (i > 0) const SizedBox(height: 6),
-          CoachToolListTile(
-            icon: tools[i].icon,
-            title: tools[i].title,
-            description: tools[i].body,
-            onTap: () => navigateTo(context, tools[i].id.path),
+        for (var s = 0; s < entries.length; s++) ...[
+          if (s > 0) const SizedBox(height: 20),
+          Text(
+            _categoryLabel(l10n, entries[s].key).toUpperCase(),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: StitchMobileColors.primary,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+            ),
           ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < entries[s].value.length; i++) ...[
+            if (i > 0) const SizedBox(height: 6),
+            CoachToolListTile(
+              icon: entries[s].value[i].icon,
+              title: entries[s].value[i].title,
+              description: entries[s].value[i].body,
+              onTap: () => navigateTo(context, entries[s].value[i].id.path),
+            ),
+          ],
         ],
       ],
     );
@@ -259,7 +295,7 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
                           const SizedBox(height: 20),
                           _searchField(l10n, theme),
                           const SizedBox(height: 16),
-                          _toolList(context, tools),
+                          _categorizedToolList(context, l10n, tools),
                         ],
                       ),
                     ),
@@ -314,7 +350,7 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
                         const SizedBox(height: 20),
                         _searchField(l10n, theme),
                         const SizedBox(height: 16),
-                        _toolList(context, tools),
+                        _categorizedToolList(context, l10n, tools),
                       ],
                     ),
                   ),

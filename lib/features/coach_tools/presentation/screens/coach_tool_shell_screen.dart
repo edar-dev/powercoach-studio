@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/auth/supabase_bootstrap.dart';
 import '../../../../core/routing/app_navigation.dart';
@@ -10,6 +11,7 @@ import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../core/ui/widgets/stitch_secondary_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
+import '../../domain/coach_tool_query_prefill.dart';
 import '../widgets/bar_convert_calculator_body.dart';
 import '../widgets/body_composition_calculator_body.dart';
 import '../widgets/coach_tool_public_cta_banner.dart';
@@ -25,9 +27,22 @@ import '../widgets/warmup_calculator_body.dart';
 
 /// Shell for an individual coach tool route (public + authenticated).
 class CoachToolShellScreen extends StatelessWidget {
-  const CoachToolShellScreen({super.key, required this.toolId});
+  const CoachToolShellScreen({
+    super.key,
+    required this.toolId,
+    this.queryPrefill,
+  });
 
   final CoachToolId toolId;
+
+  /// Optional override for tests; when null, reads [GoRouterState] query.
+  final CoachToolQueryPrefill? queryPrefill;
+
+  CoachToolQueryPrefill _resolvePrefill(BuildContext context) {
+    if (queryPrefill != null) return queryPrefill!;
+    final params = GoRouterState.of(context).uri.queryParameters;
+    return CoachToolQueryPrefill.fromQuery(params);
+  }
 
   String _title(AppLocalizations l10n) {
     switch (toolId) {
@@ -83,20 +98,29 @@ class CoachToolShellScreen extends StatelessWidget {
     }
   }
 
-  Widget _body() {
+  Widget _body(CoachToolQueryPrefill prefill) {
+    final hasPrefill = !prefill.isEmpty;
     switch (toolId) {
       case CoachToolId.oneRm:
-        return const OneRmCalculatorBody();
+        return OneRmCalculatorBody(
+          queryPrefill: hasPrefill ? prefill : null,
+        );
       case CoachToolId.load:
-        return const LoadCalculatorBody();
+        return LoadCalculatorBody(
+          queryPrefill: hasPrefill ? prefill : null,
+        );
       case CoachToolId.rpeTable:
-        return const RpeTableCalculatorBody();
+        return RpeTableCalculatorBody(
+          queryPrefill: hasPrefill ? prefill : null,
+        );
       case CoachToolId.points:
         return const PointsCalculatorBody();
       case CoachToolId.pointsTarget:
         return const PointsTargetCalculatorBody();
       case CoachToolId.warmup:
-        return const WarmupCalculatorBody();
+        return WarmupCalculatorBody(
+          queryPrefill: hasPrefill ? prefill : null,
+        );
       case CoachToolId.plates:
         return const PlatesCalculatorBody();
       case CoachToolId.barConvert:
@@ -106,7 +130,9 @@ class CoachToolShellScreen extends StatelessWidget {
       case CoachToolId.bodyComposition:
         return const BodyCompositionCalculatorBody();
       case CoachToolId.restTimer:
-        return const RestTimerCalculatorBody();
+        return RestTimerCalculatorBody(
+          queryPrefill: hasPrefill ? prefill : null,
+        );
     }
   }
 
@@ -125,6 +151,7 @@ class CoachToolShellScreen extends StatelessWidget {
     required String title,
     required bool showBreadcrumb,
     required bool showPublicCta,
+    required CoachToolQueryPrefill prefill,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -168,7 +195,7 @@ class CoachToolShellScreen extends StatelessWidget {
           const CoachToolPublicCtaBanner(),
         ],
         const SizedBox(height: 24),
-        _body(),
+        _body(prefill),
       ],
     );
   }
@@ -204,6 +231,7 @@ class CoachToolShellScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final title = _title(l10n);
     final loggedIn = SupabaseBootstrap.currentUser != null;
+    final prefill = _resolvePrefill(context);
 
     if (!loggedIn) {
       return Scaffold(
@@ -246,6 +274,7 @@ class CoachToolShellScreen extends StatelessWidget {
                             title: title,
                             showBreadcrumb: false,
                             showPublicCta: true,
+                            prefill: prefill,
                           ),
                         ],
                       ),
@@ -283,6 +312,7 @@ class CoachToolShellScreen extends StatelessWidget {
                   title: title,
                   showBreadcrumb: true,
                   showPublicCta: false,
+                  prefill: prefill,
                 ),
               ),
             ),

@@ -3784,6 +3784,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachToolsHubSearchHint => 'Search tools...';
 
   @override
+  String get coachToolsHubCategoryStrength => 'Strength';
+
+  @override
+  String get coachToolsHubCategoryLoads => 'Loads';
+
+  @override
+  String get coachToolsHubCategoryTimer => 'Timer';
+
+  @override
+  String get coachToolsHubCategoryBody => 'Body';
+
+  @override
   String get coachToolsBackToHub => 'Back to Tools';
 
   @override
@@ -4465,6 +4477,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsRestTimerComplete => 'Rest complete';
+
+  @override
+  String get coachToolsRestTimerNotificationTitle => 'PowerCoach rest timer';
 
   @override
   String get coachToolsRestTimerHint =>

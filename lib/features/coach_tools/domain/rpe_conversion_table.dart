@@ -108,7 +108,19 @@ String formatRpeLabel(double rpe) {
   return rpe.toStringAsFixed(1);
 }
 
+/// Cache of [buildRpePercentTable] results for the default RPE columns.
+///
+/// Keyed by [maxReps] only — custom [rpeColumns] bypass the cache.
+final Map<int, List<RpePercentTableCell>> _rpePercentTableCache =
+    <int, List<RpePercentTableCell>>{};
+
+/// Clears the memoized grids (tests / model changes).
+void clearRpePercentTableCache() => _rpePercentTableCache.clear();
+
 /// Builds the reference grid for reps `1…[maxReps]` × [rpeColumns].
+///
+/// When [rpeColumns] is the shared [kRpeHalfStepOptions] list, results are
+/// memoized by [maxReps] so UI rebuilds (percent keystrokes) reuse the grid.
 List<RpePercentTableCell> buildRpePercentTable({
   int maxReps = kMaxReps,
   List<double> rpeColumns = kRpeHalfStepOptions,
@@ -118,6 +130,12 @@ List<RpePercentTableCell> buildRpePercentTable({
   }
   if (rpeColumns.isEmpty) {
     throw ArgumentError.value(rpeColumns, 'rpeColumns', 'must not be empty');
+  }
+
+  final useCache = identical(rpeColumns, kRpeHalfStepOptions);
+  if (useCache) {
+    final cached = _rpePercentTableCache[maxReps];
+    if (cached != null) return cached;
   }
 
   final cells = <RpePercentTableCell>[];
@@ -131,6 +149,13 @@ List<RpePercentTableCell> buildRpePercentTable({
         ),
       );
     }
+  }
+
+  if (useCache) {
+    _rpePercentTableCache[maxReps] = List<RpePercentTableCell>.unmodifiable(
+      cells,
+    );
+    return _rpePercentTableCache[maxReps]!;
   }
   return cells;
 }

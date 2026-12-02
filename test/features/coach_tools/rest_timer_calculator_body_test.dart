@@ -13,6 +13,13 @@ class _MutableClock {
 Future<void> _pumpRestTimer(
   WidgetTester tester, {
   DateTime Function()? clock,
+  Future<void> Function({
+    required int remainingSec,
+    required String title,
+    required String body,
+    DateTime Function()? clock,
+  })? scheduleEndNotification,
+  Future<void> Function()? cancelEndNotification,
 }) async {
   await tester.binding.setSurfaceSize(const Size(800, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -25,7 +32,17 @@ Future<void> _pumpRestTimer(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(
         body: SingleChildScrollView(
-          child: RestTimerCalculatorBody(clock: clock),
+          child: RestTimerCalculatorBody(
+            clock: clock,
+            scheduleEndNotification: scheduleEndNotification ??
+                ({
+                  required int remainingSec,
+                  required String title,
+                  required String body,
+                  DateTime Function()? clock,
+                }) async {},
+            cancelEndNotification: cancelEndNotification ?? () async {},
+          ),
         ),
       ),
     ),
@@ -121,5 +138,39 @@ void main() {
 
     expect(find.text('0:50'), findsOneWidget);
     expect(find.text('Running'), findsOneWidget);
+  });
+
+  testWidgets('start schedules end notification; pause cancels it',
+      (tester) async {
+    final clock = _MutableClock(DateTime(2026, 1, 1, 12, 0, 0));
+    var scheduledRemaining = 0;
+    var cancelCount = 0;
+
+    await _pumpRestTimer(
+      tester,
+      clock: () => clock.now,
+      scheduleEndNotification: ({
+        required int remainingSec,
+        required String title,
+        required String body,
+        DateTime Function()? clock,
+      }) async {
+        scheduledRemaining = remainingSec;
+      },
+      cancelEndNotification: () async {
+        cancelCount++;
+      },
+    );
+
+    await tester.tap(find.text('1:00').first);
+    await tester.pump();
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+
+    expect(scheduledRemaining, 60);
+
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    expect(cancelCount, greaterThan(0));
   });
 }

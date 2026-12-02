@@ -40,6 +40,10 @@ void main() {
     );
 
     expect(find.text('Strumenti'), findsWidgets);
+    expect(find.text('FORZA'), findsOneWidget);
+    expect(find.text('CARICHI'), findsOneWidget);
+    expect(find.text('TIMER'), findsOneWidget);
+    expect(find.text('BODY'), findsOneWidget);
     expect(find.text('1RM'), findsOneWidget);
     expect(find.text('Carico'), findsOneWidget);
     expect(find.text('Tabella RPE'), findsOneWidget);
@@ -581,5 +585,45 @@ void main() {
       find.text('Calculator inputs will appear here in a later update.'),
       findsNothing,
     );
+  });
+
+  testWidgets('one-rm deep-link query prefills calculator fields',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: '${AppPaths.toolsOneRm}?w=100&reps=5&rpe=8',
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    // Prefill seeds the weight field; result card shows rounded 1RM.
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is TextField && (w.controller?.text ?? '') == '100',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('123.5 kg'), findsOneWidget);
   });
 }
