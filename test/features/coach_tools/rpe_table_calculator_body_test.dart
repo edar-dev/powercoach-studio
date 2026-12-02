@@ -30,7 +30,11 @@ void main() {
     // Default grid includes the highlighted cell value.
     expect(find.text(pct), findsWidgets);
     expect(
-      find.textContaining('Rows = reps, columns = RPE'),
+      find.textContaining('Rows = reps, columns = RPE from the Epley+RIR model'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Continuous Epley+RIR model'),
       findsOneWidget,
     );
   });

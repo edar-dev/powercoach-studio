@@ -11,9 +11,10 @@
 /// - **workTimeSec** = sets × tutPerSetSec
 /// - **restTimeSec** = max(0, sets − 1) × restBetweenSetsSec
 /// - **totalTimeSec** = workTimeSec + restTimeSec
-/// - **densityKgPerMin** = tonnage / (workTimeSec / 60) — kg per minute of *work*
-///   (matches landing copy “session density”)
-/// - **sessionDensityKgPerMin** = tonnage / (totalTimeSec / 60) — includes rest
+/// - **workDensityKgPerMin** = tonnage / (workTimeSec / 60) — kg per minute of
+///   *work only* (primary UI “Density (work)”)
+/// - **sessionDensityKgPerMin** = tonnage / (totalTimeSec / 60) — kg per minute
+///   of the block including rest (UI “Session (with rest)”)
 /// - **workRestRatio** = workTimeSec : restTimeSec (normalized to `1 : X` when
 ///   work > 0; `1 : 0` when there is no rest)
 ///
@@ -76,7 +77,7 @@ class TempoDensityResult {
     required this.workTimeSec,
     required this.restTimeSec,
     required this.totalTimeSec,
-    required this.densityKgPerMin,
+    required this.workDensityKgPerMin,
     required this.sessionDensityKgPerMin,
     required this.workRestRatioNormalized,
   });
@@ -96,10 +97,10 @@ class TempoDensityResult {
   /// Work + rest (seconds).
   final double totalTimeSec;
 
-  /// Tonnage per minute of **work** only.
-  final double densityKgPerMin;
+  /// Tonnage per minute of **work** only (excludes rest).
+  final double workDensityKgPerMin;
 
-  /// Tonnage per minute of work + rest (session block).
+  /// Tonnage per minute of work + rest (session / block density).
   final double sessionDensityKgPerMin;
 
   /// Rest / work when work > 0 (so display is `1 : workRestRatioNormalized`).
@@ -249,7 +250,7 @@ TempoDensityResult calculateTempoDensity({
       sets <= 1 ? 0.0 : (sets - 1) * restBetweenSetsSec;
   final totalTimeSec = workTimeSec + restTimeSec;
   final tonnageKg = sets * reps * loadKg;
-  final densityKgPerMin = tonnageKg / (workTimeSec / 60.0);
+  final workDensityKgPerMin = tonnageKg / (workTimeSec / 60.0);
   final sessionDensityKgPerMin = tonnageKg / (totalTimeSec / 60.0);
   final workRestRatioNormalized =
       restTimeSec <= 0 ? 0.0 : restTimeSec / workTimeSec;
@@ -260,7 +261,7 @@ TempoDensityResult calculateTempoDensity({
     workTimeSec: workTimeSec,
     restTimeSec: restTimeSec,
     totalTimeSec: totalTimeSec,
-    densityKgPerMin: densityKgPerMin,
+    workDensityKgPerMin: workDensityKgPerMin,
     sessionDensityKgPerMin: sessionDensityKgPerMin,
     workRestRatioNormalized: workRestRatioNormalized,
   );

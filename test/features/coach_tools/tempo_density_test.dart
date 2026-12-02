@@ -150,7 +150,7 @@ void main() {
       expect(result.workTimeSec, 120);
       expect(result.restTimeSec, 180);
       expect(result.totalTimeSec, 300);
-      expect(result.densityKgPerMin, closeTo(1200, 1e-9));
+      expect(result.workDensityKgPerMin, closeTo(1200, 1e-9));
       expect(result.sessionDensityKgPerMin, closeTo(480, 1e-9));
       expect(result.workRestRatioNormalized, closeTo(1.5, 1e-9));
     });
@@ -170,7 +170,7 @@ void main() {
       expect(result.workTimeSec, 30);
       expect(result.restTimeSec, 0);
       expect(result.totalTimeSec, 30);
-      expect(result.densityKgPerMin, closeTo(1200, 1e-9));
+      expect(result.workDensityKgPerMin, closeTo(1200, 1e-9));
       expect(result.sessionDensityKgPerMin, closeTo(1200, 1e-9));
       expect(result.workRestRatioNormalized, 0);
     });

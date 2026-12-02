@@ -569,7 +569,7 @@ abstract class AppLocalizations {
   /// No description provided for @landingToolsBody.
   ///
   /// In en, this message translates to:
-  /// **'Estimate 1RM, prescribe load from RPE, score IPF/DOTS/Wilks, build warm-up ladders, convert bar variants, and plate out sets — no account required.'**
+  /// **'Estimate 1RM, prescribe load from RPE, score IPF/DOTS/Wilks (classic & 2020), build warm-up ladders, convert bar variants, and plate out sets — no account required.'**
   String get landingToolsBody;
 
   /// No description provided for @landingToolsCta.
@@ -6919,7 +6919,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsOneRmDescription.
   ///
   /// In en, this message translates to:
-  /// **'Estimate a one-rep max from a working set and RPE.'**
+  /// **'Estimate a one-rep max from a working set and RPE (continuous Epley+RIR — not an RTS table).'**
   String get coachToolsOneRmDescription;
 
   /// No description provided for @coachToolsLoadTitle.
@@ -6931,7 +6931,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsLoadDescription.
   ///
   /// In en, this message translates to:
-  /// **'Prescribe a working weight from max, target RPE, and reps.'**
+  /// **'Prescribe a working weight from max, target RPE, and reps (same Epley+RIR model as 1RM).'**
   String get coachToolsLoadDescription;
 
   /// No description provided for @coachToolsRpeTableTitle.
@@ -6943,7 +6943,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsRpeTableDescription.
   ///
   /// In en, this message translates to:
-  /// **'Convert between percent of 1RM, RPE, and reps with a quick-ref grid.'**
+  /// **'Convert between percent of 1RM, RPE, and reps using the continuous Epley+RIR model (not an RTS/Helms empirical table).'**
   String get coachToolsRpeTableDescription;
 
   /// No description provided for @coachToolsRpeTableModeLabel.
@@ -7009,7 +7009,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsRpeTableGridHint.
   ///
   /// In en, this message translates to:
-  /// **'Rows = reps, columns = RPE. Highlight follows the conversion result.'**
+  /// **'Rows = reps, columns = RPE from the Epley+RIR model (not RTS/Helms). Highlight follows the conversion result.'**
   String get coachToolsRpeTableGridHint;
 
   /// No description provided for @coachToolsInvalidPercentOfOneRm.
@@ -7027,7 +7027,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsPointsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Score relative strength across bodyweight and total.'**
+  /// **'Score relative strength with IPF GL, DOTS, Wilks classic, and Wilks 2020.'**
   String get coachToolsPointsDescription;
 
   /// No description provided for @coachToolsPointsTargetTitle.
@@ -7087,7 +7087,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsPointsTargetFormulaHint.
   ///
   /// In en, this message translates to:
-  /// **'IPF GL (classic/raw, May 2020) · DOTS · classic Wilks. Bodyweight solve uses formula clamps (DOTS/Wilks published; IPF GL soft 20–400 kg).'**
+  /// **'IPF GL (classic/raw, May 2020) · DOTS · Wilks classic (~500) · Wilks 2020 (~600). Bodyweight solve uses formula clamps (DOTS/Wilks published; IPF GL soft 20–400 kg).'**
   String get coachToolsPointsTargetFormulaHint;
 
   /// No description provided for @coachToolsPointsTargetTotalHint.
@@ -7308,7 +7308,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsFormulaHint.
   ///
   /// In en, this message translates to:
-  /// **'Epley with RPE→RIR (RIR = 10 − RPE). 1@10 = true max.'**
+  /// **'Continuous Epley+RIR model (e = reps + 10 − RPE; %1RM = 1/(1+e/30)) — not an RTS/Helms empirical table. 1@10 = true max.'**
   String get coachToolsFormulaHint;
 
   /// No description provided for @coachToolsInvalidWeight.
@@ -7386,13 +7386,25 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsWilksClassicNote.
   ///
   /// In en, this message translates to:
-  /// **'Classic Wilks coefficients — not Wilks 2020.'**
+  /// **'Classic Wilks (~500 scale) — not comparable to Wilks 2020.'**
   String get coachToolsWilksClassicNote;
+
+  /// No description provided for @coachToolsWilks2020ResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wilks 2020'**
+  String get coachToolsWilks2020ResultLabel;
+
+  /// No description provided for @coachToolsWilks2020Note.
+  ///
+  /// In en, this message translates to:
+  /// **'Wilks Formula 2 (~600 scale) — not comparable to classic Wilks.'**
+  String get coachToolsWilks2020Note;
 
   /// No description provided for @coachToolsPointsFormulaHint.
   ///
   /// In en, this message translates to:
-  /// **'IPF GL (classic/raw, May 2020) · DOTS · classic Wilks. Total = competition total in kg.'**
+  /// **'IPF GL (classic/raw, May 2020) · DOTS · Wilks classic (~500) · Wilks 2020 (~600). Total = competition total in kg.'**
   String get coachToolsPointsFormulaHint;
 
   /// No description provided for @coachToolsInvalidBodyweight.
@@ -7566,7 +7578,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsTempoDensityDescription.
   ///
   /// In en, this message translates to:
-  /// **'Work:rest ratio and tonnage density for a set block.'**
+  /// **'Work:rest ratio, work density (tonnage ÷ work minutes), and session density (includes rest).'**
   String get coachToolsTempoDensityDescription;
 
   /// No description provided for @coachToolsTempoDensitySetsLabel.
@@ -7656,7 +7668,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsTempoDensityFormulaHint.
   ///
   /// In en, this message translates to:
-  /// **'Density = tonnage ÷ minutes of work (sets × TUT). Tempo is ecc-pause-conc-pause; rest is between sets only. Standalone calculator — not workout-builder EMOM.'**
+  /// **'Work density = tonnage ÷ minutes of work (sets × TUT). Session density divides by work+rest. Tempo is ecc-pause-conc-pause; rest is between sets only. Standalone calculator — not workout-builder EMOM.'**
   String get coachToolsTempoDensityFormulaHint;
 
   /// No description provided for @coachToolsUnitSec.

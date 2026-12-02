@@ -31,5 +31,10 @@ void main() {
       find.text('${formatMaximalDisplayKg(expected)} kg'),
       findsOneWidget,
     );
+    expect(
+      find.textContaining('Continuous Epley+RIR model'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('not an RTS/Helms'), findsOneWidget);
   });
 }

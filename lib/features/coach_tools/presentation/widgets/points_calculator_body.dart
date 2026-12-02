@@ -7,7 +7,7 @@ import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
 
-/// Live calculator: bodyweight + sex + total → IPF GL / DOTS / Wilks.
+/// Live calculator: bodyweight + sex + total → IPF GL / DOTS / Wilks classic+2020.
 class PointsCalculatorBody extends StatefulWidget {
   const PointsCalculatorBody({super.key});
 
@@ -41,7 +41,8 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
     String? errorText;
     String? ipfText;
     String? dotsText;
-    String? wilksText;
+    String? wilksClassicText;
+    String? wilks2020Text;
 
     final bodyweightEmpty = _bodyweightController.text.trim().isEmpty;
     final totalEmpty = _totalController.text.trim().isEmpty;
@@ -74,8 +75,15 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
             division: _division,
           ),
         );
-        wilksText = _formatPoints(
+        wilksClassicText = _formatPoints(
           calculateWilksPoints(
+            bodyweightKg: bodyweight,
+            totalKg: total,
+            division: _division,
+          ),
+        );
+        wilks2020Text = _formatPoints(
+          calculateWilks2020Points(
             bodyweightKg: bodyweight,
             totalKg: total,
             division: _division,
@@ -143,8 +151,16 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
         const SizedBox(height: 12),
         CoachToolResultCard(
           label: l10n.coachToolsWilksResultLabel,
-          valueText: wilksText,
-          subtitle: wilksText != null ? l10n.coachToolsWilksClassicNote : null,
+          valueText: wilksClassicText,
+          subtitle:
+              wilksClassicText != null ? l10n.coachToolsWilksClassicNote : null,
+        ),
+        const SizedBox(height: 12),
+        CoachToolResultCard(
+          label: l10n.coachToolsWilks2020ResultLabel,
+          valueText: wilks2020Text,
+          subtitle:
+              wilks2020Text != null ? l10n.coachToolsWilks2020Note : null,
         ),
       ],
     );

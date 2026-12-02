@@ -55,6 +55,20 @@ class _PointsTargetCalculatorBodyState
         return l10n.coachToolsDotsResultLabel;
       case StrengthPointsFormula.wilksClassic:
         return l10n.coachToolsWilksResultLabel;
+      case StrengthPointsFormula.wilks2020:
+        return l10n.coachToolsWilks2020ResultLabel;
+    }
+  }
+
+  String? _formulaSubtitle(AppLocalizations l10n) {
+    switch (_formula) {
+      case StrengthPointsFormula.wilksClassic:
+        return l10n.coachToolsWilksClassicNote;
+      case StrengthPointsFormula.wilks2020:
+        return l10n.coachToolsWilks2020Note;
+      case StrengthPointsFormula.ipfGl:
+      case StrengthPointsFormula.dots:
+        return null;
     }
   }
 
@@ -119,9 +133,7 @@ class _PointsTargetCalculatorBodyState
             _formatPoints(targetPoints),
             _formulaLabel(l10n),
           );
-          if (_formula == StrengthPointsFormula.wilksClassic) {
-            subtitle = l10n.coachToolsWilksClassicNote;
-          }
+          subtitle = _formulaSubtitle(l10n);
         }
       } else if (_mode == PointsTargetMode.requiredBodyweight &&
           total != null) {
@@ -145,9 +157,7 @@ class _PointsTargetCalculatorBodyState
             _formatKg(clamp.minKg),
             _formatKg(clamp.maxKg),
           );
-          if (_formula == StrengthPointsFormula.wilksClassic) {
-            subtitle = l10n.coachToolsWilksClassicNote;
-          }
+          subtitle = _formulaSubtitle(l10n);
         }
       }
     }
@@ -192,6 +202,10 @@ class _PointsTargetCalculatorBodyState
                   DropdownMenuItem(
                     value: StrengthPointsFormula.wilksClassic,
                     child: Text(l10n.coachToolsWilksResultLabel),
+                  ),
+                  DropdownMenuItem(
+                    value: StrengthPointsFormula.wilks2020,
+                    child: Text(l10n.coachToolsWilks2020ResultLabel),
                   ),
                 ],
                 onChanged: (v) {

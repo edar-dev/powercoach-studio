@@ -73,6 +73,44 @@ void main() {
     });
   });
 
+  group('percentOfOneRm (aligned 1@RPE≥10 validation)', () {
+    test('1@RPE10 is 100% of 1RM', () {
+      expect(percentOfOneRm(reps: 1, rpe: 10), 1.0);
+    });
+
+    test('1@RPE9.5 uses Epley+RIR continuous model', () {
+      // e = 1 + 0.5 = 1.5 → 1/(1+1.5/30)
+      expect(
+        percentOfOneRm(reps: 1, rpe: 9.5),
+        closeTo(1.0 / (1.0 + 1.5 / 30.0), 1e-12),
+      );
+    });
+
+    test('matches estimateLoad for 1@RPE in {9, 9.5, 10}', () {
+      const oneRm = 140.0;
+      for (final rpe in <double>[9.0, 9.5, 10.0]) {
+        final pct = percentOfOneRm(reps: 1, rpe: rpe);
+        final load = estimateLoad(oneRm: oneRm, reps: 1, rpe: rpe);
+        expect(oneRm * pct, closeTo(load, 1e-12), reason: 'rpe=$rpe');
+      }
+    });
+
+    test('rejects RPE above 10 on the 1-rep special case', () {
+      expect(
+        () => percentOfOneRm(reps: 1, rpe: 10.5),
+        throwsArgumentError,
+      );
+      expect(
+        () => estimateOneRm(weight: 100, reps: 1, rpe: 11),
+        throwsArgumentError,
+      );
+      expect(
+        () => estimateLoad(oneRm: 100, reps: 1, rpe: 11),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('validateRpeRepsInputs', () {
     test('returns null for valid inputs', () {
       expect(validateRpeRepsInputs(reps: 5, rpe: 8), isNull);
