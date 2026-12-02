@@ -3935,14 +3935,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsStrengthStandardsDescription =>
-      'Stima gli standard RAW da novice a elite per peso corporeo, sesso e alzata.';
+      'Stima gli standard RAW da principiante a élite per peso corporeo, sesso e alzata.';
 
   @override
   String get coachToolsPeakingTitle => 'Peaking / taper';
 
   @override
   String get coachToolsPeakingDescription =>
-      'Costruisci un taper di volume e intensità verso la gara a partire dal training max.';
+      'Costruisci un taper di volume e intensità verso la gara a partire dal massimale di allenamento.';
 
   @override
   String get coachToolsOneRmTitle => 'Massimale da serie × reps × RPE';
@@ -4853,7 +4853,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il tuo carico (opzionale)';
 
   @override
-  String get coachToolsStrengthStandardsLevelNovice => 'Novice';
+  String get coachToolsStrengthStandardsLevelNovice => 'Principiante';
 
   @override
   String get coachToolsStrengthStandardsLevelIntermediate => 'Intermedio';
@@ -4862,7 +4862,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachToolsStrengthStandardsLevelAdvanced => 'Avanzato';
 
   @override
-  String get coachToolsStrengthStandardsLevelElite => 'Elite';
+  String get coachToolsStrengthStandardsLevelElite => 'Élite';
 
   @override
   String coachToolsStrengthStandardsYourLevel(String level) {
@@ -4871,7 +4871,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsStrengthStandardsBelowNovice =>
-      'Sotto lo standard novice';
+      'Sotto lo standard principiante';
 
   @override
   String get coachToolsStrengthStandardsResultLabel => 'Standard di forza';
@@ -4889,7 +4889,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Inserisci un carico maggiore di 0, oppure lascia vuoto.';
 
   @override
-  String get coachToolsPeakingTmLabel => 'Training max';
+  String get coachToolsPeakingTmLabel => 'Massimale di allenamento (TM)';
 
   @override
   String get coachToolsPeakingWeeksLabel => 'Settimane alla gara';
@@ -4904,7 +4904,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachToolsPeakingPhaseIntensification => 'Intensificazione';
 
   @override
-  String get coachToolsPeakingPhaseDeload => 'Deload';
+  String get coachToolsPeakingPhaseDeload => 'Scarico';
 
   @override
   String get coachToolsPeakingPhaseTaper => 'Taper';
@@ -4937,11 +4937,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsPeakingFormulaHint =>
-      'Template educativo di taper dal training max. Non è programmazione individualizzata né consiglio medico.';
+      'Template educativo di taper dal massimale di allenamento. Non è programmazione individualizzata né consiglio medico.';
 
   @override
   String get coachToolsInvalidPeakingTm =>
-      'Inserisci un training max maggiore di 0.';
+      'Inserisci un massimale di allenamento maggiore di 0.';
 
   @override
   String get coachToolsInvalidPeakingWeeks =>
