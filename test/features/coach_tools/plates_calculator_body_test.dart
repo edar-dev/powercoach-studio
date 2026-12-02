@@ -45,4 +45,43 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('plates calculator shows nearest exact suggestions',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const Scaffold(
+          body: SingleChildScrollView(child: PlatesCalculatorBody()),
+        ),
+      ),
+    );
+
+    // Disable 1.25 so 103 kg cannot be exact.
+    await tester.ensureVisible(find.text('1.25 kg'));
+    await tester.tap(find.text('1.25 kg'));
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField).first, '103');
+    await tester.pump();
+
+    expect(find.textContaining('Remainder: 3 kg'), findsOneWidget);
+    expect(find.textContaining('Nearest exact below: 100 kg'), findsOneWidget);
+    expect(find.textContaining('Nearest exact above: 105 kg'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Use').first);
+    await tester.tap(find.text('Use').first);
+    await tester.pump();
+
+    final targetField = tester.widget<TextField>(find.byType(TextField).first);
+    expect(targetField.controller!.text, '100');
+    expect(find.textContaining('Loaded total: 100 kg'), findsOneWidget);
+    expect(find.textContaining('Remainder:'), findsNothing);
+  });
 }

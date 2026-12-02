@@ -143,6 +143,17 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
         ];
       }
 
+      final dens = _enabledPlates.toList();
+      final resolvedTarget = result.achievedTotal + result.remainder;
+      final nearest = !result.exact
+          ? findNearestExactPlateTargets(
+              targetTotal: resolvedTarget,
+              barWeight: result.barWeight,
+              unit: _unit,
+              denominations: dens,
+            )
+          : const NearestExactPlateTargets();
+
       footer = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -167,6 +178,37 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
                 fontWeight: FontWeight.w600,
               ),
             ),
+            if (nearest.hasSuggestion) ...[
+              const SizedBox(height: 10),
+              if (nearest.below != null)
+                _NearestExactSuggestion(
+                  label: l10n.coachToolsPlatesNearestExactBelow(
+                    formatPlateWeight(nearest.below!),
+                    unitLabel,
+                  ),
+                  onApply: () {
+                    _targetController.text =
+                        formatPlateWeight(nearest.below!);
+                    setState(() {});
+                  },
+                  applyLabel: l10n.coachToolsPlatesApplyNearestExact,
+                ),
+              if (nearest.above != null) ...[
+                if (nearest.below != null) const SizedBox(height: 4),
+                _NearestExactSuggestion(
+                  label: l10n.coachToolsPlatesNearestExactAbove(
+                    formatPlateWeight(nearest.above!),
+                    unitLabel,
+                  ),
+                  onApply: () {
+                    _targetController.text =
+                        formatPlateWeight(nearest.above!);
+                    setState(() {});
+                  },
+                  applyLabel: l10n.coachToolsPlatesApplyNearestExact,
+                ),
+              ],
+            ],
           ],
         ],
       );
@@ -238,6 +280,45 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
           footer: footer,
           errorText: errorText,
           hint: errorText == null ? l10n.coachToolsPlatesFormulaHint : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _NearestExactSuggestion extends StatelessWidget {
+  const _NearestExactSuggestion({
+    required this.label,
+    required this.onApply,
+    required this.applyLabel,
+  });
+
+  final String label;
+  final VoidCallback onApply;
+  final String applyLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: StitchMobileColors.onSurfaceVariant,
+              height: 1.35,
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: onApply,
+          style: TextButton.styleFrom(
+            visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+          ),
+          child: Text(applyLabel),
         ),
       ],
     );

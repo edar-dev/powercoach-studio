@@ -1,4 +1,5 @@
 {
+  "@@locale": "it",
   "appTitle": "PowerCoach Studio",
   "landingHeroBadge": "Accesso anticipato — Beta Coach Studio v2.4",
   "landingTitlePrefix": "Power",
@@ -512,25 +513,33 @@
   "settingsBackupLastSuccess": "Ultimo backup: {timestamp}",
   "@settingsBackupLastSuccess": {
     "placeholders": {
-      "timestamp": { "type": "String" }
+      "timestamp": {
+        "type": "String"
+      }
     }
   },
   "settingsBackupLastCloud": "Ultimo backup cloud: {timestamp}",
   "@settingsBackupLastCloud": {
     "placeholders": {
-      "timestamp": { "type": "String" }
+      "timestamp": {
+        "type": "String"
+      }
     }
   },
   "settingsBackupLastError": "Ultimo errore cloud: {message}",
   "@settingsBackupLastError": {
     "placeholders": {
-      "message": { "type": "String" }
+      "message": {
+        "type": "String"
+      }
     }
   },
   "settingsCloudLastSync": "Ultima sync cloud: {timestamp}",
   "@settingsCloudLastSync": {
     "placeholders": {
-      "timestamp": { "type": "String" }
+      "timestamp": {
+        "type": "String"
+      }
     }
   },
   "settingsCloudSyncNow": "Sincronizza da cloud",
@@ -546,8 +555,12 @@
   "coachEntitiesMigrationProgress": "Caricamento {done} di {total}…",
   "@coachEntitiesMigrationProgress": {
     "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "coachEntitiesMigrationSuccess": "Dati coach caricati nel cloud.",
@@ -555,7 +568,9 @@
   "coachEntitiesMigrationFailureDetail": "Errore: {error}",
   "@coachEntitiesMigrationFailureDetail": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "coachEntitiesMigrationDataSafe": "I tuoi dati restano sul dispositivo; non è stato eliminato nulla.",
@@ -563,8 +578,12 @@
   "coachEntitiesMigrationResuming": "Ripresa da {done} di {total}…",
   "@coachEntitiesMigrationResuming": {
     "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "coachEntitiesMigrationRetry": "Riprova",
@@ -615,9 +634,15 @@
   "exerciseLibraryPaginationRange": "Mostrando {from}–{to} di {total} esercizi",
   "@exerciseLibraryPaginationRange": {
     "placeholders": {
-      "from": {"type": "int"},
-      "to": {"type": "int"},
-      "total": {"type": "int"}
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "exerciseLibraryPaginationPrev": "Precedente",
@@ -735,9 +760,15 @@
   "customersPaginationRange": "{from}–{to} di {total}",
   "@customersPaginationRange": {
     "placeholders": {
-      "from": { "type": "int" },
-      "to": { "type": "int" },
-      "total": { "type": "int" }
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "customersPageSizeLabel": "Per pagina",
@@ -1744,7 +1775,7 @@
       }
     }
   },
-  "coachToolsRpeTableNearestNote": "valore più vicino",
+  "coachToolsRpeTableNearestNote": "Valore più vicino (non esatto)",
   "coachToolsRpeTableMaxRepsLabel": "Righe tabella (max ripetizioni)",
   "coachToolsRpeTableGridLabel": "Riferimento %1RM",
   "coachToolsRpeTableGridHint": "Righe = ripetizioni, colonne = RPE dal modello Epley+RIR (non RTS/Helms). L'evidenziazione segue il risultato della conversione.",
@@ -1801,10 +1832,13 @@
   "coachToolsBarConvertSourceFactorLabel": "Fattore origine",
   "coachToolsBarConvertTargetFactorLabel": "Fattore destinazione",
   "coachToolsBarConvertResultLabel": "Carico equivalente",
-  "coachToolsBarConvertStraightEquiv": "≈ {value} kg su bilanciere olimpico",
+  "coachToolsBarConvertStraightEquiv": "≈ {value} {unit} su bilanciere olimpico",
   "@coachToolsBarConvertStraightEquiv": {
     "placeholders": {
       "value": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       }
     }
@@ -1869,13 +1903,16 @@
   "coachToolsWarmupSetCountLabel": "Lunghezza rampa",
   "coachToolsWarmupStartPercentLabel": "% iniziale",
   "coachToolsWarmupResultLabel": "Serie di warm-up",
-  "coachToolsWarmupSetLine": "{percent}% · {load} kg × {reps}",
+  "coachToolsWarmupSetLine": "{percent}% · {load} {unit} × {reps}",
   "@coachToolsWarmupSetLine": {
     "placeholders": {
       "percent": {
         "type": "String"
       },
       "load": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       },
       "reps": {
@@ -1961,13 +1998,19 @@
       }
     }
   },
-  "coachToolsTempoDensitySessionLine": "Sessione (con recupero): {session} kg/min · tonnellaggio {tonnage} kg",
+  "coachToolsTempoDensitySessionLine": "Sessione (con recupero): {session} {unit}/min · tonnellaggio {tonnage} {tonnageUnit}",
   "@coachToolsTempoDensitySessionLine": {
     "placeholders": {
       "session": {
         "type": "String"
       },
+      "unit": {
+        "type": "String"
+      },
       "tonnage": {
+        "type": "String"
+      },
+      "tonnageUnit": {
         "type": "String"
       }
     }
@@ -2812,8 +2855,12 @@
   "subscriptionUsageClientsCount": "{current} / {max} clienti",
   "@subscriptionUsageClientsCount": {
     "placeholders": {
-      "current": { "type": "int" },
-      "max": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
     }
   },
   "subscriptionSlotsRemaining": "Hai ancora {count} slot atleta gratuiti disponibili.",
@@ -2947,5 +2994,66 @@
   "saveDisabledNeedDisplayName": "Inserisci un nome per salvare",
   "saveDisabledNeedDayName": "Assegna un nome al giorno per salvare",
   "saveDisabledNeedChanges": "Compila i campi obbligatori per salvare",
-  "phoneLandscapeEditorHint": "Ruota in verticale per più spazio sull’editor"
+  "phoneLandscapeEditorHint": "Ruota in verticale per più spazio sull’editor",
+  "coachToolsTempoDensityMassPerMin": "{value} {unit}/min",
+  "@coachToolsTempoDensityMassPerMin": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsResultMass": "{value} {unit}",
+  "@coachToolsResultMass": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMassUnitLabel": "Unità",
+  "coachToolsWarmupEmptyLadder": "Il target è troppo basso per questo schema di warm-up. Aumenta il carico o riduci la % iniziale / il numero di serie.",
+  "coachToolsPrefillFromMaximal": "Da massimale cliente",
+  "coachToolsPrefillPickCustomer": "Scegli un cliente",
+  "coachToolsPrefillPickMaximal": "Scegli un massimale",
+  "coachToolsPrefillNoMaximals": "Nessun massimale per questo cliente.",
+  "coachToolsPrefillCustomersEmpty": "Nessun cliente trovato.",
+  "coachToolsPrefillLoadError": "Impossibile caricare clienti o massimali.",
+  "coachToolsPlatesNearestExactBelow": "Esatto più vicino sotto: {value} {unit}",
+  "@coachToolsPlatesNearestExactBelow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPlatesNearestExactAbove": "Esatto più vicino sopra: {value} {unit}",
+  "@coachToolsPlatesNearestExactAbove": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPlatesApplyNearestExact": "Usa",
+  "coachToolsRpeTableNearestDetail": "Il valore di tabella più vicino è {percent}% dell'1RM.",
+  "@coachToolsRpeTableNearestDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
 }

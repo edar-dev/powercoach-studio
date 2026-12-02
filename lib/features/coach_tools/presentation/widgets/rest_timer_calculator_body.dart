@@ -16,14 +16,21 @@ import 'coach_tool_text_field.dart';
 
 /// Live rest countdown with ephemeral (in-memory) set notes.
 class RestTimerCalculatorBody extends StatefulWidget {
-  const RestTimerCalculatorBody({super.key});
+  const RestTimerCalculatorBody({
+    super.key,
+    this.clock,
+  });
+
+  /// Injectable wall clock for tests (`null` → [DateTime.now]).
+  final DateTime Function()? clock;
 
   @override
   State<RestTimerCalculatorBody> createState() =>
       _RestTimerCalculatorBodyState();
 }
 
-class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
+class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
+    with WidgetsBindingObserver {
   late final TextEditingController _customSecController;
   final _noteDraftController = TextEditingController();
 
@@ -35,23 +42,36 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
   bool _completed = false;
   Timer? _ticker;
   int _elapsedBeforePauseMs = 0;
+  DateTime? _startedAt;
 
   /// Session-only notes — never written to prefs / coach_entities.
   final List<String> _setNotes = <String>[];
 
+  DateTime _now() => widget.clock?.call() ?? DateTime.now();
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _customSecController =
         TextEditingController(text: '$_durationSec');
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     _customSecController.dispose();
     _noteDraftController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _running) {
+      _recomputeElapsedFromWallClock();
+      setState(() {});
+    }
   }
 
   int get _remainingSec => remainingRestTimerSeconds(
@@ -59,28 +79,31 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
         elapsedMs: _elapsedMs,
       );
 
-  void _onTick(Timer timer) {
-    if (!mounted) return;
-    // Drive elapsed from tick count so fake-async widget tests advance
-    // reliably (avoids DateTime.now() / wall-clock drift).
+  void _recomputeElapsedFromWallClock() {
+    final started = _startedAt;
+    if (!_running || started == null) return;
     _elapsedMs =
-        _elapsedBeforePauseMs + (timer.tick * _tickEvery.inMilliseconds);
-    final remaining = remainingRestTimerSeconds(
+        _elapsedBeforePauseMs + _now().difference(started).inMilliseconds;
+    if (_elapsedMs < 0) _elapsedMs = 0;
+    if (isRestTimerComplete(
       durationSec: _durationSec,
       elapsedMs: _elapsedMs,
-    );
-    if (remaining <= 0 ||
-        isRestTimerComplete(
-          durationSec: _durationSec,
-          elapsedMs: _elapsedMs,
-        )) {
+    )) {
       _ticker?.cancel();
       _ticker = null;
       _running = false;
       _completed = true;
+      _startedAt = null;
       _elapsedMs = _durationSec * 1000;
       unawaited(_signalComplete());
     }
+  }
+
+  void _onTick(Timer timer) {
+    if (!mounted) return;
+    // Wall-clock elapsed survives background suspension; the ticker only
+    // refreshes the UI while the app is active.
+    _recomputeElapsedFromWallClock();
     setState(() {});
   }
 
@@ -104,6 +127,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
       _durationSec = seconds;
       _elapsedMs = 0;
       _elapsedBeforePauseMs = 0;
+      _startedAt = null;
       _running = false;
       _completed = false;
       if (fromPreset) {
@@ -123,6 +147,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
       _durationSec = seconds;
       _elapsedMs = 0;
       _elapsedBeforePauseMs = 0;
+      _startedAt = null;
       _completed = false;
     });
   }
@@ -138,6 +163,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
     }
 
     _elapsedBeforePauseMs = _elapsedMs;
+    _startedAt = _now();
     _running = true;
     _ticker?.cancel();
     _ticker = Timer.periodic(_tickEvery, _onTick);
@@ -147,9 +173,16 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
 
   void _pause() {
     if (!_running) return;
+    _recomputeElapsedFromWallClock();
+    if (!_running) {
+      // Timer completed while catching up wall-clock elapsed.
+      setState(() {});
+      return;
+    }
     _ticker?.cancel();
     _ticker = null;
     _elapsedBeforePauseMs = _elapsedMs;
+    _startedAt = null;
     _running = false;
     setState(() {});
     unawaited(AppHaptics.selection());
@@ -161,6 +194,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
     setState(() {
       _elapsedMs = 0;
       _elapsedBeforePauseMs = 0;
+      _startedAt = null;
       _running = false;
       _completed = false;
     });

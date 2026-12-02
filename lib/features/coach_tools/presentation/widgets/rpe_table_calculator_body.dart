@@ -182,6 +182,16 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
           subtitle: lookup == null ? null : _resultSubtitle(l10n, lookup),
           errorText: errorText,
           hint: errorText == null ? l10n.coachToolsFormulaHint : null,
+          footer: lookup != null &&
+                  _mode != RpeTableLookupMode.percentFromRpeReps &&
+                  !lookup.matchedExactly
+              ? _NearestMatchWarning(
+                  text: l10n.coachToolsRpeTableNearestNote,
+                  detail: l10n.coachToolsRpeTableNearestDetail(
+                    formatPercentOfOneRm(lookup.fractionOfOneRm),
+                  ),
+                )
+              : null,
         ),
         const SizedBox(height: 24),
         CoachToolLabeledDropdown<int>(
@@ -237,16 +247,70 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
   String _resultSubtitle(AppLocalizations l10n, RpeTableLookupResult lookup) {
     final pct = formatPercentOfOneRm(lookup.fractionOfOneRm);
     final rpe = formatRpeLabel(lookup.rpe);
-    final base = l10n.coachToolsRpeTableMatchLine(
+    return l10n.coachToolsRpeTableMatchLine(
       '${lookup.reps}',
       rpe,
       pct,
     );
-    if (_mode == RpeTableLookupMode.percentFromRpeReps ||
-        lookup.matchedExactly) {
-      return base;
-    }
-    return '$base · ${l10n.coachToolsRpeTableNearestNote}';
+  }
+}
+
+class _NearestMatchWarning extends StatelessWidget {
+  const _NearestMatchWarning({
+    required this.text,
+    required this.detail,
+  });
+
+  final String text;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: StitchM3Theme.warning.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: StitchM3Theme.warning.withValues(alpha: 0.55),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.warning_amber_rounded,
+            size: 18,
+            color: StitchM3Theme.warning,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  text,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: StitchM3Theme.warning,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  detail,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: StitchMobileColors.onSurfaceVariant,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

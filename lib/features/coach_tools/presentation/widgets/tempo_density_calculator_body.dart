@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/coach_mass_unit.dart';
 import '../../domain/tempo_density.dart';
 import 'coach_tool_labeled_dropdown.dart';
+import 'coach_tool_mass_unit_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
 import 'coach_tool_text_field.dart';
 
-/// Live calculator: set block → work:rest ratio and density (kg/min).
+/// Live calculator: set block → work:rest ratio and density (mass/min).
 class TempoDensityCalculatorBody extends StatefulWidget {
   const TempoDensityCalculatorBody({super.key});
 
@@ -28,6 +30,7 @@ class _TempoDensityCalculatorBodyState
   final _tutController = TextEditingController();
 
   TempoDensityInputMode _mode = TempoDensityInputMode.tempo;
+  CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
   void dispose() {
@@ -40,6 +43,17 @@ class _TempoDensityCalculatorBodyState
     super.dispose();
   }
 
+  void _onUnitChanged(CoachMassUnit next) {
+    if (next == _unit) return;
+    rewriteCoachMassController(
+      read: () => _loadController.text,
+      write: (v) => _loadController.text = v,
+      from: _unit,
+      to: next,
+    );
+    setState(() => _unit = next);
+  }
+
   int? _parsePositiveInt(String raw) {
     final n = parseCoachToolNumber(raw);
     if (n == null) return null;
@@ -50,9 +64,10 @@ class _TempoDensityCalculatorBodyState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final unitLabel = coachMassUnitLabel(l10n, _unit);
     final sets = _parsePositiveInt(_setsController.text);
     final reps = _parsePositiveInt(_repsController.text);
-    final load = parseCoachToolNumber(_loadController.text);
+    final loadKg = parseCoachMassToKg(_loadController.text, _unit);
     final rest = parseCoachToolNumber(_restController.text);
     final tut = parseCoachToolNumber(_tutController.text);
 
@@ -77,7 +92,7 @@ class _TempoDensityCalculatorBodyState
         errorText = l10n.coachToolsInvalidTempoDensitySets;
       } else if (reps == null) {
         errorText = l10n.coachToolsInvalidTempoDensityReps;
-      } else if (load == null || load <= 0) {
+      } else if (loadKg == null || loadKg <= 0) {
         errorText = l10n.coachToolsInvalidTempoDensityLoad;
       } else if (rest == null) {
         errorText = l10n.coachToolsInvalidTempoDensityRest;
@@ -88,7 +103,7 @@ class _TempoDensityCalculatorBodyState
         final validation = validateTempoDensityInputs(
           sets: sets,
           reps: reps,
-          loadKg: load,
+          loadKg: loadKg,
           restBetweenSetsSec: rest,
           mode: _mode,
           tempoString: _tempoController.text,
@@ -112,7 +127,7 @@ class _TempoDensityCalculatorBodyState
           result = calculateTempoDensity(
             sets: sets,
             reps: reps,
-            loadKg: load,
+            loadKg: loadKg,
             restBetweenSetsSec: rest,
             mode: _mode,
             tempoString: _tempoController.text,
@@ -122,16 +137,29 @@ class _TempoDensityCalculatorBodyState
       }
     }
 
+    String formatDensity(double kgPerMin) {
+      final display = _unit == CoachMassUnit.kg ? kgPerMin : kgToLb(kgPerMin);
+      return formatTempoDensityNumber(display);
+    }
+
+    String formatTonnage(double tonnageKg) {
+      final display = _unit == CoachMassUnit.kg ? tonnageKg : kgToLb(tonnageKg);
+      return formatTempoDensityNumber(display);
+    }
+
     final densityText = result == null
         ? null
-        : l10n.coachToolsTempoDensityKgPerMin(
-            formatTempoDensityNumber(result.workDensityKgPerMin),
+        : l10n.coachToolsTempoDensityMassPerMin(
+            formatDensity(result.workDensityKgPerMin),
+            unitLabel,
           );
     final densitySubtitle = result == null
         ? null
         : l10n.coachToolsTempoDensitySessionLine(
-            formatTempoDensityNumber(result.sessionDensityKgPerMin),
-            formatTempoDensityNumber(result.tonnageKg),
+            formatDensity(result.sessionDensityKgPerMin),
+            unitLabel,
+            formatTonnage(result.tonnageKg),
+            unitLabel,
           );
     final ratioText = result == null
         ? null
@@ -153,6 +181,11 @@ class _TempoDensityCalculatorBodyState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              CoachToolMassUnitDropdown(
+                value: _unit,
+                onChanged: _onUnitChanged,
+              ),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
@@ -181,8 +214,8 @@ class _TempoDensityCalculatorBodyState
                     child: CoachToolNumericField(
                       label: l10n.coachToolsTempoDensityLoadLabel,
                       controller: _loadController,
-                      suffixText: l10n.coachToolsUnitKg,
-                      hint: '100',
+                      suffixText: unitLabel,
+                      hint: _unit == CoachMassUnit.kg ? '100' : '225',
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
