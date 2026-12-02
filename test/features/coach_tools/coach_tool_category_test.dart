@@ -3,6 +3,9 @@ import 'package:powercoach_studio/features/coach_tools/domain/coach_tool_id.dart
 
 void main() {
   test('every coach tool maps to a hub category', () {
+    expect(CoachToolId.meetOpener.category, CoachToolCategory.powerlifting);
+    expect(CoachToolId.attemptPlanner.category, CoachToolCategory.powerlifting);
+    expect(CoachToolId.meetTotal.category, CoachToolCategory.powerlifting);
     expect(CoachToolId.oneRm.category, CoachToolCategory.strength);
     expect(CoachToolId.load.category, CoachToolCategory.strength);
     expect(CoachToolId.rpeTable.category, CoachToolCategory.strength);

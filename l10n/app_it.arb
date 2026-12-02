@@ -1729,12 +1729,16 @@
   "coachToolsHubTitle": "Strumenti",
   "coachToolsHubSupport": "Calcolatori e utility rapide per la programmazione e il calcolo dei carichi in sala pesi.",
   "coachToolsHubSearchHint": "Cerca strumento...",
+  "coachToolsHubCategoryPowerlifting": "Powerlifting / Gara",
   "coachToolsHubCategoryStrength": "Forza",
   "coachToolsHubCategoryLoads": "Carichi",
   "coachToolsHubCategoryTimer": "Timer",
   "coachToolsHubCategoryBody": "Body",
   "coachToolsBackToHub": "Torna a Strumenti",
   "coachToolsShellPlaceholder": "Gli input del calcolatore arriveranno in un aggiornamento successivo.",
+  "coachToolsMeetOpenerShortTitle": "Opener gara",
+  "coachToolsAttemptPlannerShortTitle": "Pianificazione tentativi",
+  "coachToolsMeetTotalShortTitle": "Totale gara",
   "coachToolsOneRmShortTitle": "1RM",
   "coachToolsLoadShortTitle": "Carico",
   "coachToolsRpeTableShortTitle": "Tabella RPE",
@@ -1746,6 +1750,15 @@
   "coachToolsTempoDensityShortTitle": "Tempo e densità",
   "coachToolsBodyCompShortTitle": "Composizione corporea",
   "coachToolsRestTimerShortTitle": "Timer riposo",
+  "coachToolsLiftSquat": "Squat",
+  "coachToolsLiftBench": "Panca",
+  "coachToolsLiftDeadlift": "Stacco",
+  "coachToolsMeetOpenerTitle": "Opener gara",
+  "coachToolsMeetOpenerDescription": "Calcola opener, secondo e terzo tentativo da 1RM o best con buffer % e rischio.",
+  "coachToolsAttemptPlannerTitle": "Pianificazione tentativi",
+  "coachToolsAttemptPlannerDescription": "Sequenza tentativi SBD o singola alzata con delta e totale giornata.",
+  "coachToolsMeetTotalTitle": "Totale gara",
+  "coachToolsMeetTotalDescription": "Somma SBD, contributo % al totale e gap rispetto all'obiettivo.",
   "coachToolsOneRmTitle": "Massimale da serie × reps × RPE",
   "coachToolsOneRmDescription": "Stima l'1RM da una serie di lavoro e dall'RPE (modello continuo Epley+RIR — non una tabella RTS).",
   "coachToolsLoadTitle": "Carico da massimale + RPE + reps",
@@ -2134,6 +2147,154 @@
   "coachToolsRestTimerNotesLimit": "Puoi tenere fino a 20 note in questa sessione.",
   "coachToolsInvalidRestTimerDuration": "Inserisci una durata intera tra 1 e 3600 secondi.",
   "coachToolsInvalidRestTimerNote": "Ogni nota deve stare sotto i 280 caratteri.",
+  "coachToolsMeetOpenerLiftLabel": "Alzata",
+  "coachToolsMeetOpenerMaxLabel": "1RM o best",
+  "coachToolsMeetOpenerBufferLabel": "Buffer opener %",
+  "coachToolsMeetOpenerRiskLabel": "Profilo rischio",
+  "coachToolsMeetOpenerRiskConservative": "Conservativo",
+  "coachToolsMeetOpenerRiskBalanced": "Equilibrato",
+  "coachToolsMeetOpenerRiskAggressive": "Aggressivo",
+  "coachToolsMeetOpenerAttemptOpener": "Opener",
+  "coachToolsMeetOpenerAttemptSecond": "2° tentativo",
+  "coachToolsMeetOpenerAttemptThird": "3° tentativo",
+  "coachToolsMeetOpenerResultLabel": "Piano tentativi stimato",
+  "coachToolsMeetOpenerBandLow": "Rischio basso ({percent}%)",
+  "@coachToolsMeetOpenerBandLow": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetOpenerBandMedium": "Rischio medio ({percent}%)",
+  "@coachToolsMeetOpenerBandMedium": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetOpenerBandHigh": "Rischio alto ({percent}%)",
+  "@coachToolsMeetOpenerBandHigh": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetOpenerBandMaximal": "Massimale ({percent}%)",
+  "@coachToolsMeetOpenerBandMaximal": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetOpenerFormulaHint": "Opener al buffer %; 2° e 3° spaziati dal profilo rischio. Carichi arrotondati al passo bilanciere 2,5 kg.",
+  "coachToolsInvalidMeetOpenerMax": "Inserisci un 1RM o best maggiore di 0.",
+  "coachToolsInvalidMeetOpenerBuffer": "Inserisci un buffer opener tra 85% e 97%.",
+  "coachToolsAttemptPlannerModeLabel": "Modalità",
+  "coachToolsAttemptPlannerModeSbd": "SBD",
+  "coachToolsAttemptPlannerModeSingle": "Singola alzata",
+  "coachToolsAttemptPlannerGoalLabel": "Obiettivo totale (opzionale)",
+  "coachToolsAttemptPlannerAttemptOpener": "1° tentativo (opener)",
+  "coachToolsAttemptPlannerAttemptSecond": "2° tentativo",
+  "coachToolsAttemptPlannerAttemptThird": "3° tentativo",
+  "coachToolsAttemptPlannerBestPredicted": "Miglior previsto: {load} {unit}",
+  "@coachToolsAttemptPlannerBestPredicted": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsAttemptPlannerLiftBestLine": "{lift}: {load} {unit}",
+  "@coachToolsAttemptPlannerLiftBestLine": {
+    "placeholders": {
+      "lift": {
+        "type": "String"
+      },
+      "load": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsAttemptPlannerDeltaLine": "Delta: {delta} {unit}",
+  "@coachToolsAttemptPlannerDeltaLine": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsAttemptPlannerResultLabel": "Totale giornata previsto",
+  "coachToolsAttemptPlannerGapLine": "Gap vs obiettivo: {gap} {unit}",
+  "@coachToolsAttemptPlannerGapLine": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsAttemptPlannerFormulaHint": "Il totale giornata somma il miglior tentativo previsto per ogni alzata inclusa. I delta sono rispetto all'opener.",
+  "coachToolsInvalidAttemptPlannerLoad": "Inserisci carichi tentativo maggiori di 0.",
+  "coachToolsInvalidAttemptPlannerGoal": "Inserisci un obiettivo totale maggiore di 0, oppure lascia vuoto.",
+  "coachToolsInvalidAttemptPlannerSequence": "I tentativi di ogni alzata devono essere non decrescenti.",
+  "coachToolsInvalidAttemptPlannerOpener": "Inserisci l'opener prima del 2° o 3° tentativo.",
+  "coachToolsMeetTotalGoalLabel": "Obiettivo totale (opzionale)",
+  "coachToolsMeetTotalResultLabel": "Totale gara",
+  "coachToolsMeetTotalShareLine": "{percent}% del total · {load} {unit}",
+  "@coachToolsMeetTotalShareLine": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "load": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetTotalGapLine": "Gap vs obiettivo: {gap} {unit}",
+  "@coachToolsMeetTotalGapLine": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetTotalSynergyBalanced": "Sinergia alzate: nessun dominante (>40%), buon equilibrio SBD.",
+  "coachToolsMeetTotalSynergyDominant": "Sinergia alzate: {lift} dominante ({percent}%).",
+  "@coachToolsMeetTotalSynergyDominant": {
+    "placeholders": {
+      "lift": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetTotalFormulaHint": "Totale = squat + panca + stacco. La % è il contributo di ogni alzata al totale.",
+  "coachToolsInvalidMeetTotalLift": "Inserisci squat, panca e stacco maggiori di 0.",
+  "coachToolsInvalidMeetTotalGoal": "Inserisci un obiettivo totale maggiore di 0, oppure lascia vuoto.",
   "dashboardDiaryAction": "Storico",
   "dashboardDiarySubtitle": "{count} sessioni (30 gg)",
   "@dashboardDiarySubtitle": {

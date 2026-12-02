@@ -1729,12 +1729,16 @@
   "coachToolsHubTitle": "Tools",
   "coachToolsHubSupport": "Quick calculators and utilities for programming and load calculations in the weight room.",
   "coachToolsHubSearchHint": "Search tools...",
+  "coachToolsHubCategoryPowerlifting": "Powerlifting / Meet",
   "coachToolsHubCategoryStrength": "Strength",
   "coachToolsHubCategoryLoads": "Loads",
   "coachToolsHubCategoryTimer": "Timer",
   "coachToolsHubCategoryBody": "Body",
   "coachToolsBackToHub": "Back to Tools",
   "coachToolsShellPlaceholder": "Calculator inputs will appear here in a later update.",
+  "coachToolsMeetOpenerShortTitle": "Meet opener",
+  "coachToolsAttemptPlannerShortTitle": "Attempt planner",
+  "coachToolsMeetTotalShortTitle": "Meet total",
   "coachToolsOneRmShortTitle": "1RM",
   "coachToolsLoadShortTitle": "Load",
   "coachToolsRpeTableShortTitle": "RPE table",
@@ -1746,6 +1750,15 @@
   "coachToolsTempoDensityShortTitle": "Tempo & density",
   "coachToolsBodyCompShortTitle": "Body composition",
   "coachToolsRestTimerShortTitle": "Rest timer",
+  "coachToolsLiftSquat": "Squat",
+  "coachToolsLiftBench": "Bench",
+  "coachToolsLiftDeadlift": "Deadlift",
+  "coachToolsMeetOpenerTitle": "Meet opener",
+  "coachToolsMeetOpenerDescription": "Calculate opener, second, and third attempts from a 1RM or recent best with buffer % and risk.",
+  "coachToolsAttemptPlannerTitle": "Attempt planner",
+  "coachToolsAttemptPlannerDescription": "SBD or single-lift attempt sequence with deltas and day total.",
+  "coachToolsMeetTotalTitle": "Meet total",
+  "coachToolsMeetTotalDescription": "SBD sum, % of total per lift, and gap versus goal.",
   "coachToolsOneRmTitle": "1RM from set × reps × RPE",
   "coachToolsOneRmDescription": "Estimate a one-rep max from a working set and RPE (continuous Epley+RIR — not an RTS table).",
   "coachToolsLoadTitle": "Load from 1RM + RPE + reps",
@@ -2134,6 +2147,154 @@
   "coachToolsRestTimerNotesLimit": "You can keep up to 20 notes in this session.",
   "coachToolsInvalidRestTimerDuration": "Enter a whole duration between 1 and 3600 seconds.",
   "coachToolsInvalidRestTimerNote": "Keep each note under 280 characters.",
+  "coachToolsMeetOpenerLiftLabel": "Lift",
+  "coachToolsMeetOpenerMaxLabel": "1RM or best",
+  "coachToolsMeetOpenerBufferLabel": "Opener buffer %",
+  "coachToolsMeetOpenerRiskLabel": "Risk profile",
+  "coachToolsMeetOpenerRiskConservative": "Conservative",
+  "coachToolsMeetOpenerRiskBalanced": "Balanced",
+  "coachToolsMeetOpenerRiskAggressive": "Aggressive",
+  "coachToolsMeetOpenerAttemptOpener": "Opener",
+  "coachToolsMeetOpenerAttemptSecond": "2nd attempt",
+  "coachToolsMeetOpenerAttemptThird": "3rd attempt",
+  "coachToolsMeetOpenerResultLabel": "Estimated attempt plan",
+  "coachToolsMeetOpenerBandLow": "Low risk ({percent}%)",
+  "@coachToolsMeetOpenerBandLow": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetOpenerBandMedium": "Medium risk ({percent}%)",
+  "@coachToolsMeetOpenerBandMedium": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetOpenerBandHigh": "High risk ({percent}%)",
+  "@coachToolsMeetOpenerBandHigh": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetOpenerBandMaximal": "Max attempt ({percent}%)",
+  "@coachToolsMeetOpenerBandMaximal": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetOpenerFormulaHint": "Opener at the buffer %; 2nd and 3rd spaced by risk profile. Loads round to a 2.5 kg bar step.",
+  "coachToolsInvalidMeetOpenerMax": "Enter a 1RM or best greater than 0.",
+  "coachToolsInvalidMeetOpenerBuffer": "Enter an opener buffer between 85% and 97%.",
+  "coachToolsAttemptPlannerModeLabel": "Mode",
+  "coachToolsAttemptPlannerModeSbd": "SBD",
+  "coachToolsAttemptPlannerModeSingle": "Single lift",
+  "coachToolsAttemptPlannerGoalLabel": "Total goal (optional)",
+  "coachToolsAttemptPlannerAttemptOpener": "1st attempt (opener)",
+  "coachToolsAttemptPlannerAttemptSecond": "2nd attempt",
+  "coachToolsAttemptPlannerAttemptThird": "3rd attempt",
+  "coachToolsAttemptPlannerBestPredicted": "Best predicted: {load} {unit}",
+  "@coachToolsAttemptPlannerBestPredicted": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsAttemptPlannerLiftBestLine": "{lift}: {load} {unit}",
+  "@coachToolsAttemptPlannerLiftBestLine": {
+    "placeholders": {
+      "lift": {
+        "type": "String"
+      },
+      "load": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsAttemptPlannerDeltaLine": "Delta: {delta} {unit}",
+  "@coachToolsAttemptPlannerDeltaLine": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsAttemptPlannerResultLabel": "Projected day total",
+  "coachToolsAttemptPlannerGapLine": "Gap vs goal: {gap} {unit}",
+  "@coachToolsAttemptPlannerGapLine": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsAttemptPlannerFormulaHint": "Day total sums the best predicted attempt per included lift. Deltas are versus the opener.",
+  "coachToolsInvalidAttemptPlannerLoad": "Enter attempt loads greater than 0.",
+  "coachToolsInvalidAttemptPlannerGoal": "Enter a total goal greater than 0, or leave it empty.",
+  "coachToolsInvalidAttemptPlannerSequence": "Attempts for each lift must be non-decreasing.",
+  "coachToolsInvalidAttemptPlannerOpener": "Enter the opener before the 2nd or 3rd attempt.",
+  "coachToolsMeetTotalGoalLabel": "Total goal (optional)",
+  "coachToolsMeetTotalResultLabel": "Meet total",
+  "coachToolsMeetTotalShareLine": "{percent}% of total · {load} {unit}",
+  "@coachToolsMeetTotalShareLine": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "load": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetTotalGapLine": "Gap vs goal: {gap} {unit}",
+  "@coachToolsMeetTotalGapLine": {
+    "placeholders": {
+      "gap": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetTotalSynergyBalanced": "Lift synergy: no dominant lift (>40%), balanced SBD.",
+  "coachToolsMeetTotalSynergyDominant": "Lift synergy: {lift} dominant ({percent}%).",
+  "@coachToolsMeetTotalSynergyDominant": {
+    "placeholders": {
+      "lift": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetTotalFormulaHint": "Total = squat + bench + deadlift. % is each lift’s share of the total.",
+  "coachToolsInvalidMeetTotalLift": "Enter squat, bench, and deadlift greater than 0.",
+  "coachToolsInvalidMeetTotalGoal": "Enter a total goal greater than 0, or leave it empty.",
   "dashboardDiaryAction": "History",
   "dashboardDiarySubtitle": "{count} sessions (30d)",
   "@dashboardDiarySubtitle": {

@@ -34,6 +34,24 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
   ) {
     return [
       (
+        id: CoachToolId.meetOpener,
+        icon: Icons.flag_outlined,
+        title: l10n.coachToolsMeetOpenerShortTitle,
+        body: l10n.coachToolsMeetOpenerDescription,
+      ),
+      (
+        id: CoachToolId.attemptPlanner,
+        icon: Icons.checklist_outlined,
+        title: l10n.coachToolsAttemptPlannerShortTitle,
+        body: l10n.coachToolsAttemptPlannerDescription,
+      ),
+      (
+        id: CoachToolId.meetTotal,
+        icon: Icons.insights_outlined,
+        title: l10n.coachToolsMeetTotalShortTitle,
+        body: l10n.coachToolsMeetTotalDescription,
+      ),
+      (
         id: CoachToolId.oneRm,
         icon: Icons.fitness_center_outlined,
         title: l10n.coachToolsOneRmShortTitle,
@@ -156,6 +174,8 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
 
   String _categoryLabel(AppLocalizations l10n, CoachToolCategory category) {
     switch (category) {
+      case CoachToolCategory.powerlifting:
+        return l10n.coachToolsHubCategoryPowerlifting;
       case CoachToolCategory.strength:
         return l10n.coachToolsHubCategoryStrength;
       case CoachToolCategory.loads:

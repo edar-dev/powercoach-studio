@@ -4,13 +4,16 @@ import 'package:powercoach_studio/features/coach_tools/domain/coach_tool_id.dart
 
 void main() {
   test('CoachToolId paths and route segments stay aligned with AppPaths', () {
-    expect(CoachToolId.values, hasLength(11));
+    expect(CoachToolId.values, hasLength(14));
 
     for (final tool in CoachToolId.values) {
       expect(tool.path.startsWith('${AppPaths.tools}/'), isTrue);
       expect(tool.path.endsWith('/${tool.routeSegment}'), isTrue);
     }
 
+    expect(CoachToolId.meetOpener.path, AppPaths.toolsMeetOpener);
+    expect(CoachToolId.attemptPlanner.path, AppPaths.toolsAttemptPlanner);
+    expect(CoachToolId.meetTotal.path, AppPaths.toolsMeetTotal);
     expect(CoachToolId.oneRm.path, AppPaths.toolsOneRm);
     expect(CoachToolId.load.path, AppPaths.toolsLoad);
     expect(CoachToolId.rpeTable.path, AppPaths.toolsRpeTable);

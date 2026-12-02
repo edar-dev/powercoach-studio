@@ -3821,6 +3821,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachToolsHubSearchHint => 'Cerca strumento...';
 
   @override
+  String get coachToolsHubCategoryPowerlifting => 'Powerlifting / Gara';
+
+  @override
   String get coachToolsHubCategoryStrength => 'Forza';
 
   @override
@@ -3838,6 +3841,15 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get coachToolsShellPlaceholder =>
       'Gli input del calcolatore arriveranno in un aggiornamento successivo.';
+
+  @override
+  String get coachToolsMeetOpenerShortTitle => 'Opener gara';
+
+  @override
+  String get coachToolsAttemptPlannerShortTitle => 'Pianificazione tentativi';
+
+  @override
+  String get coachToolsMeetTotalShortTitle => 'Totale gara';
 
   @override
   String get coachToolsOneRmShortTitle => '1RM';
@@ -3871,6 +3883,36 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsRestTimerShortTitle => 'Timer riposo';
+
+  @override
+  String get coachToolsLiftSquat => 'Squat';
+
+  @override
+  String get coachToolsLiftBench => 'Panca';
+
+  @override
+  String get coachToolsLiftDeadlift => 'Stacco';
+
+  @override
+  String get coachToolsMeetOpenerTitle => 'Opener gara';
+
+  @override
+  String get coachToolsMeetOpenerDescription =>
+      'Calcola opener, secondo e terzo tentativo da 1RM o best con buffer % e rischio.';
+
+  @override
+  String get coachToolsAttemptPlannerTitle => 'Pianificazione tentativi';
+
+  @override
+  String get coachToolsAttemptPlannerDescription =>
+      'Sequenza tentativi SBD o singola alzata con delta e totale giornata.';
+
+  @override
+  String get coachToolsMeetTotalTitle => 'Totale gara';
+
+  @override
+  String get coachToolsMeetTotalDescription =>
+      'Somma SBD, contributo % al totale e gap rispetto all\'obiettivo.';
 
   @override
   String get coachToolsOneRmTitle => 'Massimale da serie × reps × RPE';
@@ -4561,6 +4603,181 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get coachToolsInvalidRestTimerNote =>
       'Ogni nota deve stare sotto i 280 caratteri.';
+
+  @override
+  String get coachToolsMeetOpenerLiftLabel => 'Alzata';
+
+  @override
+  String get coachToolsMeetOpenerMaxLabel => '1RM o best';
+
+  @override
+  String get coachToolsMeetOpenerBufferLabel => 'Buffer opener %';
+
+  @override
+  String get coachToolsMeetOpenerRiskLabel => 'Profilo rischio';
+
+  @override
+  String get coachToolsMeetOpenerRiskConservative => 'Conservativo';
+
+  @override
+  String get coachToolsMeetOpenerRiskBalanced => 'Equilibrato';
+
+  @override
+  String get coachToolsMeetOpenerRiskAggressive => 'Aggressivo';
+
+  @override
+  String get coachToolsMeetOpenerAttemptOpener => 'Opener';
+
+  @override
+  String get coachToolsMeetOpenerAttemptSecond => '2° tentativo';
+
+  @override
+  String get coachToolsMeetOpenerAttemptThird => '3° tentativo';
+
+  @override
+  String get coachToolsMeetOpenerResultLabel => 'Piano tentativi stimato';
+
+  @override
+  String coachToolsMeetOpenerBandLow(String percent) {
+    return 'Rischio basso ($percent%)';
+  }
+
+  @override
+  String coachToolsMeetOpenerBandMedium(String percent) {
+    return 'Rischio medio ($percent%)';
+  }
+
+  @override
+  String coachToolsMeetOpenerBandHigh(String percent) {
+    return 'Rischio alto ($percent%)';
+  }
+
+  @override
+  String coachToolsMeetOpenerBandMaximal(String percent) {
+    return 'Massimale ($percent%)';
+  }
+
+  @override
+  String get coachToolsMeetOpenerFormulaHint =>
+      'Opener al buffer %; 2° e 3° spaziati dal profilo rischio. Carichi arrotondati al passo bilanciere 2,5 kg.';
+
+  @override
+  String get coachToolsInvalidMeetOpenerMax =>
+      'Inserisci un 1RM o best maggiore di 0.';
+
+  @override
+  String get coachToolsInvalidMeetOpenerBuffer =>
+      'Inserisci un buffer opener tra 85% e 97%.';
+
+  @override
+  String get coachToolsAttemptPlannerModeLabel => 'Modalità';
+
+  @override
+  String get coachToolsAttemptPlannerModeSbd => 'SBD';
+
+  @override
+  String get coachToolsAttemptPlannerModeSingle => 'Singola alzata';
+
+  @override
+  String get coachToolsAttemptPlannerGoalLabel =>
+      'Obiettivo totale (opzionale)';
+
+  @override
+  String get coachToolsAttemptPlannerAttemptOpener => '1° tentativo (opener)';
+
+  @override
+  String get coachToolsAttemptPlannerAttemptSecond => '2° tentativo';
+
+  @override
+  String get coachToolsAttemptPlannerAttemptThird => '3° tentativo';
+
+  @override
+  String coachToolsAttemptPlannerBestPredicted(String load, String unit) {
+    return 'Miglior previsto: $load $unit';
+  }
+
+  @override
+  String coachToolsAttemptPlannerLiftBestLine(
+    String lift,
+    String load,
+    String unit,
+  ) {
+    return '$lift: $load $unit';
+  }
+
+  @override
+  String coachToolsAttemptPlannerDeltaLine(String delta, String unit) {
+    return 'Delta: $delta $unit';
+  }
+
+  @override
+  String get coachToolsAttemptPlannerResultLabel => 'Totale giornata previsto';
+
+  @override
+  String coachToolsAttemptPlannerGapLine(String gap, String unit) {
+    return 'Gap vs obiettivo: $gap $unit';
+  }
+
+  @override
+  String get coachToolsAttemptPlannerFormulaHint =>
+      'Il totale giornata somma il miglior tentativo previsto per ogni alzata inclusa. I delta sono rispetto all\'opener.';
+
+  @override
+  String get coachToolsInvalidAttemptPlannerLoad =>
+      'Inserisci carichi tentativo maggiori di 0.';
+
+  @override
+  String get coachToolsInvalidAttemptPlannerGoal =>
+      'Inserisci un obiettivo totale maggiore di 0, oppure lascia vuoto.';
+
+  @override
+  String get coachToolsInvalidAttemptPlannerSequence =>
+      'I tentativi di ogni alzata devono essere non decrescenti.';
+
+  @override
+  String get coachToolsInvalidAttemptPlannerOpener =>
+      'Inserisci l\'opener prima del 2° o 3° tentativo.';
+
+  @override
+  String get coachToolsMeetTotalGoalLabel => 'Obiettivo totale (opzionale)';
+
+  @override
+  String get coachToolsMeetTotalResultLabel => 'Totale gara';
+
+  @override
+  String coachToolsMeetTotalShareLine(
+    String percent,
+    String load,
+    String unit,
+  ) {
+    return '$percent% del total · $load $unit';
+  }
+
+  @override
+  String coachToolsMeetTotalGapLine(String gap, String unit) {
+    return 'Gap vs obiettivo: $gap $unit';
+  }
+
+  @override
+  String get coachToolsMeetTotalSynergyBalanced =>
+      'Sinergia alzate: nessun dominante (>40%), buon equilibrio SBD.';
+
+  @override
+  String coachToolsMeetTotalSynergyDominant(String lift, String percent) {
+    return 'Sinergia alzate: $lift dominante ($percent%).';
+  }
+
+  @override
+  String get coachToolsMeetTotalFormulaHint =>
+      'Totale = squat + panca + stacco. La % è il contributo di ogni alzata al totale.';
+
+  @override
+  String get coachToolsInvalidMeetTotalLift =>
+      'Inserisci squat, panca e stacco maggiori di 0.';
+
+  @override
+  String get coachToolsInvalidMeetTotalGoal =>
+      'Inserisci un obiettivo totale maggiore di 0, oppure lascia vuoto.';
 
   @override
   String get dashboardDiaryAction => 'Storico';

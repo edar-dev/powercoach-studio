@@ -29,6 +29,12 @@ abstract final class AppPaths {
   /// Public coach calculators hub (also usable while authenticated).
   static const tools = '/tools';
 
+  static const toolsMeetOpener = '/tools/meet-opener';
+
+  static const toolsAttemptPlanner = '/tools/attempt-planner';
+
+  static const toolsMeetTotal = '/tools/meet-total';
+
   static const toolsOneRm = '/tools/one-rm';
 
   static const toolsLoad = '/tools/load';

@@ -6832,6 +6832,12 @@ abstract class AppLocalizations {
   /// **'Search tools...'**
   String get coachToolsHubSearchHint;
 
+  /// No description provided for @coachToolsHubCategoryPowerlifting.
+  ///
+  /// In en, this message translates to:
+  /// **'Powerlifting / Meet'**
+  String get coachToolsHubCategoryPowerlifting;
+
   /// No description provided for @coachToolsHubCategoryStrength.
   ///
   /// In en, this message translates to:
@@ -6867,6 +6873,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calculator inputs will appear here in a later update.'**
   String get coachToolsShellPlaceholder;
+
+  /// No description provided for @coachToolsMeetOpenerShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet opener'**
+  String get coachToolsMeetOpenerShortTitle;
+
+  /// No description provided for @coachToolsAttemptPlannerShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt planner'**
+  String get coachToolsAttemptPlannerShortTitle;
+
+  /// No description provided for @coachToolsMeetTotalShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet total'**
+  String get coachToolsMeetTotalShortTitle;
 
   /// No description provided for @coachToolsOneRmShortTitle.
   ///
@@ -6933,6 +6957,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rest timer'**
   String get coachToolsRestTimerShortTitle;
+
+  /// No description provided for @coachToolsLiftSquat.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat'**
+  String get coachToolsLiftSquat;
+
+  /// No description provided for @coachToolsLiftBench.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench'**
+  String get coachToolsLiftBench;
+
+  /// No description provided for @coachToolsLiftDeadlift.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlift'**
+  String get coachToolsLiftDeadlift;
+
+  /// No description provided for @coachToolsMeetOpenerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet opener'**
+  String get coachToolsMeetOpenerTitle;
+
+  /// No description provided for @coachToolsMeetOpenerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate opener, second, and third attempts from a 1RM or recent best with buffer % and risk.'**
+  String get coachToolsMeetOpenerDescription;
+
+  /// No description provided for @coachToolsAttemptPlannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt planner'**
+  String get coachToolsAttemptPlannerTitle;
+
+  /// No description provided for @coachToolsAttemptPlannerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'SBD or single-lift attempt sequence with deltas and day total.'**
+  String get coachToolsAttemptPlannerDescription;
+
+  /// No description provided for @coachToolsMeetTotalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet total'**
+  String get coachToolsMeetTotalTitle;
+
+  /// No description provided for @coachToolsMeetTotalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'SBD sum, % of total per lift, and gap versus goal.'**
+  String get coachToolsMeetTotalDescription;
 
   /// No description provided for @coachToolsOneRmTitle.
   ///
@@ -8106,6 +8184,274 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep each note under 280 characters.'**
   String get coachToolsInvalidRestTimerNote;
+
+  /// No description provided for @coachToolsMeetOpenerLiftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift'**
+  String get coachToolsMeetOpenerLiftLabel;
+
+  /// No description provided for @coachToolsMeetOpenerMaxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'1RM or best'**
+  String get coachToolsMeetOpenerMaxLabel;
+
+  /// No description provided for @coachToolsMeetOpenerBufferLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opener buffer %'**
+  String get coachToolsMeetOpenerBufferLabel;
+
+  /// No description provided for @coachToolsMeetOpenerRiskLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk profile'**
+  String get coachToolsMeetOpenerRiskLabel;
+
+  /// No description provided for @coachToolsMeetOpenerRiskConservative.
+  ///
+  /// In en, this message translates to:
+  /// **'Conservative'**
+  String get coachToolsMeetOpenerRiskConservative;
+
+  /// No description provided for @coachToolsMeetOpenerRiskBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get coachToolsMeetOpenerRiskBalanced;
+
+  /// No description provided for @coachToolsMeetOpenerRiskAggressive.
+  ///
+  /// In en, this message translates to:
+  /// **'Aggressive'**
+  String get coachToolsMeetOpenerRiskAggressive;
+
+  /// No description provided for @coachToolsMeetOpenerAttemptOpener.
+  ///
+  /// In en, this message translates to:
+  /// **'Opener'**
+  String get coachToolsMeetOpenerAttemptOpener;
+
+  /// No description provided for @coachToolsMeetOpenerAttemptSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd attempt'**
+  String get coachToolsMeetOpenerAttemptSecond;
+
+  /// No description provided for @coachToolsMeetOpenerAttemptThird.
+  ///
+  /// In en, this message translates to:
+  /// **'3rd attempt'**
+  String get coachToolsMeetOpenerAttemptThird;
+
+  /// No description provided for @coachToolsMeetOpenerResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated attempt plan'**
+  String get coachToolsMeetOpenerResultLabel;
+
+  /// No description provided for @coachToolsMeetOpenerBandLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low risk ({percent}%)'**
+  String coachToolsMeetOpenerBandLow(String percent);
+
+  /// No description provided for @coachToolsMeetOpenerBandMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium risk ({percent}%)'**
+  String coachToolsMeetOpenerBandMedium(String percent);
+
+  /// No description provided for @coachToolsMeetOpenerBandHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High risk ({percent}%)'**
+  String coachToolsMeetOpenerBandHigh(String percent);
+
+  /// No description provided for @coachToolsMeetOpenerBandMaximal.
+  ///
+  /// In en, this message translates to:
+  /// **'Max attempt ({percent}%)'**
+  String coachToolsMeetOpenerBandMaximal(String percent);
+
+  /// No description provided for @coachToolsMeetOpenerFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opener at the buffer %; 2nd and 3rd spaced by risk profile. Loads round to a 2.5 kg bar step.'**
+  String get coachToolsMeetOpenerFormulaHint;
+
+  /// No description provided for @coachToolsInvalidMeetOpenerMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 1RM or best greater than 0.'**
+  String get coachToolsInvalidMeetOpenerMax;
+
+  /// No description provided for @coachToolsInvalidMeetOpenerBuffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an opener buffer between 85% and 97%.'**
+  String get coachToolsInvalidMeetOpenerBuffer;
+
+  /// No description provided for @coachToolsAttemptPlannerModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get coachToolsAttemptPlannerModeLabel;
+
+  /// No description provided for @coachToolsAttemptPlannerModeSbd.
+  ///
+  /// In en, this message translates to:
+  /// **'SBD'**
+  String get coachToolsAttemptPlannerModeSbd;
+
+  /// No description provided for @coachToolsAttemptPlannerModeSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single lift'**
+  String get coachToolsAttemptPlannerModeSingle;
+
+  /// No description provided for @coachToolsAttemptPlannerGoalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total goal (optional)'**
+  String get coachToolsAttemptPlannerGoalLabel;
+
+  /// No description provided for @coachToolsAttemptPlannerAttemptOpener.
+  ///
+  /// In en, this message translates to:
+  /// **'1st attempt (opener)'**
+  String get coachToolsAttemptPlannerAttemptOpener;
+
+  /// No description provided for @coachToolsAttemptPlannerAttemptSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd attempt'**
+  String get coachToolsAttemptPlannerAttemptSecond;
+
+  /// No description provided for @coachToolsAttemptPlannerAttemptThird.
+  ///
+  /// In en, this message translates to:
+  /// **'3rd attempt'**
+  String get coachToolsAttemptPlannerAttemptThird;
+
+  /// No description provided for @coachToolsAttemptPlannerBestPredicted.
+  ///
+  /// In en, this message translates to:
+  /// **'Best predicted: {load} {unit}'**
+  String coachToolsAttemptPlannerBestPredicted(String load, String unit);
+
+  /// No description provided for @coachToolsAttemptPlannerLiftBestLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{lift}: {load} {unit}'**
+  String coachToolsAttemptPlannerLiftBestLine(
+    String lift,
+    String load,
+    String unit,
+  );
+
+  /// No description provided for @coachToolsAttemptPlannerDeltaLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Delta: {delta} {unit}'**
+  String coachToolsAttemptPlannerDeltaLine(String delta, String unit);
+
+  /// No description provided for @coachToolsAttemptPlannerResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Projected day total'**
+  String get coachToolsAttemptPlannerResultLabel;
+
+  /// No description provided for @coachToolsAttemptPlannerGapLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap vs goal: {gap} {unit}'**
+  String coachToolsAttemptPlannerGapLine(String gap, String unit);
+
+  /// No description provided for @coachToolsAttemptPlannerFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Day total sums the best predicted attempt per included lift. Deltas are versus the opener.'**
+  String get coachToolsAttemptPlannerFormulaHint;
+
+  /// No description provided for @coachToolsInvalidAttemptPlannerLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter attempt loads greater than 0.'**
+  String get coachToolsInvalidAttemptPlannerLoad;
+
+  /// No description provided for @coachToolsInvalidAttemptPlannerGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a total goal greater than 0, or leave it empty.'**
+  String get coachToolsInvalidAttemptPlannerGoal;
+
+  /// No description provided for @coachToolsInvalidAttemptPlannerSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts for each lift must be non-decreasing.'**
+  String get coachToolsInvalidAttemptPlannerSequence;
+
+  /// No description provided for @coachToolsInvalidAttemptPlannerOpener.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the opener before the 2nd or 3rd attempt.'**
+  String get coachToolsInvalidAttemptPlannerOpener;
+
+  /// No description provided for @coachToolsMeetTotalGoalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total goal (optional)'**
+  String get coachToolsMeetTotalGoalLabel;
+
+  /// No description provided for @coachToolsMeetTotalResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet total'**
+  String get coachToolsMeetTotalResultLabel;
+
+  /// No description provided for @coachToolsMeetTotalShareLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of total · {load} {unit}'**
+  String coachToolsMeetTotalShareLine(String percent, String load, String unit);
+
+  /// No description provided for @coachToolsMeetTotalGapLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap vs goal: {gap} {unit}'**
+  String coachToolsMeetTotalGapLine(String gap, String unit);
+
+  /// No description provided for @coachToolsMeetTotalSynergyBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift synergy: no dominant lift (>40%), balanced SBD.'**
+  String get coachToolsMeetTotalSynergyBalanced;
+
+  /// No description provided for @coachToolsMeetTotalSynergyDominant.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift synergy: {lift} dominant ({percent}%).'**
+  String coachToolsMeetTotalSynergyDominant(String lift, String percent);
+
+  /// No description provided for @coachToolsMeetTotalFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Total = squat + bench + deadlift. % is each lift’s share of the total.'**
+  String get coachToolsMeetTotalFormulaHint;
+
+  /// No description provided for @coachToolsInvalidMeetTotalLift.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter squat, bench, and deadlift greater than 0.'**
+  String get coachToolsInvalidMeetTotalLift;
+
+  /// No description provided for @coachToolsInvalidMeetTotalGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a total goal greater than 0, or leave it empty.'**
+  String get coachToolsInvalidMeetTotalGoal;
 
   /// No description provided for @dashboardDiaryAction.
   ///
