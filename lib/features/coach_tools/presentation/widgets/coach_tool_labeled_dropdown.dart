@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/theme/stitch_mobile_colors.dart';
 import 'coach_tool_field_decoration.dart';
 
 /// Uppercase label + dark dropdown shared by coach calculator forms.
@@ -23,20 +23,20 @@ class CoachToolLabeledDropdown<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label.toUpperCase(), style: coachToolFieldLabelStyle),
+        Text(label.toUpperCase(), style: coachToolFieldLabelStyle(context)),
         const SizedBox(height: 6),
         DropdownButtonFormField<T>(
           initialValue: value,
           items: items,
           onChanged: onChanged,
           isExpanded: true,
-          dropdownColor: MarketingDarkColors.surface800,
+          dropdownColor: StitchMobileColors.surfaceContainerHigh,
           style: const TextStyle(
-            color: MarketingDarkColors.text,
+            color: StitchMobileColors.onSurface,
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
-          iconEnabledColor: MarketingDarkColors.slate400,
+          iconEnabledColor: StitchMobileColors.onSurfaceVariant,
           decoration: coachToolFieldDecoration(
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

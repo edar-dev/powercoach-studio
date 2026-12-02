@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/theme/stitch_m3_theme.dart';
+import '../../../../core/theme/stitch_mobile_colors.dart';
 
 /// Dominant result block for a coach calculator.
 class CoachToolResultCard extends StatelessWidget {
@@ -23,17 +24,18 @@ class CoachToolResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final hasError = errorText != null && errorText!.isNotEmpty;
+    final scheme = theme.colorScheme;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: MarketingDarkColors.surfaceElevated.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(MarketingDarkColors.radius2xl),
+        color: StitchMobileColors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
         border: Border.all(
           color: hasError
-              ? const Color(0xFFEF4444).withValues(alpha: 0.55)
-              : MarketingDarkColors.brandMid.withValues(alpha: 0.35),
+              ? scheme.error.withValues(alpha: 0.55)
+              : StitchM3Theme.accent.withValues(alpha: 0.45),
         ),
       ),
       child: Column(
@@ -45,7 +47,7 @@ class CoachToolResultCard extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.9,
-              color: MarketingDarkColors.brandSoft,
+              color: StitchMobileColors.primary,
             ),
           ),
           const SizedBox(height: 10),
@@ -53,7 +55,7 @@ class CoachToolResultCard extends StatelessWidget {
             Text(
               errorText!,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: const Color(0xFFFCA5A5),
+                color: scheme.error,
                 height: 1.4,
               ),
             )
@@ -61,7 +63,7 @@ class CoachToolResultCard extends StatelessWidget {
             Text(
               valueText!,
               style: theme.textTheme.displaySmall?.copyWith(
-                color: Colors.white,
+                color: StitchMobileColors.onSurface,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.8,
                 height: 1.05,
@@ -72,7 +74,7 @@ class CoachToolResultCard extends StatelessWidget {
               Text(
                 subtitle!,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: MarketingDarkColors.slate300,
+                  color: StitchMobileColors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -80,7 +82,7 @@ class CoachToolResultCard extends StatelessWidget {
             Text(
               '—',
               style: theme.textTheme.displaySmall?.copyWith(
-                color: MarketingDarkColors.slate500,
+                color: StitchMobileColors.outline,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -89,7 +91,7 @@ class CoachToolResultCard extends StatelessWidget {
             Text(
               hint!,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: MarketingDarkColors.textDim,
+                color: StitchMobileColors.outline,
                 height: 1.4,
               ),
             ),

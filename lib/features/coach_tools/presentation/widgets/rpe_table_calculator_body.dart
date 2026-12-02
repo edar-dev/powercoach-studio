@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/theme/stitch_m3_theme.dart';
+import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/rpe_conversion_table.dart';
 import '../../domain/rpe_percent_1rm.dart';
@@ -278,10 +279,10 @@ class _RpePercentReferenceTable extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: MarketingDarkColors.surfaceElevated.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(MarketingDarkColors.radius2xl),
+        color: StitchMobileColors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
         border: Border.all(
-          color: MarketingDarkColors.brandMid.withValues(alpha: 0.35),
+          color: StitchM3Theme.accent.withValues(alpha: 0.35),
         ),
       ),
       child: Column(
@@ -293,7 +294,7 @@ class _RpePercentReferenceTable extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.9,
-              color: MarketingDarkColors.brandSoft,
+              color: StitchMobileColors.primary,
             ),
           ),
           const SizedBox(height: 12),
@@ -309,7 +310,7 @@ class _RpePercentReferenceTable extends StatelessWidget {
                       child: Text(
                         repsHeader.toUpperCase(),
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: MarketingDarkColors.slate400,
+                          color: StitchMobileColors.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.4,
                         ),
@@ -323,8 +324,8 @@ class _RpePercentReferenceTable extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: _isHighlightedRpe(rpe)
-                                ? MarketingDarkColors.brandSoft
-                                : MarketingDarkColors.slate300,
+                                ? StitchMobileColors.primary
+                                : StitchMobileColors.onSurfaceVariant,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -344,7 +345,7 @@ class _RpePercentReferenceTable extends StatelessWidget {
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: _isHighlightedReps(reps)
                                   ? Colors.white
-                                  : MarketingDarkColors.slate300,
+                                  : StitchMobileColors.onSurfaceVariant,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -367,7 +368,7 @@ class _RpePercentReferenceTable extends StatelessWidget {
           Text(
             hint,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: MarketingDarkColors.textDim,
+              color: StitchMobileColors.outline,
               height: 1.4,
             ),
           ),
@@ -409,17 +410,17 @@ class _PercentCell extends StatelessWidget {
         alignment: Alignment.center,
         decoration: highlighted
             ? BoxDecoration(
-                color: MarketingDarkColors.brandMid.withValues(alpha: 0.35),
+                color: StitchM3Theme.accent.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: MarketingDarkColors.brandSoft.withValues(alpha: 0.7),
+                  color: StitchMobileColors.primary.withValues(alpha: 0.7),
                 ),
               )
             : null,
         child: Text(
           text,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: highlighted ? Colors.white : MarketingDarkColors.slate300,
+            color: highlighted ? Colors.white : StitchMobileColors.onSurfaceVariant,
             fontWeight: highlighted ? FontWeight.w800 : FontWeight.w600,
           ),
         ),

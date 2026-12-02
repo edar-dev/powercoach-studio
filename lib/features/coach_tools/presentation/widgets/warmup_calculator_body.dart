@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/theme/stitch_m3_theme.dart';
+import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../workouts/domain/maximal_load_math.dart';
 import '../../domain/warmup_ladder.dart';
@@ -177,12 +178,12 @@ class _WarmupSetsResult extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: MarketingDarkColors.surfaceElevated.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(MarketingDarkColors.radius2xl),
+        color: StitchMobileColors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
         border: Border.all(
           color: hasError
-              ? const Color(0xFFEF4444).withValues(alpha: 0.55)
-              : MarketingDarkColors.brandMid.withValues(alpha: 0.35),
+              ? StitchMobileColors.error.withValues(alpha: 0.55)
+              : StitchM3Theme.accent.withValues(alpha: 0.35),
         ),
       ),
       child: Column(
@@ -194,7 +195,7 @@ class _WarmupSetsResult extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.9,
-              color: MarketingDarkColors.brandSoft,
+              color: StitchMobileColors.primary,
             ),
           ),
           const SizedBox(height: 10),
@@ -202,7 +203,7 @@ class _WarmupSetsResult extends StatelessWidget {
             Text(
               errorText!,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: const Color(0xFFFCA5A5),
+                color: StitchMobileColors.error,
                 height: 1.4,
               ),
             )
@@ -218,7 +219,7 @@ class _WarmupSetsResult extends StatelessWidget {
                     child: Text(
                       '${i + 1}.',
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: MarketingDarkColors.slate400,
+                        color: StitchMobileColors.onSurfaceVariant,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -227,7 +228,7 @@ class _WarmupSetsResult extends StatelessWidget {
                     child: Text(
                       setLine(sets![i]),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
+                        color: StitchMobileColors.onSurface,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
                         height: 1.2,
@@ -241,7 +242,7 @@ class _WarmupSetsResult extends StatelessWidget {
             Text(
               '—',
               style: theme.textTheme.displaySmall?.copyWith(
-                color: MarketingDarkColors.slate500,
+                color: StitchMobileColors.outline,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -250,7 +251,7 @@ class _WarmupSetsResult extends StatelessWidget {
             Text(
               hint!,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: MarketingDarkColors.textDim,
+                color: StitchMobileColors.outline,
                 height: 1.4,
               ),
             ),

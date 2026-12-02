@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/app_navigation.dart';
-import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/theme/stitch_m3_theme.dart';
+import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/coach_tool_list_tile.dart';
@@ -96,7 +97,7 @@ class CoachToolsHubScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: MarketingDarkColors.bg,
+      backgroundColor: StitchMobileColors.surface,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -106,10 +107,11 @@ class CoachToolsHubScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     IconButton(
-                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                      tooltip:
+                          MaterialLocalizations.of(context).backButtonTooltip,
                       onPressed: () => _leaveHub(context),
                       icon: const Icon(Icons.arrow_back),
-                      color: MarketingDarkColors.slate300,
+                      color: StitchMobileColors.onSurfaceVariant,
                     ),
                     const Spacer(),
                   ],
@@ -117,7 +119,7 @@ class CoachToolsHubScreen extends StatelessWidget {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
               sliver: SliverToBoxAdapter(
                 child: Center(
                   child: ConstrainedBox(
@@ -131,7 +133,7 @@ class CoachToolsHubScreen extends StatelessWidget {
                               TextSpan(
                                 text: l10n.landingBrandPowerCoach,
                                 style: theme.textTheme.headlineMedium?.copyWith(
-                                  color: Colors.white,
+                                  color: StitchMobileColors.onSurface,
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: -0.6,
                                 ),
@@ -139,7 +141,7 @@ class CoachToolsHubScreen extends StatelessWidget {
                               TextSpan(
                                 text: ' ${l10n.landingBrandStudio}',
                                 style: theme.textTheme.headlineMedium?.copyWith(
-                                  color: MarketingDarkColors.brandLight,
+                                  color: StitchM3Theme.accent,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: -0.4,
                                 ),
@@ -147,26 +149,26 @@ class CoachToolsHubScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
                         Text(
                           l10n.coachToolsHubTitle,
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            color: Colors.white,
+                            color: StitchMobileColors.onSurface,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.3,
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         Text(
                           l10n.coachToolsHubSupport,
                           style: theme.textTheme.bodyLarge?.copyWith(
-                            color: MarketingDarkColors.textMuted,
+                            color: StitchMobileColors.onSurfaceVariant,
                             height: 1.45,
                           ),
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 24),
                         for (var i = 0; i < tools.length; i++) ...[
-                          if (i > 0) const SizedBox(height: 12),
+                          if (i > 0) const SizedBox(height: 8),
                           CoachToolListTile(
                             icon: tools[i].icon,
                             title: tools[i].title,
