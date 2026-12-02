@@ -91,7 +91,7 @@ void main() {
     final midText = mid.toStringAsFixed(2);
 
     await tester.enterText(find.byType(TextField), midText);
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     final nearest =
         nearestRpeForPercent(reps: 5, targetPercent: double.parse(midText));

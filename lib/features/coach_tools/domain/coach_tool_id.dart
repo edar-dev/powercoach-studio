@@ -1,5 +1,20 @@
 import 'package:powercoach_studio/core/routing/app_paths.dart';
 
+/// Hub grouping for coach calculators (beyond search).
+enum CoachToolCategory {
+  /// Strength / RPE / points / warmup.
+  strength,
+
+  /// Bar conversion and plate loading.
+  loads,
+
+  /// Rest timer and tempo/density.
+  timer,
+
+  /// Body composition.
+  body,
+}
+
 /// Identifiers for the public coach calculator tools.
 enum CoachToolId {
   oneRm,
@@ -13,6 +28,27 @@ enum CoachToolId {
   tempoDensity,
   bodyComposition,
   restTimer;
+
+  /// Hub section for this tool.
+  CoachToolCategory get category {
+    switch (this) {
+      case CoachToolId.oneRm:
+      case CoachToolId.load:
+      case CoachToolId.rpeTable:
+      case CoachToolId.points:
+      case CoachToolId.pointsTarget:
+      case CoachToolId.warmup:
+        return CoachToolCategory.strength;
+      case CoachToolId.barConvert:
+      case CoachToolId.plates:
+        return CoachToolCategory.loads;
+      case CoachToolId.tempoDensity:
+      case CoachToolId.restTimer:
+        return CoachToolCategory.timer;
+      case CoachToolId.bodyComposition:
+        return CoachToolCategory.body;
+    }
+  }
 
   String get path {
     switch (this) {

@@ -4,6 +4,8 @@ import 'package:powercoach_studio/features/coach_tools/domain/rpe_percent_1rm.da
 
 void main() {
   group('buildRpePercentTable', () {
+    setUp(clearRpePercentTableCache);
+
     test('builds reps × RPE cells using percentOfOneRm', () {
       final cells = buildRpePercentTable(maxReps: 3);
       expect(cells, hasLength(3 * kRpeHalfStepOptions.length));
@@ -20,6 +22,16 @@ void main() {
       final cells = buildRpePercentTable(maxReps: 1);
       final cell = cells.firstWhere((c) => c.reps == 1 && c.rpe == 10);
       expect(cell.percentOfOneRm, closeTo(100, 1e-9));
+    });
+
+    test('memoizes default-column tables by maxReps', () {
+      final first = buildRpePercentTable(maxReps: 10);
+      final second = buildRpePercentTable(maxReps: 10);
+      expect(identical(first, second), isTrue);
+
+      final other = buildRpePercentTable(maxReps: 12);
+      expect(identical(first, other), isFalse);
+      expect(other, hasLength(12 * kRpeHalfStepOptions.length));
     });
 
     test('rejects invalid maxReps', () {

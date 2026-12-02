@@ -4,6 +4,7 @@ import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/coach_tools_prefs_store.dart';
+import '../../domain/coach_tool_query_prefill.dart';
 import '../../domain/rpe_conversion_table.dart';
 import '../../domain/rpe_percent_1rm.dart';
 import 'coach_tool_labeled_dropdown.dart';
@@ -15,14 +16,20 @@ import 'coach_tool_share.dart';
 
 /// Interactive %1RM ↔ RPE ↔ reps converter with a reference grid.
 class RpeTableCalculatorBody extends StatefulWidget {
-  const RpeTableCalculatorBody({super.key});
+  const RpeTableCalculatorBody({
+    super.key,
+    this.queryPrefill,
+  });
+
+  /// Optional deep-link prefill (`reps`, `rpe`, `pct` / `percent`).
+  final CoachToolQueryPrefill? queryPrefill;
 
   @override
   State<RpeTableCalculatorBody> createState() => _RpeTableCalculatorBodyState();
 }
 
 class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
-  final _percentController = TextEditingController(text: '80');
+  late final TextEditingController _percentController;
 
   RpeTableLookupMode _mode = RpeTableLookupMode.percentFromRpeReps;
   int _reps = 5;
@@ -33,6 +40,19 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
   void initState() {
     super.initState();
     _maxReps = CoachToolsPrefsStore.current.rpeTableMaxReps;
+    final prefill = widget.queryPrefill;
+    final pct = prefill?.percentOfOneRm;
+    _percentController = TextEditingController(
+      text: pct != null ? formatPercentOfOneRm(pct / 100.0) : '80',
+    );
+    if (prefill?.reps != null) _reps = prefill!.reps!;
+    if (prefill?.rpe != null) _rpe = prefill!.rpe!;
+    if (pct != null) {
+      // pct+rpe (no reps) → find reps; otherwise default to nearest RPE.
+      _mode = prefill?.rpe != null && prefill?.reps == null
+          ? RpeTableLookupMode.repsFromPercentRpe
+          : RpeTableLookupMode.rpeFromPercentReps;
+    }
   }
 
   @override
@@ -140,6 +160,7 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
                   controller: _percentController,
                   suffixText: '%',
                   hint: '80',
+                  debounce: kCoachToolNumericDebounce,
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 14),
@@ -160,6 +181,7 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
                   controller: _percentController,
                   suffixText: '%',
                   hint: '80',
+                  debounce: kCoachToolNumericDebounce,
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 14),
@@ -361,6 +383,7 @@ class _RpePercentReferenceTable extends StatelessWidget {
   static const double _cornerWidth = 44;
   static const double _cellWidth = 52;
   static const double _rowHeight = 36;
+  static const int _maxViewportRows = 10;
 
   @override
   Widget build(BuildContext context) {
@@ -368,6 +391,10 @@ class _RpePercentReferenceTable extends StatelessWidget {
     final byKey = <String, RpePercentTableCell>{
       for (final cell in cells) _key(cell.reps, cell.rpe): cell,
     };
+    final rowCount = maxReps - kMinReps + 1;
+    final tableWidth = _cornerWidth + rpeColumns.length * _cellWidth;
+    final viewportHeight =
+        (rowCount.clamp(1, _maxViewportRows) * _rowHeight).toDouble();
 
     return Container(
       width: double.infinity,
@@ -394,68 +421,89 @@ class _RpePercentReferenceTable extends StatelessWidget {
           const SizedBox(height: 12),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    SizedBox(
-                      width: _cornerWidth,
-                      child: Text(
-                        repsHeader.toUpperCase(),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: StitchMobileColors.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                    ),
-                    for (final rpe in rpeColumns)
+            child: SizedBox(
+              width: tableWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
                       SizedBox(
-                        width: _cellWidth,
+                        width: _cornerWidth,
                         child: Text(
-                          formatRpeLabel(rpe),
-                          textAlign: TextAlign.center,
+                          repsHeader.toUpperCase(),
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: _isHighlightedRpe(rpe)
-                                ? StitchMobileColors.primary
-                                : StitchMobileColors.onSurfaceVariant,
+                            color: StitchMobileColors.onSurfaceVariant,
                             fontWeight: FontWeight.w700,
+                            letterSpacing: 0.4,
                           ),
                         ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                for (var reps = kMinReps; reps <= maxReps; reps++)
-                  SizedBox(
-                    height: _rowHeight,
-                    child: Row(
-                      children: [
+                      for (final rpe in rpeColumns)
                         SizedBox(
-                          width: _cornerWidth,
+                          width: _cellWidth,
                           child: Text(
-                            '$reps',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: _isHighlightedReps(reps)
-                                  ? Colors.white
+                            formatRpeLabel(rpe),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: _isHighlightedRpe(rpe)
+                                  ? StitchMobileColors.primary
                                   : StitchMobileColors.onSurfaceVariant,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
-                        for (final rpe in rpeColumns)
-                          _PercentCell(
-                            width: _cellWidth,
-                            text: formatPercentOfOneRm(
-                              byKey[_key(reps, rpe)]!.fractionOfOneRm,
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: viewportHeight,
+                    width: tableWidth,
+                    child: ListView.builder(
+                      primary: false,
+                      itemExtent: _rowHeight,
+                      itemCount: rowCount,
+                      // Nested under shell ListView — own vertical scroll when
+                      // the grid exceeds [_maxViewportRows].
+                      physics: rowCount > _maxViewportRows
+                          ? const ClampingScrollPhysics()
+                          : const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final reps = kMinReps + index;
+                        return RepaintBoundary(
+                          child: SizedBox(
+                            height: _rowHeight,
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: _cornerWidth,
+                                  child: Text(
+                                    '$reps',
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      color: _isHighlightedReps(reps)
+                                          ? Colors.white
+                                          : StitchMobileColors.onSurfaceVariant,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                for (final rpe in rpeColumns)
+                                  _PercentCell(
+                                    width: _cellWidth,
+                                    text: formatPercentOfOneRm(
+                                      byKey[_key(reps, rpe)]!.fractionOfOneRm,
+                                    ),
+                                    highlighted: _isHighlightedCell(reps, rpe),
+                                  ),
+                              ],
                             ),
-                            highlighted: _isHighlightedCell(reps, rpe),
                           ),
-                      ],
+                        );
+                      },
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 14),

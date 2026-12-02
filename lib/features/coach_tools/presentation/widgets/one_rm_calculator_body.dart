@@ -7,6 +7,7 @@ import '../../../customers/data/customer_repository.dart';
 import '../../../workouts/domain/maximal_load_math.dart';
 import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/coach_mass_unit.dart';
+import '../../domain/coach_tool_query_prefill.dart';
 import '../../domain/rpe_percent_1rm.dart';
 import 'coach_tool_mass_unit_dropdown.dart';
 import 'coach_tool_maximal_prefill.dart';
@@ -25,6 +26,7 @@ class OneRmCalculatorBody extends StatefulWidget {
     this.customerRepository,
     this.measurementRepository,
     this.maximalRepository,
+    this.queryPrefill,
   });
 
   /// Optional auth override for tests (`null` → Supabase session).
@@ -33,12 +35,15 @@ class OneRmCalculatorBody extends StatefulWidget {
   final CustomerMeasurementRepository? measurementRepository;
   final CustomerMaximalRepository? maximalRepository;
 
+  /// Optional deep-link prefill (`w`, `reps`, `rpe`).
+  final CoachToolQueryPrefill? queryPrefill;
+
   @override
   State<OneRmCalculatorBody> createState() => _OneRmCalculatorBodyState();
 }
 
 class _OneRmCalculatorBodyState extends State<OneRmCalculatorBody> {
-  final _weightController = TextEditingController();
+  late final TextEditingController _weightController;
   int _reps = 5;
   double _rpe = 8.0;
   CoachMassUnit _unit = CoachMassUnit.kg;
@@ -47,6 +52,13 @@ class _OneRmCalculatorBodyState extends State<OneRmCalculatorBody> {
   void initState() {
     super.initState();
     _unit = CoachToolsPrefsStore.current.massUnit;
+    final prefill = widget.queryPrefill;
+    final w = prefill?.weightKg;
+    _weightController = TextEditingController(
+      text: w != null ? formatCoachMassFromKg(w, _unit) : '',
+    );
+    if (prefill?.reps != null) _reps = prefill!.reps!;
+    if (prefill?.rpe != null) _rpe = prefill!.rpe!;
   }
 
   @override

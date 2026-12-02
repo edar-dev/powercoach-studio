@@ -7,6 +7,7 @@ import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../core/ui/haptics.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/coach_tools_prefs_store.dart';
+import '../../domain/coach_tool_query_prefill.dart';
 import '../../domain/rest_timer.dart';
 import 'coach_tool_choice_chip.dart';
 import 'coach_tool_field_decoration.dart';
@@ -15,16 +16,34 @@ import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
 import 'coach_tool_share.dart';
 import 'coach_tool_text_field.dart';
+import 'rest_timer_end_notification.dart';
 
 /// Live rest countdown with ephemeral (in-memory) set notes.
 class RestTimerCalculatorBody extends StatefulWidget {
   const RestTimerCalculatorBody({
     super.key,
     this.clock,
+    this.queryPrefill,
+    this.scheduleEndNotification = RestTimerEndNotification.scheduleEnd,
+    this.cancelEndNotification = RestTimerEndNotification.cancel,
   });
 
   /// Injectable wall clock for tests (`null` → [DateTime.now]).
   final DateTime Function()? clock;
+
+  /// Optional deep-link prefill (`sec` / `duration`).
+  final CoachToolQueryPrefill? queryPrefill;
+
+  /// Injectable scheduler for tests (defaults to local notification helper).
+  final Future<void> Function({
+    required int remainingSec,
+    required String title,
+    required String body,
+    DateTime Function()? clock,
+  }) scheduleEndNotification;
+
+  /// Injectable cancel for tests.
+  final Future<void> Function() cancelEndNotification;
 
   @override
   State<RestTimerCalculatorBody> createState() =>
@@ -55,7 +74,13 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _durationSec = CoachToolsPrefsStore.current.restTimerDefaultSec;
+    final prefillSec = widget.queryPrefill?.durationSec;
+    if (prefillSec != null &&
+        validateRestTimerDurationSec(prefillSec) == null) {
+      _durationSec = prefillSec;
+    } else {
+      _durationSec = CoachToolsPrefsStore.current.restTimerDefaultSec;
+    }
     _customSecController =
         TextEditingController(text: '$_durationSec');
   }
@@ -64,9 +89,21 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
+    unawaited(widget.cancelEndNotification());
     _customSecController.dispose();
     _noteDraftController.dispose();
     super.dispose();
+  }
+
+  Future<void> _scheduleEndNotification() async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    await widget.scheduleEndNotification(
+      remainingSec: _remainingSec,
+      title: l10n.coachToolsRestTimerNotificationTitle,
+      body: l10n.coachToolsRestTimerComplete,
+      clock: widget.clock,
+    );
   }
 
   @override
@@ -111,6 +148,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
   }
 
   Future<void> _signalComplete() async {
+    unawaited(widget.cancelEndNotification());
     await AppHaptics.heavy();
     // Built-in system alert — silent on platforms that ignore it (e.g. web).
     try {
@@ -126,6 +164,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
 
     _ticker?.cancel();
     _ticker = null;
+    unawaited(widget.cancelEndNotification());
     setState(() {
       _durationSec = seconds;
       _elapsedMs = 0;
@@ -174,6 +213,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
     _ticker = Timer.periodic(_tickEvery, _onTick);
     setState(() {});
     unawaited(AppHaptics.selection());
+    unawaited(_scheduleEndNotification());
   }
 
   void _pause() {
@@ -189,6 +229,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
     _elapsedBeforePauseMs = _elapsedMs;
     _startedAt = null;
     _running = false;
+    unawaited(widget.cancelEndNotification());
     setState(() {});
     unawaited(AppHaptics.selection());
   }
@@ -196,6 +237,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
   void _reset() {
     _ticker?.cancel();
     _ticker = null;
+    unawaited(widget.cancelEndNotification());
     setState(() {
       _elapsedMs = 0;
       _elapsedBeforePauseMs = 0;

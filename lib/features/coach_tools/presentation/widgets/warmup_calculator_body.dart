@@ -7,6 +7,7 @@ import '../../../customers/data/customer_measurement_repository.dart';
 import '../../../customers/data/customer_repository.dart';
 import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/coach_mass_unit.dart';
+import '../../domain/coach_tool_query_prefill.dart';
 import '../../domain/warmup_ladder.dart';
 import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_mass_unit_dropdown.dart';
@@ -24,6 +25,7 @@ class WarmupCalculatorBody extends StatefulWidget {
     this.customerRepository,
     this.measurementRepository,
     this.maximalRepository,
+    this.queryPrefill,
   });
 
   /// Optional auth override for tests (`null` → Supabase session).
@@ -32,12 +34,15 @@ class WarmupCalculatorBody extends StatefulWidget {
   final CustomerMeasurementRepository? measurementRepository;
   final CustomerMaximalRepository? maximalRepository;
 
+  /// Optional deep-link prefill (`w` as target kg).
+  final CoachToolQueryPrefill? queryPrefill;
+
   @override
   State<WarmupCalculatorBody> createState() => _WarmupCalculatorBodyState();
 }
 
 class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
-  final _targetController = TextEditingController();
+  late final TextEditingController _targetController;
   WarmupTargetBasis _basis = WarmupTargetBasis.topSet;
   int _setCount = kDefaultWarmupSetCount;
   double _startPercent = kDefaultWarmupStartPercent;
@@ -47,6 +52,10 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
   void initState() {
     super.initState();
     _unit = CoachToolsPrefsStore.current.massUnit;
+    final w = widget.queryPrefill?.weightKg;
+    _targetController = TextEditingController(
+      text: w != null ? formatCoachMassFromKg(w, _unit) : '',
+    );
   }
 
   @override

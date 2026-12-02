@@ -135,21 +135,48 @@ class NotificationSchedulerService {
   }
 
   Future<void> cancelReminder(Reminder reminder) async {
+    await cancelByStableId(reminder.id);
+  }
+
+  /// Cancels a previously scheduled notification by stable string id.
+  ///
+  /// No-op on web / unsupported platforms.
+  Future<void> cancelByStableId(String id) async {
     if (!supportsLocalNotifications) return;
     await ensureInitialized();
-    await _plugin.cancel(Reminder.stableNotificationId(reminder.id));
+    await _plugin.cancel(Reminder.stableNotificationId(id));
   }
 
   /// Schedules one reminder at its UTC instant (inexact alarm on Android — Play-friendly).
   Future<void> scheduleReminder(Reminder reminder) async {
+    await scheduleAt(
+      id: reminder.id,
+      title: reminder.title,
+      body: reminder.body,
+      scheduledAtUtc: reminder.scheduledAtUtc,
+      payload: reminder.routePayload,
+    );
+  }
+
+  /// One-shot local notification at [scheduledAtUtc] (mobile only; no-op on web).
+  ///
+  /// Respects the user notifications preference. Used by coach rest timer and
+  /// calendar reminders.
+  Future<void> scheduleAt({
+    required String id,
+    required String title,
+    required String body,
+    required DateTime scheduledAtUtc,
+    String? payload,
+  }) async {
     if (!supportsLocalNotifications) return;
     await ensureInitialized();
     if (!await _notificationsPreferenceEnabled()) return;
 
     final now = DateTime.now().toUtc();
-    if (!reminder.scheduledAtUtc.toUtc().isAfter(now)) return;
+    if (!scheduledAtUtc.toUtc().isAfter(now)) return;
 
-    final when = tz.TZDateTime.from(reminder.scheduledAtUtc.toUtc(), tz.UTC);
+    final when = tz.TZDateTime.from(scheduledAtUtc.toUtc(), tz.UTC);
 
     const androidDetails = AndroidNotificationDetails(
       _androidChannelId,
@@ -170,15 +197,15 @@ class NotificationSchedulerService {
     );
 
     await _plugin.zonedSchedule(
-      Reminder.stableNotificationId(reminder.id),
-      reminder.title,
-      reminder.body,
+      Reminder.stableNotificationId(id),
+      title,
+      body,
       when,
       details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
-      payload: reminder.routePayload,
+      payload: payload,
     );
   }
 

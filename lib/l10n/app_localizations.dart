@@ -6832,6 +6832,30 @@ abstract class AppLocalizations {
   /// **'Search tools...'**
   String get coachToolsHubSearchHint;
 
+  /// No description provided for @coachToolsHubCategoryStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get coachToolsHubCategoryStrength;
+
+  /// No description provided for @coachToolsHubCategoryLoads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loads'**
+  String get coachToolsHubCategoryLoads;
+
+  /// No description provided for @coachToolsHubCategoryTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get coachToolsHubCategoryTimer;
+
+  /// No description provided for @coachToolsHubCategoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get coachToolsHubCategoryBody;
+
   /// No description provided for @coachToolsBackToHub.
   ///
   /// In en, this message translates to:
@@ -8010,6 +8034,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rest complete'**
   String get coachToolsRestTimerComplete;
+
+  /// No description provided for @coachToolsRestTimerNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PowerCoach rest timer'**
+  String get coachToolsRestTimerNotificationTitle;
 
   /// No description provided for @coachToolsRestTimerHint.
   ///
