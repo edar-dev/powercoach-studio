@@ -210,4 +210,66 @@ void main() {
       );
     });
   });
+
+  group('calculateStrengthPointsBreakdown', () {
+    test('sums lifts into total and scores per-lift points', () {
+      final breakdown = calculateStrengthPointsBreakdown(
+        formula: StrengthPointsFormula.ipfGl,
+        bodyweightKg: 100,
+        division: StrengthDivision.male,
+        squatKg: 250,
+        benchKg: 150,
+        deadliftKg: 300,
+      );
+
+      expect(breakdown.totalKg, 700);
+      expect(breakdown.hasLiftBreakdown, isTrue);
+      expect(
+        breakdown.totalPoints,
+        closeTo(
+          calculateIpfGlPoints(
+            bodyweightKg: 100,
+            totalKg: 700,
+            division: StrengthDivision.male,
+          ),
+          1e-12,
+        ),
+      );
+      expect(
+        breakdown.squatPoints,
+        closeTo(
+          calculateIpfGlPoints(
+            bodyweightKg: 100,
+            totalKg: 250,
+            division: StrengthDivision.male,
+          ),
+          1e-12,
+        ),
+      );
+      expect(breakdown.benchPoints, isNotNull);
+      expect(breakdown.deadliftPoints, isNotNull);
+    });
+
+    test('keeps explicit total when lifts omitted', () {
+      final breakdown = calculateStrengthPointsBreakdown(
+        formula: StrengthPointsFormula.dots,
+        bodyweightKg: 90,
+        division: StrengthDivision.male,
+        totalKgOverride: 600,
+      );
+      expect(breakdown.totalKg, 600);
+      expect(breakdown.hasLiftBreakdown, isFalse);
+      expect(
+        breakdown.totalPoints,
+        closeTo(
+          calculateDotsPoints(
+            bodyweightKg: 90,
+            totalKg: 600,
+            division: StrengthDivision.male,
+          ),
+          1e-12,
+        ),
+      );
+    });
+  });
 }

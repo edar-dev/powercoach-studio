@@ -4393,15 +4393,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsBodyCompLeanHint =>
-      'Enter body fat % for FFMI, or age to estimate BF% (Deurenberg).';
+      'Choose a body-fat method, or enter BF% / age for Deurenberg.';
 
   @override
   String get coachToolsBodyCompDisclaimer =>
-      'Not medical advice. BMI/FFMI/bands are rough coaching estimates — not diagnosis, lab body composition, or health clearance.';
+      'Not medical advice. BMI/FFMI/bands and BF% estimates (Deurenberg, Navy, Jackson–Pollock) are rough coaching tools — not diagnosis, lab body composition, or health clearance.';
 
   @override
   String get coachToolsBodyCompFormulaHint =>
-      'FFMI = FFM ÷ height²; normalized FFMI adjusts to 1.8 m (Kouri). Missing BF% uses Deurenberg (BMI+age+sex). Bands are heuristic only.';
+      'FFMI = FFM ÷ height²; normalized FFMI adjusts to 1.8 m (Kouri). BF% from measured entry, Deurenberg, Navy girths, or Jackson–Pollock 3-site. Bands are heuristic only.';
 
   @override
   String get coachToolsBodyCompBandHint =>
@@ -6128,4 +6128,168 @@ class AppLocalizationsEn extends AppLocalizations {
   String coachToolsRpeTableNearestDetail(String percent) {
     return 'Closest table value is $percent% of 1RM.';
   }
+
+  @override
+  String get coachToolsPublicCtaTitle => 'Save tools to your clients';
+
+  @override
+  String get coachToolsPublicCtaBody =>
+      'Create a free coach account to save results onto client maximals and manage athletes — calculators stay free to try. Device tool settings stay on this device.';
+
+  @override
+  String get coachToolsPublicCtaAction => 'Sign in / create account';
+
+  @override
+  String get coachToolsShareResult => 'Share';
+
+  @override
+  String get coachToolsMaximalSaveAction => 'Save to client maximal';
+
+  @override
+  String coachToolsMaximalSaveTitle(String value) {
+    return 'Save $value kg';
+  }
+
+  @override
+  String get coachToolsMaximalSavePickDestination => 'Where should we save it?';
+
+  @override
+  String coachToolsMaximalSaveWriteKg(String value) {
+    return 'Write $value kg';
+  }
+
+  @override
+  String coachToolsMaximalSaveOverwriteKg(String from, String to) {
+    return 'Replace $from kg → $to kg';
+  }
+
+  @override
+  String get coachToolsMaximalSaveNewCustomLabel => 'New custom maximal label';
+
+  @override
+  String get coachToolsMaximalSaveNewCustomAction => 'Create custom maximal';
+
+  @override
+  String get coachToolsMaximalSaveCustomLabelRequired =>
+      'Enter a label for the custom maximal.';
+
+  @override
+  String get coachToolsMaximalSaveSuccess => 'Maximal saved.';
+
+  @override
+  String get coachToolsMaximalSaveError =>
+      'Could not save maximal. Check your connection and try again.';
+
+  @override
+  String get coachToolsBarConvertSaveFactors => 'Save factors';
+
+  @override
+  String get coachToolsBarConvertResetFactors => 'Reset defaults';
+
+  @override
+  String get coachToolsBarConvertSaveProfile => 'Save as profile';
+
+  @override
+  String get coachToolsBarConvertLoadProfile => 'Load profile';
+
+  @override
+  String get coachToolsBarConvertProfileNameHint => 'e.g. My gym';
+
+  @override
+  String get coachToolsBarConvertFactorsSaved =>
+      'Bar factors saved on this device.';
+
+  @override
+  String get coachToolsBarConvertProfileSaved =>
+      'Profile saved on this device.';
+
+  @override
+  String get coachToolsPlatesBarPresetsLabel => 'Bar presets';
+
+  @override
+  String get coachToolsPlatesInventoryCapLabel => 'Max per side';
+
+  @override
+  String get coachToolsPlatesInventoryCapHint =>
+      'Optional inventory limit (leave blank for unlimited)';
+
+  @override
+  String get coachToolsPlatesBarPresetAxle => 'Axle';
+
+  @override
+  String get coachToolsBodyCompMethodLabel => 'Body-fat method';
+
+  @override
+  String get coachToolsBodyCompMethodMeasured => 'Measured BF%';
+
+  @override
+  String get coachToolsBodyCompMethodDeurenberg => 'Deurenberg estimate';
+
+  @override
+  String get coachToolsBodyCompMethodNavy => 'US Navy (girths)';
+
+  @override
+  String get coachToolsBodyCompMethodJacksonPollock3 =>
+      'Jackson–Pollock 3-site';
+
+  @override
+  String get coachToolsBodyCompNeckLabel => 'Neck';
+
+  @override
+  String get coachToolsBodyCompWaistLabel => 'Waist';
+
+  @override
+  String get coachToolsBodyCompHipLabel => 'Hip';
+
+  @override
+  String get coachToolsBodyCompSkinfoldChestLabel => 'Chest skinfold';
+
+  @override
+  String get coachToolsBodyCompSkinfoldAbdomenLabel => 'Abdomen skinfold';
+
+  @override
+  String get coachToolsBodyCompSkinfoldTricepsLabel => 'Triceps skinfold';
+
+  @override
+  String get coachToolsBodyCompSkinfoldSuprailiacLabel => 'Suprailiac skinfold';
+
+  @override
+  String get coachToolsBodyCompSkinfoldThighLabel => 'Thigh skinfold';
+
+  @override
+  String get coachToolsBodyCompBodyFatNavy => 'Navy estimate';
+
+  @override
+  String get coachToolsBodyCompBodyFatJacksonPollock =>
+      'Jackson–Pollock estimate';
+
+  @override
+  String get coachToolsInvalidBodyCompCircumference =>
+      'Enter valid girths in cm (hip required for female Navy).';
+
+  @override
+  String get coachToolsInvalidBodyCompSkinfold =>
+      'Enter skinfolds between 1 and 80 mm.';
+
+  @override
+  String get coachToolsPointsSquatLabel => 'Squat';
+
+  @override
+  String get coachToolsPointsBenchLabel => 'Bench';
+
+  @override
+  String get coachToolsPointsDeadliftLabel => 'Deadlift';
+
+  @override
+  String coachToolsPointsLiftBreakdown(
+    String squat,
+    String bench,
+    String deadlift,
+  ) {
+    return 'S $squat · B $bench · D $deadlift';
+  }
+
+  @override
+  String get coachToolsPointsLiftFieldsHint =>
+      'Optional lifts — total syncs from their sum when entered. Per-lift points are scored independently (not additive parts of the meet total score).';
 }

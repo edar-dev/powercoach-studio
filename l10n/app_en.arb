@@ -2096,9 +2096,9 @@
   "coachToolsBodyCompBandAthletic": "Athletic lean (estimate)",
   "coachToolsBodyCompBandAdvanced": "Advanced lean (estimate)",
   "coachToolsBodyCompBandUncommon": "Uncommon lean (estimate)",
-  "coachToolsBodyCompLeanHint": "Enter body fat % for FFMI, or age to estimate BF% (Deurenberg).",
-  "coachToolsBodyCompDisclaimer": "Not medical advice. BMI/FFMI/bands are rough coaching estimates — not diagnosis, lab body composition, or health clearance.",
-  "coachToolsBodyCompFormulaHint": "FFMI = FFM ÷ height²; normalized FFMI adjusts to 1.8 m (Kouri). Missing BF% uses Deurenberg (BMI+age+sex). Bands are heuristic only.",
+  "coachToolsBodyCompLeanHint": "Choose a body-fat method, or enter BF% / age for Deurenberg.",
+  "coachToolsBodyCompDisclaimer": "Not medical advice. BMI/FFMI/bands and BF% estimates (Deurenberg, Navy, Jackson–Pollock) are rough coaching tools — not diagnosis, lab body composition, or health clearance.",
+  "coachToolsBodyCompFormulaHint": "FFMI = FFM ÷ height²; normalized FFMI adjusts to 1.8 m (Kouri). BF% from measured entry, Deurenberg, Navy girths, or Jackson–Pollock 3-site. Bands are heuristic only.",
   "coachToolsBodyCompBandHint": "Heuristic coaching band on normalized FFMI — not a Tanner–MacDougall lab scale or medical classification.",
   "coachToolsInvalidBodyCompHeight": "Enter a height between 120 and 230 cm.",
   "coachToolsInvalidBodyCompWeight": "Enter a bodyweight between 20 and 400 kg.",
@@ -3096,5 +3096,89 @@
         "type": "String"
       }
     }
-  }
+  },
+  "coachToolsPublicCtaTitle": "Save tools to your clients",
+  "coachToolsPublicCtaBody": "Create a free coach account to save results onto client maximals and manage athletes — calculators stay free to try. Device tool settings stay on this device.",
+  "coachToolsPublicCtaAction": "Sign in / create account",
+  "coachToolsShareResult": "Share",
+  "coachToolsMaximalSaveAction": "Save to client maximal",
+  "coachToolsMaximalSaveTitle": "Save {value} kg",
+  "@coachToolsMaximalSaveTitle": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMaximalSavePickDestination": "Where should we save it?",
+  "coachToolsMaximalSaveWriteKg": "Write {value} kg",
+  "@coachToolsMaximalSaveWriteKg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMaximalSaveOverwriteKg": "Replace {from} kg → {to} kg",
+  "@coachToolsMaximalSaveOverwriteKg": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMaximalSaveNewCustomLabel": "New custom maximal label",
+  "coachToolsMaximalSaveNewCustomAction": "Create custom maximal",
+  "coachToolsMaximalSaveCustomLabelRequired": "Enter a label for the custom maximal.",
+  "coachToolsMaximalSaveSuccess": "Maximal saved.",
+  "coachToolsMaximalSaveError": "Could not save maximal. Check your connection and try again.",
+  "coachToolsBarConvertSaveFactors": "Save factors",
+  "coachToolsBarConvertResetFactors": "Reset defaults",
+  "coachToolsBarConvertSaveProfile": "Save as profile",
+  "coachToolsBarConvertLoadProfile": "Load profile",
+  "coachToolsBarConvertProfileNameHint": "e.g. My gym",
+  "coachToolsBarConvertFactorsSaved": "Bar factors saved on this device.",
+  "coachToolsBarConvertProfileSaved": "Profile saved on this device.",
+  "coachToolsPlatesBarPresetsLabel": "Bar presets",
+  "coachToolsPlatesInventoryCapLabel": "Max per side",
+  "coachToolsPlatesInventoryCapHint": "Optional inventory limit (leave blank for unlimited)",
+  "coachToolsPlatesBarPresetAxle": "Axle",
+  "coachToolsBodyCompMethodLabel": "Body-fat method",
+  "coachToolsBodyCompMethodMeasured": "Measured BF%",
+  "coachToolsBodyCompMethodDeurenberg": "Deurenberg estimate",
+  "coachToolsBodyCompMethodNavy": "US Navy (girths)",
+  "coachToolsBodyCompMethodJacksonPollock3": "Jackson–Pollock 3-site",
+  "coachToolsBodyCompNeckLabel": "Neck",
+  "coachToolsBodyCompWaistLabel": "Waist",
+  "coachToolsBodyCompHipLabel": "Hip",
+  "coachToolsBodyCompSkinfoldChestLabel": "Chest skinfold",
+  "coachToolsBodyCompSkinfoldAbdomenLabel": "Abdomen skinfold",
+  "coachToolsBodyCompSkinfoldTricepsLabel": "Triceps skinfold",
+  "coachToolsBodyCompSkinfoldSuprailiacLabel": "Suprailiac skinfold",
+  "coachToolsBodyCompSkinfoldThighLabel": "Thigh skinfold",
+  "coachToolsBodyCompBodyFatNavy": "Navy estimate",
+  "coachToolsBodyCompBodyFatJacksonPollock": "Jackson–Pollock estimate",
+  "coachToolsInvalidBodyCompCircumference": "Enter valid girths in cm (hip required for female Navy).",
+  "coachToolsInvalidBodyCompSkinfold": "Enter skinfolds between 1 and 80 mm.",
+  "coachToolsPointsSquatLabel": "Squat",
+  "coachToolsPointsBenchLabel": "Bench",
+  "coachToolsPointsDeadliftLabel": "Deadlift",
+  "coachToolsPointsLiftBreakdown": "S {squat} · B {bench} · D {deadlift}",
+  "@coachToolsPointsLiftBreakdown": {
+    "placeholders": {
+      "squat": {
+        "type": "String"
+      },
+      "bench": {
+        "type": "String"
+      },
+      "deadlift": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPointsLiftFieldsHint": "Optional lifts — total syncs from their sum when entered. Per-lift points are scored independently (not additive parts of the meet total score)."
 }

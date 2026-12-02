@@ -5,6 +5,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../customers/data/customer_maximal_repository.dart';
 import '../../../customers/data/customer_measurement_repository.dart';
 import '../../../customers/data/customer_repository.dart';
+import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/coach_mass_unit.dart';
 import '../../domain/warmup_ladder.dart';
 import 'coach_tool_labeled_dropdown.dart';
@@ -13,6 +14,7 @@ import 'coach_tool_maximal_prefill.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_list_card.dart';
 import 'coach_tool_section_card.dart';
+import 'coach_tool_share.dart';
 
 /// Live calculator: top set / 1RM → ordered warm-up ladder.
 class WarmupCalculatorBody extends StatefulWidget {
@@ -42,6 +44,12 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
   CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
+  void initState() {
+    super.initState();
+    _unit = CoachToolsPrefsStore.current.massUnit;
+  }
+
+  @override
   void dispose() {
     _targetController.dispose();
     super.dispose();
@@ -54,7 +62,7 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
     return percent.toStringAsFixed(1);
   }
 
-  void _onUnitChanged(CoachMassUnit next) {
+  Future<void> _onUnitChanged(CoachMassUnit next) async {
     if (next == _unit) return;
     rewriteCoachMassController(
       read: () => _targetController.text,
@@ -63,6 +71,7 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
       to: next,
     );
     setState(() => _unit = next);
+    await CoachToolsPrefsStore.current.setMassUnit(next);
   }
 
   void _applyPrefill(CoachToolMaximalPrefillResult result) {
@@ -246,6 +255,27 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
           lines: lines,
           errorText: errorText,
           hint: errorText == null ? l10n.coachToolsWarmupFormulaHint : null,
+          footer: resolvedSets == null || resolvedSets.isEmpty
+              ? null
+              : CoachToolShareButton(
+                  shareText: buildCoachToolShareText(
+                    label: l10n.coachToolsWarmupResultLabel,
+                    value: [
+                      for (var i = 0; i < resolvedSets.length; i++)
+                        '${i + 1}. ${l10n.coachToolsWarmupSetLine(
+                          _formatWarmupPercent(
+                            resolvedSets[i].percentOfTarget,
+                          ),
+                          formatCoachMassFromKg(
+                            resolvedSets[i].loadKg,
+                            _unit,
+                          ),
+                          unitLabel,
+                          '${resolvedSets[i].reps}',
+                        )}',
+                    ].join('\n'),
+                  ),
+                ),
         ),
       ],
     );

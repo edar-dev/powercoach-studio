@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../data/coach_tools_prefs_store.dart';
+import '../../domain/coach_mass_unit.dart';
 import '../../domain/plate_loading.dart';
 import 'coach_tool_choice_chip.dart';
 import 'coach_tool_field_decoration.dart';
@@ -10,6 +12,7 @@ import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_list_card.dart';
 import 'coach_tool_section_card.dart';
+import 'coach_tool_share.dart';
 
 /// Live calculator: target load + bar → plates per side (kg/lb).
 class PlatesCalculatorBody extends StatefulWidget {
@@ -21,18 +24,32 @@ class PlatesCalculatorBody extends StatefulWidget {
 
 class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
   final _targetController = TextEditingController();
-  final _barController = TextEditingController(
-    text: formatPlateWeight(kDefaultBarWeightKg),
-  );
+  late final TextEditingController _barController;
+  final Map<double, TextEditingController> _capControllers = {};
 
   PlateUnit _unit = PlateUnit.kg;
-  late Set<double> _enabledPlates =
-      Set<double>.from(kDefaultPlateDenominationsKg);
+  late Set<double> _enabledPlates;
+
+  @override
+  void initState() {
+    super.initState();
+    final store = CoachToolsPrefsStore.current;
+    final mass = store.massUnit;
+    _unit = plateUnitFromCoachMass(mass);
+    final specialty = store.specialtyBarWeightFor(kg: _unit == PlateUnit.kg);
+    final bar = specialty ?? defaultBarWeight(_unit);
+    _barController = TextEditingController(text: formatPlateWeight(bar));
+    _enabledPlates = Set<double>.from(defaultPlateDenominations(_unit));
+    _syncCapControllersFromStore();
+  }
 
   @override
   void dispose() {
     _targetController.dispose();
     _barController.dispose();
+    for (final c in _capControllers.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -41,13 +58,69 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
           ? kDefaultPlateDenominationsKg
           : kDefaultPlateDenominationsLb;
 
-  void _onUnitChanged(PlateUnit? next) {
+  List<double> get _barPresets =>
+      _unit == PlateUnit.kg
+          ? kSpecialtyBarPresetsKg
+          : kSpecialtyBarPresetsLb;
+
+  void _syncCapControllersFromStore() {
+    final caps = CoachToolsPrefsStore.current.plateInventoryCapsFor(
+      kg: _unit == PlateUnit.kg,
+    );
+    for (final weight in _catalog) {
+      final existing = _capControllers[weight];
+      final text = caps[weight]?.toString() ?? '';
+      if (existing == null) {
+        _capControllers[weight] = TextEditingController(text: text);
+      } else if (existing.text != text) {
+        existing.text = text;
+      }
+    }
+  }
+
+  Map<double, int>? _capsOrNull() {
+    final out = <double, int>{};
+    for (final weight in _enabledPlates) {
+      final raw = _capControllers[weight]?.text.trim() ?? '';
+      if (raw.isEmpty) continue;
+      final count = int.tryParse(raw);
+      if (count != null && count > 0) out[weight] = count;
+    }
+    return out.isEmpty ? null : out;
+  }
+
+  Future<void> _persistCaps() async {
+    await CoachToolsPrefsStore.current.setPlateInventoryCaps(
+      kg: _unit == PlateUnit.kg,
+      caps: _capsOrNull() ?? const {},
+    );
+  }
+
+  Future<void> _onUnitChanged(PlateUnit? next) async {
     if (next == null || next == _unit) return;
     setState(() {
       _unit = next;
       _enabledPlates = Set<double>.from(defaultPlateDenominations(next));
-      _barController.text = formatPlateWeight(defaultBarWeight(next));
+      final specialty = CoachToolsPrefsStore.current.specialtyBarWeightFor(
+        kg: next == PlateUnit.kg,
+      );
+      _barController.text =
+          formatPlateWeight(specialty ?? defaultBarWeight(next));
+      _syncCapControllersFromStore();
     });
+    await CoachToolsPrefsStore.current.setMassUnit(
+      coachMassUnitFromPlate(next),
+    );
+  }
+
+  Future<void> _applyBarPreset(double weight) async {
+    setState(() {
+      _barController.text = formatPlateWeight(weight);
+    });
+    await CoachToolsPrefsStore.current.setSpecialtyBarWeight(
+      kg: _unit == PlateUnit.kg,
+      weight: weight,
+    );
   }
 
   void _togglePlate(double weight) {
@@ -61,6 +134,22 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
     });
   }
 
+  String _presetLabel(AppLocalizations l10n, double weight) {
+    final unitLabel =
+        _unit == PlateUnit.kg ? l10n.coachToolsUnitKg : l10n.coachToolsUnitLb;
+    final axle = (_unit == PlateUnit.kg && (weight == 10 || weight == 20)) ||
+        (_unit == PlateUnit.lb && (weight == 25 || weight == 45));
+    // Light axle-style presets get an axle hint; default Olympic stays plain.
+    if ((_unit == PlateUnit.kg && weight == 10) ||
+        (_unit == PlateUnit.lb && weight == 25)) {
+      return '${l10n.coachToolsPlatesBarPresetAxle} ${formatPlateWeight(weight)} $unitLabel';
+    }
+    if (axle && weight == defaultBarWeight(_unit)) {
+      return '${formatPlateWeight(weight)} $unitLabel';
+    }
+    return '${formatPlateWeight(weight)} $unitLabel';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -69,6 +158,7 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
     final bar = parseCoachToolNumber(_barController.text);
     final targetEmpty = _targetController.text.trim().isEmpty;
     final barEmpty = _barController.text.trim().isEmpty;
+    final caps = _capsOrNull();
 
     String? errorText;
     PlateLoadingResult? result;
@@ -99,6 +189,7 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
             barWeight: bar,
             unit: _unit,
             denominations: dens,
+            maxCountPerSide: caps,
           );
         default:
           errorText = l10n.coachToolsInvalidPlatesTarget;
@@ -112,6 +203,7 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
     Widget? footer;
     if (result != null) {
       final plates = result.platesPerSide;
+      final String shareText;
       if (plates.isEmpty) {
         lines = [
           Text(
@@ -124,6 +216,10 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
             ),
           ),
         ];
+        shareText = buildCoachToolShareText(
+          label: l10n.coachToolsPlatesResultLabel,
+          value: l10n.coachToolsPlatesEmptyBarNote,
+        );
       } else {
         lines = [
           for (final entry in plates)
@@ -141,6 +237,22 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
               ),
             ),
         ];
+        shareText = buildCoachToolShareText(
+          label: l10n.coachToolsPlatesResultLabel,
+          value: plates
+              .map(
+                (e) => l10n.coachToolsPlatesSideLine(
+                  formatPlateWeight(e.weight),
+                  unitLabel,
+                  '${e.count}',
+                ),
+              )
+              .join('\n'),
+          subtitle: l10n.coachToolsPlatesAchievedLine(
+            formatPlateWeight(result.achievedTotal),
+            unitLabel,
+          ),
+        );
       }
 
       final dens = _enabledPlates.toList();
@@ -151,6 +263,7 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
               barWeight: result.barWeight,
               unit: _unit,
               denominations: dens,
+              maxCountPerSide: caps,
             )
           : const NearestExactPlateTargets();
 
@@ -210,6 +323,8 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
               ],
             ],
           ],
+          const SizedBox(height: 8),
+          CoachToolShareButton(shareText: shareText),
         ],
       );
     }
@@ -252,6 +367,29 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
                 hint: formatPlateWeight(defaultBarWeight(_unit)),
                 onChanged: (_) => setState(() {}),
               ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.coachToolsPlatesBarPresetsLabel.toUpperCase(),
+                style: coachToolFieldLabelStyle(context),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final weight in _barPresets)
+                    CoachToolChoiceChip(
+                      label: _presetLabel(l10n, weight),
+                      selected: () {
+                        final current =
+                            parseCoachToolNumber(_barController.text);
+                        return current != null &&
+                            (current - weight).abs() < 1e-6;
+                      }(),
+                      onTap: () => _applyBarPreset(weight),
+                    ),
+                ],
+              ),
               const SizedBox(height: 16),
               Text(
                 l10n.coachToolsPlatesAvailableLabel.toUpperCase(),
@@ -270,6 +408,35 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
                     ),
                 ],
               ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.coachToolsPlatesInventoryCapLabel.toUpperCase(),
+                style: coachToolFieldLabelStyle(context),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.coachToolsPlatesInventoryCapHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: StitchMobileColors.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final weight in _catalog)
+                if (_enabledPlates.contains(weight)) ...[
+                  CoachToolNumericField(
+                    label: '${formatPlateWeight(weight)} $unitLabel',
+                    controller: _capControllers.putIfAbsent(
+                      weight,
+                      () => TextEditingController(),
+                    ),
+                    hint: '—',
+                    onChanged: (_) {
+                      setState(() {});
+                      _persistCaps();
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                ],
             ],
           ),
         ),

@@ -2096,9 +2096,9 @@
   "coachToolsBodyCompBandAthletic": "Massa magra atletica (stima)",
   "coachToolsBodyCompBandAdvanced": "Massa magra avanzata (stima)",
   "coachToolsBodyCompBandUncommon": "Massa magra poco comune (stima)",
-  "coachToolsBodyCompLeanHint": "Inserisci la % di grasso per l'FFMI, oppure l'età per stimare la BF% (Deurenberg).",
-  "coachToolsBodyCompDisclaimer": "Non è un consiglio medico. BMI/FFMI/fasce sono stime indicative per il coaching — non diagnosi, composizione corporea da laboratorio o idoneità sanitaria.",
-  "coachToolsBodyCompFormulaHint": "FFMI = FFM ÷ altezza²; FFMI normalizzato a 1,8 m (Kouri). Senza BF% si usa Deurenberg (BMI+età+sesso). Le fasce sono solo euristiche.",
+  "coachToolsBodyCompLeanHint": "Scegli un metodo BF%, oppure inserisci BF% / età per Deurenberg.",
+  "coachToolsBodyCompDisclaimer": "Non è un consiglio medico. BMI/FFMI/bande e stime BF% (Deurenberg, Navy, Jackson–Pollock) sono strumenti di coaching approssimativi — non diagnosi, composizione corporea da laboratorio o idoneità sanitaria.",
+  "coachToolsBodyCompFormulaHint": "FFMI = FFM ÷ altezza²; FFMI normalizzato a 1,8 m (Kouri). BF% da misura, Deurenberg, circonferenze Navy o Jackson–Pollock 3 siti. Le bande sono euristiche.",
   "coachToolsBodyCompBandHint": "Fascia di coaching euristica sull'FFMI normalizzato — non è una scala di laboratorio Tanner–MacDougall né una classificazione medica.",
   "coachToolsInvalidBodyCompHeight": "Inserisci un'altezza tra 120 e 230 cm.",
   "coachToolsInvalidBodyCompWeight": "Inserisci un peso corporeo tra 20 e 400 kg.",
@@ -3055,5 +3055,89 @@
         "type": "String"
       }
     }
-  }
+  },
+  "coachToolsPublicCtaTitle": "Salva gli strumenti sui tuoi clienti",
+  "coachToolsPublicCtaBody": "Crea un account coach gratuito per salvare i risultati sui massimali dei clienti e gestire gli atleti — i calcolatori restano provabili senza login. Le impostazioni degli strumenti restano su questo dispositivo.",
+  "coachToolsPublicCtaAction": "Accedi / crea account",
+  "coachToolsShareResult": "Condividi",
+  "coachToolsMaximalSaveAction": "Salva sul massimale cliente",
+  "coachToolsMaximalSaveTitle": "Salva {value} kg",
+  "@coachToolsMaximalSaveTitle": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMaximalSavePickDestination": "Dove lo salviamo?",
+  "coachToolsMaximalSaveWriteKg": "Scrivi {value} kg",
+  "@coachToolsMaximalSaveWriteKg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMaximalSaveOverwriteKg": "Sostituisci {from} kg → {to} kg",
+  "@coachToolsMaximalSaveOverwriteKg": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMaximalSaveNewCustomLabel": "Etichetta nuovo massimale custom",
+  "coachToolsMaximalSaveNewCustomAction": "Crea massimale custom",
+  "coachToolsMaximalSaveCustomLabelRequired": "Inserisci un'etichetta per il massimale custom.",
+  "coachToolsMaximalSaveSuccess": "Massimale salvato.",
+  "coachToolsMaximalSaveError": "Impossibile salvare il massimale. Controlla la connessione e riprova.",
+  "coachToolsBarConvertSaveFactors": "Salva fattori",
+  "coachToolsBarConvertResetFactors": "Ripristina default",
+  "coachToolsBarConvertSaveProfile": "Salva come profilo",
+  "coachToolsBarConvertLoadProfile": "Carica profilo",
+  "coachToolsBarConvertProfileNameHint": "es. La mia palestra",
+  "coachToolsBarConvertFactorsSaved": "Fattori bilanciere salvati su questo dispositivo.",
+  "coachToolsBarConvertProfileSaved": "Profilo salvato su questo dispositivo.",
+  "coachToolsPlatesBarPresetsLabel": "Preset bilanciere",
+  "coachToolsPlatesInventoryCapLabel": "Max per lato",
+  "coachToolsPlatesInventoryCapHint": "Limite inventario opzionale (vuoto = illimitato)",
+  "coachToolsPlatesBarPresetAxle": "Axle",
+  "coachToolsBodyCompMethodLabel": "Metodo BF%",
+  "coachToolsBodyCompMethodMeasured": "BF% misurata",
+  "coachToolsBodyCompMethodDeurenberg": "Stima Deurenberg",
+  "coachToolsBodyCompMethodNavy": "US Navy (circonferenze)",
+  "coachToolsBodyCompMethodJacksonPollock3": "Jackson–Pollock 3 siti",
+  "coachToolsBodyCompNeckLabel": "Collo",
+  "coachToolsBodyCompWaistLabel": "Vita",
+  "coachToolsBodyCompHipLabel": "Fianchi",
+  "coachToolsBodyCompSkinfoldChestLabel": "Plica petto",
+  "coachToolsBodyCompSkinfoldAbdomenLabel": "Plica addome",
+  "coachToolsBodyCompSkinfoldTricepsLabel": "Plica tricipite",
+  "coachToolsBodyCompSkinfoldSuprailiacLabel": "Plica sovrailiaca",
+  "coachToolsBodyCompSkinfoldThighLabel": "Plica coscia",
+  "coachToolsBodyCompBodyFatNavy": "stima Navy",
+  "coachToolsBodyCompBodyFatJacksonPollock": "stima Jackson–Pollock",
+  "coachToolsInvalidBodyCompCircumference": "Inserisci circonferenze valide in cm (fianchi obbligatori per Navy donna).",
+  "coachToolsInvalidBodyCompSkinfold": "Inserisci pliche tra 1 e 80 mm.",
+  "coachToolsPointsSquatLabel": "Squat",
+  "coachToolsPointsBenchLabel": "Panca",
+  "coachToolsPointsDeadliftLabel": "Stacco",
+  "coachToolsPointsLiftBreakdown": "S {squat} · B {bench} · D {deadlift}",
+  "@coachToolsPointsLiftBreakdown": {
+    "placeholders": {
+      "squat": {
+        "type": "String"
+      },
+      "bench": {
+        "type": "String"
+      },
+      "deadlift": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPointsLiftFieldsHint": "Alzate opzionali — il totale si sincronizza dalla loro somma se inserite. I punti per alzata sono calcolati separatamente (non sono parti additive del punteggio sul totale gara)."
 }

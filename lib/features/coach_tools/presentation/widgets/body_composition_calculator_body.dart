@@ -6,6 +6,7 @@ import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
+import 'coach_tool_share.dart';
 
 /// Live calculator: height / weight / sex → BMI, FFMI, Tanner–MacDougall band.
 class BodyCompositionCalculatorBody extends StatefulWidget {
@@ -22,8 +23,15 @@ class _BodyCompositionCalculatorBodyState
   final _weightController = TextEditingController();
   final _bodyFatController = TextEditingController();
   final _ageController = TextEditingController();
+  final _neckController = TextEditingController();
+  final _waistController = TextEditingController();
+  final _hipController = TextEditingController();
+  final _skinfold1Controller = TextEditingController();
+  final _skinfold2Controller = TextEditingController();
+  final _thighController = TextEditingController();
 
   StrengthDivision _division = StrengthDivision.male;
+  BodyFatEstimationMethod _method = BodyFatEstimationMethod.deurenberg;
 
   @override
   void dispose() {
@@ -31,6 +39,12 @@ class _BodyCompositionCalculatorBodyState
     _weightController.dispose();
     _bodyFatController.dispose();
     _ageController.dispose();
+    _neckController.dispose();
+    _waistController.dispose();
+    _hipController.dispose();
+    _skinfold1Controller.dispose();
+    _skinfold2Controller.dispose();
+    _thighController.dispose();
     super.dispose();
   }
 
@@ -64,6 +78,39 @@ class _BodyCompositionCalculatorBodyState
     }
   }
 
+  String _bfSourceLabel(AppLocalizations l10n, BodyCompositionResult full) {
+    switch (full.estimationMethod) {
+      case BodyFatEstimationMethod.measured:
+        return l10n.coachToolsBodyCompBodyFatMeasured;
+      case BodyFatEstimationMethod.deurenberg:
+        return l10n.coachToolsBodyCompBodyFatEstimated;
+      case BodyFatEstimationMethod.navy:
+        return l10n.coachToolsBodyCompBodyFatNavy;
+      case BodyFatEstimationMethod.jacksonPollock3:
+        return l10n.coachToolsBodyCompBodyFatJacksonPollock;
+    }
+  }
+
+  String _mapError(AppLocalizations l10n, String? code) {
+    switch (code) {
+      case 'height_out_of_range':
+        return l10n.coachToolsInvalidBodyCompHeight;
+      case 'bodyweight_out_of_range':
+        return l10n.coachToolsInvalidBodyCompWeight;
+      case 'body_fat_out_of_range':
+        return l10n.coachToolsInvalidBodyCompBodyFat;
+      case 'age_out_of_range':
+        return l10n.coachToolsInvalidBodyCompAge;
+      case 'circumference_out_of_range':
+      case 'hip_required':
+        return l10n.coachToolsInvalidBodyCompCircumference;
+      case 'skinfold_out_of_range':
+        return l10n.coachToolsInvalidBodyCompSkinfold;
+      default:
+        return l10n.coachToolsInvalidBodyCompBodyFat;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -71,11 +118,15 @@ class _BodyCompositionCalculatorBodyState
     final weight = parseCoachToolNumber(_weightController.text);
     final bodyFat = parseCoachToolNumber(_bodyFatController.text);
     final age = parseCoachToolNumber(_ageController.text);
+    final neck = parseCoachToolNumber(_neckController.text);
+    final waist = parseCoachToolNumber(_waistController.text);
+    final hip = parseCoachToolNumber(_hipController.text);
+    final fold1 = parseCoachToolNumber(_skinfold1Controller.text);
+    final fold2 = parseCoachToolNumber(_skinfold2Controller.text);
+    final thigh = parseCoachToolNumber(_thighController.text);
 
     final heightEmpty = _heightController.text.trim().isEmpty;
     final weightEmpty = _weightController.text.trim().isEmpty;
-    final bodyFatEmpty = _bodyFatController.text.trim().isEmpty;
-    final ageEmpty = _ageController.text.trim().isEmpty;
 
     String? errorText;
     BodyCompositionBmiOnlyResult? bmiOnly;
@@ -85,54 +136,111 @@ class _BodyCompositionCalculatorBodyState
       errorText = l10n.coachToolsInvalidBodyCompHeight;
     } else if (!weightEmpty && (weight == null || weight <= 0)) {
       errorText = l10n.coachToolsInvalidBodyCompWeight;
-    } else if (!bodyFatEmpty && (bodyFat == null || bodyFat <= 0)) {
-      errorText = l10n.coachToolsInvalidBodyCompBodyFat;
-    } else if (!ageEmpty && (age == null || age <= 0)) {
-      errorText = l10n.coachToolsInvalidBodyCompAge;
     } else if (height != null && weight != null) {
       final sizeError = validateBodyCompositionSizeInputs(
         heightCm: height,
         bodyweightKg: weight,
       );
-      if (sizeError == 'height_out_of_range') {
-        errorText = l10n.coachToolsInvalidBodyCompHeight;
-      } else if (sizeError == 'bodyweight_out_of_range') {
-        errorText = l10n.coachToolsInvalidBodyCompWeight;
+      if (sizeError != null) {
+        errorText = _mapError(l10n, sizeError);
       } else {
-        final leanError = validateBodyCompositionLeanInputs(
-          bodyFatPercent: bodyFatEmpty ? null : bodyFat,
-          ageYears: ageEmpty ? null : age,
-          requireLeanInputs: false,
-        );
-        if (leanError == 'body_fat_out_of_range') {
-          errorText = l10n.coachToolsInvalidBodyCompBodyFat;
-        } else if (leanError == 'age_out_of_range') {
-          errorText = l10n.coachToolsInvalidBodyCompAge;
-        } else if (!bodyFatEmpty || !ageEmpty) {
-          try {
-            full = calculateBodyComposition(
-              heightCm: height,
-              bodyweightKg: weight,
-              division: _division,
-              bodyFatPercent: bodyFatEmpty ? null : bodyFat,
-              ageYears: ageEmpty ? null : age,
-            );
-          } on ArgumentError catch (e) {
-            final code = e.message?.toString();
-            if (code == 'body_fat_out_of_range') {
-              errorText = l10n.coachToolsInvalidBodyCompBodyFat;
-            } else if (code == 'age_out_of_range') {
-              errorText = l10n.coachToolsInvalidBodyCompAge;
-            } else {
-              errorText = l10n.coachToolsInvalidBodyCompBodyFat;
-            }
+        try {
+          switch (_method) {
+            case BodyFatEstimationMethod.measured:
+              if (_bodyFatController.text.trim().isEmpty) {
+                bmiOnly = calculateBodyCompositionBmiOnly(
+                  heightCm: height,
+                  bodyweightKg: weight,
+                  division: _division,
+                );
+              } else if (bodyFat == null || bodyFat <= 0) {
+                errorText = l10n.coachToolsInvalidBodyCompBodyFat;
+              } else {
+                full = calculateBodyCompositionForMethod(
+                  heightCm: height,
+                  bodyweightKg: weight,
+                  division: _division,
+                  method: BodyFatEstimationMethod.measured,
+                  bodyFatPercent: bodyFat,
+                );
+              }
+            case BodyFatEstimationMethod.deurenberg:
+              if (_ageController.text.trim().isEmpty) {
+                bmiOnly = calculateBodyCompositionBmiOnly(
+                  heightCm: height,
+                  bodyweightKg: weight,
+                  division: _division,
+                );
+              } else if (age == null || age <= 0) {
+                errorText = l10n.coachToolsInvalidBodyCompAge;
+              } else {
+                full = calculateBodyCompositionForMethod(
+                  heightCm: height,
+                  bodyweightKg: weight,
+                  division: _division,
+                  method: BodyFatEstimationMethod.deurenberg,
+                  ageYears: age,
+                );
+              }
+            case BodyFatEstimationMethod.navy:
+              if (_neckController.text.trim().isEmpty ||
+                  _waistController.text.trim().isEmpty ||
+                  (_division == StrengthDivision.female &&
+                      _hipController.text.trim().isEmpty)) {
+                bmiOnly = calculateBodyCompositionBmiOnly(
+                  heightCm: height,
+                  bodyweightKg: weight,
+                  division: _division,
+                );
+              } else if (neck == null ||
+                  waist == null ||
+                  (_division == StrengthDivision.female && hip == null)) {
+                errorText = l10n.coachToolsInvalidBodyCompCircumference;
+              } else {
+                full = calculateBodyCompositionForMethod(
+                  heightCm: height,
+                  bodyweightKg: weight,
+                  division: _division,
+                  method: BodyFatEstimationMethod.navy,
+                  navy: NavyCircumferenceInputs(
+                    neckCm: neck,
+                    waistCm: waist,
+                    hipCm: hip,
+                  ),
+                );
+              }
+            case BodyFatEstimationMethod.jacksonPollock3:
+              if (_ageController.text.trim().isEmpty ||
+                  _skinfold1Controller.text.trim().isEmpty ||
+                  _skinfold2Controller.text.trim().isEmpty ||
+                  _thighController.text.trim().isEmpty) {
+                bmiOnly = calculateBodyCompositionBmiOnly(
+                  heightCm: height,
+                  bodyweightKg: weight,
+                  division: _division,
+                );
+              } else if (age == null ||
+                  fold1 == null ||
+                  fold2 == null ||
+                  thigh == null) {
+                errorText = l10n.coachToolsInvalidBodyCompSkinfold;
+              } else {
+                full = calculateBodyCompositionForMethod(
+                  heightCm: height,
+                  bodyweightKg: weight,
+                  division: _division,
+                  method: BodyFatEstimationMethod.jacksonPollock3,
+                  ageYears: age,
+                  jacksonPollock3: JacksonPollock3Inputs(
+                    site1Mm: fold1,
+                    site2Mm: fold2,
+                    thighMm: thigh,
+                  ),
+                );
+              }
           }
-        } else {
-          bmiOnly = calculateBodyCompositionBmiOnly(
-            heightCm: height,
-            bodyweightKg: weight,
-            division: _division,
-          );
+        } on ArgumentError catch (e) {
+          errorText = _mapError(l10n, e.message?.toString());
         }
       }
     }
@@ -141,9 +249,8 @@ class _BodyCompositionCalculatorBodyState
     final bmiCategory = full?.bmiCategory ?? bmiOnly?.bmiCategory;
     final bmiText =
         bmiValue == null ? null : formatBodyCompositionNumber(bmiValue);
-    final bmiSubtitle = bmiCategory == null
-        ? null
-        : _bmiCategoryLabel(l10n, bmiCategory);
+    final bmiSubtitle =
+        bmiCategory == null ? null : _bmiCategoryLabel(l10n, bmiCategory);
 
     final hasLean = full != null && errorText == null;
     final ffmiText = !hasLean
@@ -157,9 +264,7 @@ class _BodyCompositionCalculatorBodyState
         : l10n.coachToolsBodyCompFfmiSubtitle(
             formatBodyCompositionNumber(full.fatFreeMassKg),
             formatBodyCompositionNumber(full.bodyFatPercent),
-            full.bodyFatSource == BodyFatSource.estimated
-                ? l10n.coachToolsBodyCompBodyFatEstimated
-                : l10n.coachToolsBodyCompBodyFatMeasured,
+            _bfSourceLabel(l10n, full),
           );
     final bandText = !hasLean ? null : _ffmiBandLabel(l10n, full.ffmiBand);
     final bandSubtitle = !hasLean
@@ -169,10 +274,7 @@ class _BodyCompositionCalculatorBodyState
             formatBodyCompositionNumber(full.fmi),
           );
 
-    final leanHint = errorText == null &&
-            bmiOnly != null &&
-            bodyFatEmpty &&
-            ageEmpty
+    final leanHint = errorText == null && bmiOnly != null && !hasLean
         ? l10n.coachToolsBodyCompLeanHint
         : null;
 
@@ -225,30 +327,116 @@ class _BodyCompositionCalculatorBodyState
                 },
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: CoachToolNumericField(
-                      label: l10n.coachToolsBodyCompBodyFatLabel,
-                      controller: _bodyFatController,
-                      suffixText: l10n.coachToolsUnitPercent,
-                      hint: '15',
-                      onChanged: (_) => setState(() {}),
-                    ),
+              CoachToolLabeledDropdown<BodyFatEstimationMethod>(
+                label: l10n.coachToolsBodyCompMethodLabel,
+                value: _method,
+                items: [
+                  DropdownMenuItem(
+                    value: BodyFatEstimationMethod.measured,
+                    child: Text(l10n.coachToolsBodyCompMethodMeasured),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: CoachToolNumericField(
-                      label: l10n.coachToolsBodyCompAgeLabel,
-                      controller: _ageController,
-                      suffixText: l10n.coachToolsUnitYears,
-                      hint: '30',
-                      textInputAction: TextInputAction.done,
-                      onChanged: (_) => setState(() {}),
-                    ),
+                  DropdownMenuItem(
+                    value: BodyFatEstimationMethod.deurenberg,
+                    child: Text(l10n.coachToolsBodyCompMethodDeurenberg),
+                  ),
+                  DropdownMenuItem(
+                    value: BodyFatEstimationMethod.navy,
+                    child: Text(l10n.coachToolsBodyCompMethodNavy),
+                  ),
+                  DropdownMenuItem(
+                    value: BodyFatEstimationMethod.jacksonPollock3,
+                    child: Text(l10n.coachToolsBodyCompMethodJacksonPollock3),
                   ),
                 ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _method = v);
+                },
               ),
+              const SizedBox(height: 14),
+              if (_method == BodyFatEstimationMethod.measured)
+                CoachToolNumericField(
+                  label: l10n.coachToolsBodyCompBodyFatLabel,
+                  controller: _bodyFatController,
+                  suffixText: l10n.coachToolsUnitPercent,
+                  hint: '15',
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) => setState(() {}),
+                ),
+              if (_method == BodyFatEstimationMethod.deurenberg)
+                CoachToolNumericField(
+                  label: l10n.coachToolsBodyCompAgeLabel,
+                  controller: _ageController,
+                  suffixText: l10n.coachToolsUnitYears,
+                  hint: '30',
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) => setState(() {}),
+                ),
+              if (_method == BodyFatEstimationMethod.navy) ...[
+                CoachToolNumericField(
+                  label: l10n.coachToolsBodyCompNeckLabel,
+                  controller: _neckController,
+                  suffixText: l10n.coachToolsUnitCm,
+                  hint: '38',
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 14),
+                CoachToolNumericField(
+                  label: l10n.coachToolsBodyCompWaistLabel,
+                  controller: _waistController,
+                  suffixText: l10n.coachToolsUnitCm,
+                  hint: '85',
+                  onChanged: (_) => setState(() {}),
+                ),
+                if (_division == StrengthDivision.female) ...[
+                  const SizedBox(height: 14),
+                  CoachToolNumericField(
+                    label: l10n.coachToolsBodyCompHipLabel,
+                    controller: _hipController,
+                    suffixText: l10n.coachToolsUnitCm,
+                    hint: '95',
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ],
+              ],
+              if (_method == BodyFatEstimationMethod.jacksonPollock3) ...[
+                CoachToolNumericField(
+                  label: l10n.coachToolsBodyCompAgeLabel,
+                  controller: _ageController,
+                  suffixText: l10n.coachToolsUnitYears,
+                  hint: '30',
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 14),
+                CoachToolNumericField(
+                  label: _division == StrengthDivision.male
+                      ? l10n.coachToolsBodyCompSkinfoldChestLabel
+                      : l10n.coachToolsBodyCompSkinfoldTricepsLabel,
+                  controller: _skinfold1Controller,
+                  suffixText: 'mm',
+                  hint: '10',
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 14),
+                CoachToolNumericField(
+                  label: _division == StrengthDivision.male
+                      ? l10n.coachToolsBodyCompSkinfoldAbdomenLabel
+                      : l10n.coachToolsBodyCompSkinfoldSuprailiacLabel,
+                  controller: _skinfold2Controller,
+                  suffixText: 'mm',
+                  hint: '20',
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 14),
+                CoachToolNumericField(
+                  label: l10n.coachToolsBodyCompSkinfoldThighLabel,
+                  controller: _thighController,
+                  suffixText: 'mm',
+                  hint: '15',
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
             ],
           ),
         ),
@@ -259,6 +447,15 @@ class _BodyCompositionCalculatorBodyState
           subtitle: errorText == null ? bmiSubtitle : null,
           hint: errorText == null ? l10n.coachToolsBodyCompDisclaimer : null,
           errorText: errorText,
+          footer: errorText == null && bmiText != null
+              ? CoachToolShareButton(
+                  shareText: buildCoachToolShareText(
+                    label: l10n.coachToolsBodyCompBmiLabel,
+                    value: bmiText,
+                    subtitle: bmiSubtitle,
+                  ),
+                )
+              : null,
         ),
         const SizedBox(height: 12),
         CoachToolResultCard(
@@ -268,6 +465,15 @@ class _BodyCompositionCalculatorBodyState
           hint: errorText == null && hasLean
               ? l10n.coachToolsBodyCompFormulaHint
               : null,
+          footer: ffmiText == null
+              ? null
+              : CoachToolShareButton(
+                  shareText: buildCoachToolShareText(
+                    label: l10n.coachToolsBodyCompFfmiLabel,
+                    value: ffmiText,
+                    subtitle: ffmiSubtitle,
+                  ),
+                ),
         ),
         const SizedBox(height: 12),
         CoachToolResultCard(

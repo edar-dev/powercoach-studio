@@ -4435,15 +4435,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsBodyCompLeanHint =>
-      'Inserisci la % di grasso per l\'FFMI, oppure l\'età per stimare la BF% (Deurenberg).';
+      'Scegli un metodo BF%, oppure inserisci BF% / età per Deurenberg.';
 
   @override
   String get coachToolsBodyCompDisclaimer =>
-      'Non è un consiglio medico. BMI/FFMI/fasce sono stime indicative per il coaching — non diagnosi, composizione corporea da laboratorio o idoneità sanitaria.';
+      'Non è un consiglio medico. BMI/FFMI/bande e stime BF% (Deurenberg, Navy, Jackson–Pollock) sono strumenti di coaching approssimativi — non diagnosi, composizione corporea da laboratorio o idoneità sanitaria.';
 
   @override
   String get coachToolsBodyCompFormulaHint =>
-      'FFMI = FFM ÷ altezza²; FFMI normalizzato a 1,8 m (Kouri). Senza BF% si usa Deurenberg (BMI+età+sesso). Le fasce sono solo euristiche.';
+      'FFMI = FFM ÷ altezza²; FFMI normalizzato a 1,8 m (Kouri). BF% da misura, Deurenberg, circonferenze Navy o Jackson–Pollock 3 siti. Le bande sono euristiche.';
 
   @override
   String get coachToolsBodyCompBandHint =>
@@ -6185,4 +6185,168 @@ class AppLocalizationsIt extends AppLocalizations {
   String coachToolsRpeTableNearestDetail(String percent) {
     return 'Il valore di tabella più vicino è $percent% dell\'1RM.';
   }
+
+  @override
+  String get coachToolsPublicCtaTitle => 'Salva gli strumenti sui tuoi clienti';
+
+  @override
+  String get coachToolsPublicCtaBody =>
+      'Crea un account coach gratuito per salvare i risultati sui massimali dei clienti e gestire gli atleti — i calcolatori restano provabili senza login. Le impostazioni degli strumenti restano su questo dispositivo.';
+
+  @override
+  String get coachToolsPublicCtaAction => 'Accedi / crea account';
+
+  @override
+  String get coachToolsShareResult => 'Condividi';
+
+  @override
+  String get coachToolsMaximalSaveAction => 'Salva sul massimale cliente';
+
+  @override
+  String coachToolsMaximalSaveTitle(String value) {
+    return 'Salva $value kg';
+  }
+
+  @override
+  String get coachToolsMaximalSavePickDestination => 'Dove lo salviamo?';
+
+  @override
+  String coachToolsMaximalSaveWriteKg(String value) {
+    return 'Scrivi $value kg';
+  }
+
+  @override
+  String coachToolsMaximalSaveOverwriteKg(String from, String to) {
+    return 'Sostituisci $from kg → $to kg';
+  }
+
+  @override
+  String get coachToolsMaximalSaveNewCustomLabel =>
+      'Etichetta nuovo massimale custom';
+
+  @override
+  String get coachToolsMaximalSaveNewCustomAction => 'Crea massimale custom';
+
+  @override
+  String get coachToolsMaximalSaveCustomLabelRequired =>
+      'Inserisci un\'etichetta per il massimale custom.';
+
+  @override
+  String get coachToolsMaximalSaveSuccess => 'Massimale salvato.';
+
+  @override
+  String get coachToolsMaximalSaveError =>
+      'Impossibile salvare il massimale. Controlla la connessione e riprova.';
+
+  @override
+  String get coachToolsBarConvertSaveFactors => 'Salva fattori';
+
+  @override
+  String get coachToolsBarConvertResetFactors => 'Ripristina default';
+
+  @override
+  String get coachToolsBarConvertSaveProfile => 'Salva come profilo';
+
+  @override
+  String get coachToolsBarConvertLoadProfile => 'Carica profilo';
+
+  @override
+  String get coachToolsBarConvertProfileNameHint => 'es. La mia palestra';
+
+  @override
+  String get coachToolsBarConvertFactorsSaved =>
+      'Fattori bilanciere salvati su questo dispositivo.';
+
+  @override
+  String get coachToolsBarConvertProfileSaved =>
+      'Profilo salvato su questo dispositivo.';
+
+  @override
+  String get coachToolsPlatesBarPresetsLabel => 'Preset bilanciere';
+
+  @override
+  String get coachToolsPlatesInventoryCapLabel => 'Max per lato';
+
+  @override
+  String get coachToolsPlatesInventoryCapHint =>
+      'Limite inventario opzionale (vuoto = illimitato)';
+
+  @override
+  String get coachToolsPlatesBarPresetAxle => 'Axle';
+
+  @override
+  String get coachToolsBodyCompMethodLabel => 'Metodo BF%';
+
+  @override
+  String get coachToolsBodyCompMethodMeasured => 'BF% misurata';
+
+  @override
+  String get coachToolsBodyCompMethodDeurenberg => 'Stima Deurenberg';
+
+  @override
+  String get coachToolsBodyCompMethodNavy => 'US Navy (circonferenze)';
+
+  @override
+  String get coachToolsBodyCompMethodJacksonPollock3 =>
+      'Jackson–Pollock 3 siti';
+
+  @override
+  String get coachToolsBodyCompNeckLabel => 'Collo';
+
+  @override
+  String get coachToolsBodyCompWaistLabel => 'Vita';
+
+  @override
+  String get coachToolsBodyCompHipLabel => 'Fianchi';
+
+  @override
+  String get coachToolsBodyCompSkinfoldChestLabel => 'Plica petto';
+
+  @override
+  String get coachToolsBodyCompSkinfoldAbdomenLabel => 'Plica addome';
+
+  @override
+  String get coachToolsBodyCompSkinfoldTricepsLabel => 'Plica tricipite';
+
+  @override
+  String get coachToolsBodyCompSkinfoldSuprailiacLabel => 'Plica sovrailiaca';
+
+  @override
+  String get coachToolsBodyCompSkinfoldThighLabel => 'Plica coscia';
+
+  @override
+  String get coachToolsBodyCompBodyFatNavy => 'stima Navy';
+
+  @override
+  String get coachToolsBodyCompBodyFatJacksonPollock => 'stima Jackson–Pollock';
+
+  @override
+  String get coachToolsInvalidBodyCompCircumference =>
+      'Inserisci circonferenze valide in cm (fianchi obbligatori per Navy donna).';
+
+  @override
+  String get coachToolsInvalidBodyCompSkinfold =>
+      'Inserisci pliche tra 1 e 80 mm.';
+
+  @override
+  String get coachToolsPointsSquatLabel => 'Squat';
+
+  @override
+  String get coachToolsPointsBenchLabel => 'Panca';
+
+  @override
+  String get coachToolsPointsDeadliftLabel => 'Stacco';
+
+  @override
+  String coachToolsPointsLiftBreakdown(
+    String squat,
+    String bench,
+    String deadlift,
+  ) {
+    return 'S $squat · B $bench · D $deadlift';
+  }
+
+  @override
+  String get coachToolsPointsLiftFieldsHint =>
+      'Alzate opzionali — il totale si sincronizza dalla loro somma se inserite. I punti per alzata sono calcolati separatamente (non sono parti additive del punteggio sul totale gara).';
 }

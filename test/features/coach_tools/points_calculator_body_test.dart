@@ -22,7 +22,7 @@ void main() {
     );
 
     final fields = find.byType(TextField);
-    expect(fields, findsNWidgets(2));
+    expect(fields, findsNWidgets(5));
 
     await tester.enterText(fields.at(0), '100');
     await tester.enterText(fields.at(1), '700');

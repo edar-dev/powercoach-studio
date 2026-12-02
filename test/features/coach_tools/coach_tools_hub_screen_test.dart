@@ -253,7 +253,7 @@ void main() {
     expect(find.text('IPF GL POINTS'), findsOneWidget);
     expect(find.text('DOTS'), findsOneWidget);
     expect(find.text('WILKS (CLASSIC)'), findsOneWidget);
-    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.byType(TextField), findsNWidgets(5));
     expect(
       find.text('Calculator inputs will appear here in a later update.'),
       findsNothing,
@@ -332,7 +332,7 @@ void main() {
     expect(find.text('PLATES PER SIDE'), findsOneWidget);
     expect(find.text('TARGET LOAD'), findsOneWidget);
     expect(find.text('BAR'), findsOneWidget);
-    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.byType(TextField), findsNWidgets(9));
     expect(
       find.text('Calculator inputs will appear here in a later update.'),
       findsNothing,
@@ -373,7 +373,7 @@ void main() {
     expect(find.text('SOURCE LOAD'), findsOneWidget);
     expect(find.text('FROM BAR'), findsOneWidget);
     expect(find.text('TO BAR'), findsOneWidget);
-    expect(find.byType(TextField), findsNWidgets(3));
+    expect(find.byType(TextField), findsNWidgets(4));
     expect(
       find.text('Calculator inputs will appear here in a later update.'),
       findsNothing,
@@ -533,7 +533,8 @@ void main() {
     expect(find.text('BMI'), findsOneWidget);
     expect(find.text('FFMI'), findsOneWidget);
     expect(find.text('TANNER–MACDOUGALL-STYLE BAND'), findsOneWidget);
-    expect(find.byType(TextField), findsNWidgets(4));
+    // Default Deurenberg method: height + weight + age.
+    expect(find.byType(TextField), findsNWidgets(3));
     expect(find.textContaining('Not medical advice'), findsOneWidget);
     expect(
       find.text('Calculator inputs will appear here in a later update.'),

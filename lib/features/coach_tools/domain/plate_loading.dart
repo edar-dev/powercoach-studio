@@ -65,6 +65,12 @@ const double kDefaultBarWeightKg = 20;
 /// Default Olympic bar (lb).
 const double kDefaultBarWeightLb = 45;
 
+/// Common specialty bar presets (kg) — UI chips; axle ~10/20.
+const List<double> kSpecialtyBarPresetsKg = [15, 20, 25, 10];
+
+/// Common specialty bar presets (lb).
+const List<double> kSpecialtyBarPresetsLb = [35, 45, 55, 25];
+
 /// Common metric plate denominations (largest → smallest).
 const List<double> kDefaultPlateDenominationsKg = [
   25,
@@ -149,12 +155,17 @@ String? validatePlateLoadingInputs({
 
 /// Greedy largest-first plates-per-side for [targetTotal].
 ///
+/// When [maxCountPerSide] is provided, each denomination is capped at that
+/// many plates **per side** (missing keys = unlimited). Caps may leave a
+/// larger remainder when inventory is exhausted.
+///
 /// Throws [ArgumentError] when inputs fail [validatePlateLoadingInputs].
 PlateLoadingResult calculatePlateLoading({
   required double targetTotal,
   required double barWeight,
   required PlateUnit unit,
   List<double>? denominations,
+  Map<double, int>? maxCountPerSide,
 }) {
   final dens = denominations ?? defaultPlateDenominations(unit);
   final error = validatePlateLoadingInputs(
@@ -180,7 +191,13 @@ PlateLoadingResult calculatePlateLoading({
   final entries = <PlateSideEntry>[];
   for (final weight in sorted) {
     if (remainingPerSide + 1e-9 < weight) continue;
-    final count = remainingPerSide ~/ weight;
+    var count = remainingPerSide ~/ weight;
+    if (count <= 0) continue;
+    final cap = _capForWeight(weight, maxCountPerSide);
+    if (cap != null) {
+      if (cap <= 0) continue;
+      if (count > cap) count = cap;
+    }
     if (count <= 0) continue;
     entries.add(PlateSideEntry(weight: weight, count: count));
     remainingPerSide -= count * weight;
@@ -249,6 +266,7 @@ NearestExactPlateTargets findNearestExactPlateTargets({
   required double barWeight,
   required PlateUnit unit,
   List<double>? denominations,
+  Map<double, int>? maxCountPerSide,
   int maxSteps = 200,
 }) {
   final dens = denominations ?? defaultPlateDenominations(unit);
@@ -272,6 +290,7 @@ NearestExactPlateTargets findNearestExactPlateTargets({
     barWeight: barWeight,
     unit: unit,
     denominations: dens,
+    maxCountPerSide: maxCountPerSide,
   );
   if (current.exact) {
     return NearestExactPlateTargets(below: current.achievedTotal);
@@ -289,6 +308,7 @@ NearestExactPlateTargets findNearestExactPlateTargets({
       barWeight: barWeight,
       unit: unit,
       denominations: dens,
+      maxCountPerSide: maxCountPerSide,
     );
     if (result.exact) {
       if (candidate <= targetTotal + 1e-9) {
@@ -302,4 +322,13 @@ NearestExactPlateTargets findNearestExactPlateTargets({
   }
 
   return NearestExactPlateTargets(below: below, above: above);
+}
+
+int? _capForWeight(double weight, Map<double, int>? caps) {
+  if (caps == null || caps.isEmpty) return null;
+  final key = (weight * 100).round();
+  for (final e in caps.entries) {
+    if ((e.key * 100).round() == key) return e.value;
+  }
+  return null;
 }

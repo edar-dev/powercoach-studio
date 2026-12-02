@@ -130,6 +130,72 @@ void main() {
       );
     });
 
+    test('honors maxCountPerSide inventory caps', () {
+      // Without caps: 140 kg / 20 bar → 60/side → 2×25 + 1×10.
+      final uncapped = calculatePlateLoading(
+        targetTotal: 140,
+        barWeight: 20,
+        unit: PlateUnit.kg,
+      );
+      expect(
+        uncapped.platesPerSide.map((e) => (e.weight, e.count)).toList(),
+        [(25.0, 2), (10.0, 1)],
+      );
+
+      // Cap 25s to 1/side → 25 + 20 + 15.
+      final capped = calculatePlateLoading(
+        targetTotal: 140,
+        barWeight: 20,
+        unit: PlateUnit.kg,
+        maxCountPerSide: <double, int>{25.0: 1},
+      );
+      expect(capped.exact, isTrue);
+      expect(capped.loadPerSide, 60);
+      expect(
+        capped.platesPerSide.map((e) => (e.weight, e.count)).toList(),
+        [(25.0, 1), (20.0, 1), (15.0, 1)],
+      );
+    });
+
+    test('caps can leave remainder when inventory is exhausted', () {
+      final result = calculatePlateLoading(
+        targetTotal: 140,
+        barWeight: 20,
+        unit: PlateUnit.kg,
+        denominations: const [25, 20],
+        maxCountPerSide: <double, int>{25.0: 1, 20.0: 1},
+      );
+      // Max 45/side → achieved 110, remainder 30.
+      expect(result.exact, isFalse);
+      expect(result.loadPerSide, 45);
+      expect(result.achievedTotal, 110);
+      expect(result.remainder, 30);
+    });
+
+    test('nearest exact suggestions honor inventory caps', () {
+      final nearest = findNearestExactPlateTargets(
+        targetTotal: 140,
+        barWeight: 20,
+        unit: PlateUnit.kg,
+        denominations: const [25, 20],
+        maxCountPerSide: <double, int>{25.0: 1, 20.0: 1},
+      );
+      // Step grid is 2×smallest denom (40). With caps, 100/140 are not exact;
+      // nearest exact below on that grid is 60 (bar + 1×20/side).
+      expect(nearest.below, 60);
+      expect(nearest.above, isNull);
+      expect(
+        calculatePlateLoading(
+          targetTotal: nearest.below!,
+          barWeight: 20,
+          unit: PlateUnit.kg,
+          denominations: const [25, 20],
+          maxCountPerSide: <double, int>{25.0: 1, 20.0: 1},
+        ).exact,
+        isTrue,
+      );
+    });
+
     test('respects toggled-off denominations', () {
       final result = calculatePlateLoading(
         targetTotal: 100,

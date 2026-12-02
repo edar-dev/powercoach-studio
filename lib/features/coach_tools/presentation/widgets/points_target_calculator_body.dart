@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/coach_mass_unit.dart';
 import '../../domain/strength_points.dart';
 import 'coach_tool_labeled_dropdown.dart';
@@ -8,6 +9,7 @@ import 'coach_tool_mass_unit_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
+import 'coach_tool_share.dart';
 
 /// Modes for the ideal BW / points-target calculator.
 enum PointsTargetMode {
@@ -39,6 +41,12 @@ class _PointsTargetCalculatorBodyState
   CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
+  void initState() {
+    super.initState();
+    _unit = CoachToolsPrefsStore.current.massUnit;
+  }
+
+  @override
   void dispose() {
     _bodyweightController.dispose();
     _totalController.dispose();
@@ -46,7 +54,7 @@ class _PointsTargetCalculatorBodyState
     super.dispose();
   }
 
-  void _onUnitChanged(CoachMassUnit next) {
+  Future<void> _onUnitChanged(CoachMassUnit next) async {
     if (next == _unit) return;
     rewriteCoachMassController(
       read: () => _bodyweightController.text,
@@ -61,6 +69,7 @@ class _PointsTargetCalculatorBodyState
       to: next,
     );
     setState(() => _unit = next);
+    await CoachToolsPrefsStore.current.setMassUnit(next);
   }
 
   String _formatMassFromKg(double kg) => formatCoachMassFromKg(kg, _unit);
@@ -305,6 +314,17 @@ class _PointsTargetCalculatorBodyState
               ? (hint ?? l10n.coachToolsPointsTargetFormulaHint)
               : null,
           errorText: errorText,
+          footer: valueText == null
+              ? null
+              : CoachToolShareButton(
+                  shareText: buildCoachToolShareText(
+                    label: needsBodyweight
+                        ? l10n.coachToolsPointsTargetTotalResultLabel
+                        : l10n.coachToolsPointsTargetBwResultLabel,
+                    value: valueText,
+                    subtitle: subtitle,
+                  ),
+                ),
         ),
       ],
     );

@@ -5,14 +5,17 @@ import '../../../customers/data/customer_maximal_repository.dart';
 import '../../../customers/data/customer_measurement_repository.dart';
 import '../../../customers/data/customer_repository.dart';
 import '../../../workouts/domain/maximal_load_math.dart';
+import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/coach_mass_unit.dart';
 import '../../domain/rpe_percent_1rm.dart';
 import 'coach_tool_mass_unit_dropdown.dart';
 import 'coach_tool_maximal_prefill.dart';
+import 'coach_tool_maximal_save_sheet.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_rpe_reps_fields.dart';
 import 'coach_tool_section_card.dart';
+import 'coach_tool_share.dart';
 
 /// Live calculator: weight × reps × RPE → estimated 1RM.
 class OneRmCalculatorBody extends StatefulWidget {
@@ -41,12 +44,18 @@ class _OneRmCalculatorBodyState extends State<OneRmCalculatorBody> {
   CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
+  void initState() {
+    super.initState();
+    _unit = CoachToolsPrefsStore.current.massUnit;
+  }
+
+  @override
   void dispose() {
     _weightController.dispose();
     super.dispose();
   }
 
-  void _onUnitChanged(CoachMassUnit next) {
+  Future<void> _onUnitChanged(CoachMassUnit next) async {
     if (next == _unit) return;
     rewriteCoachMassController(
       read: () => _weightController.text,
@@ -55,6 +64,7 @@ class _OneRmCalculatorBodyState extends State<OneRmCalculatorBody> {
       to: next,
     );
     setState(() => _unit = next);
+    await CoachToolsPrefsStore.current.setMassUnit(next);
   }
 
   void _applyPrefill(CoachToolMaximalPrefillResult result) {
@@ -72,6 +82,7 @@ class _OneRmCalculatorBodyState extends State<OneRmCalculatorBody> {
     String? errorText;
     String? valueText;
     String? subtitle;
+    double? estimatedOneRmKg;
 
     if (weightKg == null || weightKg <= 0) {
       if (_weightController.text.trim().isNotEmpty) {
@@ -84,12 +95,37 @@ class _OneRmCalculatorBodyState extends State<OneRmCalculatorBody> {
     } else {
       final oneRm = estimateOneRm(weight: weightKg, reps: _reps, rpe: _rpe);
       final rounded = roundToIncrement(oneRm, 0.5);
+      estimatedOneRmKg = rounded;
       final pct = percentOfOneRm(reps: _reps, rpe: _rpe) * 100;
       valueText = l10n.coachToolsResultMass(
         formatCoachMassFromKg(rounded, _unit),
         unitLabel,
       );
       subtitle = l10n.coachToolsPercentOfOneRm(pct.toStringAsFixed(1));
+    }
+
+    final footerChildren = <Widget>[];
+    if (estimatedOneRmKg != null) {
+      footerChildren.add(
+        CoachToolMaximalSaveButton(
+          weightKg: estimatedOneRmKg,
+          isAuthenticated: widget.isAuthenticated,
+          customerRepository: widget.customerRepository,
+          measurementRepository: widget.measurementRepository,
+          maximalRepository: widget.maximalRepository,
+        ),
+      );
+    }
+    if (valueText != null) {
+      footerChildren.add(
+        CoachToolShareButton(
+          shareText: buildCoachToolShareText(
+            label: l10n.coachToolsEstimatedOneRm,
+            value: valueText,
+            subtitle: subtitle,
+          ),
+        ),
+      );
     }
 
     return Column(
@@ -137,6 +173,17 @@ class _OneRmCalculatorBodyState extends State<OneRmCalculatorBody> {
           subtitle: subtitle,
           hint: l10n.coachToolsFormulaHint,
           errorText: errorText,
+          footer: footerChildren.isEmpty
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < footerChildren.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 4),
+                      footerChildren[i],
+                    ],
+                  ],
+                ),
         ),
       ],
     );
