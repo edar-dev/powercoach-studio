@@ -1739,6 +1739,9 @@
   "coachToolsMeetOpenerShortTitle": "Opener gara",
   "coachToolsAttemptPlannerShortTitle": "Pianificazione tentativi",
   "coachToolsMeetTotalShortTitle": "Totale gara",
+  "coachToolsPointsCompareShortTitle": "Confronto punti",
+  "coachToolsStrengthStandardsShortTitle": "Standard di forza",
+  "coachToolsPeakingShortTitle": "Peaking / taper",
   "coachToolsOneRmShortTitle": "1RM",
   "coachToolsLoadShortTitle": "Carico",
   "coachToolsRpeTableShortTitle": "Tabella RPE",
@@ -1759,6 +1762,12 @@
   "coachToolsAttemptPlannerDescription": "Sequenza tentativi SBD o singola alzata con delta e totale giornata.",
   "coachToolsMeetTotalTitle": "Totale gara",
   "coachToolsMeetTotalDescription": "Somma SBD, contributo % al totale e gap rispetto all'obiettivo.",
+  "coachToolsPointsCompareTitle": "Confronto punti",
+  "coachToolsPointsCompareDescription": "Confronta IPF GL, DOTS e Wilks fianco a fianco per uno o due atleti.",
+  "coachToolsStrengthStandardsTitle": "Standard di forza",
+  "coachToolsStrengthStandardsDescription": "Stima gli standard RAW da principiante a élite per peso corporeo, sesso e alzata.",
+  "coachToolsPeakingTitle": "Peaking / taper",
+  "coachToolsPeakingDescription": "Costruisci un taper di volume e intensità verso la gara a partire dal massimale di allenamento.",
   "coachToolsOneRmTitle": "Massimale da serie × reps × RPE",
   "coachToolsOneRmDescription": "Stima l'1RM da una serie di lavoro e dall'RPE (modello continuo Epley+RIR — non una tabella RTS).",
   "coachToolsLoadTitle": "Carico da massimale + RPE + reps",
@@ -2295,6 +2304,104 @@
   "coachToolsMeetTotalFormulaHint": "Totale = squat + panca + stacco. La % è il contributo di ogni alzata al totale.",
   "coachToolsInvalidMeetTotalLift": "Inserisci squat, panca e stacco maggiori di 0.",
   "coachToolsInvalidMeetTotalGoal": "Inserisci un obiettivo totale maggiore di 0, oppure lascia vuoto.",
+  "coachToolsPointsCompareAthleteALabel": "Atleta A",
+  "coachToolsPointsCompareAthleteBLabel": "Atleta B",
+  "coachToolsPointsCompareAthleteBOptionalHint": "Opzionale — lascia vuoto per calcolare un solo atleta su tutte le formule.",
+  "coachToolsPointsCompareAthleteBIncomplete": "Inserisci sia peso corporeo sia totale per l'atleta B, oppure lascia entrambi vuoti.",
+  "coachToolsPointsCompareResultLabel": "Confronto punti",
+  "coachToolsPointsCompareRowSingle": "{formula}: {pointsA}",
+  "@coachToolsPointsCompareRowSingle": {
+    "placeholders": {
+      "formula": {
+        "type": "String"
+      },
+      "pointsA": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPointsCompareRowCompare": "{formula}: {pointsA} vs {pointsB} (Δ {delta})",
+  "@coachToolsPointsCompareRowCompare": {
+    "placeholders": {
+      "formula": {
+        "type": "String"
+      },
+      "pointsA": {
+        "type": "String"
+      },
+      "pointsB": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPointsCompareFormulaHint": "IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classic (~500) · Wilks 2020 (~600). Confronto affiancato per il coaching — non una classifica ufficiale.",
+  "coachToolsStrengthStandardsLiftLabel": "Alzata",
+  "coachToolsStrengthStandardsYourLiftLabel": "Il tuo carico (opzionale)",
+  "coachToolsStrengthStandardsLevelNovice": "Principiante",
+  "coachToolsStrengthStandardsLevelIntermediate": "Intermedio",
+  "coachToolsStrengthStandardsLevelAdvanced": "Avanzato",
+  "coachToolsStrengthStandardsLevelElite": "Élite",
+  "coachToolsStrengthStandardsYourLevel": "Livello stimato: {level}",
+  "@coachToolsStrengthStandardsYourLevel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsStrengthStandardsBelowNovice": "Sotto lo standard principiante",
+  "coachToolsStrengthStandardsResultLabel": "Standard di forza",
+  "coachToolsStrengthStandardsFormulaHint": "Standard RAW approssimati ispirati alle tabelle pubbliche Strength Level (v1). Non sono ranking federali né consiglio medico.",
+  "coachToolsInvalidStrengthStandardsBw": "Inserisci un peso corporeo tra 40 e 180 kg.",
+  "coachToolsInvalidStrengthStandardsLift": "Inserisci un carico maggiore di 0, oppure lascia vuoto.",
+  "coachToolsPeakingTmLabel": "Massimale di allenamento (TM)",
+  "coachToolsPeakingWeeksLabel": "Settimane alla gara",
+  "coachToolsPeakingOpenerPercentLabel": "Opener % del TM",
+  "coachToolsPeakingPhaseAccumulation": "Accumulo",
+  "coachToolsPeakingPhaseIntensification": "Intensificazione",
+  "coachToolsPeakingPhaseDeload": "Scarico",
+  "coachToolsPeakingPhaseTaper": "Taper",
+  "coachToolsPeakingPhaseMeetWeek": "Settimana di gara",
+  "coachToolsPeakingWeekLabel": "{weeksOut} settimane alla gara",
+  "@coachToolsPeakingWeekLabel": {
+    "placeholders": {
+      "weeksOut": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPeakingMeetWeekLabel": "Settimana di gara",
+  "coachToolsPeakingWeekLine": "{week} · {phase} · Vol {volume}% · Top {topSet}% ({load} {unit})",
+  "@coachToolsPeakingWeekLine": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "phase": {
+        "type": "String"
+      },
+      "volume": {
+        "type": "String"
+      },
+      "topSet": {
+        "type": "String"
+      },
+      "load": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPeakingResultLabel": "Piano di peaking",
+  "coachToolsPeakingFormulaHint": "Template educativo di taper dal massimale di allenamento. Non è programmazione individualizzata né consiglio medico.",
+  "coachToolsInvalidPeakingTm": "Inserisci un massimale di allenamento maggiore di 0.",
+  "coachToolsInvalidPeakingWeeks": "Scegli tra 2 e 8 settimane alla gara.",
+  "coachToolsInvalidPeakingOpener": "Inserisci un opener tra 80% e 100%, oppure lascia il valore predefinito.",
   "dashboardDiaryAction": "Storico",
   "dashboardDiarySubtitle": "{count} sessioni (30 gg)",
   "@dashboardDiarySubtitle": {

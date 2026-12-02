@@ -6892,6 +6892,24 @@ abstract class AppLocalizations {
   /// **'Meet total'**
   String get coachToolsMeetTotalShortTitle;
 
+  /// No description provided for @coachToolsPointsCompareShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Points compare'**
+  String get coachToolsPointsCompareShortTitle;
+
+  /// No description provided for @coachToolsStrengthStandardsShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength standards'**
+  String get coachToolsStrengthStandardsShortTitle;
+
+  /// No description provided for @coachToolsPeakingShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Peaking / taper'**
+  String get coachToolsPeakingShortTitle;
+
   /// No description provided for @coachToolsOneRmShortTitle.
   ///
   /// In en, this message translates to:
@@ -7011,6 +7029,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SBD sum, % of total per lift, and gap versus goal.'**
   String get coachToolsMeetTotalDescription;
+
+  /// No description provided for @coachToolsPointsCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Points compare'**
+  String get coachToolsPointsCompareTitle;
+
+  /// No description provided for @coachToolsPointsCompareDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare IPF GL, DOTS, and Wilks side by side for one or two lifters.'**
+  String get coachToolsPointsCompareDescription;
+
+  /// No description provided for @coachToolsStrengthStandardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength standards'**
+  String get coachToolsStrengthStandardsTitle;
+
+  /// No description provided for @coachToolsStrengthStandardsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate novice → elite RAW standards by bodyweight, sex, and lift.'**
+  String get coachToolsStrengthStandardsDescription;
+
+  /// No description provided for @coachToolsPeakingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Peaking / taper'**
+  String get coachToolsPeakingTitle;
+
+  /// No description provided for @coachToolsPeakingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Build a weeks-to-meet volume and intensity taper from your training max.'**
+  String get coachToolsPeakingDescription;
 
   /// No description provided for @coachToolsOneRmTitle.
   ///
@@ -8452,6 +8506,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a total goal greater than 0, or leave it empty.'**
   String get coachToolsInvalidMeetTotalGoal;
+
+  /// No description provided for @coachToolsPointsCompareAthleteALabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Athlete A'**
+  String get coachToolsPointsCompareAthleteALabel;
+
+  /// No description provided for @coachToolsPointsCompareAthleteBLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Athlete B'**
+  String get coachToolsPointsCompareAthleteBLabel;
+
+  /// No description provided for @coachToolsPointsCompareAthleteBOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — leave empty to score one lifter across formulas.'**
+  String get coachToolsPointsCompareAthleteBOptionalHint;
+
+  /// No description provided for @coachToolsPointsCompareAthleteBIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both bodyweight and total for athlete B, or leave both empty.'**
+  String get coachToolsPointsCompareAthleteBIncomplete;
+
+  /// No description provided for @coachToolsPointsCompareResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Points compare'**
+  String get coachToolsPointsCompareResultLabel;
+
+  /// No description provided for @coachToolsPointsCompareRowSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'{formula}: {pointsA}'**
+  String coachToolsPointsCompareRowSingle(String formula, String pointsA);
+
+  /// No description provided for @coachToolsPointsCompareRowCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'{formula}: {pointsA} vs {pointsB} (Δ {delta})'**
+  String coachToolsPointsCompareRowCompare(
+    String formula,
+    String pointsA,
+    String pointsB,
+    String delta,
+  );
+
+  /// No description provided for @coachToolsPointsCompareFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'IPF GL (classic/raw, May 2020) · DOTS · Wilks classic (~500) · Wilks 2020 (~600). Side-by-side compare for coaching — not an official ranking.'**
+  String get coachToolsPointsCompareFormulaHint;
+
+  /// No description provided for @coachToolsStrengthStandardsLiftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift'**
+  String get coachToolsStrengthStandardsLiftLabel;
+
+  /// No description provided for @coachToolsStrengthStandardsYourLiftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lift (optional)'**
+  String get coachToolsStrengthStandardsYourLiftLabel;
+
+  /// No description provided for @coachToolsStrengthStandardsLevelNovice.
+  ///
+  /// In en, this message translates to:
+  /// **'Novice'**
+  String get coachToolsStrengthStandardsLevelNovice;
+
+  /// No description provided for @coachToolsStrengthStandardsLevelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get coachToolsStrengthStandardsLevelIntermediate;
+
+  /// No description provided for @coachToolsStrengthStandardsLevelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get coachToolsStrengthStandardsLevelAdvanced;
+
+  /// No description provided for @coachToolsStrengthStandardsLevelElite.
+  ///
+  /// In en, this message translates to:
+  /// **'Elite'**
+  String get coachToolsStrengthStandardsLevelElite;
+
+  /// No description provided for @coachToolsStrengthStandardsYourLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated level: {level}'**
+  String coachToolsStrengthStandardsYourLevel(String level);
+
+  /// No description provided for @coachToolsStrengthStandardsBelowNovice.
+  ///
+  /// In en, this message translates to:
+  /// **'Below novice standard'**
+  String get coachToolsStrengthStandardsBelowNovice;
+
+  /// No description provided for @coachToolsStrengthStandardsResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength standards'**
+  String get coachToolsStrengthStandardsResultLabel;
+
+  /// No description provided for @coachToolsStrengthStandardsFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate RAW standards inspired by public Strength Level tables (v1). Not federation rankings or medical advice.'**
+  String get coachToolsStrengthStandardsFormulaHint;
+
+  /// No description provided for @coachToolsInvalidStrengthStandardsBw.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a bodyweight between 40 and 180 kg.'**
+  String get coachToolsInvalidStrengthStandardsBw;
+
+  /// No description provided for @coachToolsInvalidStrengthStandardsLift.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a lift greater than 0, or leave it empty.'**
+  String get coachToolsInvalidStrengthStandardsLift;
+
+  /// No description provided for @coachToolsPeakingTmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Training max'**
+  String get coachToolsPeakingTmLabel;
+
+  /// No description provided for @coachToolsPeakingWeeksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks to meet'**
+  String get coachToolsPeakingWeeksLabel;
+
+  /// No description provided for @coachToolsPeakingOpenerPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opener % of TM'**
+  String get coachToolsPeakingOpenerPercentLabel;
+
+  /// No description provided for @coachToolsPeakingPhaseAccumulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulation'**
+  String get coachToolsPeakingPhaseAccumulation;
+
+  /// No description provided for @coachToolsPeakingPhaseIntensification.
+  ///
+  /// In en, this message translates to:
+  /// **'Intensification'**
+  String get coachToolsPeakingPhaseIntensification;
+
+  /// No description provided for @coachToolsPeakingPhaseDeload.
+  ///
+  /// In en, this message translates to:
+  /// **'Deload'**
+  String get coachToolsPeakingPhaseDeload;
+
+  /// No description provided for @coachToolsPeakingPhaseTaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Taper'**
+  String get coachToolsPeakingPhaseTaper;
+
+  /// No description provided for @coachToolsPeakingPhaseMeetWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet week'**
+  String get coachToolsPeakingPhaseMeetWeek;
+
+  /// No description provided for @coachToolsPeakingWeekLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeksOut} weeks out'**
+  String coachToolsPeakingWeekLabel(String weeksOut);
+
+  /// No description provided for @coachToolsPeakingMeetWeekLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet week'**
+  String get coachToolsPeakingMeetWeekLabel;
+
+  /// No description provided for @coachToolsPeakingWeekLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{week} · {phase} · Vol {volume}% · Top {topSet}% ({load} {unit})'**
+  String coachToolsPeakingWeekLine(
+    String week,
+    String phase,
+    String volume,
+    String topSet,
+    String load,
+    String unit,
+  );
+
+  /// No description provided for @coachToolsPeakingResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Peaking plan'**
+  String get coachToolsPeakingResultLabel;
+
+  /// No description provided for @coachToolsPeakingFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Educational taper template from training max. Not individualized programming or medical advice.'**
+  String get coachToolsPeakingFormulaHint;
+
+  /// No description provided for @coachToolsInvalidPeakingTm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a training max greater than 0.'**
+  String get coachToolsInvalidPeakingTm;
+
+  /// No description provided for @coachToolsInvalidPeakingWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose between 2 and 8 weeks to meet.'**
+  String get coachToolsInvalidPeakingWeeks;
+
+  /// No description provided for @coachToolsInvalidPeakingOpener.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an opener between 80% and 100%, or leave the default.'**
+  String get coachToolsInvalidPeakingOpener;
 
   /// No description provided for @dashboardDiaryAction.
   ///

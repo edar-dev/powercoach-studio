@@ -1739,6 +1739,9 @@
   "coachToolsMeetOpenerShortTitle": "Meet opener",
   "coachToolsAttemptPlannerShortTitle": "Attempt planner",
   "coachToolsMeetTotalShortTitle": "Meet total",
+  "coachToolsPointsCompareShortTitle": "Points compare",
+  "coachToolsStrengthStandardsShortTitle": "Strength standards",
+  "coachToolsPeakingShortTitle": "Peaking / taper",
   "coachToolsOneRmShortTitle": "1RM",
   "coachToolsLoadShortTitle": "Load",
   "coachToolsRpeTableShortTitle": "RPE table",
@@ -1759,6 +1762,12 @@
   "coachToolsAttemptPlannerDescription": "SBD or single-lift attempt sequence with deltas and day total.",
   "coachToolsMeetTotalTitle": "Meet total",
   "coachToolsMeetTotalDescription": "SBD sum, % of total per lift, and gap versus goal.",
+  "coachToolsPointsCompareTitle": "Points compare",
+  "coachToolsPointsCompareDescription": "Compare IPF GL, DOTS, and Wilks side by side for one or two lifters.",
+  "coachToolsStrengthStandardsTitle": "Strength standards",
+  "coachToolsStrengthStandardsDescription": "Estimate novice → elite RAW standards by bodyweight, sex, and lift.",
+  "coachToolsPeakingTitle": "Peaking / taper",
+  "coachToolsPeakingDescription": "Build a weeks-to-meet volume and intensity taper from your training max.",
   "coachToolsOneRmTitle": "1RM from set × reps × RPE",
   "coachToolsOneRmDescription": "Estimate a one-rep max from a working set and RPE (continuous Epley+RIR — not an RTS table).",
   "coachToolsLoadTitle": "Load from 1RM + RPE + reps",
@@ -2295,6 +2304,104 @@
   "coachToolsMeetTotalFormulaHint": "Total = squat + bench + deadlift. % is each lift’s share of the total.",
   "coachToolsInvalidMeetTotalLift": "Enter squat, bench, and deadlift greater than 0.",
   "coachToolsInvalidMeetTotalGoal": "Enter a total goal greater than 0, or leave it empty.",
+  "coachToolsPointsCompareAthleteALabel": "Athlete A",
+  "coachToolsPointsCompareAthleteBLabel": "Athlete B",
+  "coachToolsPointsCompareAthleteBOptionalHint": "Optional — leave empty to score one lifter across formulas.",
+  "coachToolsPointsCompareAthleteBIncomplete": "Enter both bodyweight and total for athlete B, or leave both empty.",
+  "coachToolsPointsCompareResultLabel": "Points compare",
+  "coachToolsPointsCompareRowSingle": "{formula}: {pointsA}",
+  "@coachToolsPointsCompareRowSingle": {
+    "placeholders": {
+      "formula": {
+        "type": "String"
+      },
+      "pointsA": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPointsCompareRowCompare": "{formula}: {pointsA} vs {pointsB} (Δ {delta})",
+  "@coachToolsPointsCompareRowCompare": {
+    "placeholders": {
+      "formula": {
+        "type": "String"
+      },
+      "pointsA": {
+        "type": "String"
+      },
+      "pointsB": {
+        "type": "String"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPointsCompareFormulaHint": "IPF GL (classic/raw, May 2020) · DOTS · Wilks classic (~500) · Wilks 2020 (~600). Side-by-side compare for coaching — not an official ranking.",
+  "coachToolsStrengthStandardsLiftLabel": "Lift",
+  "coachToolsStrengthStandardsYourLiftLabel": "Your lift (optional)",
+  "coachToolsStrengthStandardsLevelNovice": "Novice",
+  "coachToolsStrengthStandardsLevelIntermediate": "Intermediate",
+  "coachToolsStrengthStandardsLevelAdvanced": "Advanced",
+  "coachToolsStrengthStandardsLevelElite": "Elite",
+  "coachToolsStrengthStandardsYourLevel": "Estimated level: {level}",
+  "@coachToolsStrengthStandardsYourLevel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsStrengthStandardsBelowNovice": "Below novice standard",
+  "coachToolsStrengthStandardsResultLabel": "Strength standards",
+  "coachToolsStrengthStandardsFormulaHint": "Approximate RAW standards inspired by public Strength Level tables (v1). Not federation rankings or medical advice.",
+  "coachToolsInvalidStrengthStandardsBw": "Enter a bodyweight between 40 and 180 kg.",
+  "coachToolsInvalidStrengthStandardsLift": "Enter a lift greater than 0, or leave it empty.",
+  "coachToolsPeakingTmLabel": "Training max",
+  "coachToolsPeakingWeeksLabel": "Weeks to meet",
+  "coachToolsPeakingOpenerPercentLabel": "Opener % of TM",
+  "coachToolsPeakingPhaseAccumulation": "Accumulation",
+  "coachToolsPeakingPhaseIntensification": "Intensification",
+  "coachToolsPeakingPhaseDeload": "Deload",
+  "coachToolsPeakingPhaseTaper": "Taper",
+  "coachToolsPeakingPhaseMeetWeek": "Meet week",
+  "coachToolsPeakingWeekLabel": "{weeksOut} weeks out",
+  "@coachToolsPeakingWeekLabel": {
+    "placeholders": {
+      "weeksOut": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPeakingMeetWeekLabel": "Meet week",
+  "coachToolsPeakingWeekLine": "{week} · {phase} · Vol {volume}% · Top {topSet}% ({load} {unit})",
+  "@coachToolsPeakingWeekLine": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "phase": {
+        "type": "String"
+      },
+      "volume": {
+        "type": "String"
+      },
+      "topSet": {
+        "type": "String"
+      },
+      "load": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPeakingResultLabel": "Peaking plan",
+  "coachToolsPeakingFormulaHint": "Educational taper template from training max. Not individualized programming or medical advice.",
+  "coachToolsInvalidPeakingTm": "Enter a training max greater than 0.",
+  "coachToolsInvalidPeakingWeeks": "Choose between 2 and 8 weeks to meet.",
+  "coachToolsInvalidPeakingOpener": "Enter an opener between 80% and 100%, or leave the default.",
   "dashboardDiaryAction": "History",
   "dashboardDiarySubtitle": "{count} sessions (30d)",
   "@dashboardDiarySubtitle": {

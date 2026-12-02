@@ -3815,6 +3815,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachToolsMeetTotalShortTitle => 'Meet total';
 
   @override
+  String get coachToolsPointsCompareShortTitle => 'Points compare';
+
+  @override
+  String get coachToolsStrengthStandardsShortTitle => 'Strength standards';
+
+  @override
+  String get coachToolsPeakingShortTitle => 'Peaking / taper';
+
+  @override
   String get coachToolsOneRmShortTitle => '1RM';
 
   @override
@@ -3876,6 +3885,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachToolsMeetTotalDescription =>
       'SBD sum, % of total per lift, and gap versus goal.';
+
+  @override
+  String get coachToolsPointsCompareTitle => 'Points compare';
+
+  @override
+  String get coachToolsPointsCompareDescription =>
+      'Compare IPF GL, DOTS, and Wilks side by side for one or two lifters.';
+
+  @override
+  String get coachToolsStrengthStandardsTitle => 'Strength standards';
+
+  @override
+  String get coachToolsStrengthStandardsDescription =>
+      'Estimate novice → elite RAW standards by bodyweight, sex, and lift.';
+
+  @override
+  String get coachToolsPeakingTitle => 'Peaking / taper';
+
+  @override
+  String get coachToolsPeakingDescription =>
+      'Build a weeks-to-meet volume and intensity taper from your training max.';
 
   @override
   String get coachToolsOneRmTitle => '1RM from set × reps × RPE';
@@ -4735,6 +4765,146 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachToolsInvalidMeetTotalGoal =>
       'Enter a total goal greater than 0, or leave it empty.';
+
+  @override
+  String get coachToolsPointsCompareAthleteALabel => 'Athlete A';
+
+  @override
+  String get coachToolsPointsCompareAthleteBLabel => 'Athlete B';
+
+  @override
+  String get coachToolsPointsCompareAthleteBOptionalHint =>
+      'Optional — leave empty to score one lifter across formulas.';
+
+  @override
+  String get coachToolsPointsCompareAthleteBIncomplete =>
+      'Enter both bodyweight and total for athlete B, or leave both empty.';
+
+  @override
+  String get coachToolsPointsCompareResultLabel => 'Points compare';
+
+  @override
+  String coachToolsPointsCompareRowSingle(String formula, String pointsA) {
+    return '$formula: $pointsA';
+  }
+
+  @override
+  String coachToolsPointsCompareRowCompare(
+    String formula,
+    String pointsA,
+    String pointsB,
+    String delta,
+  ) {
+    return '$formula: $pointsA vs $pointsB (Δ $delta)';
+  }
+
+  @override
+  String get coachToolsPointsCompareFormulaHint =>
+      'IPF GL (classic/raw, May 2020) · DOTS · Wilks classic (~500) · Wilks 2020 (~600). Side-by-side compare for coaching — not an official ranking.';
+
+  @override
+  String get coachToolsStrengthStandardsLiftLabel => 'Lift';
+
+  @override
+  String get coachToolsStrengthStandardsYourLiftLabel => 'Your lift (optional)';
+
+  @override
+  String get coachToolsStrengthStandardsLevelNovice => 'Novice';
+
+  @override
+  String get coachToolsStrengthStandardsLevelIntermediate => 'Intermediate';
+
+  @override
+  String get coachToolsStrengthStandardsLevelAdvanced => 'Advanced';
+
+  @override
+  String get coachToolsStrengthStandardsLevelElite => 'Elite';
+
+  @override
+  String coachToolsStrengthStandardsYourLevel(String level) {
+    return 'Estimated level: $level';
+  }
+
+  @override
+  String get coachToolsStrengthStandardsBelowNovice => 'Below novice standard';
+
+  @override
+  String get coachToolsStrengthStandardsResultLabel => 'Strength standards';
+
+  @override
+  String get coachToolsStrengthStandardsFormulaHint =>
+      'Approximate RAW standards inspired by public Strength Level tables (v1). Not federation rankings or medical advice.';
+
+  @override
+  String get coachToolsInvalidStrengthStandardsBw =>
+      'Enter a bodyweight between 40 and 180 kg.';
+
+  @override
+  String get coachToolsInvalidStrengthStandardsLift =>
+      'Enter a lift greater than 0, or leave it empty.';
+
+  @override
+  String get coachToolsPeakingTmLabel => 'Training max';
+
+  @override
+  String get coachToolsPeakingWeeksLabel => 'Weeks to meet';
+
+  @override
+  String get coachToolsPeakingOpenerPercentLabel => 'Opener % of TM';
+
+  @override
+  String get coachToolsPeakingPhaseAccumulation => 'Accumulation';
+
+  @override
+  String get coachToolsPeakingPhaseIntensification => 'Intensification';
+
+  @override
+  String get coachToolsPeakingPhaseDeload => 'Deload';
+
+  @override
+  String get coachToolsPeakingPhaseTaper => 'Taper';
+
+  @override
+  String get coachToolsPeakingPhaseMeetWeek => 'Meet week';
+
+  @override
+  String coachToolsPeakingWeekLabel(String weeksOut) {
+    return '$weeksOut weeks out';
+  }
+
+  @override
+  String get coachToolsPeakingMeetWeekLabel => 'Meet week';
+
+  @override
+  String coachToolsPeakingWeekLine(
+    String week,
+    String phase,
+    String volume,
+    String topSet,
+    String load,
+    String unit,
+  ) {
+    return '$week · $phase · Vol $volume% · Top $topSet% ($load $unit)';
+  }
+
+  @override
+  String get coachToolsPeakingResultLabel => 'Peaking plan';
+
+  @override
+  String get coachToolsPeakingFormulaHint =>
+      'Educational taper template from training max. Not individualized programming or medical advice.';
+
+  @override
+  String get coachToolsInvalidPeakingTm =>
+      'Enter a training max greater than 0.';
+
+  @override
+  String get coachToolsInvalidPeakingWeeks =>
+      'Choose between 2 and 8 weeks to meet.';
+
+  @override
+  String get coachToolsInvalidPeakingOpener =>
+      'Enter an opener between 80% and 100%, or leave the default.';
 
   @override
   String get dashboardDiaryAction => 'History';
