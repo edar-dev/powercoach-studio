@@ -88,6 +88,12 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
         body: l10n.coachToolsEquippedRawDescription,
       ),
       (
+        id: CoachToolId.meetTimer,
+        icon: Icons.hourglass_top_outlined,
+        title: l10n.coachToolsMeetTimerShortTitle,
+        body: l10n.coachToolsMeetTimerDescription,
+      ),
+      (
         id: CoachToolId.oneRm,
         icon: Icons.fitness_center_outlined,
         title: l10n.coachToolsOneRmShortTitle,

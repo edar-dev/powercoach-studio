@@ -27,6 +27,16 @@ void main() {
     expect(reloaded.rpeTableMaxReps, 15);
   });
 
+  test('persists meet timer call and interval defaults', () async {
+    final store = CoachToolsPrefsStore.instance;
+    await store.setMeetTimerCallDefaultSec(90);
+    await store.setMeetTimerIntervalDefaultSec(300);
+
+    await store.load();
+    expect(store.meetTimerCallDefaultSec, 90);
+    expect(store.meetTimerIntervalDefaultSec, 300);
+  });
+
   test('persists bar factors and named profiles', () async {
     final store = CoachToolsPrefsStore.instance;
     final custom = Map<BarVariant, double>.of(kDefaultBarFactors)

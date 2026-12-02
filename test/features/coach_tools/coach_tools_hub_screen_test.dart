@@ -9,7 +9,7 @@ import 'package:powercoach_studio/features/coach_tools/presentation/screens/coac
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('hub lists twenty coach tools and opens meet opener',
+  testWidgets('hub lists twenty-one coach tools and opens meet opener',
       (tester) async {
     final router = GoRouter(
       initialLocation: AppPaths.tools,
@@ -54,6 +54,7 @@ void main() {
     expect(find.text('Taglio peso'), findsOneWidget);
     expect(find.text('Setup gara'), findsOneWidget);
     expect(find.text('Equipped ↔ raw'), findsOneWidget);
+    expect(find.text('Timer gara'), findsOneWidget);
     expect(find.text('1RM'), findsOneWidget);
     expect(find.text('Carico'), findsOneWidget);
     expect(find.text('Tabella RPE'), findsOneWidget);
@@ -550,6 +551,49 @@ void main() {
     // Default Deurenberg method: height + weight + age.
     expect(find.byType(TextField), findsNWidgets(3));
     expect(find.textContaining('Not medical advice'), findsOneWidget);
+    expect(
+      find.text('Calculator inputs will appear here in a later update.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('meet-timer tool shows live countdown instead of placeholder',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.toolsMeetTimer,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('Meet day timer'), findsWidgets);
+    expect(find.text('REMAINING'), findsOneWidget);
+    expect(find.text('Platform call'), findsOneWidget);
+    expect(find.text('Between attempts'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Set notes'), findsNothing);
     expect(
       find.text('Calculator inputs will appear here in a later update.'),
       findsNothing,

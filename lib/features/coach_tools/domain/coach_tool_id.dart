@@ -29,6 +29,7 @@ enum CoachToolId {
   weightCut,
   meetSetup,
   equippedRaw,
+  meetTimer,
   oneRm,
   load,
   rpeTable,
@@ -53,6 +54,7 @@ enum CoachToolId {
       case CoachToolId.weightCut:
       case CoachToolId.meetSetup:
       case CoachToolId.equippedRaw:
+      case CoachToolId.meetTimer:
         return CoachToolCategory.powerlifting;
       case CoachToolId.oneRm:
       case CoachToolId.load:
@@ -92,6 +94,8 @@ enum CoachToolId {
         return AppPaths.toolsMeetSetup;
       case CoachToolId.equippedRaw:
         return AppPaths.toolsEquippedRaw;
+      case CoachToolId.meetTimer:
+        return AppPaths.toolsMeetTimer;
       case CoachToolId.oneRm:
         return AppPaths.toolsOneRm;
       case CoachToolId.load:
@@ -138,6 +142,8 @@ enum CoachToolId {
         return 'meet-setup';
       case CoachToolId.equippedRaw:
         return 'equipped-raw';
+      case CoachToolId.meetTimer:
+        return 'meet-timer';
       case CoachToolId.oneRm:
         return 'one-rm';
       case CoachToolId.load:

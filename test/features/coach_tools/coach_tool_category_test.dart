@@ -15,6 +15,7 @@ void main() {
     expect(CoachToolId.weightCut.category, CoachToolCategory.powerlifting);
     expect(CoachToolId.meetSetup.category, CoachToolCategory.powerlifting);
     expect(CoachToolId.equippedRaw.category, CoachToolCategory.powerlifting);
+    expect(CoachToolId.meetTimer.category, CoachToolCategory.powerlifting);
     expect(CoachToolId.oneRm.category, CoachToolCategory.strength);
     expect(CoachToolId.load.category, CoachToolCategory.strength);
     expect(CoachToolId.rpeTable.category, CoachToolCategory.strength);
