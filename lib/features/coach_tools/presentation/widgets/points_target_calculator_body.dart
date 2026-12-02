@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/coach_mass_unit.dart';
 import '../../domain/strength_points.dart';
 import 'coach_tool_labeled_dropdown.dart';
+import 'coach_tool_mass_unit_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
@@ -34,6 +36,7 @@ class _PointsTargetCalculatorBodyState
   PointsTargetMode _mode = PointsTargetMode.requiredTotal;
   StrengthDivision _division = StrengthDivision.male;
   StrengthPointsFormula _formula = StrengthPointsFormula.ipfGl;
+  CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
   void dispose() {
@@ -43,7 +46,24 @@ class _PointsTargetCalculatorBodyState
     super.dispose();
   }
 
-  String _formatKg(double value) => value.toStringAsFixed(1);
+  void _onUnitChanged(CoachMassUnit next) {
+    if (next == _unit) return;
+    rewriteCoachMassController(
+      read: () => _bodyweightController.text,
+      write: (v) => _bodyweightController.text = v,
+      from: _unit,
+      to: next,
+    );
+    rewriteCoachMassController(
+      read: () => _totalController.text,
+      write: (v) => _totalController.text = v,
+      from: _unit,
+      to: next,
+    );
+    setState(() => _unit = next);
+  }
+
+  String _formatMassFromKg(double kg) => formatCoachMassFromKg(kg, _unit);
 
   String _formatPoints(double value) => value.toStringAsFixed(2);
 
@@ -75,11 +95,13 @@ class _PointsTargetCalculatorBodyState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final unitLabel = coachMassUnitLabel(l10n, _unit);
     final needsBodyweight = _mode == PointsTargetMode.requiredTotal;
     final needsTotal = _mode == PointsTargetMode.requiredBodyweight;
 
-    final bodyweight = parseCoachToolNumber(_bodyweightController.text);
-    final total = parseCoachToolNumber(_totalController.text);
+    final bodyweightKg =
+        parseCoachMassToKg(_bodyweightController.text, _unit);
+    final totalKg = parseCoachMassToKg(_totalController.text, _unit);
     final targetPoints = parseCoachToolNumber(_targetPointsController.text);
 
     final bodyweightEmpty = _bodyweightController.text.trim().isEmpty;
@@ -98,27 +120,30 @@ class _PointsTargetCalculatorBodyState
       errorText = l10n.coachToolsInvalidTargetPoints;
     } else if (needsBodyweight &&
         !bodyweightEmpty &&
-        (bodyweight == null || bodyweight <= 0)) {
+        (bodyweightKg == null || bodyweightKg <= 0)) {
       errorText = l10n.coachToolsInvalidBodyweight;
     } else if (needsBodyweight &&
-        bodyweight != null &&
-        validateStrengthPointsInputs(bodyweightKg: bodyweight, totalKg: 1.0) ==
+        bodyweightKg != null &&
+        validateStrengthPointsInputs(
+              bodyweightKg: bodyweightKg,
+              totalKg: 1.0,
+            ) ==
             'bodyweight_out_of_range') {
       errorText = l10n.coachToolsInvalidBodyweight;
-    } else if (needsTotal && !totalEmpty && (total == null || total <= 0)) {
+    } else if (needsTotal && !totalEmpty && (totalKg == null || totalKg <= 0)) {
       errorText = l10n.coachToolsInvalidTotal;
     } else if (needsTotal &&
-        total != null &&
+        totalKg != null &&
         validateStrengthPointsInputs(
               bodyweightKg: kMinBodyweightKg,
-              totalKg: total,
+              totalKg: totalKg,
             ) ==
             'total_out_of_range') {
       errorText = l10n.coachToolsInvalidTotal;
     } else if (targetPoints != null) {
-      if (_mode == PointsTargetMode.requiredTotal && bodyweight != null) {
+      if (_mode == PointsTargetMode.requiredTotal && bodyweightKg != null) {
         final requiredTotal = requiredTotalForTargetPoints(
-          bodyweightKg: bodyweight,
+          bodyweightKg: bodyweightKg,
           targetPoints: targetPoints,
           division: _division,
           formula: _formula,
@@ -128,7 +153,10 @@ class _PointsTargetCalculatorBodyState
             requiredTotal > kMaxTotalKg) {
           errorText = l10n.coachToolsPointsTargetUnreachable;
         } else {
-          valueText = l10n.coachToolsResultKg(_formatKg(requiredTotal));
+          valueText = l10n.coachToolsResultMass(
+            _formatMassFromKg(requiredTotal),
+            unitLabel,
+          );
           hint = l10n.coachToolsPointsTargetTotalHint(
             _formatPoints(targetPoints),
             _formulaLabel(l10n),
@@ -136,9 +164,9 @@ class _PointsTargetCalculatorBodyState
           subtitle = _formulaSubtitle(l10n);
         }
       } else if (_mode == PointsTargetMode.requiredBodyweight &&
-          total != null) {
+          totalKg != null) {
         final solved = solveBodyweightForTargetPoints(
-          totalKg: total,
+          totalKg: totalKg,
           targetPoints: targetPoints,
           division: _division,
           formula: _formula,
@@ -146,7 +174,10 @@ class _PointsTargetCalculatorBodyState
         if (!solved.isOk) {
           errorText = l10n.coachToolsPointsTargetUnreachable;
         } else {
-          valueText = l10n.coachToolsResultKg(_formatKg(solved.bodyweightKg!));
+          valueText = l10n.coachToolsResultMass(
+            _formatMassFromKg(solved.bodyweightKg!),
+            unitLabel,
+          );
           final clamp = strengthPointsBodyweightClamp(
             formula: _formula,
             division: _division,
@@ -154,8 +185,8 @@ class _PointsTargetCalculatorBodyState
           hint = l10n.coachToolsPointsTargetBwHint(
             _formatPoints(targetPoints),
             _formulaLabel(l10n),
-            _formatKg(clamp.minKg),
-            _formatKg(clamp.maxKg),
+            _formatMassFromKg(clamp.minKg),
+            _formatMassFromKg(clamp.maxKg),
           );
           subtitle = _formulaSubtitle(l10n);
         }
@@ -169,6 +200,11 @@ class _PointsTargetCalculatorBodyState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              CoachToolMassUnitDropdown(
+                value: _unit,
+                onChanged: _onUnitChanged,
+              ),
+              const SizedBox(height: 14),
               CoachToolLabeledDropdown<PointsTargetMode>(
                 label: l10n.coachToolsPointsTargetModeLabel,
                 value: _mode,
@@ -235,16 +271,16 @@ class _PointsTargetCalculatorBodyState
                 CoachToolNumericField(
                   label: l10n.coachToolsBodyweightLabel,
                   controller: _bodyweightController,
-                  suffixText: l10n.coachToolsUnitKg,
-                  hint: '90',
+                  suffixText: unitLabel,
+                  hint: _unit == CoachMassUnit.kg ? '90' : '198',
                   onChanged: (_) => setState(() {}),
                 ),
               if (needsTotal)
                 CoachToolNumericField(
                   label: l10n.coachToolsTotalLabel,
                   controller: _totalController,
-                  suffixText: l10n.coachToolsUnitKg,
-                  hint: '600',
+                  suffixText: unitLabel,
+                  hint: _unit == CoachMassUnit.kg ? '600' : '1323',
                   onChanged: (_) => setState(() {}),
                 ),
               const SizedBox(height: 14),

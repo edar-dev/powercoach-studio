@@ -2,16 +2,33 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../workouts/domain/maximal_load_math.dart';
+import '../../../customers/data/customer_maximal_repository.dart';
+import '../../../customers/data/customer_measurement_repository.dart';
+import '../../../customers/data/customer_repository.dart';
+import '../../domain/coach_mass_unit.dart';
 import '../../domain/warmup_ladder.dart';
 import 'coach_tool_labeled_dropdown.dart';
+import 'coach_tool_mass_unit_dropdown.dart';
+import 'coach_tool_maximal_prefill.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_list_card.dart';
 import 'coach_tool_section_card.dart';
 
 /// Live calculator: top set / 1RM → ordered warm-up ladder.
 class WarmupCalculatorBody extends StatefulWidget {
-  const WarmupCalculatorBody({super.key});
+  const WarmupCalculatorBody({
+    super.key,
+    this.isAuthenticated,
+    this.customerRepository,
+    this.measurementRepository,
+    this.maximalRepository,
+  });
+
+  /// Optional auth override for tests (`null` → Supabase session).
+  final bool? isAuthenticated;
+  final CustomerRepository? customerRepository;
+  final CustomerMeasurementRepository? measurementRepository;
+  final CustomerMaximalRepository? maximalRepository;
 
   @override
   State<WarmupCalculatorBody> createState() => _WarmupCalculatorBodyState();
@@ -22,6 +39,7 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
   WarmupTargetBasis _basis = WarmupTargetBasis.topSet;
   int _setCount = kDefaultWarmupSetCount;
   double _startPercent = kDefaultWarmupStartPercent;
+  CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
   void dispose() {
@@ -36,21 +54,38 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
     return percent.toStringAsFixed(1);
   }
 
+  void _onUnitChanged(CoachMassUnit next) {
+    if (next == _unit) return;
+    rewriteCoachMassController(
+      read: () => _targetController.text,
+      write: (v) => _targetController.text = v,
+      from: _unit,
+      to: next,
+    );
+    setState(() => _unit = next);
+  }
+
+  void _applyPrefill(CoachToolMaximalPrefillResult result) {
+    _targetController.text = formatCoachMassFromKg(result.weightKg, _unit);
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final target = parseCoachToolNumber(_targetController.text);
+    final unitLabel = coachMassUnitLabel(l10n, _unit);
+    final targetKg = parseCoachMassToKg(_targetController.text, _unit);
     final targetEmpty = _targetController.text.trim().isEmpty;
 
     String? errorText;
     List<WarmupSet>? sets;
 
-    if (!targetEmpty && (target == null || target <= 0)) {
+    if (!targetEmpty && (targetKg == null || targetKg <= 0)) {
       errorText = l10n.coachToolsInvalidWarmupTarget;
-    } else if (target != null) {
+    } else if (targetKg != null) {
       final validation = validateWarmupInputs(
-        targetKg: target,
+        targetKg: targetKg,
         setCount: _setCount,
         startPercent: _startPercent,
       );
@@ -60,12 +95,12 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
         errorText = l10n.coachToolsInvalidWarmupScheme;
       } else {
         sets = buildWarmupLadder(
-          targetKg: target,
+          targetKg: targetKg,
           setCount: _setCount,
           startPercent: _startPercent,
         );
         if (sets.isEmpty) {
-          errorText = l10n.coachToolsInvalidWarmupScheme;
+          errorText = l10n.coachToolsWarmupEmptyLadder;
         }
       }
     }
@@ -100,7 +135,11 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
                             _formatWarmupPercent(
                               resolvedSets[i].percentOfTarget,
                             ),
-                            formatMaximalDisplayKg(resolvedSets[i].loadKg),
+                            formatCoachMassFromKg(
+                              resolvedSets[i].loadKg,
+                              _unit,
+                            ),
+                            unitLabel,
                             '${resolvedSets[i].reps}',
                           ),
                           style: theme.textTheme.titleLarge?.copyWith(
@@ -122,6 +161,18 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              CoachToolMaximalPrefillButton(
+                isAuthenticated: widget.isAuthenticated,
+                customerRepository: widget.customerRepository,
+                measurementRepository: widget.measurementRepository,
+                maximalRepository: widget.maximalRepository,
+                onSelected: _applyPrefill,
+              ),
+              CoachToolMassUnitDropdown(
+                value: _unit,
+                onChanged: _onUnitChanged,
+              ),
+              const SizedBox(height: 14),
               CoachToolLabeledDropdown<WarmupTargetBasis>(
                 label: l10n.coachToolsWarmupBasisLabel,
                 value: _basis,
@@ -143,8 +194,10 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
               CoachToolNumericField(
                 label: targetLabel,
                 controller: _targetController,
-                suffixText: l10n.coachToolsUnitKg,
-                hint: _basis == WarmupTargetBasis.topSet ? '140' : '160',
+                suffixText: unitLabel,
+                hint: _basis == WarmupTargetBasis.topSet
+                    ? (_unit == CoachMassUnit.kg ? '140' : '308')
+                    : (_unit == CoachMassUnit.kg ? '160' : '353'),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 14),

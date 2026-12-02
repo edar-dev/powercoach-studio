@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:powercoach_studio/core/theme/stitch_m3_theme.dart';
+import 'package:powercoach_studio/features/coach_tools/domain/coach_mass_unit.dart';
 import 'package:powercoach_studio/features/coach_tools/domain/strength_points.dart';
 import 'package:powercoach_studio/features/coach_tools/presentation/widgets/points_target_calculator_body.dart';
 import 'package:powercoach_studio/l10n/app_localizations.dart';
@@ -36,7 +37,10 @@ void main() {
     );
 
     expect(find.text('REQUIRED TOTAL'), findsOneWidget);
-    expect(find.text('${required.toStringAsFixed(1)} kg'), findsOneWidget);
+    expect(
+      find.text('${formatCoachMassFromKg(required, CoachMassUnit.kg)} kg'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('points-target bodyweight mode solves BW from total + points',
@@ -83,6 +87,9 @@ void main() {
     await tester.pump();
 
     expect(find.text('IDEAL BODYWEIGHT'), findsOneWidget);
-    expect(find.text('${bw.toStringAsFixed(1)} kg'), findsOneWidget);
+    expect(
+      find.text('${formatCoachMassFromKg(bw, CoachMassUnit.kg)} kg'),
+      findsOneWidget,
+    );
   });
 }

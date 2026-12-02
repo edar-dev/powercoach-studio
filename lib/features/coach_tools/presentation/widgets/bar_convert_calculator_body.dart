@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../workouts/domain/maximal_load_math.dart';
 import '../../domain/bar_conversion.dart';
+import '../../domain/coach_mass_unit.dart';
 import 'coach_tool_labeled_dropdown.dart';
+import 'coach_tool_mass_unit_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
@@ -28,6 +29,7 @@ class _BarConvertCalculatorBodyState extends State<BarConvertCalculatorBody> {
 
   BarVariant _source = BarVariant.straight;
   BarVariant _target = BarVariant.safetySquat;
+  CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
   void dispose() {
@@ -35,6 +37,17 @@ class _BarConvertCalculatorBodyState extends State<BarConvertCalculatorBody> {
     _sourceFactorController.dispose();
     _targetFactorController.dispose();
     super.dispose();
+  }
+
+  void _onUnitChanged(CoachMassUnit next) {
+    if (next == _unit) return;
+    rewriteCoachMassController(
+      read: () => _loadController.text,
+      write: (v) => _loadController.text = v,
+      from: _unit,
+      to: next,
+    );
+    setState(() => _unit = next);
   }
 
   void _onSourceChanged(BarVariant? next) {
@@ -81,7 +94,10 @@ class _BarConvertCalculatorBodyState extends State<BarConvertCalculatorBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final load = parseCoachToolNumber(_loadController.text);
+    final unitLabel = coachMassUnitLabel(l10n, _unit);
+    // Factors are dimensionless; convert load to kg for consistent 0.5 kg
+    // rounding in domain, then display back in the session unit.
+    final loadKg = parseCoachMassToKg(_loadController.text, _unit);
     final sourceFactor = parseCoachToolNumber(_sourceFactorController.text);
     final targetFactor = parseCoachToolNumber(_targetFactorController.text);
     final loadEmpty = _loadController.text.trim().isEmpty;
@@ -92,7 +108,7 @@ class _BarConvertCalculatorBodyState extends State<BarConvertCalculatorBody> {
     String? valueText;
     String? subtitle;
 
-    if (!loadEmpty && (load == null || load <= 0)) {
+    if (!loadEmpty && (loadKg == null || loadKg <= 0)) {
       errorText = l10n.coachToolsInvalidBarConvertLoad;
     } else if (!sourceFactorEmpty &&
         (sourceFactor == null || sourceFactor <= 0)) {
@@ -100,9 +116,9 @@ class _BarConvertCalculatorBodyState extends State<BarConvertCalculatorBody> {
     } else if (!targetFactorEmpty &&
         (targetFactor == null || targetFactor <= 0)) {
       errorText = l10n.coachToolsInvalidBarConvertFactor;
-    } else if (load != null && sourceFactor != null && targetFactor != null) {
+    } else if (loadKg != null && sourceFactor != null && targetFactor != null) {
       final validation = validateBarConversionInputs(
-        sourceLoad: load,
+        sourceLoad: loadKg,
         sourceFactor: sourceFactor,
         targetFactor: targetFactor,
       );
@@ -114,16 +130,19 @@ class _BarConvertCalculatorBodyState extends State<BarConvertCalculatorBody> {
           errorText = l10n.coachToolsInvalidBarConvertFactor;
         case null:
           final result = convertBarLoad(
-            sourceLoad: load,
+            sourceLoad: loadKg,
             sourceVariant: _source,
             targetVariant: _target,
             sourceFactor: sourceFactor,
             targetFactor: targetFactor,
           );
-          valueText =
-              l10n.coachToolsResultKg(formatMaximalDisplayKg(result.targetLoad));
+          valueText = l10n.coachToolsResultMass(
+            formatCoachMassFromKg(result.targetLoad, _unit),
+            unitLabel,
+          );
           subtitle = l10n.coachToolsBarConvertStraightEquiv(
-            formatMaximalDisplayKg(result.straightEquivalent),
+            formatCoachMassFromKg(result.straightEquivalent, _unit),
+            unitLabel,
           );
         default:
           errorText = l10n.coachToolsInvalidBarConvertLoad;
@@ -137,11 +156,16 @@ class _BarConvertCalculatorBodyState extends State<BarConvertCalculatorBody> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              CoachToolMassUnitDropdown(
+                value: _unit,
+                onChanged: _onUnitChanged,
+              ),
+              const SizedBox(height: 14),
               CoachToolNumericField(
                 label: l10n.coachToolsBarConvertLoadLabel,
                 controller: _loadController,
-                suffixText: l10n.coachToolsUnitKg,
-                hint: '100',
+                suffixText: unitLabel,
+                hint: _unit == CoachMassUnit.kg ? '100' : '225',
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 14),

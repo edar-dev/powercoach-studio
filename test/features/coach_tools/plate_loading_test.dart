@@ -156,6 +156,30 @@ void main() {
     });
   });
 
+  group('findNearestExactPlateTargets', () {
+    test('returns nearest exact below and above when target is inexact', () {
+      final nearest = findNearestExactPlateTargets(
+        targetTotal: 103,
+        barWeight: 20,
+        unit: PlateUnit.kg,
+        denominations: const [25, 20, 15, 10, 5, 2.5],
+      );
+      expect(nearest.below, 100);
+      expect(nearest.above, 105);
+      expect(nearest.hasSuggestion, isTrue);
+    });
+
+    test('when target is already exact, below equals target', () {
+      final nearest = findNearestExactPlateTargets(
+        targetTotal: 100,
+        barWeight: 20,
+        unit: PlateUnit.kg,
+      );
+      expect(nearest.below, 100);
+      expect(nearest.above, isNull);
+    });
+  });
+
   group('helpers', () {
     test('defaultBarWeight and denominations follow unit', () {
       expect(defaultBarWeight(PlateUnit.kg), kDefaultBarWeightKg);

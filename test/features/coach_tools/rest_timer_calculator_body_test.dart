@@ -5,7 +5,15 @@ import 'package:powercoach_studio/features/coach_tools/domain/rest_timer.dart';
 import 'package:powercoach_studio/features/coach_tools/presentation/widgets/rest_timer_calculator_body.dart';
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
-Future<void> _pumpRestTimer(WidgetTester tester) async {
+class _MutableClock {
+  _MutableClock(this.now);
+  DateTime now;
+}
+
+Future<void> _pumpRestTimer(
+  WidgetTester tester, {
+  DateTime Function()? clock,
+}) async {
   await tester.binding.setSurfaceSize(const Size(800, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -15,8 +23,10 @@ Future<void> _pumpRestTimer(WidgetTester tester) async {
       locale: const Locale('en'),
       supportedLocales: const [Locale('it'), Locale('en')],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: const Scaffold(
-        body: SingleChildScrollView(child: RestTimerCalculatorBody()),
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: RestTimerCalculatorBody(clock: clock),
+        ),
       ),
     ),
   );
@@ -25,7 +35,8 @@ Future<void> _pumpRestTimer(WidgetTester tester) async {
 void main() {
   testWidgets('rest timer shows countdown, presets, and ephemeral notes',
       (tester) async {
-    await _pumpRestTimer(tester);
+    final clock = _MutableClock(DateTime(2026, 1, 1, 12, 0, 0));
+    await _pumpRestTimer(tester, clock: () => clock.now);
 
     expect(find.text('REMAINING'), findsOneWidget);
     expect(find.text(formatRestTimerMmSs(kDefaultRestTimerSec)), findsWidgets);
@@ -61,8 +72,10 @@ void main() {
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Running'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 1200));
+    clock.now = clock.now.add(const Duration(milliseconds: 1200));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Pause'), findsOneWidget);
+    expect(find.text('0:59'), findsOneWidget);
 
     await tester.tap(find.text('Pause'));
     await tester.pump();
@@ -90,5 +103,23 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '45');
     await tester.pump();
     expect(find.text('0:45'), findsOneWidget);
+  });
+
+  testWidgets('wall clock advances elapsed across background gap',
+      (tester) async {
+    final clock = _MutableClock(DateTime(2026, 1, 1, 12, 0, 0));
+    await _pumpRestTimer(tester, clock: () => clock.now);
+
+    await tester.tap(find.text('1:00').first);
+    await tester.pump();
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+
+    // Simulate app suspended for 10s without ticker fires, then resume tick.
+    clock.now = clock.now.add(const Duration(seconds: 10));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('0:50'), findsOneWidget);
+    expect(find.text('Running'), findsOneWidget);
   });
 }

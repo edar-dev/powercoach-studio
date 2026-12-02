@@ -3907,7 +3907,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get coachToolsRpeTableNearestNote => 'valore più vicino';
+  String get coachToolsRpeTableNearestNote => 'Valore più vicino (non esatto)';
 
   @override
   String get coachToolsRpeTableMaxRepsLabel =>
@@ -4021,8 +4021,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachToolsBarConvertResultLabel => 'Carico equivalente';
 
   @override
-  String coachToolsBarConvertStraightEquiv(String value) {
-    return '≈ $value kg su bilanciere olimpico';
+  String coachToolsBarConvertStraightEquiv(String value, String unit) {
+    return '≈ $value $unit su bilanciere olimpico';
   }
 
   @override
@@ -4178,8 +4178,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachToolsWarmupResultLabel => 'Serie di warm-up';
 
   @override
-  String coachToolsWarmupSetLine(String percent, String load, String reps) {
-    return '$percent% · $load kg × $reps';
+  String coachToolsWarmupSetLine(
+    String percent,
+    String load,
+    String unit,
+    String reps,
+  ) {
+    return '$percent% · $load $unit × $reps';
   }
 
   @override
@@ -4295,8 +4300,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String coachToolsTempoDensitySessionLine(String session, String tonnage) {
-    return 'Sessione (con recupero): $session kg/min · tonnellaggio $tonnage kg';
+  String coachToolsTempoDensitySessionLine(
+    String session,
+    String unit,
+    String tonnage,
+    String tonnageUnit,
+  ) {
+    return 'Sessione (con recupero): $session $unit/min · tonnellaggio $tonnage $tonnageUnit';
   }
 
   @override
@@ -6120,4 +6130,59 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get phoneLandscapeEditorHint =>
       'Ruota in verticale per più spazio sull’editor';
+
+  @override
+  String coachToolsTempoDensityMassPerMin(String value, String unit) {
+    return '$value $unit/min';
+  }
+
+  @override
+  String coachToolsResultMass(String value, String unit) {
+    return '$value $unit';
+  }
+
+  @override
+  String get coachToolsMassUnitLabel => 'Unità';
+
+  @override
+  String get coachToolsWarmupEmptyLadder =>
+      'Il target è troppo basso per questo schema di warm-up. Aumenta il carico o riduci la % iniziale / il numero di serie.';
+
+  @override
+  String get coachToolsPrefillFromMaximal => 'Da massimale cliente';
+
+  @override
+  String get coachToolsPrefillPickCustomer => 'Scegli un cliente';
+
+  @override
+  String get coachToolsPrefillPickMaximal => 'Scegli un massimale';
+
+  @override
+  String get coachToolsPrefillNoMaximals =>
+      'Nessun massimale per questo cliente.';
+
+  @override
+  String get coachToolsPrefillCustomersEmpty => 'Nessun cliente trovato.';
+
+  @override
+  String get coachToolsPrefillLoadError =>
+      'Impossibile caricare clienti o massimali.';
+
+  @override
+  String coachToolsPlatesNearestExactBelow(String value, String unit) {
+    return 'Esatto più vicino sotto: $value $unit';
+  }
+
+  @override
+  String coachToolsPlatesNearestExactAbove(String value, String unit) {
+    return 'Esatto più vicino sopra: $value $unit';
+  }
+
+  @override
+  String get coachToolsPlatesApplyNearestExact => 'Usa';
+
+  @override
+  String coachToolsRpeTableNearestDetail(String percent) {
+    return 'Il valore di tabella più vicino è $percent% dell\'1RM.';
+  }
 }

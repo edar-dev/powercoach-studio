@@ -1,4 +1,5 @@
 {
+  "@@locale": "en",
   "appTitle": "PowerCoach Studio",
   "landingHeroBadge": "Early access — Beta Coach Studio v2.4",
   "landingTitlePrefix": "Power",
@@ -512,25 +513,33 @@
   "settingsBackupLastSuccess": "Last backup: {timestamp}",
   "@settingsBackupLastSuccess": {
     "placeholders": {
-      "timestamp": { "type": "String" }
+      "timestamp": {
+        "type": "String"
+      }
     }
   },
   "settingsBackupLastCloud": "Last cloud backup: {timestamp}",
   "@settingsBackupLastCloud": {
     "placeholders": {
-      "timestamp": { "type": "String" }
+      "timestamp": {
+        "type": "String"
+      }
     }
   },
   "settingsBackupLastError": "Last cloud error: {message}",
   "@settingsBackupLastError": {
     "placeholders": {
-      "message": { "type": "String" }
+      "message": {
+        "type": "String"
+      }
     }
   },
   "settingsCloudLastSync": "Last cloud sync: {timestamp}",
   "@settingsCloudLastSync": {
     "placeholders": {
-      "timestamp": { "type": "String" }
+      "timestamp": {
+        "type": "String"
+      }
     }
   },
   "settingsCloudSyncNow": "Sync from cloud",
@@ -546,8 +555,12 @@
   "coachEntitiesMigrationProgress": "Uploading {done} of {total}…",
   "@coachEntitiesMigrationProgress": {
     "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "coachEntitiesMigrationSuccess": "Coach data uploaded to the cloud.",
@@ -555,7 +568,9 @@
   "coachEntitiesMigrationFailureDetail": "Error: {error}",
   "@coachEntitiesMigrationFailureDetail": {
     "placeholders": {
-      "error": { "type": "String" }
+      "error": {
+        "type": "String"
+      }
     }
   },
   "coachEntitiesMigrationDataSafe": "Your data is still on this device; nothing was deleted.",
@@ -563,8 +578,12 @@
   "coachEntitiesMigrationResuming": "Resuming from {done} of {total}…",
   "@coachEntitiesMigrationResuming": {
     "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "coachEntitiesMigrationRetry": "Retry",
@@ -615,9 +634,15 @@
   "exerciseLibraryPaginationRange": "Showing {from}–{to} of {total} exercises",
   "@exerciseLibraryPaginationRange": {
     "placeholders": {
-      "from": {"type": "int"},
-      "to": {"type": "int"},
-      "total": {"type": "int"}
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "exerciseLibraryPaginationPrev": "Previous",
@@ -735,9 +760,15 @@
   "customersPaginationRange": "{from}–{to} of {total}",
   "@customersPaginationRange": {
     "placeholders": {
-      "from": { "type": "int" },
-      "to": { "type": "int" },
-      "total": { "type": "int" }
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "customersPageSizeLabel": "Per page",
@@ -1744,7 +1775,7 @@
       }
     }
   },
-  "coachToolsRpeTableNearestNote": "nearest match",
+  "coachToolsRpeTableNearestNote": "Nearest match (not exact)",
   "coachToolsRpeTableMaxRepsLabel": "Table rows (max reps)",
   "coachToolsRpeTableGridLabel": "%1RM reference",
   "coachToolsRpeTableGridHint": "Rows = reps, columns = RPE from the Epley+RIR model (not RTS/Helms). Highlight follows the conversion result.",
@@ -1801,10 +1832,13 @@
   "coachToolsBarConvertSourceFactorLabel": "Source factor",
   "coachToolsBarConvertTargetFactorLabel": "Target factor",
   "coachToolsBarConvertResultLabel": "Equivalent load",
-  "coachToolsBarConvertStraightEquiv": "≈ {value} kg on straight bar",
+  "coachToolsBarConvertStraightEquiv": "≈ {value} {unit} on a straight bar",
   "@coachToolsBarConvertStraightEquiv": {
     "placeholders": {
       "value": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       }
     }
@@ -1869,13 +1903,16 @@
   "coachToolsWarmupSetCountLabel": "Ladder length",
   "coachToolsWarmupStartPercentLabel": "Start %",
   "coachToolsWarmupResultLabel": "Warm-up sets",
-  "coachToolsWarmupSetLine": "{percent}% · {load} kg × {reps}",
+  "coachToolsWarmupSetLine": "{percent}% · {load} {unit} × {reps}",
   "@coachToolsWarmupSetLine": {
     "placeholders": {
       "percent": {
         "type": "String"
       },
       "load": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       },
       "reps": {
@@ -1961,13 +1998,19 @@
       }
     }
   },
-  "coachToolsTempoDensitySessionLine": "Session (with rest): {session} kg/min · tonnage {tonnage} kg",
+  "coachToolsTempoDensitySessionLine": "Session (with rest): {session} {unit}/min · tonnage {tonnage} {tonnageUnit}",
   "@coachToolsTempoDensitySessionLine": {
     "placeholders": {
       "session": {
         "type": "String"
       },
+      "unit": {
+        "type": "String"
+      },
       "tonnage": {
+        "type": "String"
+      },
+      "tonnageUnit": {
         "type": "String"
       }
     }
@@ -2744,7 +2787,6 @@
   "maximalMeasurement1rmHint": "Updates the latest measurement 1RM (or creates one if missing).",
   "maximalMeasurement1rmSaved": "1RM updated.",
   "maximalMeasurement1rmSaveError": "Could not update 1RM.",
-
   "settingsBackupModuleTitle": "Backup & Sync",
   "settingsOfflineReadyPill": "Offline Ready",
   "settingsBackupExportLocalTitle": "Export JSON backup (Local)",
@@ -2854,8 +2896,12 @@
   "subscriptionUsageClientsCount": "{current} / {max} clients",
   "@subscriptionUsageClientsCount": {
     "placeholders": {
-      "current": { "type": "int" },
-      "max": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
     }
   },
   "subscriptionSlotsRemaining": "You still have {count} free athlete slots available.",
@@ -2989,5 +3035,66 @@
   "saveDisabledNeedDisplayName": "Enter a name to save",
   "saveDisabledNeedDayName": "Name the day to save",
   "saveDisabledNeedChanges": "Fill required fields to save",
-  "phoneLandscapeEditorHint": "Rotate to portrait for more editor space"
+  "phoneLandscapeEditorHint": "Rotate to portrait for more editor space",
+  "coachToolsTempoDensityMassPerMin": "{value} {unit}/min",
+  "@coachToolsTempoDensityMassPerMin": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsResultMass": "{value} {unit}",
+  "@coachToolsResultMass": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMassUnitLabel": "Unit",
+  "coachToolsWarmupEmptyLadder": "Target is too low for this warm-up scheme. Raise the load or reduce the start % / set count.",
+  "coachToolsPrefillFromMaximal": "From customer maximal",
+  "coachToolsPrefillPickCustomer": "Pick a client",
+  "coachToolsPrefillPickMaximal": "Pick a maximal",
+  "coachToolsPrefillNoMaximals": "No maximals for this client yet.",
+  "coachToolsPrefillCustomersEmpty": "No clients found.",
+  "coachToolsPrefillLoadError": "Could not load clients or maximals.",
+  "coachToolsPlatesNearestExactBelow": "Nearest exact below: {value} {unit}",
+  "@coachToolsPlatesNearestExactBelow": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPlatesNearestExactAbove": "Nearest exact above: {value} {unit}",
+  "@coachToolsPlatesNearestExactAbove": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsPlatesApplyNearestExact": "Use",
+  "coachToolsRpeTableNearestDetail": "Closest table value is {percent}% of 1RM.",
+  "@coachToolsRpeTableNearestDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
 }

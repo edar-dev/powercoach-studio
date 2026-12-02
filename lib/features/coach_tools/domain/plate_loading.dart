@@ -223,3 +223,83 @@ List<double> _normalizeDenominations(List<double> raw) {
   unique.sort((a, b) => b.compareTo(a));
   return unique;
 }
+
+/// Nearest loads that [calculatePlateLoading] can hit exactly.
+class NearestExactPlateTargets {
+  const NearestExactPlateTargets({
+    this.below,
+    this.above,
+  });
+
+  /// Closest exact total at or below the requested target (`null` if none).
+  final double? below;
+
+  /// Closest exact total above the requested target (`null` if none).
+  final double? above;
+
+  bool get hasSuggestion => below != null || above != null;
+}
+
+/// Searches below/above [targetTotal] for exact bar+plate totals.
+///
+/// Steps by `2 × smallest denomination` (symmetric plate pairs). Returns the
+/// nearest exact load on each side within [maxSteps] increments.
+NearestExactPlateTargets findNearestExactPlateTargets({
+  required double targetTotal,
+  required double barWeight,
+  required PlateUnit unit,
+  List<double>? denominations,
+  int maxSteps = 200,
+}) {
+  final dens = denominations ?? defaultPlateDenominations(unit);
+  final error = validatePlateLoadingInputs(
+    targetTotal: targetTotal,
+    barWeight: barWeight,
+    denominations: dens,
+  );
+  if (error != null) {
+    return const NearestExactPlateTargets();
+  }
+
+  final sorted = _normalizeDenominations(dens);
+  if (sorted.isEmpty) return const NearestExactPlateTargets();
+  final smallest = sorted.last;
+  final step = 2 * smallest;
+  if (step <= 0) return const NearestExactPlateTargets();
+
+  final current = calculatePlateLoading(
+    targetTotal: targetTotal,
+    barWeight: barWeight,
+    unit: unit,
+    denominations: dens,
+  );
+  if (current.exact) {
+    return NearestExactPlateTargets(below: current.achievedTotal);
+  }
+
+  // Walk the plate-pair grid from the bar so suggestions stay aligned to
+  // achievable totals (searching ±step from an inexact target can miss them).
+  double? below;
+  double? above;
+  var candidate = barWeight;
+  for (var i = 0; i <= maxSteps; i++) {
+    if (candidate > kMaxPlateTarget) break;
+    final result = calculatePlateLoading(
+      targetTotal: candidate,
+      barWeight: barWeight,
+      unit: unit,
+      denominations: dens,
+    );
+    if (result.exact) {
+      if (candidate <= targetTotal + 1e-9) {
+        below = result.achievedTotal;
+      } else {
+        above = result.achievedTotal;
+        break;
+      }
+    }
+    candidate = barWeight + (i + 1) * step;
+  }
+
+  return NearestExactPlateTargets(below: below, above: above);
+}

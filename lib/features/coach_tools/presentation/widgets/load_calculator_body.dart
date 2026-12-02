@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../customers/data/customer_maximal_repository.dart';
+import '../../../customers/data/customer_measurement_repository.dart';
+import '../../../customers/data/customer_repository.dart';
 import '../../../workouts/domain/maximal_load_math.dart';
+import '../../domain/coach_mass_unit.dart';
 import '../../domain/rpe_percent_1rm.dart';
+import 'coach_tool_mass_unit_dropdown.dart';
+import 'coach_tool_maximal_prefill.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_rpe_reps_fields.dart';
@@ -10,7 +16,19 @@ import 'coach_tool_section_card.dart';
 
 /// Live calculator: 1RM + target reps + target RPE → suggested load.
 class LoadCalculatorBody extends StatefulWidget {
-  const LoadCalculatorBody({super.key});
+  const LoadCalculatorBody({
+    super.key,
+    this.isAuthenticated,
+    this.customerRepository,
+    this.measurementRepository,
+    this.maximalRepository,
+  });
+
+  /// Optional auth override for tests (`null` → Supabase session).
+  final bool? isAuthenticated;
+  final CustomerRepository? customerRepository;
+  final CustomerMeasurementRepository? measurementRepository;
+  final CustomerMaximalRepository? maximalRepository;
 
   @override
   State<LoadCalculatorBody> createState() => _LoadCalculatorBodyState();
@@ -20,6 +38,7 @@ class _LoadCalculatorBodyState extends State<LoadCalculatorBody> {
   final _oneRmController = TextEditingController();
   int _reps = 5;
   double _rpe = 8.0;
+  CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
   void dispose() {
@@ -27,17 +46,34 @@ class _LoadCalculatorBodyState extends State<LoadCalculatorBody> {
     super.dispose();
   }
 
+  void _onUnitChanged(CoachMassUnit next) {
+    if (next == _unit) return;
+    rewriteCoachMassController(
+      read: () => _oneRmController.text,
+      write: (v) => _oneRmController.text = v,
+      from: _unit,
+      to: next,
+    );
+    setState(() => _unit = next);
+  }
+
+  void _applyPrefill(CoachToolMaximalPrefillResult result) {
+    _oneRmController.text = formatCoachMassFromKg(result.weightKg, _unit);
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final oneRm = parseCoachToolNumber(_oneRmController.text);
+    final unitLabel = coachMassUnitLabel(l10n, _unit);
+    final oneRmKg = parseCoachMassToKg(_oneRmController.text, _unit);
     final validation = validateRpeRepsInputs(reps: _reps, rpe: _rpe);
 
     String? errorText;
     String? valueText;
     String? subtitle;
 
-    if (oneRm == null || oneRm <= 0) {
+    if (oneRmKg == null || oneRmKg <= 0) {
       if (_oneRmController.text.trim().isNotEmpty) {
         errorText = l10n.coachToolsInvalidOneRm;
       }
@@ -46,10 +82,13 @@ class _LoadCalculatorBodyState extends State<LoadCalculatorBody> {
           ? l10n.coachToolsInvalidReps
           : l10n.coachToolsInvalidRpe;
     } else {
-      final load = estimateLoad(oneRm: oneRm, reps: _reps, rpe: _rpe);
+      final load = estimateLoad(oneRm: oneRmKg, reps: _reps, rpe: _rpe);
       final rounded = roundToIncrement(load, 0.5);
       final pct = percentOfOneRm(reps: _reps, rpe: _rpe) * 100;
-      valueText = l10n.coachToolsResultKg(formatMaximalDisplayKg(rounded));
+      valueText = l10n.coachToolsResultMass(
+        formatCoachMassFromKg(rounded, _unit),
+        unitLabel,
+      );
       subtitle = l10n.coachToolsPercentOfOneRm(pct.toStringAsFixed(1));
     }
 
@@ -60,11 +99,23 @@ class _LoadCalculatorBodyState extends State<LoadCalculatorBody> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              CoachToolMaximalPrefillButton(
+                isAuthenticated: widget.isAuthenticated,
+                customerRepository: widget.customerRepository,
+                measurementRepository: widget.measurementRepository,
+                maximalRepository: widget.maximalRepository,
+                onSelected: _applyPrefill,
+              ),
+              CoachToolMassUnitDropdown(
+                value: _unit,
+                onChanged: _onUnitChanged,
+              ),
+              const SizedBox(height: 14),
               CoachToolNumericField(
                 label: l10n.coachToolsOneRmInputLabel,
                 controller: _oneRmController,
-                suffixText: l10n.coachToolsUnitKg,
-                hint: '140',
+                suffixText: unitLabel,
+                hint: _unit == CoachMassUnit.kg ? '140' : '308',
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 14),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:powercoach_studio/core/theme/stitch_m3_theme.dart';
+import 'package:powercoach_studio/features/coach_tools/domain/coach_mass_unit.dart';
 import 'package:powercoach_studio/features/coach_tools/domain/rpe_percent_1rm.dart';
 import 'package:powercoach_studio/features/coach_tools/presentation/widgets/one_rm_calculator_body.dart';
 import 'package:powercoach_studio/features/workouts/domain/maximal_load_math.dart';
@@ -15,9 +16,13 @@ void main() {
         locale: const Locale('en'),
         supportedLocales: const [Locale('it'), Locale('en')],
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: const Scaffold(body: OneRmCalculatorBody()),
+        home: const Scaffold(
+          body: OneRmCalculatorBody(isAuthenticated: false),
+        ),
       ),
     );
+
+    expect(find.text('From customer maximal'), findsNothing);
 
     await tester.enterText(find.byType(TextField), '100');
     await tester.pump();
@@ -36,5 +41,37 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('not an RTS/Helms'), findsOneWidget);
+  });
+
+  testWidgets('one-rm unit toggle converts weight and keeps math in kg',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const Scaffold(
+          body: OneRmCalculatorBody(isAuthenticated: false),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), '100');
+    await tester.pump();
+
+    await tester.tap(
+      find.byType(DropdownButtonFormField<CoachMassUnit>),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('lb').last);
+    await tester.pumpAndSettle();
+
+    final expectedKg = roundToIncrement(
+      estimateOneRm(weight: 100, reps: 5, rpe: 8),
+      0.5,
+    );
+    final expectedLb = formatCoachMassFromKg(expectedKg, CoachMassUnit.lb);
+    expect(find.text('$expectedLb lb'), findsOneWidget);
   });
 }

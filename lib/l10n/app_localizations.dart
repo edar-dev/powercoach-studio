@@ -6991,7 +6991,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsRpeTableNearestNote.
   ///
   /// In en, this message translates to:
-  /// **'nearest match'**
+  /// **'Nearest match (not exact)'**
   String get coachToolsRpeTableNearestNote;
 
   /// No description provided for @coachToolsRpeTableMaxRepsLabel.
@@ -7182,8 +7182,8 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsBarConvertStraightEquiv.
   ///
   /// In en, this message translates to:
-  /// **'≈ {value} kg on straight bar'**
-  String coachToolsBarConvertStraightEquiv(String value);
+  /// **'≈ {value} {unit} on a straight bar'**
+  String coachToolsBarConvertStraightEquiv(String value, String unit);
 
   /// No description provided for @coachToolsBarConvertFormulaHint.
   ///
@@ -7464,8 +7464,13 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsWarmupSetLine.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% · {load} kg × {reps}'**
-  String coachToolsWarmupSetLine(String percent, String load, String reps);
+  /// **'{percent}% · {load} {unit} × {reps}'**
+  String coachToolsWarmupSetLine(
+    String percent,
+    String load,
+    String unit,
+    String reps,
+  );
 
   /// No description provided for @coachToolsWarmupFormulaHint.
   ///
@@ -7656,8 +7661,13 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsTempoDensitySessionLine.
   ///
   /// In en, this message translates to:
-  /// **'Session (with rest): {session} kg/min · tonnage {tonnage} kg'**
-  String coachToolsTempoDensitySessionLine(String session, String tonnage);
+  /// **'Session (with rest): {session} {unit}/min · tonnage {tonnage} {tonnageUnit}'**
+  String coachToolsTempoDensitySessionLine(
+    String session,
+    String unit,
+    String tonnage,
+    String tonnageUnit,
+  );
 
   /// No description provided for @coachToolsTempoDensityTimesLine.
   ///
@@ -10684,6 +10694,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rotate to portrait for more editor space'**
   String get phoneLandscapeEditorHint;
+
+  /// No description provided for @coachToolsTempoDensityMassPerMin.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} {unit}/min'**
+  String coachToolsTempoDensityMassPerMin(String value, String unit);
+
+  /// No description provided for @coachToolsResultMass.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} {unit}'**
+  String coachToolsResultMass(String value, String unit);
+
+  /// No description provided for @coachToolsMassUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get coachToolsMassUnitLabel;
+
+  /// No description provided for @coachToolsWarmupEmptyLadder.
+  ///
+  /// In en, this message translates to:
+  /// **'Target is too low for this warm-up scheme. Raise the load or reduce the start % / set count.'**
+  String get coachToolsWarmupEmptyLadder;
+
+  /// No description provided for @coachToolsPrefillFromMaximal.
+  ///
+  /// In en, this message translates to:
+  /// **'From customer maximal'**
+  String get coachToolsPrefillFromMaximal;
+
+  /// No description provided for @coachToolsPrefillPickCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a client'**
+  String get coachToolsPrefillPickCustomer;
+
+  /// No description provided for @coachToolsPrefillPickMaximal.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a maximal'**
+  String get coachToolsPrefillPickMaximal;
+
+  /// No description provided for @coachToolsPrefillNoMaximals.
+  ///
+  /// In en, this message translates to:
+  /// **'No maximals for this client yet.'**
+  String get coachToolsPrefillNoMaximals;
+
+  /// No description provided for @coachToolsPrefillCustomersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No clients found.'**
+  String get coachToolsPrefillCustomersEmpty;
+
+  /// No description provided for @coachToolsPrefillLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load clients or maximals.'**
+  String get coachToolsPrefillLoadError;
+
+  /// No description provided for @coachToolsPlatesNearestExactBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest exact below: {value} {unit}'**
+  String coachToolsPlatesNearestExactBelow(String value, String unit);
+
+  /// No description provided for @coachToolsPlatesNearestExactAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest exact above: {value} {unit}'**
+  String coachToolsPlatesNearestExactAbove(String value, String unit);
+
+  /// No description provided for @coachToolsPlatesApplyNearestExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get coachToolsPlatesApplyNearestExact;
+
+  /// No description provided for @coachToolsRpeTableNearestDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Closest table value is {percent}% of 1RM.'**
+  String coachToolsRpeTableNearestDetail(String percent);
 }
 
 class _AppLocalizationsDelegate

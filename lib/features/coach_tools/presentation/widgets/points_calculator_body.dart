@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/coach_mass_unit.dart';
 import '../../domain/strength_points.dart';
 import 'coach_tool_labeled_dropdown.dart';
+import 'coach_tool_mass_unit_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
@@ -19,12 +21,30 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
   final _bodyweightController = TextEditingController();
   final _totalController = TextEditingController();
   StrengthDivision _division = StrengthDivision.male;
+  CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
   void dispose() {
     _bodyweightController.dispose();
     _totalController.dispose();
     super.dispose();
+  }
+
+  void _onUnitChanged(CoachMassUnit next) {
+    if (next == _unit) return;
+    rewriteCoachMassController(
+      read: () => _bodyweightController.text,
+      write: (v) => _bodyweightController.text = v,
+      from: _unit,
+      to: next,
+    );
+    rewriteCoachMassController(
+      read: () => _totalController.text,
+      write: (v) => _totalController.text = v,
+      from: _unit,
+      to: next,
+    );
+    setState(() => _unit = next);
   }
 
   String _formatPoints(double value) {
@@ -35,8 +55,10 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final bodyweight = parseCoachToolNumber(_bodyweightController.text);
-    final total = parseCoachToolNumber(_totalController.text);
+    final unitLabel = coachMassUnitLabel(l10n, _unit);
+    final bodyweightKg =
+        parseCoachMassToKg(_bodyweightController.text, _unit);
+    final totalKg = parseCoachMassToKg(_totalController.text, _unit);
 
     String? errorText;
     String? ipfText;
@@ -47,14 +69,14 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
     final bodyweightEmpty = _bodyweightController.text.trim().isEmpty;
     final totalEmpty = _totalController.text.trim().isEmpty;
 
-    if (!bodyweightEmpty && (bodyweight == null || bodyweight <= 0)) {
+    if (!bodyweightEmpty && (bodyweightKg == null || bodyweightKg <= 0)) {
       errorText = l10n.coachToolsInvalidBodyweight;
-    } else if (!totalEmpty && (total == null || total <= 0)) {
+    } else if (!totalEmpty && (totalKg == null || totalKg <= 0)) {
       errorText = l10n.coachToolsInvalidTotal;
-    } else if (bodyweight != null && total != null) {
+    } else if (bodyweightKg != null && totalKg != null) {
       final validation = validateStrengthPointsInputs(
-        bodyweightKg: bodyweight,
-        totalKg: total,
+        bodyweightKg: bodyweightKg,
+        totalKg: totalKg,
       );
       if (validation == 'bodyweight_out_of_range') {
         errorText = l10n.coachToolsInvalidBodyweight;
@@ -63,29 +85,29 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
       } else {
         ipfText = _formatPoints(
           calculateIpfGlPoints(
-            bodyweightKg: bodyweight,
-            totalKg: total,
+            bodyweightKg: bodyweightKg,
+            totalKg: totalKg,
             division: _division,
           ),
         );
         dotsText = _formatPoints(
           calculateDotsPoints(
-            bodyweightKg: bodyweight,
-            totalKg: total,
+            bodyweightKg: bodyweightKg,
+            totalKg: totalKg,
             division: _division,
           ),
         );
         wilksClassicText = _formatPoints(
           calculateWilksPoints(
-            bodyweightKg: bodyweight,
-            totalKg: total,
+            bodyweightKg: bodyweightKg,
+            totalKg: totalKg,
             division: _division,
           ),
         );
         wilks2020Text = _formatPoints(
           calculateWilks2020Points(
-            bodyweightKg: bodyweight,
-            totalKg: total,
+            bodyweightKg: bodyweightKg,
+            totalKg: totalKg,
             division: _division,
           ),
         );
@@ -99,19 +121,24 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              CoachToolMassUnitDropdown(
+                value: _unit,
+                onChanged: _onUnitChanged,
+              ),
+              const SizedBox(height: 14),
               CoachToolNumericField(
                 label: l10n.coachToolsBodyweightLabel,
                 controller: _bodyweightController,
-                suffixText: l10n.coachToolsUnitKg,
-                hint: '90',
+                suffixText: unitLabel,
+                hint: _unit == CoachMassUnit.kg ? '90' : '198',
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 14),
               CoachToolNumericField(
                 label: l10n.coachToolsTotalLabel,
                 controller: _totalController,
-                suffixText: l10n.coachToolsUnitKg,
-                hint: '600',
+                suffixText: unitLabel,
+                hint: _unit == CoachMassUnit.kg ? '600' : '1323',
                 textInputAction: TextInputAction.done,
                 onChanged: (_) => setState(() {}),
               ),

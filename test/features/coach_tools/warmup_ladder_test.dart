@@ -122,6 +122,15 @@ void main() {
       }
     });
 
+    test('returns empty ladder when every rounded load reaches the target', () {
+      final sets = buildWarmupLadder(
+        targetKg: 2.5,
+        setCount: 3,
+        startPercent: 55,
+      );
+      expect(sets, isEmpty);
+    });
+
     test('throws on invalid inputs', () {
       expect(
         () => buildWarmupLadder(targetKg: 0),

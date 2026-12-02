@@ -38,7 +38,7 @@ void main() {
     );
     expect(
       find.textContaining(
-        '≈ ${formatMaximalDisplayKg(result.straightEquivalent)} kg on straight bar',
+        '≈ ${formatMaximalDisplayKg(result.straightEquivalent)} kg on a straight bar',
       ),
       findsOneWidget,
     );
