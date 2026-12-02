@@ -70,6 +70,24 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
         body: l10n.coachToolsPeakingDescription,
       ),
       (
+        id: CoachToolId.weightCut,
+        icon: Icons.water_drop_outlined,
+        title: l10n.coachToolsWeightCutShortTitle,
+        body: l10n.coachToolsWeightCutDescription,
+      ),
+      (
+        id: CoachToolId.meetSetup,
+        icon: Icons.settings_suggest_outlined,
+        title: l10n.coachToolsMeetSetupShortTitle,
+        body: l10n.coachToolsMeetSetupDescription,
+      ),
+      (
+        id: CoachToolId.equippedRaw,
+        icon: Icons.swap_vert,
+        title: l10n.coachToolsEquippedRawShortTitle,
+        body: l10n.coachToolsEquippedRawDescription,
+      ),
+      (
         id: CoachToolId.oneRm,
         icon: Icons.fitness_center_outlined,
         title: l10n.coachToolsOneRmShortTitle,

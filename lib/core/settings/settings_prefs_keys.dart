@@ -118,4 +118,7 @@ abstract final class SettingsPrefsKeys {
   /// Coach tools last specialty bar preset weight (in active plate unit).
   static const coachToolsSpecialtyBarWeight =
       'coach_tools_specialty_bar_weight_v1';
+
+  /// Coach tools meet rack / setup card (JSON [MeetSetupCard]).
+  static const coachToolsMeetSetupJson = 'coach_tools_meet_setup_json_v1';
 }

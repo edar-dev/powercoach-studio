@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/settings/settings_prefs_keys.dart';
 import '../domain/bar_conversion.dart';
 import '../domain/coach_mass_unit.dart';
+import '../domain/meet_setup.dart';
 import '../domain/rest_timer.dart';
 
 /// Named bar-convert factor profile persisted locally.
@@ -71,6 +72,7 @@ class CoachToolsPrefsStore extends ChangeNotifier {
   Map<double, int> _plateInventoryCapsLb = const {};
   double? _specialtyBarWeightKg;
   double? _specialtyBarWeightLb;
+  MeetSetupCard _meetSetup = MeetSetupCard.empty();
   bool _loaded = false;
 
   bool get isLoaded => _loaded;
@@ -80,6 +82,7 @@ class CoachToolsPrefsStore extends ChangeNotifier {
       List.unmodifiable(_barProfiles);
   int get restTimerDefaultSec => _restTimerDefaultSec;
   int get rpeTableMaxReps => _rpeTableMaxReps;
+  MeetSetupCard get meetSetup => _meetSetup;
 
   Map<double, int> plateInventoryCapsFor({required bool kg}) =>
       Map.unmodifiable(kg ? _plateInventoryCapsKg : _plateInventoryCapsLb);
@@ -115,6 +118,9 @@ class CoachToolsPrefsStore extends ChangeNotifier {
     final specialty = _parseSpecialtyBar(specialtyRaw);
     _specialtyBarWeightKg = specialty.kg;
     _specialtyBarWeightLb = specialty.lb;
+    _meetSetup = _parseMeetSetup(
+      prefs.getString(SettingsPrefsKeys.coachToolsMeetSetupJson),
+    );
     _loaded = true;
     notifyListeners();
   }
@@ -262,6 +268,20 @@ class CoachToolsPrefsStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> saveMeetSetup(MeetSetupCard card) async {
+    _meetSetup = card;
+    final prefs = await SharedPreferences.getInstance();
+    if (card.isEmpty) {
+      await prefs.remove(SettingsPrefsKeys.coachToolsMeetSetupJson);
+    } else {
+      await prefs.setString(
+        SettingsPrefsKeys.coachToolsMeetSetupJson,
+        jsonEncode(card.toJson()),
+      );
+    }
+    notifyListeners();
+  }
+
   Future<void> _persistBarProfiles() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
@@ -370,5 +390,23 @@ class CoachToolsPrefsStore extends ChangeNotifier {
     } catch (_) {
       return (kg: null, lb: null);
     }
+  }
+
+  static MeetSetupCard _parseMeetSetup(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return MeetSetupCard.empty();
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return MeetSetupCard.fromJson(decoded);
+      }
+      if (decoded is Map) {
+        return MeetSetupCard.fromJson(
+          decoded.map((k, v) => MapEntry(k.toString(), v)),
+        );
+      }
+    } catch (_) {
+      // Keep empty on corrupt JSON.
+    }
+    return MeetSetupCard.empty();
   }
 }

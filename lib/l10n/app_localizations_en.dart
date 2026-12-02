@@ -3824,6 +3824,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachToolsPeakingShortTitle => 'Peaking / taper';
 
   @override
+  String get coachToolsWeightCutShortTitle => 'Weight cut';
+
+  @override
+  String get coachToolsMeetSetupShortTitle => 'Meet setup';
+
+  @override
+  String get coachToolsEquippedRawShortTitle => 'Equipped ↔ raw';
+
+  @override
   String get coachToolsOneRmShortTitle => '1RM';
 
   @override
@@ -3906,6 +3915,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachToolsPeakingDescription =>
       'Build a weeks-to-meet volume and intensity taper from your training max.';
+
+  @override
+  String get coachToolsWeightCutTitle => 'Weight cut / weigh-in';
+
+  @override
+  String get coachToolsWeightCutDescription =>
+      'Estimate cut to a target weight class and timeline pacing. Educational only — not medical advice.';
+
+  @override
+  String get coachToolsMeetSetupTitle => 'Meet rack / setup card';
+
+  @override
+  String get coachToolsMeetSetupDescription =>
+      'Store squat and bench rack heights, grip notes, and equipment reminders for meet day (saved on this device).';
+
+  @override
+  String get coachToolsEquippedRawTitle => 'Equipped ↔ raw conversion';
+
+  @override
+  String get coachToolsEquippedRawDescription =>
+      'Rough coaching estimate converting equipped and raw loads or totals. Factors are adjustable and highly individual.';
 
   @override
   String get coachToolsOneRmTitle => '1RM from set × reps × RPE';
@@ -4414,6 +4444,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachToolsUnitYears => 'yr';
 
   @override
+  String get coachToolsUnitDays => 'd';
+
+  @override
   String get coachToolsBodyCompBmiLabel => 'BMI';
 
   @override
@@ -4905,6 +4938,179 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachToolsInvalidPeakingOpener =>
       'Enter an opener between 80% and 100%, or leave the default.';
+
+  @override
+  String get coachToolsWeightCutCurrentBwLabel => 'Current bodyweight';
+
+  @override
+  String get coachToolsWeightCutTargetLabel => 'Target class';
+
+  @override
+  String get coachToolsWeightCutDaysLabel => 'Days to weigh-in';
+
+  @override
+  String get coachToolsWeightCutDaysFieldLabel => 'Custom days';
+
+  @override
+  String get coachToolsWeightCutResultLabel => 'Cut estimate';
+
+  @override
+  String coachToolsWeightCutDeficitLine(
+    String mass,
+    String unit,
+    String percent,
+  ) {
+    return 'Deficit: $mass $unit ($percent% BW)';
+  }
+
+  @override
+  String coachToolsWeightCutDailyRateLine(
+    String mass,
+    String unit,
+    String percent,
+  ) {
+    return 'Daily rate: $mass $unit/day ($percent% BW/day)';
+  }
+
+  @override
+  String coachToolsWeightCutPaceBandLine(String band) {
+    return 'Pace band: $band';
+  }
+
+  @override
+  String get coachToolsWeightCutPaceModerate => 'Moderate';
+
+  @override
+  String get coachToolsWeightCutPaceAggressive => 'Aggressive';
+
+  @override
+  String get coachToolsWeightCutPaceExtreme => 'Extreme';
+
+  @override
+  String coachToolsWeightCutDaysModerateLine(String days) {
+    return 'Days at moderate pace: $days';
+  }
+
+  @override
+  String coachToolsWeightCutDaysAggressiveLine(String days) {
+    return 'Days at aggressive pace: $days';
+  }
+
+  @override
+  String get coachToolsWeightCutAlreadyOnWeight =>
+      'Already on or under the target class — no cut needed.';
+
+  @override
+  String get coachToolsWeightCutDisclaimer =>
+      'Not medical advice. Water cuts, rapid weight loss, and rehydration strategies can be dangerous. This is a coaching pacing estimate only — consult a qualified professional.';
+
+  @override
+  String get coachToolsWeightCutFormulaHint =>
+      'Pace bands use soft coaching heuristics: ≤0.5% BW/day moderate, ≤1% aggressive, above extreme. Not individualized or medical guidance.';
+
+  @override
+  String get coachToolsInvalidWeightCutCurrentBw =>
+      'Enter a current bodyweight between 20 and 400 kg.';
+
+  @override
+  String get coachToolsInvalidWeightCutTarget =>
+      'Enter a target class between 20 and 400 kg.';
+
+  @override
+  String get coachToolsInvalidWeightCutDays =>
+      'Enter days to weigh-in between 1 and 90.';
+
+  @override
+  String get coachToolsMeetSetupSquatHeightLabel => 'Squat rack height';
+
+  @override
+  String get coachToolsMeetSetupBenchHeightLabel => 'Bench rack height';
+
+  @override
+  String get coachToolsMeetSetupSquatGripLabel => 'Squat grip';
+
+  @override
+  String get coachToolsMeetSetupBenchGripLabel => 'Bench grip';
+
+  @override
+  String get coachToolsMeetSetupNotesLabel => 'Equipment notes';
+
+  @override
+  String get coachToolsMeetSetupGripHint => 'e.g. index on ring';
+
+  @override
+  String get coachToolsMeetSetupNotesHint => 'Belt, sleeves, wraps…';
+
+  @override
+  String get coachToolsMeetSetupResultLabel => 'Setup card';
+
+  @override
+  String get coachToolsMeetSetupSavedHint => 'Saved locally on this device.';
+
+  @override
+  String coachToolsMeetSetupSquatHeightSummary(String height) {
+    return 'Squat rack: $height cm';
+  }
+
+  @override
+  String coachToolsMeetSetupBenchHeightSummary(String height) {
+    return 'Bench rack: $height cm';
+  }
+
+  @override
+  String coachToolsMeetSetupSquatGripSummary(String grip) {
+    return 'Squat grip: $grip';
+  }
+
+  @override
+  String coachToolsMeetSetupBenchGripSummary(String grip) {
+    return 'Bench grip: $grip';
+  }
+
+  @override
+  String coachToolsMeetSetupNotesSummary(String notes) {
+    return 'Equipment: $notes';
+  }
+
+  @override
+  String get coachToolsInvalidMeetSetupHeight =>
+      'Enter a rack height between 0 and 300 cm, or leave it empty.';
+
+  @override
+  String get coachToolsEquippedRawDirectionLabel => 'Direction';
+
+  @override
+  String get coachToolsEquippedRawDirectionEquippedToRaw => 'Equipped → raw';
+
+  @override
+  String get coachToolsEquippedRawDirectionRawToEquipped => 'Raw → equipped';
+
+  @override
+  String get coachToolsEquippedRawLiftLabel => 'Lift';
+
+  @override
+  String get coachToolsEquippedRawLiftTotal => 'Total';
+
+  @override
+  String get coachToolsEquippedRawLoadLabel => 'Load';
+
+  @override
+  String get coachToolsEquippedRawBoostLabel => 'Equipment boost';
+
+  @override
+  String get coachToolsEquippedRawResultLabel => 'Converted load';
+
+  @override
+  String get coachToolsEquippedRawFormulaHint =>
+      'Default boosts are rough coaching averages (squat 8%, bench 12%, deadlift 5%, total 8%). Gear, federation rules, and lifter experience vary widely — treat as a starting guess only.';
+
+  @override
+  String get coachToolsInvalidEquippedRawLoad =>
+      'Enter a load greater than 0 and up to 1500 kg.';
+
+  @override
+  String get coachToolsInvalidEquippedRawBoost =>
+      'Enter a boost between 0% and 40%.';
 
   @override
   String get dashboardDiaryAction => 'History';

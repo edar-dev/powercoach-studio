@@ -41,6 +41,12 @@ abstract final class AppPaths {
 
   static const toolsPeaking = '/tools/peaking';
 
+  static const toolsWeightCut = '/tools/weight-cut';
+
+  static const toolsMeetSetup = '/tools/meet-setup';
+
+  static const toolsEquippedRaw = '/tools/equipped-raw';
+
   static const toolsOneRm = '/tools/one-rm';
 
   static const toolsLoad = '/tools/load';

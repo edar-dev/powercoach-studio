@@ -16,8 +16,10 @@ import '../widgets/attempt_planner_calculator_body.dart';
 import '../widgets/bar_convert_calculator_body.dart';
 import '../widgets/body_composition_calculator_body.dart';
 import '../widgets/coach_tool_public_cta_banner.dart';
+import '../widgets/equipped_raw_calculator_body.dart';
 import '../widgets/load_calculator_body.dart';
 import '../widgets/meet_opener_calculator_body.dart';
+import '../widgets/meet_setup_calculator_body.dart';
 import '../widgets/meet_total_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/peaking_calculator_body.dart';
@@ -30,6 +32,7 @@ import '../widgets/rpe_table_calculator_body.dart';
 import '../widgets/strength_standards_calculator_body.dart';
 import '../widgets/tempo_density_calculator_body.dart';
 import '../widgets/warmup_calculator_body.dart';
+import '../widgets/weight_cut_calculator_body.dart';
 
 /// Shell for an individual coach tool route (public + authenticated).
 class CoachToolShellScreen extends StatelessWidget {
@@ -64,6 +67,12 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsStrengthStandardsTitle;
       case CoachToolId.peaking:
         return l10n.coachToolsPeakingTitle;
+      case CoachToolId.weightCut:
+        return l10n.coachToolsWeightCutTitle;
+      case CoachToolId.meetSetup:
+        return l10n.coachToolsMeetSetupTitle;
+      case CoachToolId.equippedRaw:
+        return l10n.coachToolsEquippedRawTitle;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmTitle;
       case CoachToolId.load:
@@ -103,6 +112,12 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsStrengthStandardsDescription;
       case CoachToolId.peaking:
         return l10n.coachToolsPeakingDescription;
+      case CoachToolId.weightCut:
+        return l10n.coachToolsWeightCutDescription;
+      case CoachToolId.meetSetup:
+        return l10n.coachToolsMeetSetupDescription;
+      case CoachToolId.equippedRaw:
+        return l10n.coachToolsEquippedRawDescription;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmDescription;
       case CoachToolId.load:
@@ -143,6 +158,12 @@ class CoachToolShellScreen extends StatelessWidget {
         return const StrengthStandardsCalculatorBody();
       case CoachToolId.peaking:
         return const PeakingCalculatorBody();
+      case CoachToolId.weightCut:
+        return const WeightCutCalculatorBody();
+      case CoachToolId.meetSetup:
+        return const MeetSetupCalculatorBody();
+      case CoachToolId.equippedRaw:
+        return const EquippedRawCalculatorBody();
       case CoachToolId.oneRm:
         return OneRmCalculatorBody(
           queryPrefill: hasPrefill ? prefill : null,

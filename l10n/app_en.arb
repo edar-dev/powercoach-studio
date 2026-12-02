@@ -1742,6 +1742,9 @@
   "coachToolsPointsCompareShortTitle": "Points compare",
   "coachToolsStrengthStandardsShortTitle": "Strength standards",
   "coachToolsPeakingShortTitle": "Peaking / taper",
+  "coachToolsWeightCutShortTitle": "Weight cut",
+  "coachToolsMeetSetupShortTitle": "Meet setup",
+  "coachToolsEquippedRawShortTitle": "Equipped ↔ raw",
   "coachToolsOneRmShortTitle": "1RM",
   "coachToolsLoadShortTitle": "Load",
   "coachToolsRpeTableShortTitle": "RPE table",
@@ -1768,6 +1771,12 @@
   "coachToolsStrengthStandardsDescription": "Estimate novice → elite RAW standards by bodyweight, sex, and lift.",
   "coachToolsPeakingTitle": "Peaking / taper",
   "coachToolsPeakingDescription": "Build a weeks-to-meet volume and intensity taper from your training max.",
+  "coachToolsWeightCutTitle": "Weight cut / weigh-in",
+  "coachToolsWeightCutDescription": "Estimate cut to a target weight class and timeline pacing. Educational only — not medical advice.",
+  "coachToolsMeetSetupTitle": "Meet rack / setup card",
+  "coachToolsMeetSetupDescription": "Store squat and bench rack heights, grip notes, and equipment reminders for meet day (saved on this device).",
+  "coachToolsEquippedRawTitle": "Equipped ↔ raw conversion",
+  "coachToolsEquippedRawDescription": "Rough coaching estimate converting equipped and raw loads or totals. Factors are adjustable and highly individual.",
   "coachToolsOneRmTitle": "1RM from set × reps × RPE",
   "coachToolsOneRmDescription": "Estimate a one-rep max from a working set and RPE (continuous Epley+RIR — not an RTS table).",
   "coachToolsLoadTitle": "Load from 1RM + RPE + reps",
@@ -2071,6 +2080,7 @@
   "coachToolsUnitCm": "cm",
   "coachToolsUnitPercent": "%",
   "coachToolsUnitYears": "yr",
+  "coachToolsUnitDays": "d",
   "coachToolsBodyCompBmiLabel": "BMI",
   "coachToolsBodyCompFfmiLabel": "FFMI",
   "coachToolsBodyCompBandLabel": "Tanner–MacDougall-style band",
@@ -2402,6 +2412,133 @@
   "coachToolsInvalidPeakingTm": "Enter a training max greater than 0.",
   "coachToolsInvalidPeakingWeeks": "Choose between 2 and 8 weeks to meet.",
   "coachToolsInvalidPeakingOpener": "Enter an opener between 80% and 100%, or leave the default.",
+  "coachToolsWeightCutCurrentBwLabel": "Current bodyweight",
+  "coachToolsWeightCutTargetLabel": "Target class",
+  "coachToolsWeightCutDaysLabel": "Days to weigh-in",
+  "coachToolsWeightCutDaysFieldLabel": "Custom days",
+  "coachToolsWeightCutResultLabel": "Cut estimate",
+  "coachToolsWeightCutDeficitLine": "Deficit: {mass} {unit} ({percent}% BW)",
+  "@coachToolsWeightCutDeficitLine": {
+    "placeholders": {
+      "mass": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeightCutDailyRateLine": "Daily rate: {mass} {unit}/day ({percent}% BW/day)",
+  "@coachToolsWeightCutDailyRateLine": {
+    "placeholders": {
+      "mass": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeightCutPaceBandLine": "Pace band: {band}",
+  "@coachToolsWeightCutPaceBandLine": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeightCutPaceModerate": "Moderate",
+  "coachToolsWeightCutPaceAggressive": "Aggressive",
+  "coachToolsWeightCutPaceExtreme": "Extreme",
+  "coachToolsWeightCutDaysModerateLine": "Days at moderate pace: {days}",
+  "@coachToolsWeightCutDaysModerateLine": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeightCutDaysAggressiveLine": "Days at aggressive pace: {days}",
+  "@coachToolsWeightCutDaysAggressiveLine": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeightCutAlreadyOnWeight": "Already on or under the target class — no cut needed.",
+  "coachToolsWeightCutDisclaimer": "Not medical advice. Water cuts, rapid weight loss, and rehydration strategies can be dangerous. This is a coaching pacing estimate only — consult a qualified professional.",
+  "coachToolsWeightCutFormulaHint": "Pace bands use soft coaching heuristics: ≤0.5% BW/day moderate, ≤1% aggressive, above extreme. Not individualized or medical guidance.",
+  "coachToolsInvalidWeightCutCurrentBw": "Enter a current bodyweight between 20 and 400 kg.",
+  "coachToolsInvalidWeightCutTarget": "Enter a target class between 20 and 400 kg.",
+  "coachToolsInvalidWeightCutDays": "Enter days to weigh-in between 1 and 90.",
+  "coachToolsMeetSetupSquatHeightLabel": "Squat rack height",
+  "coachToolsMeetSetupBenchHeightLabel": "Bench rack height",
+  "coachToolsMeetSetupSquatGripLabel": "Squat grip",
+  "coachToolsMeetSetupBenchGripLabel": "Bench grip",
+  "coachToolsMeetSetupNotesLabel": "Equipment notes",
+  "coachToolsMeetSetupGripHint": "e.g. index on ring",
+  "coachToolsMeetSetupNotesHint": "Belt, sleeves, wraps…",
+  "coachToolsMeetSetupResultLabel": "Setup card",
+  "coachToolsMeetSetupSavedHint": "Saved locally on this device.",
+  "coachToolsMeetSetupSquatHeightSummary": "Squat rack: {height} cm",
+  "@coachToolsMeetSetupSquatHeightSummary": {
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetSetupBenchHeightSummary": "Bench rack: {height} cm",
+  "@coachToolsMeetSetupBenchHeightSummary": {
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetSetupSquatGripSummary": "Squat grip: {grip}",
+  "@coachToolsMeetSetupSquatGripSummary": {
+    "placeholders": {
+      "grip": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetSetupBenchGripSummary": "Bench grip: {grip}",
+  "@coachToolsMeetSetupBenchGripSummary": {
+    "placeholders": {
+      "grip": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetSetupNotesSummary": "Equipment: {notes}",
+  "@coachToolsMeetSetupNotesSummary": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsInvalidMeetSetupHeight": "Enter a rack height between 0 and 300 cm, or leave it empty.",
+  "coachToolsEquippedRawDirectionLabel": "Direction",
+  "coachToolsEquippedRawDirectionEquippedToRaw": "Equipped → raw",
+  "coachToolsEquippedRawDirectionRawToEquipped": "Raw → equipped",
+  "coachToolsEquippedRawLiftLabel": "Lift",
+  "coachToolsEquippedRawLiftTotal": "Total",
+  "coachToolsEquippedRawLoadLabel": "Load",
+  "coachToolsEquippedRawBoostLabel": "Equipment boost",
+  "coachToolsEquippedRawResultLabel": "Converted load",
+  "coachToolsEquippedRawFormulaHint": "Default boosts are rough coaching averages (squat 8%, bench 12%, deadlift 5%, total 8%). Gear, federation rules, and lifter experience vary widely — treat as a starting guess only.",
+  "coachToolsInvalidEquippedRawLoad": "Enter a load greater than 0 and up to 1500 kg.",
+  "coachToolsInvalidEquippedRawBoost": "Enter a boost between 0% and 40%.",
   "dashboardDiaryAction": "History",
   "dashboardDiarySubtitle": "{count} sessions (30d)",
   "@dashboardDiarySubtitle": {
