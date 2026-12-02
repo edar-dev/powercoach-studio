@@ -6910,6 +6910,24 @@ abstract class AppLocalizations {
   /// **'Peaking / taper'**
   String get coachToolsPeakingShortTitle;
 
+  /// No description provided for @coachToolsWeightCutShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight cut'**
+  String get coachToolsWeightCutShortTitle;
+
+  /// No description provided for @coachToolsMeetSetupShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet setup'**
+  String get coachToolsMeetSetupShortTitle;
+
+  /// No description provided for @coachToolsEquippedRawShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipped ↔ raw'**
+  String get coachToolsEquippedRawShortTitle;
+
   /// No description provided for @coachToolsOneRmShortTitle.
   ///
   /// In en, this message translates to:
@@ -7065,6 +7083,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Build a weeks-to-meet volume and intensity taper from your training max.'**
   String get coachToolsPeakingDescription;
+
+  /// No description provided for @coachToolsWeightCutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight cut / weigh-in'**
+  String get coachToolsWeightCutTitle;
+
+  /// No description provided for @coachToolsWeightCutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate cut to a target weight class and timeline pacing. Educational only — not medical advice.'**
+  String get coachToolsWeightCutDescription;
+
+  /// No description provided for @coachToolsMeetSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet rack / setup card'**
+  String get coachToolsMeetSetupTitle;
+
+  /// No description provided for @coachToolsMeetSetupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Store squat and bench rack heights, grip notes, and equipment reminders for meet day (saved on this device).'**
+  String get coachToolsMeetSetupDescription;
+
+  /// No description provided for @coachToolsEquippedRawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipped ↔ raw conversion'**
+  String get coachToolsEquippedRawTitle;
+
+  /// No description provided for @coachToolsEquippedRawDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Rough coaching estimate converting equipped and raw loads or totals. Factors are adjustable and highly individual.'**
+  String get coachToolsEquippedRawDescription;
 
   /// No description provided for @coachToolsOneRmTitle.
   ///
@@ -7927,6 +7981,12 @@ abstract class AppLocalizations {
   /// **'yr'**
   String get coachToolsUnitYears;
 
+  /// No description provided for @coachToolsUnitDays.
+  ///
+  /// In en, this message translates to:
+  /// **'d'**
+  String get coachToolsUnitDays;
+
   /// No description provided for @coachToolsBodyCompBmiLabel.
   ///
   /// In en, this message translates to:
@@ -8734,6 +8794,284 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter an opener between 80% and 100%, or leave the default.'**
   String get coachToolsInvalidPeakingOpener;
+
+  /// No description provided for @coachToolsWeightCutCurrentBwLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current bodyweight'**
+  String get coachToolsWeightCutCurrentBwLabel;
+
+  /// No description provided for @coachToolsWeightCutTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target class'**
+  String get coachToolsWeightCutTargetLabel;
+
+  /// No description provided for @coachToolsWeightCutDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days to weigh-in'**
+  String get coachToolsWeightCutDaysLabel;
+
+  /// No description provided for @coachToolsWeightCutDaysFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom days'**
+  String get coachToolsWeightCutDaysFieldLabel;
+
+  /// No description provided for @coachToolsWeightCutResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut estimate'**
+  String get coachToolsWeightCutResultLabel;
+
+  /// No description provided for @coachToolsWeightCutDeficitLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Deficit: {mass} {unit} ({percent}% BW)'**
+  String coachToolsWeightCutDeficitLine(
+    String mass,
+    String unit,
+    String percent,
+  );
+
+  /// No description provided for @coachToolsWeightCutDailyRateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily rate: {mass} {unit}/day ({percent}% BW/day)'**
+  String coachToolsWeightCutDailyRateLine(
+    String mass,
+    String unit,
+    String percent,
+  );
+
+  /// No description provided for @coachToolsWeightCutPaceBandLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace band: {band}'**
+  String coachToolsWeightCutPaceBandLine(String band);
+
+  /// No description provided for @coachToolsWeightCutPaceModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get coachToolsWeightCutPaceModerate;
+
+  /// No description provided for @coachToolsWeightCutPaceAggressive.
+  ///
+  /// In en, this message translates to:
+  /// **'Aggressive'**
+  String get coachToolsWeightCutPaceAggressive;
+
+  /// No description provided for @coachToolsWeightCutPaceExtreme.
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme'**
+  String get coachToolsWeightCutPaceExtreme;
+
+  /// No description provided for @coachToolsWeightCutDaysModerateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Days at moderate pace: {days}'**
+  String coachToolsWeightCutDaysModerateLine(String days);
+
+  /// No description provided for @coachToolsWeightCutDaysAggressiveLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Days at aggressive pace: {days}'**
+  String coachToolsWeightCutDaysAggressiveLine(String days);
+
+  /// No description provided for @coachToolsWeightCutAlreadyOnWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on or under the target class — no cut needed.'**
+  String get coachToolsWeightCutAlreadyOnWeight;
+
+  /// No description provided for @coachToolsWeightCutDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not medical advice. Water cuts, rapid weight loss, and rehydration strategies can be dangerous. This is a coaching pacing estimate only — consult a qualified professional.'**
+  String get coachToolsWeightCutDisclaimer;
+
+  /// No description provided for @coachToolsWeightCutFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace bands use soft coaching heuristics: ≤0.5% BW/day moderate, ≤1% aggressive, above extreme. Not individualized or medical guidance.'**
+  String get coachToolsWeightCutFormulaHint;
+
+  /// No description provided for @coachToolsInvalidWeightCutCurrentBw.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a current bodyweight between 20 and 400 kg.'**
+  String get coachToolsInvalidWeightCutCurrentBw;
+
+  /// No description provided for @coachToolsInvalidWeightCutTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a target class between 20 and 400 kg.'**
+  String get coachToolsInvalidWeightCutTarget;
+
+  /// No description provided for @coachToolsInvalidWeightCutDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter days to weigh-in between 1 and 90.'**
+  String get coachToolsInvalidWeightCutDays;
+
+  /// No description provided for @coachToolsMeetSetupSquatHeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat rack height'**
+  String get coachToolsMeetSetupSquatHeightLabel;
+
+  /// No description provided for @coachToolsMeetSetupBenchHeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench rack height'**
+  String get coachToolsMeetSetupBenchHeightLabel;
+
+  /// No description provided for @coachToolsMeetSetupSquatGripLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat grip'**
+  String get coachToolsMeetSetupSquatGripLabel;
+
+  /// No description provided for @coachToolsMeetSetupBenchGripLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench grip'**
+  String get coachToolsMeetSetupBenchGripLabel;
+
+  /// No description provided for @coachToolsMeetSetupNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment notes'**
+  String get coachToolsMeetSetupNotesLabel;
+
+  /// No description provided for @coachToolsMeetSetupGripHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. index on ring'**
+  String get coachToolsMeetSetupGripHint;
+
+  /// No description provided for @coachToolsMeetSetupNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Belt, sleeves, wraps…'**
+  String get coachToolsMeetSetupNotesHint;
+
+  /// No description provided for @coachToolsMeetSetupResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup card'**
+  String get coachToolsMeetSetupResultLabel;
+
+  /// No description provided for @coachToolsMeetSetupSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved locally on this device.'**
+  String get coachToolsMeetSetupSavedHint;
+
+  /// No description provided for @coachToolsMeetSetupSquatHeightSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat rack: {height} cm'**
+  String coachToolsMeetSetupSquatHeightSummary(String height);
+
+  /// No description provided for @coachToolsMeetSetupBenchHeightSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench rack: {height} cm'**
+  String coachToolsMeetSetupBenchHeightSummary(String height);
+
+  /// No description provided for @coachToolsMeetSetupSquatGripSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat grip: {grip}'**
+  String coachToolsMeetSetupSquatGripSummary(String grip);
+
+  /// No description provided for @coachToolsMeetSetupBenchGripSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench grip: {grip}'**
+  String coachToolsMeetSetupBenchGripSummary(String grip);
+
+  /// No description provided for @coachToolsMeetSetupNotesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment: {notes}'**
+  String coachToolsMeetSetupNotesSummary(String notes);
+
+  /// No description provided for @coachToolsInvalidMeetSetupHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a rack height between 0 and 300 cm, or leave it empty.'**
+  String get coachToolsInvalidMeetSetupHeight;
+
+  /// No description provided for @coachToolsEquippedRawDirectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get coachToolsEquippedRawDirectionLabel;
+
+  /// No description provided for @coachToolsEquippedRawDirectionEquippedToRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipped → raw'**
+  String get coachToolsEquippedRawDirectionEquippedToRaw;
+
+  /// No description provided for @coachToolsEquippedRawDirectionRawToEquipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw → equipped'**
+  String get coachToolsEquippedRawDirectionRawToEquipped;
+
+  /// No description provided for @coachToolsEquippedRawLiftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift'**
+  String get coachToolsEquippedRawLiftLabel;
+
+  /// No description provided for @coachToolsEquippedRawLiftTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get coachToolsEquippedRawLiftTotal;
+
+  /// No description provided for @coachToolsEquippedRawLoadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get coachToolsEquippedRawLoadLabel;
+
+  /// No description provided for @coachToolsEquippedRawBoostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment boost'**
+  String get coachToolsEquippedRawBoostLabel;
+
+  /// No description provided for @coachToolsEquippedRawResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Converted load'**
+  String get coachToolsEquippedRawResultLabel;
+
+  /// No description provided for @coachToolsEquippedRawFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Default boosts are rough coaching averages (squat 8%, bench 12%, deadlift 5%, total 8%). Gear, federation rules, and lifter experience vary widely — treat as a starting guess only.'**
+  String get coachToolsEquippedRawFormulaHint;
+
+  /// No description provided for @coachToolsInvalidEquippedRawLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a load greater than 0 and up to 1500 kg.'**
+  String get coachToolsInvalidEquippedRawLoad;
+
+  /// No description provided for @coachToolsInvalidEquippedRawBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a boost between 0% and 40%.'**
+  String get coachToolsInvalidEquippedRawBoost;
 
   /// No description provided for @dashboardDiaryAction.
   ///

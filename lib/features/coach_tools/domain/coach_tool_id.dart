@@ -26,6 +26,9 @@ enum CoachToolId {
   pointsCompare,
   strengthStandards,
   peaking,
+  weightCut,
+  meetSetup,
+  equippedRaw,
   oneRm,
   load,
   rpeTable,
@@ -47,6 +50,9 @@ enum CoachToolId {
       case CoachToolId.pointsCompare:
       case CoachToolId.strengthStandards:
       case CoachToolId.peaking:
+      case CoachToolId.weightCut:
+      case CoachToolId.meetSetup:
+      case CoachToolId.equippedRaw:
         return CoachToolCategory.powerlifting;
       case CoachToolId.oneRm:
       case CoachToolId.load:
@@ -80,6 +86,12 @@ enum CoachToolId {
         return AppPaths.toolsStrengthStandards;
       case CoachToolId.peaking:
         return AppPaths.toolsPeaking;
+      case CoachToolId.weightCut:
+        return AppPaths.toolsWeightCut;
+      case CoachToolId.meetSetup:
+        return AppPaths.toolsMeetSetup;
+      case CoachToolId.equippedRaw:
+        return AppPaths.toolsEquippedRaw;
       case CoachToolId.oneRm:
         return AppPaths.toolsOneRm;
       case CoachToolId.load:
@@ -120,6 +132,12 @@ enum CoachToolId {
         return 'strength-standards';
       case CoachToolId.peaking:
         return 'peaking';
+      case CoachToolId.weightCut:
+        return 'weight-cut';
+      case CoachToolId.meetSetup:
+        return 'meet-setup';
+      case CoachToolId.equippedRaw:
+        return 'equipped-raw';
       case CoachToolId.oneRm:
         return 'one-rm';
       case CoachToolId.load:

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:powercoach_studio/features/coach_tools/data/coach_tools_prefs_store.dart';
 import 'package:powercoach_studio/features/coach_tools/domain/bar_conversion.dart';
 import 'package:powercoach_studio/features/coach_tools/domain/coach_mass_unit.dart';
+import 'package:powercoach_studio/features/coach_tools/domain/meet_setup.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -49,5 +50,27 @@ void main() {
     await store.load();
     expect(store.plateInventoryCapsFor(kg: true)[25.0], 2);
     expect(store.specialtyBarWeightFor(kg: true), 15);
+  });
+
+  test('persists meet setup card JSON round-trip', () async {
+    final store = CoachToolsPrefsStore.instance;
+    const card = MeetSetupCard(
+      squatRackHeightCm: 118,
+      benchRackHeightCm: 42,
+      squatGrip: 'index on ring',
+      benchGrip: 'pinky on ring',
+      equipmentNotes: 'Belt',
+    );
+    await store.saveMeetSetup(card);
+
+    await store.load();
+    expect(store.meetSetup.squatRackHeightCm, 118);
+    expect(store.meetSetup.benchRackHeightCm, 42);
+    expect(store.meetSetup.squatGrip, 'index on ring');
+    expect(store.meetSetup.equipmentNotes, 'Belt');
+
+    await store.saveMeetSetup(MeetSetupCard.empty());
+    await store.load();
+    expect(store.meetSetup.isEmpty, isTrue);
   });
 }

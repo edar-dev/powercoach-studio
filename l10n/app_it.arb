@@ -1742,6 +1742,9 @@
   "coachToolsPointsCompareShortTitle": "Confronto punti",
   "coachToolsStrengthStandardsShortTitle": "Standard di forza",
   "coachToolsPeakingShortTitle": "Peaking / taper",
+  "coachToolsWeightCutShortTitle": "Taglio peso",
+  "coachToolsMeetSetupShortTitle": "Setup gara",
+  "coachToolsEquippedRawShortTitle": "Equipped ↔ raw",
   "coachToolsOneRmShortTitle": "1RM",
   "coachToolsLoadShortTitle": "Carico",
   "coachToolsRpeTableShortTitle": "Tabella RPE",
@@ -1768,6 +1771,12 @@
   "coachToolsStrengthStandardsDescription": "Stima gli standard RAW da principiante a élite per peso corporeo, sesso e alzata.",
   "coachToolsPeakingTitle": "Peaking / taper",
   "coachToolsPeakingDescription": "Costruisci un taper di volume e intensità verso la gara a partire dal massimale di allenamento.",
+  "coachToolsWeightCutTitle": "Taglio peso / pesata",
+  "coachToolsWeightCutDescription": "Stima il taglio verso una categoria di peso e il ritmo sulla timeline. Solo educativo — non è un consiglio medico.",
+  "coachToolsMeetSetupTitle": "Rack / card di setup gara",
+  "coachToolsMeetSetupDescription": "Salva altezze rack di squat e panca, note sulla presa e promemoria attrezzatura per il giorno gara (su questo dispositivo).",
+  "coachToolsEquippedRawTitle": "Conversione equipped ↔ raw",
+  "coachToolsEquippedRawDescription": "Stima coaching approssimativa per convertire carichi o totali equipped e raw. I fattori sono regolabili e molto individuali.",
   "coachToolsOneRmTitle": "Massimale da serie × reps × RPE",
   "coachToolsOneRmDescription": "Stima l'1RM da una serie di lavoro e dall'RPE (modello continuo Epley+RIR — non una tabella RTS).",
   "coachToolsLoadTitle": "Carico da massimale + RPE + reps",
@@ -2071,6 +2080,7 @@
   "coachToolsUnitCm": "cm",
   "coachToolsUnitPercent": "%",
   "coachToolsUnitYears": "anni",
+  "coachToolsUnitDays": "gg",
   "coachToolsBodyCompBmiLabel": "BMI",
   "coachToolsBodyCompFfmiLabel": "FFMI",
   "coachToolsBodyCompBandLabel": "Fascia stile Tanner–MacDougall",
@@ -2402,6 +2412,133 @@
   "coachToolsInvalidPeakingTm": "Inserisci un massimale di allenamento maggiore di 0.",
   "coachToolsInvalidPeakingWeeks": "Scegli tra 2 e 8 settimane alla gara.",
   "coachToolsInvalidPeakingOpener": "Inserisci un opener tra 80% e 100%, oppure lascia il valore predefinito.",
+  "coachToolsWeightCutCurrentBwLabel": "Peso corporeo attuale",
+  "coachToolsWeightCutTargetLabel": "Categoria obiettivo",
+  "coachToolsWeightCutDaysLabel": "Giorni alla pesata",
+  "coachToolsWeightCutDaysFieldLabel": "Giorni personalizzati",
+  "coachToolsWeightCutResultLabel": "Stima taglio",
+  "coachToolsWeightCutDeficitLine": "Deficit: {mass} {unit} ({percent}% PC)",
+  "@coachToolsWeightCutDeficitLine": {
+    "placeholders": {
+      "mass": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeightCutDailyRateLine": "Ritmo giornaliero: {mass} {unit}/giorno ({percent}% PC/giorno)",
+  "@coachToolsWeightCutDailyRateLine": {
+    "placeholders": {
+      "mass": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeightCutPaceBandLine": "Fascia di ritmo: {band}",
+  "@coachToolsWeightCutPaceBandLine": {
+    "placeholders": {
+      "band": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeightCutPaceModerate": "Moderato",
+  "coachToolsWeightCutPaceAggressive": "Aggressivo",
+  "coachToolsWeightCutPaceExtreme": "Estremo",
+  "coachToolsWeightCutDaysModerateLine": "Giorni a ritmo moderato: {days}",
+  "@coachToolsWeightCutDaysModerateLine": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeightCutDaysAggressiveLine": "Giorni a ritmo aggressivo: {days}",
+  "@coachToolsWeightCutDaysAggressiveLine": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeightCutAlreadyOnWeight": "Già al peso o sotto la categoria obiettivo — nessun taglio necessario.",
+  "coachToolsWeightCutDisclaimer": "Non è un consiglio medico. Tagli d'acqua, dimagrimento rapido e strategie di reidratazione possono essere pericolosi. Questa è solo una stima di ritmo coaching — consulta un professionista qualificato.",
+  "coachToolsWeightCutFormulaHint": "Le fasce usano euristiche soft di coaching: ≤0,5% PC/giorno moderato, ≤1% aggressivo, sopra estremo. Non è guida individualizzata né medica.",
+  "coachToolsInvalidWeightCutCurrentBw": "Inserisci un peso corporeo attuale tra 20 e 400 kg.",
+  "coachToolsInvalidWeightCutTarget": "Inserisci una categoria obiettivo tra 20 e 400 kg.",
+  "coachToolsInvalidWeightCutDays": "Inserisci i giorni alla pesata tra 1 e 90.",
+  "coachToolsMeetSetupSquatHeightLabel": "Altezza rack squat",
+  "coachToolsMeetSetupBenchHeightLabel": "Altezza rack panca",
+  "coachToolsMeetSetupSquatGripLabel": "Presa squat",
+  "coachToolsMeetSetupBenchGripLabel": "Presa panca",
+  "coachToolsMeetSetupNotesLabel": "Note attrezzatura",
+  "coachToolsMeetSetupGripHint": "es. indice sull'anello",
+  "coachToolsMeetSetupNotesHint": "Cintura, ginocchiere, wraps…",
+  "coachToolsMeetSetupResultLabel": "Card di setup",
+  "coachToolsMeetSetupSavedHint": "Salvato in locale su questo dispositivo.",
+  "coachToolsMeetSetupSquatHeightSummary": "Rack squat: {height} cm",
+  "@coachToolsMeetSetupSquatHeightSummary": {
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetSetupBenchHeightSummary": "Rack panca: {height} cm",
+  "@coachToolsMeetSetupBenchHeightSummary": {
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetSetupSquatGripSummary": "Presa squat: {grip}",
+  "@coachToolsMeetSetupSquatGripSummary": {
+    "placeholders": {
+      "grip": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetSetupBenchGripSummary": "Presa panca: {grip}",
+  "@coachToolsMeetSetupBenchGripSummary": {
+    "placeholders": {
+      "grip": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsMeetSetupNotesSummary": "Attrezzatura: {notes}",
+  "@coachToolsMeetSetupNotesSummary": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsInvalidMeetSetupHeight": "Inserisci un'altezza rack tra 0 e 300 cm, oppure lascia vuoto.",
+  "coachToolsEquippedRawDirectionLabel": "Direzione",
+  "coachToolsEquippedRawDirectionEquippedToRaw": "Equipped → raw",
+  "coachToolsEquippedRawDirectionRawToEquipped": "Raw → equipped",
+  "coachToolsEquippedRawLiftLabel": "Alzata",
+  "coachToolsEquippedRawLiftTotal": "Totale",
+  "coachToolsEquippedRawLoadLabel": "Carico",
+  "coachToolsEquippedRawBoostLabel": "Boost attrezzatura",
+  "coachToolsEquippedRawResultLabel": "Carico convertito",
+  "coachToolsEquippedRawFormulaHint": "I boost di default sono medie coaching approssimative (squat 8%, panca 12%, stacco 5%, totale 8%). Attrezzatura, regole federali ed esperienza variano molto — usali solo come punto di partenza.",
+  "coachToolsInvalidEquippedRawLoad": "Inserisci un carico maggiore di 0 e fino a 1500 kg.",
+  "coachToolsInvalidEquippedRawBoost": "Inserisci un boost tra 0% e 40%.",
   "dashboardDiaryAction": "Storico",
   "dashboardDiarySubtitle": "{count} sessioni (30 gg)",
   "@dashboardDiarySubtitle": {
