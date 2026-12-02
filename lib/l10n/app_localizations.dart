@@ -6928,6 +6928,12 @@ abstract class AppLocalizations {
   /// **'Equipped ↔ raw'**
   String get coachToolsEquippedRawShortTitle;
 
+  /// No description provided for @coachToolsMeetTimerShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet timer'**
+  String get coachToolsMeetTimerShortTitle;
+
   /// No description provided for @coachToolsOneRmShortTitle.
   ///
   /// In en, this message translates to:
@@ -7119,6 +7125,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rough coaching estimate converting equipped and raw loads or totals. Factors are adjustable and highly individual.'**
   String get coachToolsEquippedRawDescription;
+
+  /// No description provided for @coachToolsMeetTimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet day timer'**
+  String get coachToolsMeetTimerTitle;
+
+  /// No description provided for @coachToolsMeetTimerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform call countdown and intervals between attempts for meet day.'**
+  String get coachToolsMeetTimerDescription;
 
   /// No description provided for @coachToolsOneRmTitle.
   ///
@@ -8298,6 +8316,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep each note under 280 characters.'**
   String get coachToolsInvalidRestTimerNote;
+
+  /// No description provided for @coachToolsMeetTimerModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get coachToolsMeetTimerModeLabel;
+
+  /// No description provided for @coachToolsMeetTimerModeCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform call'**
+  String get coachToolsMeetTimerModeCall;
+
+  /// No description provided for @coachToolsMeetTimerModeInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Between attempts'**
+  String get coachToolsMeetTimerModeInterval;
+
+  /// No description provided for @coachToolsMeetTimerCountdownLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get coachToolsMeetTimerCountdownLabel;
+
+  /// No description provided for @coachToolsMeetTimerPresetsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get coachToolsMeetTimerPresetsLabel;
+
+  /// No description provided for @coachToolsMeetTimerCustomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom duration'**
+  String get coachToolsMeetTimerCustomLabel;
+
+  /// No description provided for @coachToolsMeetTimerCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 60'**
+  String get coachToolsMeetTimerCustomHint;
+
+  /// No description provided for @coachToolsMeetTimerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get coachToolsMeetTimerStart;
+
+  /// No description provided for @coachToolsMeetTimerPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get coachToolsMeetTimerPause;
+
+  /// No description provided for @coachToolsMeetTimerResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get coachToolsMeetTimerResume;
+
+  /// No description provided for @coachToolsMeetTimerReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get coachToolsMeetTimerReset;
+
+  /// No description provided for @coachToolsMeetTimerReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get coachToolsMeetTimerReady;
+
+  /// No description provided for @coachToolsMeetTimerRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get coachToolsMeetTimerRunning;
+
+  /// No description provided for @coachToolsMeetTimerPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get coachToolsMeetTimerPaused;
+
+  /// No description provided for @coachToolsMeetTimerCompleteCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call window ended'**
+  String get coachToolsMeetTimerCompleteCall;
+
+  /// No description provided for @coachToolsMeetTimerCompleteInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval complete'**
+  String get coachToolsMeetTimerCompleteInterval;
+
+  /// No description provided for @coachToolsMeetTimerNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PowerCoach meet timer'**
+  String get coachToolsMeetTimerNotificationTitle;
+
+  /// No description provided for @coachToolsMeetTimerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional haptic / system alert on finish when the platform supports it.'**
+  String get coachToolsMeetTimerHint;
+
+  /// No description provided for @coachToolsMeetTimerDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Federation and meet rules vary (call windows, attempt clocks). Use as a coaching aid, not an official clock.'**
+  String get coachToolsMeetTimerDisclaimer;
+
+  /// No description provided for @coachToolsInvalidMeetTimerDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number of seconds between 1 and 3600.'**
+  String get coachToolsInvalidMeetTimerDuration;
 
   /// No description provided for @coachToolsMeetOpenerLiftLabel.
   ///

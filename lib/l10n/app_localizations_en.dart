@@ -3833,6 +3833,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachToolsEquippedRawShortTitle => 'Equipped ↔ raw';
 
   @override
+  String get coachToolsMeetTimerShortTitle => 'Meet timer';
+
+  @override
   String get coachToolsOneRmShortTitle => '1RM';
 
   @override
@@ -3936,6 +3939,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachToolsEquippedRawDescription =>
       'Rough coaching estimate converting equipped and raw loads or totals. Factors are adjustable and highly individual.';
+
+  @override
+  String get coachToolsMeetTimerTitle => 'Meet day timer';
+
+  @override
+  String get coachToolsMeetTimerDescription =>
+      'Platform call countdown and intervals between attempts for meet day.';
 
   @override
   String get coachToolsOneRmTitle => '1RM from set × reps × RPE';
@@ -4624,6 +4634,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachToolsInvalidRestTimerNote =>
       'Keep each note under 280 characters.';
+
+  @override
+  String get coachToolsMeetTimerModeLabel => 'Mode';
+
+  @override
+  String get coachToolsMeetTimerModeCall => 'Platform call';
+
+  @override
+  String get coachToolsMeetTimerModeInterval => 'Between attempts';
+
+  @override
+  String get coachToolsMeetTimerCountdownLabel => 'Remaining';
+
+  @override
+  String get coachToolsMeetTimerPresetsLabel => 'Presets';
+
+  @override
+  String get coachToolsMeetTimerCustomLabel => 'Custom duration';
+
+  @override
+  String get coachToolsMeetTimerCustomHint => 'e.g. 60';
+
+  @override
+  String get coachToolsMeetTimerStart => 'Start';
+
+  @override
+  String get coachToolsMeetTimerPause => 'Pause';
+
+  @override
+  String get coachToolsMeetTimerResume => 'Resume';
+
+  @override
+  String get coachToolsMeetTimerReset => 'Reset';
+
+  @override
+  String get coachToolsMeetTimerReady => 'Ready';
+
+  @override
+  String get coachToolsMeetTimerRunning => 'Running';
+
+  @override
+  String get coachToolsMeetTimerPaused => 'Paused';
+
+  @override
+  String get coachToolsMeetTimerCompleteCall => 'Call window ended';
+
+  @override
+  String get coachToolsMeetTimerCompleteInterval => 'Interval complete';
+
+  @override
+  String get coachToolsMeetTimerNotificationTitle => 'PowerCoach meet timer';
+
+  @override
+  String get coachToolsMeetTimerHint =>
+      'Optional haptic / system alert on finish when the platform supports it.';
+
+  @override
+  String get coachToolsMeetTimerDisclaimer =>
+      'Federation and meet rules vary (call windows, attempt clocks). Use as a coaching aid, not an official clock.';
+
+  @override
+  String get coachToolsInvalidMeetTimerDuration =>
+      'Enter a whole number of seconds between 1 and 3600.';
 
   @override
   String get coachToolsMeetOpenerLiftLabel => 'Lift';

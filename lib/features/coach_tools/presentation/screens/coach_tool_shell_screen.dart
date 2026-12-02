@@ -20,6 +20,7 @@ import '../widgets/equipped_raw_calculator_body.dart';
 import '../widgets/load_calculator_body.dart';
 import '../widgets/meet_opener_calculator_body.dart';
 import '../widgets/meet_setup_calculator_body.dart';
+import '../widgets/meet_timer_calculator_body.dart';
 import '../widgets/meet_total_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/peaking_calculator_body.dart';
@@ -73,6 +74,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsMeetSetupTitle;
       case CoachToolId.equippedRaw:
         return l10n.coachToolsEquippedRawTitle;
+      case CoachToolId.meetTimer:
+        return l10n.coachToolsMeetTimerTitle;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmTitle;
       case CoachToolId.load:
@@ -118,6 +121,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsMeetSetupDescription;
       case CoachToolId.equippedRaw:
         return l10n.coachToolsEquippedRawDescription;
+      case CoachToolId.meetTimer:
+        return l10n.coachToolsMeetTimerDescription;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmDescription;
       case CoachToolId.load:
@@ -164,6 +169,10 @@ class CoachToolShellScreen extends StatelessWidget {
         return const MeetSetupCalculatorBody();
       case CoachToolId.equippedRaw:
         return const EquippedRawCalculatorBody();
+      case CoachToolId.meetTimer:
+        return MeetTimerCalculatorBody(
+          queryPrefill: hasPrefill ? prefill : null,
+        );
       case CoachToolId.oneRm:
         return OneRmCalculatorBody(
           queryPrefill: hasPrefill ? prefill : null,

@@ -47,6 +47,8 @@ abstract final class AppPaths {
 
   static const toolsEquippedRaw = '/tools/equipped-raw';
 
+  static const toolsMeetTimer = '/tools/meet-timer';
+
   static const toolsOneRm = '/tools/one-rm';
 
   static const toolsLoad = '/tools/load';

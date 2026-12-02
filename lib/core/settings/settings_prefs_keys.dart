@@ -108,6 +108,14 @@ abstract final class SettingsPrefsKeys {
   static const coachToolsRestTimerDefaultSec =
       'coach_tools_rest_timer_default_sec_v1';
 
+  /// Coach tools meet timer platform-call default duration (seconds).
+  static const coachToolsMeetTimerCallDefaultSec =
+      'coach_tools_meet_timer_call_default_sec_v1';
+
+  /// Coach tools meet timer attempt-interval default duration (seconds).
+  static const coachToolsMeetTimerIntervalDefaultSec =
+      'coach_tools_meet_timer_interval_default_sec_v1';
+
   /// Coach tools RPE table max-reps filter.
   static const coachToolsRpeTableMaxReps = 'coach_tools_rpe_table_max_reps_v1';
 

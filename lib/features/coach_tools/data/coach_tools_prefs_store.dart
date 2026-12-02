@@ -7,6 +7,7 @@ import '../../../core/settings/settings_prefs_keys.dart';
 import '../domain/bar_conversion.dart';
 import '../domain/coach_mass_unit.dart';
 import '../domain/meet_setup.dart';
+import '../domain/meet_timer.dart';
 import '../domain/rest_timer.dart';
 
 /// Named bar-convert factor profile persisted locally.
@@ -67,6 +68,8 @@ class CoachToolsPrefsStore extends ChangeNotifier {
   Map<BarVariant, double> _barFactors = Map.of(kDefaultBarFactors);
   List<CoachToolsBarProfile> _barProfiles = const [];
   int _restTimerDefaultSec = kDefaultRestTimerSec;
+  int _meetTimerCallDefaultSec = kDefaultMeetCallSec;
+  int _meetTimerIntervalDefaultSec = kDefaultMeetIntervalSec;
   int _rpeTableMaxReps = 10;
   Map<double, int> _plateInventoryCapsKg = const {};
   Map<double, int> _plateInventoryCapsLb = const {};
@@ -81,6 +84,8 @@ class CoachToolsPrefsStore extends ChangeNotifier {
   List<CoachToolsBarProfile> get barProfiles =>
       List.unmodifiable(_barProfiles);
   int get restTimerDefaultSec => _restTimerDefaultSec;
+  int get meetTimerCallDefaultSec => _meetTimerCallDefaultSec;
+  int get meetTimerIntervalDefaultSec => _meetTimerIntervalDefaultSec;
   int get rpeTableMaxReps => _rpeTableMaxReps;
   MeetSetupCard get meetSetup => _meetSetup;
 
@@ -103,6 +108,18 @@ class CoachToolsPrefsStore extends ChangeNotifier {
     if (rest != null &&
         validateRestTimerDurationSec(rest) == null) {
       _restTimerDefaultSec = rest;
+    }
+    final meetCall =
+        prefs.getInt(SettingsPrefsKeys.coachToolsMeetTimerCallDefaultSec);
+    if (meetCall != null &&
+        validateMeetTimerDurationSec(meetCall) == null) {
+      _meetTimerCallDefaultSec = meetCall;
+    }
+    final meetInterval =
+        prefs.getInt(SettingsPrefsKeys.coachToolsMeetTimerIntervalDefaultSec);
+    if (meetInterval != null &&
+        validateMeetTimerDurationSec(meetInterval) == null) {
+      _meetTimerIntervalDefaultSec = meetInterval;
     }
     final maxReps = prefs.getInt(SettingsPrefsKeys.coachToolsRpeTableMaxReps);
     if (maxReps != null && maxReps >= 1 && maxReps <= 20) {
@@ -205,6 +222,28 @@ class CoachToolsPrefsStore extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(
       SettingsPrefsKeys.coachToolsRestTimerDefaultSec,
+      seconds,
+    );
+    notifyListeners();
+  }
+
+  Future<void> setMeetTimerCallDefaultSec(int seconds) async {
+    if (validateMeetTimerDurationSec(seconds) != null) return;
+    _meetTimerCallDefaultSec = seconds;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+      SettingsPrefsKeys.coachToolsMeetTimerCallDefaultSec,
+      seconds,
+    );
+    notifyListeners();
+  }
+
+  Future<void> setMeetTimerIntervalDefaultSec(int seconds) async {
+    if (validateMeetTimerDurationSec(seconds) != null) return;
+    _meetTimerIntervalDefaultSec = seconds;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+      SettingsPrefsKeys.coachToolsMeetTimerIntervalDefaultSec,
       seconds,
     );
     notifyListeners();
