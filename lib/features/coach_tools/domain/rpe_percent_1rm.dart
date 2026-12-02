@@ -58,12 +58,30 @@ double effectiveRepsAtFailure({
   return reps + (kMaxRpe - rpe);
 }
 
+void _ensureValidRpeReps({
+  required int reps,
+  required double rpe,
+}) {
+  final error = validateRpeRepsInputs(reps: reps, rpe: rpe);
+  if (error != null) {
+    throw ArgumentError.value(
+      (reps: reps, rpe: rpe),
+      'reps/rpe',
+      error,
+    );
+  }
+}
+
 /// Fraction of 1RM for [reps] @ [rpe] (0–1), from the Epley+RIR model.
+///
+/// Special case `1` @ RPE `≥ 10` returns `1.0` after the same range checks as
+/// [estimateOneRm] / [estimateLoad] (invalid RPE above 10 throws).
 double percentOfOneRm({
   required int reps,
   required double rpe,
 }) {
   if (reps == 1 && rpe >= kMaxRpe) {
+    _ensureValidRpeReps(reps: reps, rpe: rpe);
     return 1.0;
   }
   final e = effectiveRepsAtFailure(reps: reps, rpe: rpe);
@@ -82,7 +100,7 @@ double estimateOneRm({
     throw ArgumentError.value(weight, 'weight', 'must be finite and > 0');
   }
   if (reps == 1 && rpe >= kMaxRpe) {
-    validateRpeRepsInputs(reps: reps, rpe: rpe);
+    _ensureValidRpeReps(reps: reps, rpe: rpe);
     return weight;
   }
   final e = effectiveRepsAtFailure(reps: reps, rpe: rpe);
@@ -102,7 +120,7 @@ double estimateLoad({
     throw ArgumentError.value(oneRm, 'oneRm', 'must be finite and > 0');
   }
   if (reps == 1 && rpe >= kMaxRpe) {
-    validateRpeRepsInputs(reps: reps, rpe: rpe);
+    _ensureValidRpeReps(reps: reps, rpe: rpe);
     return oneRm;
   }
   final e = effectiveRepsAtFailure(reps: reps, rpe: rpe);

@@ -37,6 +37,23 @@ void main() {
       expect(required, closeTo(total, 1e-4));
     });
 
+    test('inverts male Wilks 2020 at 100 kg BW', () {
+      const bw = 100.0;
+      const total = 700.0;
+      final target = calculateWilks2020Points(
+        bodyweightKg: bw,
+        totalKg: total,
+        division: StrengthDivision.male,
+      );
+      final required = requiredTotalForTargetPoints(
+        bodyweightKg: bw,
+        targetPoints: target,
+        division: StrengthDivision.male,
+        formula: StrengthPointsFormula.wilks2020,
+      );
+      expect(required, closeTo(total, 1e-6));
+    });
+
     test('inverts male classic Wilks at 100 kg BW', () {
       const bw = 100.0;
       const total = 700.0;

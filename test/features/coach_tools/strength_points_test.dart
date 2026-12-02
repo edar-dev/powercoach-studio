@@ -142,4 +142,72 @@ void main() {
       expect(at220, closeTo(atClamp, 1e-12));
     });
   });
+
+  group('calculateWilks2020Points (Formula 2, 600 scale)', () {
+    test('male 100 kg / 700 kg total', () {
+      expect(
+        calculateWilks2020Points(
+          bodyweightKg: 100,
+          totalKg: 700,
+          division: StrengthDivision.male,
+        ),
+        closeTo(510.5533897381, 1e-9),
+      );
+    });
+
+    test('male 90 kg / 600 kg total (~460.20 reference)', () {
+      expect(
+        calculateWilks2020Points(
+          bodyweightKg: 90,
+          totalKg: 600,
+          division: StrengthDivision.male,
+        ),
+        closeTo(460.1976374666, 1e-9),
+      );
+    });
+
+    test('female 63 kg / 400 kg total', () {
+      expect(
+        calculateWilks2020Points(
+          bodyweightKg: 63,
+          totalKg: 400,
+          division: StrengthDivision.female,
+        ),
+        closeTo(511.4488950512, 1e-9),
+      );
+    });
+
+    test('clamps male bodyweight above 200.95 kg', () {
+      final at220 = calculateWilks2020Points(
+        bodyweightKg: 220,
+        totalKg: 800,
+        division: StrengthDivision.male,
+      );
+      final atClamp = calculateWilks2020Points(
+        bodyweightKg: 200.95,
+        totalKg: 800,
+        division: StrengthDivision.male,
+      );
+      expect(at220, closeTo(atClamp, 1e-12));
+    });
+
+    test('dispatch via calculateStrengthPoints', () {
+      expect(
+        calculateStrengthPoints(
+          formula: StrengthPointsFormula.wilks2020,
+          bodyweightKg: 100,
+          totalKg: 700,
+          division: StrengthDivision.male,
+        ),
+        closeTo(
+          calculateWilks2020Points(
+            bodyweightKg: 100,
+            totalKg: 700,
+            division: StrengthDivision.male,
+          ),
+          1e-12,
+        ),
+      );
+    });
+  });
 }

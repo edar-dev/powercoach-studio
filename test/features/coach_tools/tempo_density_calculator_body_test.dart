@@ -39,7 +39,7 @@ void main() {
 
     expect(
       find.text(
-        '${formatTempoDensityNumber(result.densityKgPerMin)} kg/min',
+        '${formatTempoDensityNumber(result.workDensityKgPerMin)} kg/min',
       ),
       findsOneWidget,
     );
@@ -51,7 +51,7 @@ void main() {
     );
     expect(find.textContaining('tonnage 2400 kg'), findsOneWidget);
     expect(
-      find.textContaining('Density = tonnage'),
+      find.textContaining('Work density = tonnage'),
       findsOneWidget,
     );
   });

@@ -6,7 +6,8 @@ import 'package:powercoach_studio/features/coach_tools/presentation/widgets/poin
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('points calculator shows IPF GL / DOTS / Wilks for inputs',
+  testWidgets(
+      'points calculator shows IPF GL / DOTS / Wilks classic+2020 for inputs',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -37,7 +38,12 @@ void main() {
       totalKg: 700,
       division: StrengthDivision.male,
     );
-    final wilks = calculateWilksPoints(
+    final wilksClassic = calculateWilksPoints(
+      bodyweightKg: 100,
+      totalKg: 700,
+      division: StrengthDivision.male,
+    );
+    final wilks2020 = calculateWilks2020Points(
       bodyweightKg: 100,
       totalKg: 700,
       division: StrengthDivision.male,
@@ -45,12 +51,18 @@ void main() {
 
     expect(find.text(ipf.toStringAsFixed(2)), findsOneWidget);
     expect(find.text(dots.toStringAsFixed(2)), findsOneWidget);
-    expect(find.text(wilks.toStringAsFixed(2)), findsOneWidget);
+    expect(find.text(wilksClassic.toStringAsFixed(2)), findsOneWidget);
+    expect(find.text(wilks2020.toStringAsFixed(2)), findsOneWidget);
     expect(find.text('IPF GL POINTS'), findsOneWidget);
     expect(find.text('DOTS'), findsOneWidget);
     expect(find.text('WILKS (CLASSIC)'), findsOneWidget);
+    expect(find.text('WILKS 2020'), findsOneWidget);
     expect(
-      find.textContaining('Classic Wilks coefficients'),
+      find.textContaining('Classic Wilks (~500 scale)'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Wilks Formula 2 (~600 scale)'),
       findsOneWidget,
     );
   });

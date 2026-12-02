@@ -266,7 +266,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingToolsBody =>
-      'Estimate 1RM, prescribe load from RPE, score IPF/DOTS/Wilks, build warm-up ladders, convert bar variants, and plate out sets — no account required.';
+      'Estimate 1RM, prescribe load from RPE, score IPF/DOTS/Wilks (classic & 2020), build warm-up ladders, convert bar variants, and plate out sets — no account required.';
 
   @override
   String get landingToolsCta => 'Open coach tools';
@@ -3828,21 +3828,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsOneRmDescription =>
-      'Estimate a one-rep max from a working set and RPE.';
+      'Estimate a one-rep max from a working set and RPE (continuous Epley+RIR — not an RTS table).';
 
   @override
   String get coachToolsLoadTitle => 'Load from 1RM + RPE + reps';
 
   @override
   String get coachToolsLoadDescription =>
-      'Prescribe a working weight from max, target RPE, and reps.';
+      'Prescribe a working weight from max, target RPE, and reps (same Epley+RIR model as 1RM).';
 
   @override
   String get coachToolsRpeTableTitle => '%1RM ↔ RPE table';
 
   @override
   String get coachToolsRpeTableDescription =>
-      'Convert between percent of 1RM, RPE, and reps with a quick-ref grid.';
+      'Convert between percent of 1RM, RPE, and reps using the continuous Epley+RIR model (not an RTS/Helms empirical table).';
 
   @override
   String get coachToolsRpeTableModeLabel => 'Convert';
@@ -3880,7 +3880,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsRpeTableGridHint =>
-      'Rows = reps, columns = RPE. Highlight follows the conversion result.';
+      'Rows = reps, columns = RPE from the Epley+RIR model (not RTS/Helms). Highlight follows the conversion result.';
 
   @override
   String get coachToolsInvalidPercentOfOneRm =>
@@ -3891,7 +3891,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsPointsDescription =>
-      'Score relative strength across bodyweight and total.';
+      'Score relative strength with IPF GL, DOTS, Wilks classic, and Wilks 2020.';
 
   @override
   String get coachToolsPointsTargetTitle => 'Points target / ideal BW';
@@ -3925,7 +3925,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsPointsTargetFormulaHint =>
-      'IPF GL (classic/raw, May 2020) · DOTS · classic Wilks. Bodyweight solve uses formula clamps (DOTS/Wilks published; IPF GL soft 20–400 kg).';
+      'IPF GL (classic/raw, May 2020) · DOTS · Wilks classic (~500) · Wilks 2020 (~600). Bodyweight solve uses formula clamps (DOTS/Wilks published; IPF GL soft 20–400 kg).';
 
   @override
   String coachToolsPointsTargetTotalHint(String points, String formula) {
@@ -4056,7 +4056,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsFormulaHint =>
-      'Epley with RPE→RIR (RIR = 10 − RPE). 1@10 = true max.';
+      'Continuous Epley+RIR model (e = reps + 10 − RPE; %1RM = 1/(1+e/30)) — not an RTS/Helms empirical table. 1@10 = true max.';
 
   @override
   String get coachToolsInvalidWeight => 'Enter a weight greater than 0.';
@@ -4096,11 +4096,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsWilksClassicNote =>
-      'Classic Wilks coefficients — not Wilks 2020.';
+      'Classic Wilks (~500 scale) — not comparable to Wilks 2020.';
+
+  @override
+  String get coachToolsWilks2020ResultLabel => 'Wilks 2020';
+
+  @override
+  String get coachToolsWilks2020Note =>
+      'Wilks Formula 2 (~600 scale) — not comparable to classic Wilks.';
 
   @override
   String get coachToolsPointsFormulaHint =>
-      'IPF GL (classic/raw, May 2020) · DOTS · classic Wilks. Total = competition total in kg.';
+      'IPF GL (classic/raw, May 2020) · DOTS · Wilks classic (~500) · Wilks 2020 (~600). Total = competition total in kg.';
 
   @override
   String get coachToolsInvalidBodyweight =>
@@ -4204,7 +4211,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsTempoDensityDescription =>
-      'Work:rest ratio and tonnage density for a set block.';
+      'Work:rest ratio, work density (tonnage ÷ work minutes), and session density (includes rest).';
 
   @override
   String get coachToolsTempoDensitySetsLabel => 'Sets';
@@ -4258,7 +4265,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsTempoDensityFormulaHint =>
-      'Density = tonnage ÷ minutes of work (sets × TUT). Tempo is ecc-pause-conc-pause; rest is between sets only. Standalone calculator — not workout-builder EMOM.';
+      'Work density = tonnage ÷ minutes of work (sets × TUT). Session density divides by work+rest. Tempo is ecc-pause-conc-pause; rest is between sets only. Standalone calculator — not workout-builder EMOM.';
 
   @override
   String get coachToolsUnitSec => 'sec';

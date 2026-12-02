@@ -12,11 +12,14 @@
 ///   `total × 500 / (a·BW⁴ + b·BW³ + c·BW² + d·BW + e)`. Bodyweight is
 ///   clamped to the published valid range (men 40–210 kg, women 40–150 kg).
 ///
-/// - **Wilks (classic)** — original Robert Wilks coefficients (pre-2020),
-///   **not** Wilks Formula 2 / Wilks 2020. Points =
-///   `total × 500 / (a + b·BW + c·BW² + d·BW³ + e·BW⁴ + f·BW⁵)`. Bodyweight
-///   is clamped (men 40–201.9 kg, women 26.51–154.53 kg). Classic is labeled
-///   in the UI so it is not confused with Wilks 2020 (600-point scale).
+/// - **Wilks (classic)** — original Robert Wilks coefficients (pre-2020).
+///   Points = `total × 500 / (a + b·BW + c·BW² + d·BW³ + e·BW⁴ + f·BW⁵)`.
+///   Bodyweight clamped (men 40–201.9 kg, women 26.51–154.53 kg).
+///
+/// - **Wilks 2020** — Wilks Formula 2 (600-point scale). Points =
+///   `total × 600 / (a + b·BW + c·BW² + d·BW³ + e·BW⁴ + f·BW⁵)`. Coefficients
+///   match OpenPowerlifting / Powerlifting Australia Formula 2. Bodyweight
+///   clamped (men 40–200.95 kg, women 40–150.95 kg). Not comparable to classic.
 ///
 /// Inputs are bodyweight (kg), sex/division, and competition **total** (kg).
 /// Single-lift breakdown is out of scope for v1.
@@ -47,6 +50,7 @@ enum StrengthPointsFormula {
   ipfGl,
   dots,
   wilksClassic,
+  wilks2020,
 }
 
 /// Published (or soft UI) bodyweight clamp for [formula] + [division].
@@ -66,10 +70,14 @@ enum StrengthPointsFormula {
       return division == StrengthDivision.male
           ? (minKg: kWilksMaleMinKg, maxKg: kWilksMaleMaxKg)
           : (minKg: kWilksFemaleMinKg, maxKg: kWilksFemaleMaxKg);
+    case StrengthPointsFormula.wilks2020:
+      return division == StrengthDivision.male
+          ? (minKg: kWilks2020MaleMinKg, maxKg: kWilks2020MaleMaxKg)
+          : (minKg: kWilks2020FemaleMinKg, maxKg: kWilks2020FemaleMaxKg);
   }
 }
 
-/// Dispatches to IPF GL / DOTS / classic Wilks for a single points value.
+/// Dispatches to IPF GL / DOTS / Wilks classic / Wilks 2020 for a single points value.
 double calculateStrengthPoints({
   required StrengthPointsFormula formula,
   required double bodyweightKg,
@@ -91,6 +99,12 @@ double calculateStrengthPoints({
       );
     case StrengthPointsFormula.wilksClassic:
       return calculateWilksPoints(
+        bodyweightKg: bodyweightKg,
+        totalKg: totalKg,
+        division: division,
+      );
+    case StrengthPointsFormula.wilks2020:
+      return calculateWilks2020Points(
         bodyweightKg: bodyweightKg,
         totalKg: totalKg,
         division: division,
@@ -262,6 +276,14 @@ const double kWilksMaleMaxKg = 201.9;
 const double kWilksFemaleMinKg = 26.51;
 const double kWilksFemaleMaxKg = 154.53;
 
+/// Wilks 2020 bodyweight clamp — men (kg).
+const double kWilks2020MaleMinKg = 40.0;
+const double kWilks2020MaleMaxKg = 200.95;
+
+/// Wilks 2020 bodyweight clamp — women (kg).
+const double kWilks2020FemaleMinKg = 40.0;
+const double kWilks2020FemaleMaxKg = 150.95;
+
 class _IpfGlCoeffs {
   const _IpfGlCoeffs(this.a, this.b, this.c);
   final double a;
@@ -346,6 +368,36 @@ const _wilksFemale = _PolyScoreModel(
   label: 'Wilks',
 );
 
+/// Wilks Formula 2 / 2020 (OpenPowerlifting / Powerlifting Australia).
+const _wilks2020Male = _PolyScoreModel(
+  ascendingCoeffs: [
+    47.4617885411949,
+    8.47206137941125,
+    0.073694103462609,
+    -0.00139583381094385,
+    0.00000707665973070743,
+    -0.0000000120804336482315,
+  ],
+  minKg: kWilks2020MaleMinKg,
+  maxKg: kWilks2020MaleMaxKg,
+  scale: 600,
+  label: 'Wilks2020',
+);
+const _wilks2020Female = _PolyScoreModel(
+  ascendingCoeffs: [
+    -125.425539779509,
+    13.7121941940668,
+    -0.0330725063103405,
+    -0.0010504000506583,
+    0.00000938773881462799,
+    -0.000000023334613884954,
+  ],
+  minKg: kWilks2020FemaleMinKg,
+  maxKg: kWilks2020FemaleMaxKg,
+  scale: 600,
+  label: 'Wilks2020',
+);
+
 /// Validates calculator inputs; returns a machine-readable error code or null.
 String? validateStrengthPointsInputs({
   required double bodyweightKg,
@@ -387,6 +439,9 @@ _PolyScoreModel _dotsModel(StrengthDivision division) =>
 
 _PolyScoreModel _wilksModel(StrengthDivision division) =>
     division == StrengthDivision.male ? _wilksMale : _wilksFemale;
+
+_PolyScoreModel _wilks2020Model(StrengthDivision division) =>
+    division == StrengthDivision.male ? _wilks2020Male : _wilks2020Female;
 
 double _evalPolyAscending(List<double> coeffs, double x) {
   var acc = 0.0;
@@ -451,6 +506,20 @@ double calculateWilksPoints({
     bodyweightKg: bodyweightKg,
     totalKg: totalKg,
     model: _wilksModel(division),
+  );
+}
+
+/// Wilks 2020 / Formula 2 points (600-point scale).
+double calculateWilks2020Points({
+  required double bodyweightKg,
+  required double totalKg,
+  required StrengthDivision division,
+}) {
+  _ensureValid(bodyweightKg: bodyweightKg, totalKg: totalKg);
+  return _polyScaledPoints(
+    bodyweightKg: bodyweightKg,
+    totalKg: totalKg,
+    model: _wilks2020Model(division),
   );
 }
 

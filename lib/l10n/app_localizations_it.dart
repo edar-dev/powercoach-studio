@@ -274,7 +274,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get landingToolsBody =>
-      'Stima il massimale, assegna il carico da RPE, calcola IPF/DOTS/Wilks, costruisci warm-up, converti bilancieri e conta i dischi — senza account.';
+      'Stima il massimale, assegna il carico da RPE, calcola IPF/DOTS/Wilks (classico e 2020), costruisci warm-up, converti bilancieri e conta i dischi — senza account.';
 
   @override
   String get landingToolsCta => 'Apri gli strumenti coach';
@@ -3865,21 +3865,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsOneRmDescription =>
-      'Stima l\'1RM da una serie di lavoro e dall\'RPE.';
+      'Stima l\'1RM da una serie di lavoro e dall\'RPE (modello continuo Epley+RIR — non una tabella RTS).';
 
   @override
   String get coachToolsLoadTitle => 'Carico da massimale + RPE + reps';
 
   @override
   String get coachToolsLoadDescription =>
-      'Prescrivi il carico di lavoro da massimale, RPE e ripetizioni.';
+      'Prescrivi il carico di lavoro da massimale, RPE e ripetizioni (stesso modello Epley+RIR dell\'1RM).';
 
   @override
   String get coachToolsRpeTableTitle => 'Tabella %1RM ↔ RPE';
 
   @override
   String get coachToolsRpeTableDescription =>
-      'Converti tra percentuale di 1RM, RPE e ripetizioni con griglia di riferimento.';
+      'Converti tra percentuale di 1RM, RPE e ripetizioni con il modello continuo Epley+RIR (non una tabella empirica RTS/Helms).';
 
   @override
   String get coachToolsRpeTableModeLabel => 'Converti';
@@ -3918,7 +3918,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsRpeTableGridHint =>
-      'Righe = ripetizioni, colonne = RPE. L\'evidenziazione segue il risultato della conversione.';
+      'Righe = ripetizioni, colonne = RPE dal modello Epley+RIR (non RTS/Helms). L\'evidenziazione segue il risultato della conversione.';
 
   @override
   String get coachToolsInvalidPercentOfOneRm =>
@@ -3929,7 +3929,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsPointsDescription =>
-      'Calcola la forza relativa su peso corporeo e totale.';
+      'Calcola la forza relativa con IPF GL, DOTS, Wilks classico e Wilks 2020.';
 
   @override
   String get coachToolsPointsTargetTitle => 'Obiettivo punti / BW ideale';
@@ -3963,7 +3963,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsPointsTargetFormulaHint =>
-      'IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classico. La ricerca del BW usa i clamp della formula (DOTS/Wilks pubblicati; IPF GL soft 20–400 kg).';
+      'IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classico (~500) · Wilks 2020 (~600). La ricerca del BW usa i clamp della formula (DOTS/Wilks pubblicati; IPF GL soft 20–400 kg).';
 
   @override
   String coachToolsPointsTargetTotalHint(String points, String formula) {
@@ -4095,7 +4095,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsFormulaHint =>
-      'Epley con RPE→RIR (RIR = 10 − RPE). 1@10 = massimale vero.';
+      'Modello continuo Epley+RIR (e = reps + 10 − RPE; %1RM = 1/(1+e/30)) — non una tabella empirica RTS/Helms. 1@10 = massimale vero.';
 
   @override
   String get coachToolsInvalidWeight => 'Inserisci un carico maggiore di 0.';
@@ -4136,11 +4136,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsWilksClassicNote =>
-      'Coefficienti Wilks classici — non Wilks 2020.';
+      'Wilks classico (scala ~500) — non confrontabile con Wilks 2020.';
+
+  @override
+  String get coachToolsWilks2020ResultLabel => 'Wilks 2020';
+
+  @override
+  String get coachToolsWilks2020Note =>
+      'Wilks Formula 2 (scala ~600) — non confrontabile con Wilks classico.';
 
   @override
   String get coachToolsPointsFormulaHint =>
-      'IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classico. Totale = totale gara in kg.';
+      'IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classico (~500) · Wilks 2020 (~600). Totale = totale gara in kg.';
 
   @override
   String get coachToolsInvalidBodyweight =>
@@ -4245,7 +4252,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsTempoDensityDescription =>
-      'Rapporto lavoro:recupero e densità di tonnellaggio per un blocco di serie.';
+      'Rapporto lavoro:recupero, densità di lavoro (tonnellaggio ÷ minuti di lavoro) e densità di sessione (include il recupero).';
 
   @override
   String get coachToolsTempoDensitySetsLabel => 'Serie';
@@ -4299,7 +4306,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsTempoDensityFormulaHint =>
-      'Densità = tonnellaggio ÷ minuti di lavoro (serie × TUT). Tempo = ecc-pausa-conc-pausa; il recupero è solo tra le serie. Calcolatore standalone — non reintroduce EMOM del builder.';
+      'Densità di lavoro = tonnellaggio ÷ minuti di lavoro (serie × TUT). Densità di sessione divide per lavoro+recupero. Tempo = ecc-pausa-conc-pausa; il recupero è solo tra le serie. Calcolatore standalone — non reintroduce EMOM del builder.';
 
   @override
   String get coachToolsUnitSec => 'sec';

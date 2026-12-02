@@ -125,7 +125,7 @@ class _TempoDensityCalculatorBodyState
     final densityText = result == null
         ? null
         : l10n.coachToolsTempoDensityKgPerMin(
-            formatTempoDensityNumber(result.densityKgPerMin),
+            formatTempoDensityNumber(result.workDensityKgPerMin),
           );
     final densitySubtitle = result == null
         ? null
