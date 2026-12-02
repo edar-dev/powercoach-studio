@@ -7,7 +7,6 @@ import '../../../../core/routing/app_paths.dart';
 import '../../../../core/routing/hub_chrome.dart';
 import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
-import '../../../../core/ui/widgets/stitch_app_bar.dart';
 import '../../../../core/ui/widgets/stitch_secondary_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
@@ -253,16 +252,15 @@ class CoachToolShellScreen extends StatelessWidget {
       );
     }
 
-    final slimHub = primaryShellUsesRail(context);
+    // Overlay route (`parentNavigatorKey: appRootNavigatorKey`) — always use
+    // secondary app bar with back chrome (same as SettingsChildShell). Do not
+    // reuse slim in-shell StitchAppBar: there is no rail in this stack.
     return Scaffold(
       backgroundColor: hubPageBackground(context),
-      appBar: slimHub
-          ? StitchAppBar(
-              title: title,
-              showLogo: false,
-              showTitle: false,
-            )
-          : StitchSecondaryAppBar(title: title),
+      appBar: StitchSecondaryAppBar(
+        title: title,
+        onBack: () => _backToHub(context),
+      ),
       body: SafeArea(
         bottom: false,
         child: ListView(
