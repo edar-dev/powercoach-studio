@@ -9,7 +9,7 @@ import 'package:powercoach_studio/features/coach_tools/presentation/screens/coac
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('hub lists eleven coach tools and opens one-rm calculator',
+  testWidgets('hub lists fourteen coach tools and opens meet opener',
       (tester) async {
     final router = GoRouter(
       initialLocation: AppPaths.tools,
@@ -40,10 +40,14 @@ void main() {
     );
 
     expect(find.text('Strumenti'), findsWidgets);
+    expect(find.text('POWERLIFTING / GARA'), findsOneWidget);
     expect(find.text('FORZA'), findsOneWidget);
     expect(find.text('CARICHI'), findsOneWidget);
     expect(find.text('TIMER'), findsOneWidget);
     expect(find.text('BODY'), findsOneWidget);
+    expect(find.text('Opener gara'), findsOneWidget);
+    expect(find.text('Pianificazione tentativi'), findsOneWidget);
+    expect(find.text('Totale gara'), findsOneWidget);
     expect(find.text('1RM'), findsOneWidget);
     expect(find.text('Carico'), findsOneWidget);
     expect(find.text('Tabella RPE'), findsOneWidget);
@@ -60,10 +64,11 @@ void main() {
     expect(find.textContaining('arrivo'), findsNothing);
     expect(find.textContaining('Coming soon'), findsNothing);
 
-    await tester.tap(find.text('1RM'));
+    // Powerlifting tiles sit at the top of the hub (visible without scroll).
+    await tester.tap(find.text('Opener gara'));
     await tester.pumpAndSettle();
 
-    expect(router.state.uri.path, AppPaths.toolsOneRm);
+    expect(router.state.uri.path, AppPaths.toolsMeetOpener);
     expect(
       find.text(
         'Gli input del calcolatore arriveranno in un aggiornamento successivo.',
@@ -74,9 +79,8 @@ void main() {
     expect(find.byIcon(Icons.arrow_back), findsOneWidget);
     expect(find.text('Torna a Strumenti'), findsNothing);
     // Result card uppercases its label.
-    expect(find.text('1RM STIMATO'), findsOneWidget);
-    expect(find.text('CARICO'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('PIANO TENTATIVI STIMATO'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
   });
 
   testWidgets('public detail shell shows brand and back affordance',

@@ -12,10 +12,13 @@ import '../../../../core/ui/widgets/stitch_secondary_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../../domain/coach_tool_query_prefill.dart';
+import '../widgets/attempt_planner_calculator_body.dart';
 import '../widgets/bar_convert_calculator_body.dart';
 import '../widgets/body_composition_calculator_body.dart';
 import '../widgets/coach_tool_public_cta_banner.dart';
 import '../widgets/load_calculator_body.dart';
+import '../widgets/meet_opener_calculator_body.dart';
+import '../widgets/meet_total_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/plates_calculator_body.dart';
 import '../widgets/points_calculator_body.dart';
@@ -46,6 +49,12 @@ class CoachToolShellScreen extends StatelessWidget {
 
   String _title(AppLocalizations l10n) {
     switch (toolId) {
+      case CoachToolId.meetOpener:
+        return l10n.coachToolsMeetOpenerTitle;
+      case CoachToolId.attemptPlanner:
+        return l10n.coachToolsAttemptPlannerTitle;
+      case CoachToolId.meetTotal:
+        return l10n.coachToolsMeetTotalTitle;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmTitle;
       case CoachToolId.load:
@@ -73,6 +82,12 @@ class CoachToolShellScreen extends StatelessWidget {
 
   String _description(AppLocalizations l10n) {
     switch (toolId) {
+      case CoachToolId.meetOpener:
+        return l10n.coachToolsMeetOpenerDescription;
+      case CoachToolId.attemptPlanner:
+        return l10n.coachToolsAttemptPlannerDescription;
+      case CoachToolId.meetTotal:
+        return l10n.coachToolsMeetTotalDescription;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmDescription;
       case CoachToolId.load:
@@ -101,6 +116,12 @@ class CoachToolShellScreen extends StatelessWidget {
   Widget _body(CoachToolQueryPrefill prefill) {
     final hasPrefill = !prefill.isEmpty;
     switch (toolId) {
+      case CoachToolId.meetOpener:
+        return const MeetOpenerCalculatorBody();
+      case CoachToolId.attemptPlanner:
+        return const AttemptPlannerCalculatorBody();
+      case CoachToolId.meetTotal:
+        return const MeetTotalCalculatorBody();
       case CoachToolId.oneRm:
         return OneRmCalculatorBody(
           queryPrefill: hasPrefill ? prefill : null,
@@ -141,8 +162,15 @@ class CoachToolShellScreen extends StatelessWidget {
     navigateTo(context, AppPaths.tools);
   }
 
-  double get _maxContentWidth =>
-      toolId == CoachToolId.rpeTable ? 720 : 560;
+  double get _maxContentWidth {
+    switch (toolId) {
+      case CoachToolId.rpeTable:
+      case CoachToolId.attemptPlanner:
+        return 720;
+      default:
+        return 560;
+    }
+  }
 
   Widget _titleBlock(
     BuildContext context, {

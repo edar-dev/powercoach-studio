@@ -2,6 +2,9 @@ import 'package:powercoach_studio/core/routing/app_paths.dart';
 
 /// Hub grouping for coach calculators (beyond search).
 enum CoachToolCategory {
+  /// Meet-day / powerlifting attempt tools.
+  powerlifting,
+
   /// Strength / RPE / points / warmup.
   strength,
 
@@ -17,6 +20,9 @@ enum CoachToolCategory {
 
 /// Identifiers for the public coach calculator tools.
 enum CoachToolId {
+  meetOpener,
+  attemptPlanner,
+  meetTotal,
   oneRm,
   load,
   rpeTable,
@@ -32,6 +38,10 @@ enum CoachToolId {
   /// Hub section for this tool.
   CoachToolCategory get category {
     switch (this) {
+      case CoachToolId.meetOpener:
+      case CoachToolId.attemptPlanner:
+      case CoachToolId.meetTotal:
+        return CoachToolCategory.powerlifting;
       case CoachToolId.oneRm:
       case CoachToolId.load:
       case CoachToolId.rpeTable:
@@ -52,6 +62,12 @@ enum CoachToolId {
 
   String get path {
     switch (this) {
+      case CoachToolId.meetOpener:
+        return AppPaths.toolsMeetOpener;
+      case CoachToolId.attemptPlanner:
+        return AppPaths.toolsAttemptPlanner;
+      case CoachToolId.meetTotal:
+        return AppPaths.toolsMeetTotal;
       case CoachToolId.oneRm:
         return AppPaths.toolsOneRm;
       case CoachToolId.load:
@@ -80,6 +96,12 @@ enum CoachToolId {
   /// Relative segment under [AppPaths.tools] for nested GoRouter registration.
   String get routeSegment {
     switch (this) {
+      case CoachToolId.meetOpener:
+        return 'meet-opener';
+      case CoachToolId.attemptPlanner:
+        return 'attempt-planner';
+      case CoachToolId.meetTotal:
+        return 'meet-total';
       case CoachToolId.oneRm:
         return 'one-rm';
       case CoachToolId.load:
