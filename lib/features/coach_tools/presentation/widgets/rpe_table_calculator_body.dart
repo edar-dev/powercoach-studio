@@ -8,6 +8,7 @@ import '../../domain/rpe_percent_1rm.dart';
 import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
+import 'coach_tool_result_surface.dart';
 import 'coach_tool_rpe_reps_fields.dart';
 import 'coach_tool_section_card.dart';
 
@@ -283,104 +284,75 @@ class _RpePercentReferenceTable extends StatelessWidget {
       for (final cell in cells) _key(cell.reps, cell.rpe): cell,
     };
 
-    return Container(
-      width: double.infinity,
+    return CoachToolResultSurface(
+      label: label,
+      hint: hint,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: StitchMobileColors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
-        border: Border.all(
-          color: StitchM3Theme.accent.withValues(alpha: 0.45),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.9,
-              color: StitchMobileColors.primary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      content: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    SizedBox(
-                      width: _cornerWidth,
-                      child: Text(
-                        repsHeader.toUpperCase(),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: StitchMobileColors.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
+                SizedBox(
+                  width: _cornerWidth,
+                  child: Text(
+                    repsHeader.toUpperCase(),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: StitchMobileColors.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
                     ),
-                    for (final rpe in rpeColumns)
-                      SizedBox(
-                        width: _cellWidth,
-                        child: Text(
-                          formatRpeLabel(rpe),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: _isHighlightedRpe(rpe)
-                                ? StitchMobileColors.primary
-                                : StitchMobileColors.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                for (var reps = kMinReps; reps <= maxReps; reps++)
+                for (final rpe in rpeColumns)
                   SizedBox(
-                    height: _rowHeight,
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: _cornerWidth,
-                          child: Text(
-                            '$reps',
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: _isHighlightedReps(reps)
-                                  ? Colors.white
-                                  : StitchMobileColors.onSurfaceVariant,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        for (final rpe in rpeColumns)
-                          _PercentCell(
-                            width: _cellWidth,
-                            text: formatPercentOfOneRm(
-                              byKey[_key(reps, rpe)]!.fractionOfOneRm,
-                            ),
-                            highlighted: _isHighlightedCell(reps, rpe),
-                          ),
-                      ],
+                    width: _cellWidth,
+                    child: Text(
+                      formatRpeLabel(rpe),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: _isHighlightedRpe(rpe)
+                            ? StitchMobileColors.primary
+                            : StitchMobileColors.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
               ],
             ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            hint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: StitchMobileColors.outline,
-              height: 1.4,
-            ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            for (var reps = kMinReps; reps <= maxReps; reps++)
+              SizedBox(
+                height: _rowHeight,
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: _cornerWidth,
+                      child: Text(
+                        '$reps',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: _isHighlightedReps(reps)
+                              ? Colors.white
+                              : StitchMobileColors.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    for (final rpe in rpeColumns)
+                      _PercentCell(
+                        width: _cellWidth,
+                        text: formatPercentOfOneRm(
+                          byKey[_key(reps, rpe)]!.fractionOfOneRm,
+                        ),
+                        highlighted: _isHighlightedCell(reps, rpe),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -5,13 +5,13 @@ import '../../../../core/auth/supabase_bootstrap.dart';
 import '../../../../core/routing/app_navigation.dart';
 import '../../../../core/routing/app_paths.dart';
 import '../../../../core/routing/hub_chrome.dart';
-import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../core/ui/widgets/stitch_secondary_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/bar_convert_calculator_body.dart';
 import '../widgets/body_composition_calculator_body.dart';
+import '../widgets/coach_tools_brand_eyebrow.dart';
 import '../widgets/load_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/plates_calculator_body.dart';
@@ -167,31 +167,6 @@ class CoachToolShellScreen extends StatelessWidget {
     );
   }
 
-  Widget _brandEyebrow(AppLocalizations l10n, ThemeData theme) {
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: l10n.landingBrandPowerCoach,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: StitchMobileColors.onSurface,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.6,
-            ),
-          ),
-          TextSpan(
-            text: ' ${l10n.landingBrandStudio}',
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: StitchM3Theme.accent,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -231,7 +206,7 @@ class CoachToolShellScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _brandEyebrow(l10n, theme),
+                          const CoachToolsBrandEyebrow(),
                           const SizedBox(height: 16),
                           _titleBlock(
                             context,

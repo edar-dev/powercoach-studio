@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/theme/stitch_m3_theme.dart';
-import '../../../../core/theme/stitch_mobile_colors.dart';
-import 'coach_tool_field_decoration.dart';
+import 'coach_tool_text_field.dart';
 
 /// Uppercase label + dark numeric field for public coach calculators.
 class CoachToolNumericField extends StatelessWidget {
@@ -26,30 +24,16 @@ class CoachToolNumericField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(label.toUpperCase(), style: coachToolFieldLabelStyle(context)),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          onChanged: onChanged,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          textInputAction: textInputAction,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-          ],
-          style: const TextStyle(
-            color: StitchMobileColors.onSurface,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-          cursorColor: StitchM3Theme.accent,
-          decoration: coachToolFieldDecoration(
-            hintText: hint,
-            suffixText: suffixText,
-          ),
-        ),
+    return CoachToolTextField(
+      label: label,
+      controller: controller,
+      suffixText: suffixText,
+      hint: hint,
+      onChanged: onChanged,
+      textInputAction: textInputAction,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
       ],
     );
   }

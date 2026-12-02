@@ -11,6 +11,7 @@ import '../../../../core/ui/widgets/stitch_secondary_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/coach_tool_list_tile.dart';
+import '../widgets/coach_tools_brand_eyebrow.dart';
 
 /// Public (and authenticated) hub listing the coach calculators.
 class CoachToolsHubScreen extends StatefulWidget {
@@ -212,30 +213,7 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: l10n.landingBrandPowerCoach,
-                                  style:
-                                      theme.textTheme.headlineMedium?.copyWith(
-                                    color: StitchMobileColors.onSurface,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -0.6,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: ' ${l10n.landingBrandStudio}',
-                                  style:
-                                      theme.textTheme.headlineMedium?.copyWith(
-                                    color: StitchM3Theme.accent,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          const CoachToolsBrandEyebrow(),
                           const SizedBox(height: 16),
                           Text(
                             l10n.coachToolsHubTitle,

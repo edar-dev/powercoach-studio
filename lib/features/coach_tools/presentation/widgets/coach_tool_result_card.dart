@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
+import 'coach_tool_result_surface.dart';
 
 /// Dominant result block for a coach calculator.
 class CoachToolResultCard extends StatelessWidget {
@@ -25,84 +25,42 @@ class CoachToolResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasError = errorText != null && errorText!.isNotEmpty;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: StitchMobileColors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
-        border: Border.all(
-          color: hasError
-              ? StitchMobileColors.error.withValues(alpha: 0.55)
-              : StitchM3Theme.accent.withValues(alpha: 0.45),
-        ),
-      ),
-      child: Column(
+    late final Widget content;
+    if (valueText != null) {
+      content = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.9,
-              color: StitchMobileColors.primary,
+            valueText!,
+            style: theme.textTheme.displaySmall?.copyWith(
+              color: StitchMobileColors.onSurface,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.8,
+              height: 1.05,
             ),
           ),
-          const SizedBox(height: 10),
-          if (hasError)
+          if (subtitle != null) ...[
+            const SizedBox(height: 8),
             Text(
-              errorText!,
+              subtitle!,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: StitchMobileColors.error,
-                height: 1.4,
-              ),
-            )
-          else if (valueText != null) ...[
-            Text(
-              valueText!,
-              style: theme.textTheme.displaySmall?.copyWith(
-                color: StitchMobileColors.onSurface,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.8,
-                height: 1.05,
-              ),
-            ),
-            if (subtitle != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                subtitle!,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: StitchMobileColors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ] else
-            Text(
-              '—',
-              style: theme.textTheme.displaySmall?.copyWith(
-                color: StitchMobileColors.outline,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          if (!hasError && footer != null) ...[
-            const SizedBox(height: 14),
-            footer!,
-          ],
-          if (hint != null && !hasError) ...[
-            const SizedBox(height: 14),
-            Text(
-              hint!,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: StitchMobileColors.outline,
-                height: 1.4,
+                color: StitchMobileColors.onSurfaceVariant,
               ),
             ),
           ],
         ],
-      ),
+      );
+    } else {
+      content = CoachToolResultSurface.emptyDash(context);
+    }
+
+    return CoachToolResultSurface(
+      label: label,
+      errorText: errorText,
+      hint: hint,
+      footer: footer,
+      content: content,
     );
   }
 }
