@@ -6,6 +6,7 @@ import '../../domain/rpe_percent_1rm.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_rpe_reps_fields.dart';
+import 'coach_tool_section_card.dart';
 
 /// Live calculator: weight × reps × RPE → estimated 1RM.
 class OneRmCalculatorBody extends StatefulWidget {
@@ -55,21 +56,28 @@ class _OneRmCalculatorBodyState extends State<OneRmCalculatorBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CoachToolNumericField(
-          label: l10n.coachToolsWeightLabel,
-          controller: _weightController,
-          suffixText: l10n.coachToolsUnitKg,
-          hint: '100',
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 14),
-        CoachToolRpeRepsFields(
-          repsLabel: l10n.coachToolsRepsLabel,
-          rpeLabel: l10n.coachToolsRpeLabel,
-          reps: _reps,
-          rpe: _rpe,
-          onRepsChanged: (v) => setState(() => _reps = v),
-          onRpeChanged: (v) => setState(() => _rpe = v),
+        CoachToolSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CoachToolNumericField(
+                label: l10n.coachToolsWeightLabel,
+                controller: _weightController,
+                suffixText: l10n.coachToolsUnitKg,
+                hint: '100',
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 14),
+              CoachToolRpeRepsFields(
+                repsLabel: l10n.coachToolsRepsLabel,
+                rpeLabel: l10n.coachToolsRpeLabel,
+                reps: _reps,
+                rpe: _rpe,
+                onRepsChanged: (v) => setState(() => _reps = v),
+                onRpeChanged: (v) => setState(() => _rpe = v),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 20),
         CoachToolResultCard(

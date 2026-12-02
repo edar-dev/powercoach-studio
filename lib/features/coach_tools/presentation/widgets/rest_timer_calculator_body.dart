@@ -3,14 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../core/ui/haptics.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/rest_timer.dart';
+import 'coach_tool_choice_chip.dart';
 import 'coach_tool_field_decoration.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
+import 'coach_tool_section_card.dart';
+import 'coach_tool_text_field.dart';
 
 /// Live rest countdown with ephemeral (in-memory) set notes.
 class RestTimerCalculatorBody extends StatefulWidget {
@@ -249,212 +251,162 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
           hint: l10n.coachToolsRestTimerHint,
         ),
         const SizedBox(height: 20),
-        Text(
-          l10n.coachToolsRestTimerPresetsLabel.toUpperCase(),
-          style: coachToolFieldLabelStyle(context),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final preset in kRestTimerPresetSec)
-              _PresetChip(
-                label: formatRestTimerMmSs(preset),
-                selected: !_running &&
-                    durationError == null &&
-                    _durationSec == preset &&
-                    !_completed &&
-                    _elapsedMs == 0,
-                enabled: !_running,
-                onTap: () => _applyDuration(preset, fromPreset: true),
+        CoachToolSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.coachToolsRestTimerPresetsLabel.toUpperCase(),
+                style: coachToolFieldLabelStyle(context),
               ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        CoachToolNumericField(
-          label: l10n.coachToolsRestTimerCustomLabel,
-          controller: _customSecController,
-          suffixText: l10n.coachToolsUnitSec,
-          hint: l10n.coachToolsRestTimerCustomHint,
-          onChanged: _running ? null : _onCustomDurationChanged,
-          textInputAction: TextInputAction.done,
-        ),
-        if (durationError != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            durationError,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: StitchMobileColors.error,
-            ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final preset in kRestTimerPresetSec)
+                    CoachToolChoiceChip(
+                      label: formatRestTimerMmSs(preset),
+                      selected: !_running &&
+                          durationError == null &&
+                          _durationSec == preset &&
+                          !_completed &&
+                          _elapsedMs == 0,
+                      enabled: !_running,
+                      onTap: () => _applyDuration(preset, fromPreset: true),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              CoachToolNumericField(
+                label: l10n.coachToolsRestTimerCustomLabel,
+                controller: _customSecController,
+                suffixText: l10n.coachToolsUnitSec,
+                hint: l10n.coachToolsRestTimerCustomHint,
+                onChanged: _running ? null : _onCustomDurationChanged,
+                textInputAction: TextInputAction.done,
+              ),
+              if (durationError != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  durationError,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: StitchMobileColors.error,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: durationError != null
+                          ? null
+                          : _running
+                              ? _pause
+                              : _startOrResume,
+                      child: Text(
+                        _running
+                            ? l10n.coachToolsRestTimerPause
+                            : (_elapsedMs > 0 && !_completed)
+                                ? l10n.coachToolsRestTimerResume
+                                : l10n.coachToolsRestTimerStart,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: (_elapsedMs == 0 && !_running && !_completed)
+                          ? null
+                          : _reset,
+                      child: Text(l10n.coachToolsRestTimerReset),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
         const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton(
-                onPressed: durationError != null
-                    ? null
-                    : _running
-                        ? _pause
-                        : _startOrResume,
-                child: Text(
-                  _running
-                      ? l10n.coachToolsRestTimerPause
-                      : (_elapsedMs > 0 && !_completed)
-                          ? l10n.coachToolsRestTimerResume
-                          : l10n.coachToolsRestTimerStart,
+        CoachToolSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.coachToolsRestTimerNotesTitle,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: StitchMobileColors.onSurface,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: (_elapsedMs == 0 && !_running && !_completed)
-                    ? null
-                    : _reset,
-                child: Text(l10n.coachToolsRestTimerReset),
+              const SizedBox(height: 6),
+              Text(
+                l10n.coachToolsRestTimerNotesSupport,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: StitchMobileColors.onSurfaceVariant,
+                  height: 1.4,
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 32),
-        Text(
-          l10n.coachToolsRestTimerNotesTitle,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: StitchMobileColors.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l10n.coachToolsRestTimerNotesSupport,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: StitchMobileColors.onSurfaceVariant,
-            height: 1.4,
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          l10n.coachToolsRestTimerNoteLabel.toUpperCase(),
-          style: coachToolFieldLabelStyle(context),
-        ),
-        const SizedBox(height: 6),
-        TextField(
-          controller: _noteDraftController,
-          minLines: 2,
-          maxLines: 4,
-          maxLength: kMaxRestTimerSetNoteLength,
-          textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() {}),
-          onSubmitted: (_) => _addNote(),
-          style: const TextStyle(
-            color: StitchMobileColors.onSurface,
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-            height: 1.35,
-          ),
-          cursorColor: StitchM3Theme.accent,
-          decoration: coachToolFieldDecoration(
-            hintText: l10n.coachToolsRestTimerNoteHint,
-          ).copyWith(counterText: ''),
-        ),
-        if (noteError != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            noteError,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: StitchMobileColors.error,
-            ),
-          ),
-        ],
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: noteError != null ||
-                        _noteDraftController.text.trim().isEmpty ||
-                        _setNotes.length >= kMaxRestTimerSetNotes
-                    ? null
-                    : _addNote,
-                icon: const Icon(Icons.add, size: 18),
-                label: Text(l10n.coachToolsRestTimerAddNote),
+              const SizedBox(height: 14),
+              CoachToolTextField(
+                label: l10n.coachToolsRestTimerNoteLabel,
+                controller: _noteDraftController,
+                hint: l10n.coachToolsRestTimerNoteHint,
+                minLines: 2,
+                maxLines: 4,
+                maxLength: kMaxRestTimerSetNoteLength,
+                hideCounter: true,
+                textInputAction: TextInputAction.done,
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _addNote(),
               ),
-            ),
-            const SizedBox(width: 12),
-            OutlinedButton(
-              onPressed: _setNotes.isEmpty ? null : _clearNotes,
-              child: Text(l10n.coachToolsRestTimerClearNotes),
-            ),
-          ],
+              if (noteError != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  noteError,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: StitchMobileColors.error,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: noteError != null ||
+                              _noteDraftController.text.trim().isEmpty ||
+                              _setNotes.length >= kMaxRestTimerSetNotes
+                          ? null
+                          : _addNote,
+                      icon: const Icon(Icons.add, size: 18),
+                      label: Text(l10n.coachToolsRestTimerAddNote),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  OutlinedButton(
+                    onPressed: _setNotes.isEmpty ? null : _clearNotes,
+                    child: Text(l10n.coachToolsRestTimerClearNotes),
+                  ),
+                ],
+              ),
+              if (_setNotes.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                for (var i = 0; i < _setNotes.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  _SetNoteTile(
+                    index: i + 1,
+                    text: _setNotes[i],
+                    onRemove: () => _removeNoteAt(i),
+                    removeTooltip: l10n.coachToolsRestTimerRemoveNote,
+                  ),
+                ],
+              ],
+            ],
+          ),
         ),
-        if (_setNotes.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          for (var i = 0; i < _setNotes.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
-            _SetNoteTile(
-              index: i + 1,
-              text: _setNotes[i],
-              onRemove: () => _removeNoteAt(i),
-              removeTooltip: l10n.coachToolsRestTimerRemoveNote,
-            ),
-          ],
-        ],
       ],
-    );
-  }
-}
-
-class _PresetChip extends StatelessWidget {
-  const _PresetChip({
-    required this.label,
-    required this.selected,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final border = selected
-        ? StitchM3Theme.accent
-        : StitchMobileColors.surfaceContainerHighest;
-    final bg = selected
-        ? StitchM3Theme.accent.withValues(alpha: 0.22)
-        : StitchMobileColors.surfaceContainerLow;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: enabled ? bg : bg.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
-            border: Border.all(color: border),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: enabled
-                    ? Colors.white
-                    : StitchMobileColors.outline,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import '../../domain/strength_points.dart';
 import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
+import 'coach_tool_section_card.dart';
 
 /// Live calculator: bodyweight + sex + total → IPF GL / DOTS / Wilks.
 class PointsCalculatorBody extends StatefulWidget {
@@ -86,39 +87,46 @@ class _PointsCalculatorBodyState extends State<PointsCalculatorBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CoachToolNumericField(
-          label: l10n.coachToolsBodyweightLabel,
-          controller: _bodyweightController,
-          suffixText: l10n.coachToolsUnitKg,
-          hint: '90',
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 14),
-        CoachToolNumericField(
-          label: l10n.coachToolsTotalLabel,
-          controller: _totalController,
-          suffixText: l10n.coachToolsUnitKg,
-          hint: '600',
-          textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 14),
-        CoachToolLabeledDropdown<StrengthDivision>(
-          label: l10n.coachToolsDivisionLabel,
-          value: _division,
-          items: [
-            DropdownMenuItem(
-              value: StrengthDivision.male,
-              child: Text(l10n.coachToolsDivisionMale),
-            ),
-            DropdownMenuItem(
-              value: StrengthDivision.female,
-              child: Text(l10n.coachToolsDivisionFemale),
-            ),
-          ],
-          onChanged: (v) {
-            if (v != null) setState(() => _division = v);
-          },
+        CoachToolSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CoachToolNumericField(
+                label: l10n.coachToolsBodyweightLabel,
+                controller: _bodyweightController,
+                suffixText: l10n.coachToolsUnitKg,
+                hint: '90',
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 14),
+              CoachToolNumericField(
+                label: l10n.coachToolsTotalLabel,
+                controller: _totalController,
+                suffixText: l10n.coachToolsUnitKg,
+                hint: '600',
+                textInputAction: TextInputAction.done,
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 14),
+              CoachToolLabeledDropdown<StrengthDivision>(
+                label: l10n.coachToolsDivisionLabel,
+                value: _division,
+                items: [
+                  DropdownMenuItem(
+                    value: StrengthDivision.male,
+                    child: Text(l10n.coachToolsDivisionMale),
+                  ),
+                  DropdownMenuItem(
+                    value: StrengthDivision.female,
+                    child: Text(l10n.coachToolsDivisionFemale),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _division = v);
+                },
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 20),
         CoachToolResultCard(

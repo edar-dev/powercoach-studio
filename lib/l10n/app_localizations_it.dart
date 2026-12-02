@@ -3821,6 +3821,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachToolsHubSearchHint => 'Cerca strumento...';
 
   @override
+  String get coachToolsBackToHub => 'Torna a Strumenti';
+
+  @override
   String get coachToolsShellPlaceholder =>
       'Gli input del calcolatore arriveranno in un aggiornamento successivo.';
 

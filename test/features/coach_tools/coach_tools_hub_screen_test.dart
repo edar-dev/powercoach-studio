@@ -66,10 +66,49 @@ void main() {
       ),
       findsNothing,
     );
+    // Public detail shell: back affordance, no auth breadcrumb.
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(find.text('Torna a Strumenti'), findsNothing);
     // Result card uppercases its label.
     expect(find.text('1RM STIMATO'), findsOneWidget);
     expect(find.text('CARICO'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('public detail shell shows brand and back affordance',
+      (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.toolsOneRm,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('it'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.textContaining('PowerCoach'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(find.text('Torna a Strumenti'), findsNothing);
+    expect(find.text('1RM STIMATO'), findsOneWidget);
   });
 
   testWidgets('hub search filters tools by title', (tester) async {

@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/theme/stitch_m3_theme.dart';
-import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/tempo_density.dart';
-import 'coach_tool_field_decoration.dart';
 import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
+import 'coach_tool_section_card.dart';
+import 'coach_tool_text_field.dart';
 
 /// Live calculator: set block → work:rest ratio and density (kg/min).
 class TempoDensityCalculatorBody extends StatefulWidget {
@@ -150,86 +149,97 @@ class _TempoDensityCalculatorBodyState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: CoachToolNumericField(
-                label: l10n.coachToolsTempoDensitySetsLabel,
-                controller: _setsController,
-                hint: '3',
-                onChanged: (_) => setState(() {}),
+        CoachToolSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: CoachToolNumericField(
+                      label: l10n.coachToolsTempoDensitySetsLabel,
+                      controller: _setsController,
+                      hint: '3',
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: CoachToolNumericField(
+                      label: l10n.coachToolsRepsLabel,
+                      controller: _repsController,
+                      hint: '8',
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: CoachToolNumericField(
-                label: l10n.coachToolsRepsLabel,
-                controller: _repsController,
-                hint: '8',
-                onChanged: (_) => setState(() {}),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: CoachToolNumericField(
+                      label: l10n.coachToolsTempoDensityLoadLabel,
+                      controller: _loadController,
+                      suffixText: l10n.coachToolsUnitKg,
+                      hint: '100',
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: CoachToolNumericField(
+                      label: l10n.coachToolsTempoDensityRestLabel,
+                      controller: _restController,
+                      suffixText: l10n.coachToolsUnitSec,
+                      hint: '90',
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: CoachToolNumericField(
-                label: l10n.coachToolsTempoDensityLoadLabel,
-                controller: _loadController,
-                suffixText: l10n.coachToolsUnitKg,
-                hint: '100',
-                onChanged: (_) => setState(() {}),
+              const SizedBox(height: 14),
+              CoachToolLabeledDropdown<TempoDensityInputMode>(
+                label: l10n.coachToolsTempoDensityModeLabel,
+                value: _mode,
+                items: [
+                  DropdownMenuItem(
+                    value: TempoDensityInputMode.tempo,
+                    child: Text(l10n.coachToolsTempoDensityModeTempo),
+                  ),
+                  DropdownMenuItem(
+                    value: TempoDensityInputMode.tutPerSet,
+                    child: Text(l10n.coachToolsTempoDensityModeTut),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _mode = v);
+                },
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: CoachToolNumericField(
-                label: l10n.coachToolsTempoDensityRestLabel,
-                controller: _restController,
-                suffixText: l10n.coachToolsUnitSec,
-                hint: '90',
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        CoachToolLabeledDropdown<TempoDensityInputMode>(
-          label: l10n.coachToolsTempoDensityModeLabel,
-          value: _mode,
-          items: [
-            DropdownMenuItem(
-              value: TempoDensityInputMode.tempo,
-              child: Text(l10n.coachToolsTempoDensityModeTempo),
-            ),
-            DropdownMenuItem(
-              value: TempoDensityInputMode.tutPerSet,
-              child: Text(l10n.coachToolsTempoDensityModeTut),
-            ),
-          ],
-          onChanged: (v) {
-            if (v != null) setState(() => _mode = v);
-          },
-        ),
-        const SizedBox(height: 14),
-        if (_mode == TempoDensityInputMode.tempo)
-          _TempoStringField(
-            label: l10n.coachToolsTempoDensityTempoLabel,
-            controller: _tempoController,
-            hint: '3-1-1-0',
-            onChanged: (_) => setState(() {}),
-          )
-        else
-          CoachToolNumericField(
-            label: l10n.coachToolsTempoDensityTutLabel,
-            controller: _tutController,
-            suffixText: l10n.coachToolsUnitSec,
-            hint: '40',
-            textInputAction: TextInputAction.done,
-            onChanged: (_) => setState(() {}),
+              const SizedBox(height: 14),
+              if (_mode == TempoDensityInputMode.tempo)
+                CoachToolTextField(
+                  label: l10n.coachToolsTempoDensityTempoLabel,
+                  controller: _tempoController,
+                  hint: '3-1-1-0',
+                  onChanged: (_) => setState(() {}),
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-\s]')),
+                  ],
+                )
+              else
+                CoachToolNumericField(
+                  label: l10n.coachToolsTempoDensityTutLabel,
+                  controller: _tutController,
+                  suffixText: l10n.coachToolsUnitSec,
+                  hint: '40',
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) => setState(() {}),
+                ),
+            ],
           ),
+        ),
         const SizedBox(height: 20),
         CoachToolResultCard(
           label: l10n.coachToolsTempoDensityDensityLabel,
@@ -243,48 +253,6 @@ class _TempoDensityCalculatorBodyState
           label: l10n.coachToolsTempoDensityRatioLabel,
           valueText: errorText == null ? ratioText : null,
           subtitle: errorText == null ? ratioSubtitle : null,
-        ),
-      ],
-    );
-  }
-}
-
-/// Tempo string field (`3-1-2-0`) using shared coach-tool chrome.
-class _TempoStringField extends StatelessWidget {
-  const _TempoStringField({
-    required this.label,
-    required this.controller,
-    required this.onChanged,
-    this.hint,
-  });
-
-  final String label;
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-  final String? hint;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(label.toUpperCase(), style: coachToolFieldLabelStyle(context)),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          onChanged: onChanged,
-          keyboardType: TextInputType.text,
-          textInputAction: TextInputAction.done,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-\s]')),
-          ],
-          style: const TextStyle(
-            color: StitchMobileColors.onSurface,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-          cursorColor: StitchM3Theme.accent,
-          decoration: coachToolFieldDecoration(hintText: hint),
         ),
       ],
     );

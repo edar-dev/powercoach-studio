@@ -5,6 +5,7 @@ import '../../domain/strength_points.dart';
 import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
+import 'coach_tool_section_card.dart';
 
 /// Modes for the ideal BW / points-target calculator.
 enum PointsTargetMode {
@@ -154,87 +155,94 @@ class _PointsTargetCalculatorBodyState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CoachToolLabeledDropdown<PointsTargetMode>(
-          label: l10n.coachToolsPointsTargetModeLabel,
-          value: _mode,
-          items: [
-            DropdownMenuItem(
-              value: PointsTargetMode.requiredTotal,
-              child: Text(l10n.coachToolsPointsTargetModeTotal),
-            ),
-            DropdownMenuItem(
-              value: PointsTargetMode.requiredBodyweight,
-              child: Text(l10n.coachToolsPointsTargetModeBodyweight),
-            ),
-          ],
-          onChanged: (v) {
-            if (v != null) setState(() => _mode = v);
-          },
-        ),
-        const SizedBox(height: 14),
-        CoachToolLabeledDropdown<StrengthPointsFormula>(
-          label: l10n.coachToolsPointsTargetFormulaLabel,
-          value: _formula,
-          items: [
-            DropdownMenuItem(
-              value: StrengthPointsFormula.ipfGl,
-              child: Text(l10n.coachToolsIpfGlResultLabel),
-            ),
-            DropdownMenuItem(
-              value: StrengthPointsFormula.dots,
-              child: Text(l10n.coachToolsDotsResultLabel),
-            ),
-            DropdownMenuItem(
-              value: StrengthPointsFormula.wilksClassic,
-              child: Text(l10n.coachToolsWilksResultLabel),
-            ),
-          ],
-          onChanged: (v) {
-            if (v != null) setState(() => _formula = v);
-          },
-        ),
-        const SizedBox(height: 14),
-        CoachToolLabeledDropdown<StrengthDivision>(
-          label: l10n.coachToolsDivisionLabel,
-          value: _division,
-          items: [
-            DropdownMenuItem(
-              value: StrengthDivision.male,
-              child: Text(l10n.coachToolsDivisionMale),
-            ),
-            DropdownMenuItem(
-              value: StrengthDivision.female,
-              child: Text(l10n.coachToolsDivisionFemale),
-            ),
-          ],
-          onChanged: (v) {
-            if (v != null) setState(() => _division = v);
-          },
-        ),
-        const SizedBox(height: 14),
-        if (needsBodyweight)
-          CoachToolNumericField(
-            label: l10n.coachToolsBodyweightLabel,
-            controller: _bodyweightController,
-            suffixText: l10n.coachToolsUnitKg,
-            hint: '90',
-            onChanged: (_) => setState(() {}),
+        CoachToolSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CoachToolLabeledDropdown<PointsTargetMode>(
+                label: l10n.coachToolsPointsTargetModeLabel,
+                value: _mode,
+                items: [
+                  DropdownMenuItem(
+                    value: PointsTargetMode.requiredTotal,
+                    child: Text(l10n.coachToolsPointsTargetModeTotal),
+                  ),
+                  DropdownMenuItem(
+                    value: PointsTargetMode.requiredBodyweight,
+                    child: Text(l10n.coachToolsPointsTargetModeBodyweight),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _mode = v);
+                },
+              ),
+              const SizedBox(height: 14),
+              CoachToolLabeledDropdown<StrengthPointsFormula>(
+                label: l10n.coachToolsPointsTargetFormulaLabel,
+                value: _formula,
+                items: [
+                  DropdownMenuItem(
+                    value: StrengthPointsFormula.ipfGl,
+                    child: Text(l10n.coachToolsIpfGlResultLabel),
+                  ),
+                  DropdownMenuItem(
+                    value: StrengthPointsFormula.dots,
+                    child: Text(l10n.coachToolsDotsResultLabel),
+                  ),
+                  DropdownMenuItem(
+                    value: StrengthPointsFormula.wilksClassic,
+                    child: Text(l10n.coachToolsWilksResultLabel),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _formula = v);
+                },
+              ),
+              const SizedBox(height: 14),
+              CoachToolLabeledDropdown<StrengthDivision>(
+                label: l10n.coachToolsDivisionLabel,
+                value: _division,
+                items: [
+                  DropdownMenuItem(
+                    value: StrengthDivision.male,
+                    child: Text(l10n.coachToolsDivisionMale),
+                  ),
+                  DropdownMenuItem(
+                    value: StrengthDivision.female,
+                    child: Text(l10n.coachToolsDivisionFemale),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _division = v);
+                },
+              ),
+              const SizedBox(height: 14),
+              if (needsBodyweight)
+                CoachToolNumericField(
+                  label: l10n.coachToolsBodyweightLabel,
+                  controller: _bodyweightController,
+                  suffixText: l10n.coachToolsUnitKg,
+                  hint: '90',
+                  onChanged: (_) => setState(() {}),
+                ),
+              if (needsTotal)
+                CoachToolNumericField(
+                  label: l10n.coachToolsTotalLabel,
+                  controller: _totalController,
+                  suffixText: l10n.coachToolsUnitKg,
+                  hint: '600',
+                  onChanged: (_) => setState(() {}),
+                ),
+              const SizedBox(height: 14),
+              CoachToolNumericField(
+                label: l10n.coachToolsTargetPointsLabel,
+                controller: _targetPointsController,
+                hint: _formula == StrengthPointsFormula.ipfGl ? '100' : '400',
+                textInputAction: TextInputAction.done,
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
           ),
-        if (needsTotal)
-          CoachToolNumericField(
-            label: l10n.coachToolsTotalLabel,
-            controller: _totalController,
-            suffixText: l10n.coachToolsUnitKg,
-            hint: '600',
-            onChanged: (_) => setState(() {}),
-          ),
-        const SizedBox(height: 14),
-        CoachToolNumericField(
-          label: l10n.coachToolsTargetPointsLabel,
-          controller: _targetPointsController,
-          hint: _formula == StrengthPointsFormula.ipfGl ? '100' : '400',
-          textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 20),
         CoachToolResultCard(

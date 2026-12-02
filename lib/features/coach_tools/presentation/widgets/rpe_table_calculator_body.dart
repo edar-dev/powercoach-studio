@@ -9,6 +9,7 @@ import 'coach_tool_labeled_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_rpe_reps_fields.dart';
+import 'coach_tool_section_card.dart';
 
 /// Interactive %1RM ↔ RPE ↔ reps converter with a reference grid.
 class RpeTableCalculatorBody extends StatefulWidget {
@@ -90,81 +91,88 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CoachToolLabeledDropdown<RpeTableLookupMode>(
-          label: l10n.coachToolsRpeTableModeLabel,
-          value: _mode,
-          items: [
-            DropdownMenuItem(
-              value: RpeTableLookupMode.percentFromRpeReps,
-              child: Text(l10n.coachToolsRpeTableModePercent),
-            ),
-            DropdownMenuItem(
-              value: RpeTableLookupMode.rpeFromPercentReps,
-              child: Text(l10n.coachToolsRpeTableModeRpe),
-            ),
-            DropdownMenuItem(
-              value: RpeTableLookupMode.repsFromPercentRpe,
-              child: Text(l10n.coachToolsRpeTableModeReps),
-            ),
-          ],
-          onChanged: (v) {
-            if (v != null) setState(() => _mode = v);
-          },
-        ),
-        const SizedBox(height: 14),
-        if (_mode == RpeTableLookupMode.percentFromRpeReps)
-          CoachToolRpeRepsFields(
-            repsLabel: l10n.coachToolsRepsLabel,
-            rpeLabel: l10n.coachToolsRpeLabel,
-            reps: _reps,
-            rpe: _rpe,
-            onRepsChanged: (v) => setState(() => _reps = v),
-            onRpeChanged: (v) => setState(() => _rpe = v),
-          )
-        else if (_mode == RpeTableLookupMode.rpeFromPercentReps) ...[
-          CoachToolNumericField(
-            label: l10n.coachToolsPercentOfOneRmLabel,
-            controller: _percentController,
-            suffixText: '%',
-            hint: '80',
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 14),
-          CoachToolLabeledDropdown<int>(
-            label: l10n.coachToolsRepsLabel,
-            value: _reps,
-            items: [
-              for (var r = kMinReps; r <= kMaxReps; r++)
-                DropdownMenuItem(value: r, child: Text('$r')),
-            ],
-            onChanged: (v) {
-              if (v != null) setState(() => _reps = v);
-            },
-          ),
-        ] else ...[
-          CoachToolNumericField(
-            label: l10n.coachToolsPercentOfOneRmLabel,
-            controller: _percentController,
-            suffixText: '%',
-            hint: '80',
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 14),
-          CoachToolLabeledDropdown<double>(
-            label: l10n.coachToolsRpeLabel,
-            value: _rpe,
-            items: [
-              for (final option in kRpeHalfStepOptions)
-                DropdownMenuItem(
-                  value: option,
-                  child: Text(formatRpeLabel(option)),
+        CoachToolSectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CoachToolLabeledDropdown<RpeTableLookupMode>(
+                label: l10n.coachToolsRpeTableModeLabel,
+                value: _mode,
+                items: [
+                  DropdownMenuItem(
+                    value: RpeTableLookupMode.percentFromRpeReps,
+                    child: Text(l10n.coachToolsRpeTableModePercent),
+                  ),
+                  DropdownMenuItem(
+                    value: RpeTableLookupMode.rpeFromPercentReps,
+                    child: Text(l10n.coachToolsRpeTableModeRpe),
+                  ),
+                  DropdownMenuItem(
+                    value: RpeTableLookupMode.repsFromPercentRpe,
+                    child: Text(l10n.coachToolsRpeTableModeReps),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) setState(() => _mode = v);
+                },
+              ),
+              const SizedBox(height: 14),
+              if (_mode == RpeTableLookupMode.percentFromRpeReps)
+                CoachToolRpeRepsFields(
+                  repsLabel: l10n.coachToolsRepsLabel,
+                  rpeLabel: l10n.coachToolsRpeLabel,
+                  reps: _reps,
+                  rpe: _rpe,
+                  onRepsChanged: (v) => setState(() => _reps = v),
+                  onRpeChanged: (v) => setState(() => _rpe = v),
+                )
+              else if (_mode == RpeTableLookupMode.rpeFromPercentReps) ...[
+                CoachToolNumericField(
+                  label: l10n.coachToolsPercentOfOneRmLabel,
+                  controller: _percentController,
+                  suffixText: '%',
+                  hint: '80',
+                  onChanged: (_) => setState(() {}),
                 ),
+                const SizedBox(height: 14),
+                CoachToolLabeledDropdown<int>(
+                  label: l10n.coachToolsRepsLabel,
+                  value: _reps,
+                  items: [
+                    for (var r = kMinReps; r <= kMaxReps; r++)
+                      DropdownMenuItem(value: r, child: Text('$r')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _reps = v);
+                  },
+                ),
+              ] else ...[
+                CoachToolNumericField(
+                  label: l10n.coachToolsPercentOfOneRmLabel,
+                  controller: _percentController,
+                  suffixText: '%',
+                  hint: '80',
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 14),
+                CoachToolLabeledDropdown<double>(
+                  label: l10n.coachToolsRpeLabel,
+                  value: _rpe,
+                  items: [
+                    for (final option in kRpeHalfStepOptions)
+                      DropdownMenuItem(
+                        value: option,
+                        child: Text(formatRpeLabel(option)),
+                      ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _rpe = v);
+                  },
+                ),
+              ],
             ],
-            onChanged: (v) {
-              if (v != null) setState(() => _rpe = v);
-            },
           ),
-        ],
+        ),
         const SizedBox(height: 20),
         CoachToolResultCard(
           label: _resultLabel(l10n),
@@ -282,7 +290,7 @@ class _RpePercentReferenceTable extends StatelessWidget {
         color: StitchMobileColors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
         border: Border.all(
-          color: StitchM3Theme.accent.withValues(alpha: 0.35),
+          color: StitchM3Theme.accent.withValues(alpha: 0.45),
         ),
       ),
       child: Column(
