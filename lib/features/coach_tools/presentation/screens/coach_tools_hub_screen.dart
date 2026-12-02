@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/auth/supabase_bootstrap.dart';
 import '../../../../core/routing/app_navigation.dart';
@@ -26,11 +25,7 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
 
   void _leaveHub(BuildContext context) {
     HapticFeedback.mediumImpact();
-    if (context.canPop()) {
-      navigateBack(context, fallback: '/');
-      return;
-    }
-    navigateTo(context, '/');
+    navigateBack(context, fallback: '/');
   }
 
   List<({CoachToolId id, IconData icon, String title, String body})> _tools(
