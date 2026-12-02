@@ -100,6 +100,7 @@ void main() {
 
       expect(result.bmi, closeTo(26.122, 0.01));
       expect(result.bodyFatSource, BodyFatSource.measured);
+      expect(result.estimationMethod, BodyFatEstimationMethod.measured);
       expect(result.fatFreeMassKg, closeTo(68.0, 0.01));
       expect(result.fatMassKg, closeTo(12.0, 0.01));
       expect(result.ffmi, closeTo(22.204, 0.01));
@@ -117,10 +118,63 @@ void main() {
       );
 
       expect(result.bodyFatSource, BodyFatSource.estimated);
+      expect(result.estimationMethod, BodyFatEstimationMethod.deurenberg);
       // BMI ≈ 24.691 → BF% ≈ 1.20*24.691 + 0.23*30 - 10.8 - 5.4 ≈ 20.330
       expect(result.bodyFatPercent, closeTo(20.330, 0.05));
       expect(result.ffmi, greaterThan(15));
       expect(result.normalizedFfmi, closeTo(result.ffmi, 0.01));
+    });
+
+    test('Navy male circumference estimate feeds FFMI pipeline', () {
+      // Known-ish midrange male: 180 cm, neck 38, waist 85 → BF roughly teens–20s.
+      final bf = estimateBodyFatPercentNavy(
+        heightCm: 180,
+        division: StrengthDivision.male,
+        inputs: const NavyCircumferenceInputs(neckCm: 38, waistCm: 85),
+      );
+      expect(bf, greaterThan(5));
+      expect(bf, lessThan(35));
+
+      final result = calculateBodyCompositionForMethod(
+        heightCm: 180,
+        bodyweightKg: 80,
+        division: StrengthDivision.male,
+        method: BodyFatEstimationMethod.navy,
+        navy: const NavyCircumferenceInputs(neckCm: 38, waistCm: 85),
+      );
+      expect(result.estimationMethod, BodyFatEstimationMethod.navy);
+      expect(result.bodyFatSource, BodyFatSource.estimated);
+      expect(result.bodyFatPercent, closeTo(bf, 0.001));
+      expect(result.ffmi, greaterThan(15));
+    });
+
+    test('Jackson-Pollock 3-site male estimate feeds FFMI pipeline', () {
+      final bf = estimateBodyFatPercentJacksonPollock3(
+        division: StrengthDivision.male,
+        ageYears: 30,
+        inputs: const JacksonPollock3Inputs(
+          site1Mm: 10,
+          site2Mm: 20,
+          thighMm: 15,
+        ),
+      );
+      expect(bf, greaterThan(5));
+      expect(bf, lessThan(30));
+
+      final result = calculateBodyCompositionForMethod(
+        heightCm: 180,
+        bodyweightKg: 80,
+        division: StrengthDivision.male,
+        method: BodyFatEstimationMethod.jacksonPollock3,
+        ageYears: 30,
+        jacksonPollock3: const JacksonPollock3Inputs(
+          site1Mm: 10,
+          site2Mm: 20,
+          thighMm: 15,
+        ),
+      );
+      expect(result.estimationMethod, BodyFatEstimationMethod.jacksonPollock3);
+      expect(result.bodyFatPercent, closeTo(bf, 0.001));
     });
 
     test('female band thresholds differ', () {

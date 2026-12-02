@@ -1,0 +1,53 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:powercoach_studio/features/coach_tools/data/coach_tools_prefs_store.dart';
+import 'package:powercoach_studio/features/coach_tools/domain/bar_conversion.dart';
+import 'package:powercoach_studio/features/coach_tools/domain/coach_mass_unit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    CoachToolsPrefsStore.debugOverride = null;
+    await CoachToolsPrefsStore.instance.load();
+  });
+
+  test('persists mass unit, rest default, and rpe max reps', () async {
+    final store = CoachToolsPrefsStore.instance;
+    await store.setMassUnit(CoachMassUnit.lb);
+    await store.setRestTimerDefaultSec(120);
+    await store.setRpeTableMaxReps(15);
+
+    final reloaded = CoachToolsPrefsStore.instance;
+    await reloaded.load();
+    expect(reloaded.massUnit, CoachMassUnit.lb);
+    expect(reloaded.restTimerDefaultSec, 120);
+    expect(reloaded.rpeTableMaxReps, 15);
+  });
+
+  test('persists bar factors and named profiles', () async {
+    final store = CoachToolsPrefsStore.instance;
+    final custom = Map<BarVariant, double>.of(kDefaultBarFactors)
+      ..[BarVariant.safetySquat] = 1.15;
+    await store.setBarFactors(custom);
+    await store.saveBarProfile('My gym');
+
+    await store.resetBarFactorsToDefaults();
+    expect(store.barFactors[BarVariant.safetySquat], 1.10);
+
+    await store.loadBarProfile('My gym');
+    expect(store.barFactors[BarVariant.safetySquat], 1.15);
+    expect(store.barProfiles.map((p) => p.name), contains('My gym'));
+  });
+
+  test('persists plate inventory caps and specialty bar', () async {
+    final store = CoachToolsPrefsStore.instance;
+    await store.setPlateInventoryCaps(kg: true, caps: {25.0: 2, 20.0: 1});
+    await store.setSpecialtyBarWeight(kg: true, weight: 15);
+
+    await store.load();
+    expect(store.plateInventoryCapsFor(kg: true)[25.0], 2);
+    expect(store.specialtyBarWeightFor(kg: true), 15);
+  });
+}

@@ -20,7 +20,8 @@ void main() {
       ),
     );
 
-    expect(find.byType(TextField), findsNWidgets(2));
+    // Target + bar + inventory caps for each enabled denomination.
+    expect(find.byType(TextField), findsNWidgets(9));
     expect(find.text('PLATES PER SIDE'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, '100');

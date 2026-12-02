@@ -23,8 +23,13 @@ void main() {
     expect(find.text('BMI'), findsOneWidget);
     expect(find.text('FFMI'), findsOneWidget);
     expect(find.text('TANNER–MACDOUGALL-STYLE BAND'), findsOneWidget);
-    expect(find.byType(TextField), findsNWidgets(4));
     expect(find.textContaining('Not medical advice'), findsOneWidget);
+
+    // Switch method to measured BF% (default is Deurenberg).
+    await tester.tap(find.byType(DropdownButtonFormField<BodyFatEstimationMethod>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Measured BF%').last);
+    await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).at(0), '175');
     await tester.enterText(find.byType(TextField).at(1), '80');

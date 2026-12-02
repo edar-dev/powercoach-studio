@@ -21,7 +21,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(TextField), findsNWidgets(3));
+    expect(find.byType(TextField), findsNWidgets(4));
     expect(find.text('EQUIVALENT LOAD'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, '100');
