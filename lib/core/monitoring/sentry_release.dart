@@ -5,7 +5,7 @@
 class SentryReleaseInfo {
   const SentryReleaseInfo._();
 
-  /// Marketing / pubspec version without `+build` (e.g. `1.0.9`).
+  /// Marketing / pubspec version without `+build` (e.g. `1.0.10`).
   static const String appVersion =
       String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
 
