@@ -35,6 +35,12 @@ abstract final class AppPaths {
 
   static const toolsMeetTotal = '/tools/meet-total';
 
+  static const toolsPointsCompare = '/tools/points-compare';
+
+  static const toolsStrengthStandards = '/tools/strength-standards';
+
+  static const toolsPeaking = '/tools/peaking';
+
   static const toolsOneRm = '/tools/one-rm';
 
   static const toolsLoad = '/tools/load';

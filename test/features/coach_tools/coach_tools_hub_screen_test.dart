@@ -9,7 +9,7 @@ import 'package:powercoach_studio/features/coach_tools/presentation/screens/coac
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('hub lists fourteen coach tools and opens meet opener',
+  testWidgets('hub lists seventeen coach tools and opens meet opener',
       (tester) async {
     final router = GoRouter(
       initialLocation: AppPaths.tools,
@@ -48,6 +48,9 @@ void main() {
     expect(find.text('Opener gara'), findsOneWidget);
     expect(find.text('Pianificazione tentativi'), findsOneWidget);
     expect(find.text('Totale gara'), findsOneWidget);
+    expect(find.text('Confronto punti'), findsOneWidget);
+    expect(find.text('Standard di forza'), findsOneWidget);
+    expect(find.text('Peaking / taper'), findsOneWidget);
     expect(find.text('1RM'), findsOneWidget);
     expect(find.text('Carico'), findsOneWidget);
     expect(find.text('Tabella RPE'), findsOneWidget);

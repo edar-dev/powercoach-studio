@@ -20,11 +20,14 @@ import '../widgets/load_calculator_body.dart';
 import '../widgets/meet_opener_calculator_body.dart';
 import '../widgets/meet_total_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
+import '../widgets/peaking_calculator_body.dart';
 import '../widgets/plates_calculator_body.dart';
 import '../widgets/points_calculator_body.dart';
+import '../widgets/points_compare_calculator_body.dart';
 import '../widgets/points_target_calculator_body.dart';
 import '../widgets/rest_timer_calculator_body.dart';
 import '../widgets/rpe_table_calculator_body.dart';
+import '../widgets/strength_standards_calculator_body.dart';
 import '../widgets/tempo_density_calculator_body.dart';
 import '../widgets/warmup_calculator_body.dart';
 
@@ -55,6 +58,12 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsAttemptPlannerTitle;
       case CoachToolId.meetTotal:
         return l10n.coachToolsMeetTotalTitle;
+      case CoachToolId.pointsCompare:
+        return l10n.coachToolsPointsCompareTitle;
+      case CoachToolId.strengthStandards:
+        return l10n.coachToolsStrengthStandardsTitle;
+      case CoachToolId.peaking:
+        return l10n.coachToolsPeakingTitle;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmTitle;
       case CoachToolId.load:
@@ -88,6 +97,12 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsAttemptPlannerDescription;
       case CoachToolId.meetTotal:
         return l10n.coachToolsMeetTotalDescription;
+      case CoachToolId.pointsCompare:
+        return l10n.coachToolsPointsCompareDescription;
+      case CoachToolId.strengthStandards:
+        return l10n.coachToolsStrengthStandardsDescription;
+      case CoachToolId.peaking:
+        return l10n.coachToolsPeakingDescription;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmDescription;
       case CoachToolId.load:
@@ -122,6 +137,12 @@ class CoachToolShellScreen extends StatelessWidget {
         return const AttemptPlannerCalculatorBody();
       case CoachToolId.meetTotal:
         return const MeetTotalCalculatorBody();
+      case CoachToolId.pointsCompare:
+        return const PointsCompareCalculatorBody();
+      case CoachToolId.strengthStandards:
+        return const StrengthStandardsCalculatorBody();
+      case CoachToolId.peaking:
+        return const PeakingCalculatorBody();
       case CoachToolId.oneRm:
         return OneRmCalculatorBody(
           queryPrefill: hasPrefill ? prefill : null,
@@ -166,6 +187,8 @@ class CoachToolShellScreen extends StatelessWidget {
     switch (toolId) {
       case CoachToolId.rpeTable:
       case CoachToolId.attemptPlanner:
+      case CoachToolId.pointsCompare:
+      case CoachToolId.strengthStandards:
         return 720;
       default:
         return 560;

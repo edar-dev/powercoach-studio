@@ -52,6 +52,24 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
         body: l10n.coachToolsMeetTotalDescription,
       ),
       (
+        id: CoachToolId.pointsCompare,
+        icon: Icons.compare_arrows_outlined,
+        title: l10n.coachToolsPointsCompareShortTitle,
+        body: l10n.coachToolsPointsCompareDescription,
+      ),
+      (
+        id: CoachToolId.strengthStandards,
+        icon: Icons.stacked_bar_chart_outlined,
+        title: l10n.coachToolsStrengthStandardsShortTitle,
+        body: l10n.coachToolsStrengthStandardsDescription,
+      ),
+      (
+        id: CoachToolId.peaking,
+        icon: Icons.trending_down_outlined,
+        title: l10n.coachToolsPeakingShortTitle,
+        body: l10n.coachToolsPeakingDescription,
+      ),
+      (
         id: CoachToolId.oneRm,
         icon: Icons.fitness_center_outlined,
         title: l10n.coachToolsOneRmShortTitle,
