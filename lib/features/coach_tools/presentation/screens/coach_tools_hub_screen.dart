@@ -2,16 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/auth/supabase_bootstrap.dart';
 import '../../../../core/routing/app_navigation.dart';
+import '../../../../core/routing/hub_chrome.dart';
 import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
+import '../../../../core/ui/widgets/stitch_app_bar.dart';
+import '../../../../core/ui/widgets/stitch_secondary_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/coach_tool_list_tile.dart';
 
 /// Public (and authenticated) hub listing the coach calculators.
-class CoachToolsHubScreen extends StatelessWidget {
+class CoachToolsHubScreen extends StatefulWidget {
   const CoachToolsHubScreen({super.key});
+
+  @override
+  State<CoachToolsHubScreen> createState() => _CoachToolsHubScreenState();
+}
+
+class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
+  String _query = '';
 
   void _leaveHub(BuildContext context) {
     HapticFeedback.mediumImpact();
@@ -22,104 +33,263 @@ class CoachToolsHubScreen extends StatelessWidget {
     navigateTo(context, '/');
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-
-    final tools = <({CoachToolId id, IconData icon, String title, String body})>[
+  List<({CoachToolId id, IconData icon, String title, String body})> _tools(
+    AppLocalizations l10n,
+  ) {
+    return [
       (
         id: CoachToolId.oneRm,
         icon: Icons.fitness_center_outlined,
-        title: l10n.coachToolsOneRmTitle,
+        title: l10n.coachToolsOneRmShortTitle,
         body: l10n.coachToolsOneRmDescription,
       ),
       (
         id: CoachToolId.load,
         icon: Icons.monitor_weight_outlined,
-        title: l10n.coachToolsLoadTitle,
+        title: l10n.coachToolsLoadShortTitle,
         body: l10n.coachToolsLoadDescription,
       ),
       (
         id: CoachToolId.rpeTable,
         icon: Icons.grid_on_outlined,
-        title: l10n.coachToolsRpeTableTitle,
+        title: l10n.coachToolsRpeTableShortTitle,
         body: l10n.coachToolsRpeTableDescription,
       ),
       (
         id: CoachToolId.points,
         icon: Icons.emoji_events_outlined,
-        title: l10n.coachToolsPointsTitle,
+        title: l10n.coachToolsPointsShortTitle,
         body: l10n.coachToolsPointsDescription,
       ),
       (
         id: CoachToolId.pointsTarget,
         icon: Icons.track_changes_outlined,
-        title: l10n.coachToolsPointsTargetTitle,
+        title: l10n.coachToolsPointsTargetShortTitle,
         body: l10n.coachToolsPointsTargetDescription,
       ),
       (
         id: CoachToolId.warmup,
         icon: Icons.local_fire_department_outlined,
-        title: l10n.coachToolsWarmupTitle,
+        title: l10n.coachToolsWarmupShortTitle,
         body: l10n.coachToolsWarmupDescription,
       ),
       (
         id: CoachToolId.barConvert,
         icon: Icons.swap_horiz_outlined,
-        title: l10n.coachToolsBarConvertTitle,
+        title: l10n.coachToolsBarConvertShortTitle,
         body: l10n.coachToolsBarConvertDescription,
       ),
       (
         id: CoachToolId.plates,
         icon: Icons.donut_large_outlined,
-        title: l10n.coachToolsPlatesTitle,
+        title: l10n.coachToolsPlatesShortTitle,
         body: l10n.coachToolsPlatesDescription,
       ),
       (
         id: CoachToolId.tempoDensity,
         icon: Icons.speed_outlined,
-        title: l10n.coachToolsTempoDensityTitle,
+        title: l10n.coachToolsTempoDensityShortTitle,
         body: l10n.coachToolsTempoDensityDescription,
       ),
       (
         id: CoachToolId.bodyComposition,
         icon: Icons.accessibility_new_outlined,
-        title: l10n.coachToolsBodyCompTitle,
+        title: l10n.coachToolsBodyCompShortTitle,
         body: l10n.coachToolsBodyCompDescription,
       ),
       (
         id: CoachToolId.restTimer,
         icon: Icons.timer_outlined,
-        title: l10n.coachToolsRestTimerTitle,
+        title: l10n.coachToolsRestTimerShortTitle,
         body: l10n.coachToolsRestTimerDescription,
       ),
     ];
+  }
 
-    return Scaffold(
-      backgroundColor: StitchMobileColors.surface,
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
-                child: Row(
-                  children: [
-                    IconButton(
-                      tooltip:
-                          MaterialLocalizations.of(context).backButtonTooltip,
-                      onPressed: () => _leaveHub(context),
-                      icon: const Icon(Icons.arrow_back),
-                      color: StitchMobileColors.onSurfaceVariant,
-                    ),
-                    const Spacer(),
-                  ],
+  List<({CoachToolId id, IconData icon, String title, String body})> _filtered(
+    List<({CoachToolId id, IconData icon, String title, String body})> tools,
+  ) {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return tools;
+    return tools
+        .where(
+          (t) =>
+              t.title.toLowerCase().contains(q) ||
+              t.body.toLowerCase().contains(q),
+        )
+        .toList();
+  }
+
+  Widget _searchField(AppLocalizations l10n, ThemeData theme) {
+    return TextField(
+      onChanged: (value) => setState(() => _query = value),
+      textInputAction: TextInputAction.search,
+      style: theme.textTheme.bodyLarge?.copyWith(
+        color: StitchMobileColors.onSurface,
+      ),
+      decoration: InputDecoration(
+        hintText: l10n.coachToolsHubSearchHint,
+        prefixIcon: const Icon(
+          Icons.search,
+          color: StitchMobileColors.onSurfaceVariant,
+        ),
+        filled: true,
+        fillColor: StitchMobileColors.surfaceContainerLow,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
+          borderSide: BorderSide(
+            color: StitchMobileColors.surfaceContainerHighest
+                .withValues(alpha: 0.85),
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
+          borderSide: BorderSide(
+            color: StitchMobileColors.surfaceContainerHighest
+                .withValues(alpha: 0.85),
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
+          borderSide: const BorderSide(color: StitchM3Theme.accent),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      ),
+    );
+  }
+
+  Widget _toolList(
+    BuildContext context,
+    List<({CoachToolId id, IconData icon, String title, String body})> tools,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < tools.length; i++) ...[
+          if (i > 0) const SizedBox(height: 6),
+          CoachToolListTile(
+            icon: tools[i].icon,
+            title: tools[i].title,
+            description: tools[i].body,
+            onTap: () => navigateTo(context, tools[i].id.path),
+          ),
+        ],
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final loggedIn = SupabaseBootstrap.currentUser != null;
+    final tools = _filtered(_tools(l10n));
+
+    if (!loggedIn) {
+      return Scaffold(
+        backgroundColor: StitchMobileColors.surface,
+        body: SafeArea(
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        tooltip: MaterialLocalizations.of(context)
+                            .backButtonTooltip,
+                        onPressed: () => _leaveHub(context),
+                        icon: const Icon(Icons.arrow_back),
+                        color: StitchMobileColors.onSurfaceVariant,
+                      ),
+                      const Spacer(),
+                    ],
+                  ),
                 ),
               ),
-            ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
+                sliver: SliverToBoxAdapter(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: l10n.landingBrandPowerCoach,
+                                  style:
+                                      theme.textTheme.headlineMedium?.copyWith(
+                                    color: StitchMobileColors.onSurface,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -0.6,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: ' ${l10n.landingBrandStudio}',
+                                  style:
+                                      theme.textTheme.headlineMedium?.copyWith(
+                                    color: StitchM3Theme.accent,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.coachToolsHubTitle,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              color: StitchMobileColors.onSurface,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.coachToolsHubSupport,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: StitchMobileColors.onSurfaceVariant,
+                              height: 1.45,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          _searchField(l10n, theme),
+                          const SizedBox(height: 16),
+                          _toolList(context, tools),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final slimHub = primaryShellUsesRail(context);
+    return Scaffold(
+      backgroundColor: hubPageBackground(context),
+      appBar: slimHub
+          ? StitchAppBar(
+              title: l10n.coachToolsHubTitle,
+              showLogo: false,
+              showTitle: false,
+            )
+          : StitchSecondaryAppBar(title: l10n.coachToolsHubTitle),
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
               sliver: SliverToBoxAdapter(
                 child: Center(
                   child: ConstrainedBox(
@@ -127,29 +297,6 @@ class CoachToolsHubScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: l10n.landingBrandPowerCoach,
-                                style: theme.textTheme.headlineMedium?.copyWith(
-                                  color: StitchMobileColors.onSurface,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -0.6,
-                                ),
-                              ),
-                              TextSpan(
-                                text: ' ${l10n.landingBrandStudio}',
-                                style: theme.textTheme.headlineMedium?.copyWith(
-                                  color: StitchM3Theme.accent,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 16),
                         Text(
                           l10n.coachToolsHubTitle,
                           style: theme.textTheme.headlineSmall?.copyWith(
@@ -166,16 +313,10 @@ class CoachToolsHubScreen extends StatelessWidget {
                             height: 1.45,
                           ),
                         ),
-                        const SizedBox(height: 24),
-                        for (var i = 0; i < tools.length; i++) ...[
-                          if (i > 0) const SizedBox(height: 8),
-                          CoachToolListTile(
-                            icon: tools[i].icon,
-                            title: tools[i].title,
-                            description: tools[i].body,
-                            onTap: () => navigateTo(context, tools[i].id.path),
-                          ),
-                        ],
+                        const SizedBox(height: 20),
+                        _searchField(l10n, theme),
+                        const SizedBox(height: 16),
+                        _toolList(context, tools),
                       ],
                     ),
                   ),

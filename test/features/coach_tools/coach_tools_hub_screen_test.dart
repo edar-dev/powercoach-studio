@@ -39,24 +39,24 @@ void main() {
       ),
     );
 
-    expect(find.text('Strumenti coach'), findsWidgets);
-    expect(find.text('Massimale da serie × reps × RPE'), findsOneWidget);
-    expect(find.text('Carico da massimale + RPE + reps'), findsOneWidget);
-    expect(find.text('Tabella %1RM ↔ RPE'), findsOneWidget);
-    expect(find.text('IPF / DOTS / Wilks'), findsOneWidget);
-    expect(find.text('Obiettivo punti / BW ideale'), findsOneWidget);
-    expect(find.text('Rampa di warm-up'), findsOneWidget);
+    expect(find.text('Strumenti'), findsWidgets);
+    expect(find.text('1RM'), findsOneWidget);
+    expect(find.text('Carico'), findsOneWidget);
+    expect(find.text('Tabella RPE'), findsOneWidget);
+    expect(find.text('Punti forza'), findsOneWidget);
+    expect(find.text('Target punti'), findsOneWidget);
+    expect(find.text('Riscaldamento'), findsOneWidget);
     expect(find.text('Conversione bilanciere'), findsOneWidget);
-    expect(find.text('Calcolo dischi'), findsOneWidget);
-    expect(find.text('Tempo / densità'), findsOneWidget);
-    expect(find.text('BMI / FFMI / body comp'), findsOneWidget);
-    expect(find.text('Timer di recupero + note serie'), findsOneWidget);
+    expect(find.text('Dischi'), findsOneWidget);
+    expect(find.text('Tempo e densità'), findsOneWidget);
+    expect(find.text('Composizione corporea'), findsOneWidget);
+    expect(find.text('Timer riposo'), findsOneWidget);
 
     // Live tools must not advertise a coming-soon placeholder on the hub.
     expect(find.textContaining('arrivo'), findsNothing);
     expect(find.textContaining('Coming soon'), findsNothing);
 
-    await tester.tap(find.text('Massimale da serie × reps × RPE'));
+    await tester.tap(find.text('1RM'));
     await tester.pumpAndSettle();
 
     expect(router.state.uri.path, AppPaths.toolsOneRm);
@@ -70,6 +70,76 @@ void main() {
     expect(find.text('1RM STIMATO'), findsOneWidget);
     expect(find.text('CARICO'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('hub search filters tools by title', (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.tools,
+      routes: [
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+          routes: [
+            for (final tool in CoachToolId.values)
+              GoRoute(
+                path: tool.routeSegment,
+                builder: (context, state) =>
+                    CoachToolShellScreen(toolId: tool),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('it'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('1RM'), findsOneWidget);
+    expect(find.text('Dischi'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'dischi');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dischi'), findsOneWidget);
+    expect(find.text('1RM'), findsNothing);
+    expect(find.text('Carico'), findsNothing);
+  });
+
+  testWidgets('public hub shows brand and back affordance', (tester) async {
+    final router = GoRouter(
+      initialLocation: AppPaths.tools,
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(body: Text('Landing')),
+        ),
+        GoRoute(
+          path: AppPaths.tools,
+          builder: (context, state) => const CoachToolsHubScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('it'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.textContaining('PowerCoach'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(find.text('Strumenti'), findsWidgets);
   });
 
   testWidgets('load tool shows live calculator instead of placeholder',

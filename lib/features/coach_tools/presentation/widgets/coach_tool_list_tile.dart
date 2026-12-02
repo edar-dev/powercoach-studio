@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
 
-/// Tappable row for one calculator on the public tools hub.
+/// Tappable row for one calculator on the tools hub.
 class CoachToolListTile extends StatelessWidget {
   const CoachToolListTile({
     super.key,
@@ -42,14 +42,14 @@ class CoachToolListTile extends StatelessWidget {
             ),
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
+            constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 children: [
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
                       color: StitchM3Theme.accent.withValues(alpha: 0.14),
                       borderRadius:
@@ -61,7 +61,7 @@ class CoachToolListTile extends StatelessWidget {
                     child: Icon(
                       icon,
                       color: StitchMobileColors.primary,
-                      size: 20,
+                      size: 18,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -79,7 +79,7 @@ class CoachToolListTile extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           description,
-                          maxLines: 2,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: StitchMobileColors.onSurfaceVariant,

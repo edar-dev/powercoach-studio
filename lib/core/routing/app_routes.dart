@@ -56,19 +56,6 @@ List<RouteBase> buildAppRoutes() {
       path: '/login',
       builder: (context, state) => const LoginScreen(),
     ),
-    // Public coach tools hub + calculator shells (no auth required).
-    GoRoute(
-      path: AppPaths.tools,
-      parentNavigatorKey: appRootNavigatorKey,
-      builder: (context, state) => const CoachToolsHubScreen(),
-      routes: [
-        for (final tool in CoachToolId.values)
-          GoRoute(
-            path: tool.routeSegment,
-            builder: (context, state) => CoachToolShellScreen(toolId: tool),
-          ),
-      ],
-    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
           PrimaryShellScaffold(navigationShell: navigationShell),
@@ -198,6 +185,24 @@ List<RouteBase> buildAppRoutes() {
                         : '${AppPaths.settings}?$query';
                   },
                 ),
+              ],
+            ),
+          ],
+        ),
+        // 5 Tools — public hub; secondary chrome when authenticated.
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppPaths.tools,
+              builder: (context, state) => const CoachToolsHubScreen(),
+              routes: [
+                for (final tool in CoachToolId.values)
+                  GoRoute(
+                    path: tool.routeSegment,
+                    parentNavigatorKey: appRootNavigatorKey,
+                    builder: (context, state) =>
+                        CoachToolShellScreen(toolId: tool),
+                  ),
               ],
             ),
           ],

@@ -87,6 +87,15 @@ GoRouter _shellHarnessRouter({String initialLocation = AppPaths.dashboard}) {
               ),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppPaths.tools,
+                builder: (context, state) =>
+                    const Scaffold(body: Text('Tools destination')),
+              ),
+            ],
+          ),
         ],
       ),
     ],
@@ -138,6 +147,8 @@ void main() {
     expect(primaryShellBranchForPath(AppPaths.workoutDiary), 3);
     expect(primaryShellBranchForPath(AppPaths.settings), 4);
     expect(primaryShellBranchForPath(AppPaths.personalInfo), 4);
+    expect(primaryShellBranchForPath(AppPaths.tools), 5);
+    expect(primaryShellBranchForPath(AppPaths.toolsOneRm), 5);
   });
 
   testWidgets('tab taps update URL across primary branches', (tester) async {
