@@ -12,6 +12,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/bar_convert_calculator_body.dart';
 import '../widgets/body_composition_calculator_body.dart';
+import '../widgets/coach_tool_public_cta_banner.dart';
 import '../widgets/load_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
 import '../widgets/plates_calculator_body.dart';
@@ -123,6 +124,7 @@ class CoachToolShellScreen extends StatelessWidget {
     required ThemeData theme,
     required String title,
     required bool showBreadcrumb,
+    required bool showPublicCta,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,6 +163,10 @@ class CoachToolShellScreen extends StatelessWidget {
             height: 1.45,
           ),
         ),
+        if (showPublicCta) ...[
+          const SizedBox(height: 16),
+          const CoachToolPublicCtaBanner(),
+        ],
         const SizedBox(height: 24),
         _body(),
       ],
@@ -239,6 +245,7 @@ class CoachToolShellScreen extends StatelessWidget {
                             theme: theme,
                             title: title,
                             showBreadcrumb: false,
+                            showPublicCta: true,
                           ),
                         ],
                       ),
@@ -275,6 +282,7 @@ class CoachToolShellScreen extends StatelessWidget {
                   theme: theme,
                   title: title,
                   showBreadcrumb: true,
+                  showPublicCta: false,
                 ),
               ),
             ),

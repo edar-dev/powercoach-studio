@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/coach_mass_unit.dart';
 import '../../domain/tempo_density.dart';
 import 'coach_tool_labeled_dropdown.dart';
@@ -33,6 +34,12 @@ class _TempoDensityCalculatorBodyState
   CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
+  void initState() {
+    super.initState();
+    _unit = CoachToolsPrefsStore.current.massUnit;
+  }
+
+  @override
   void dispose() {
     _setsController.dispose();
     _repsController.dispose();
@@ -43,7 +50,7 @@ class _TempoDensityCalculatorBodyState
     super.dispose();
   }
 
-  void _onUnitChanged(CoachMassUnit next) {
+  Future<void> _onUnitChanged(CoachMassUnit next) async {
     if (next == _unit) return;
     rewriteCoachMassController(
       read: () => _loadController.text,
@@ -52,6 +59,7 @@ class _TempoDensityCalculatorBodyState
       to: next,
     );
     setState(() => _unit = next);
+    await CoachToolsPrefsStore.current.setMassUnit(next);
   }
 
   int? _parsePositiveInt(String raw) {

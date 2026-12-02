@@ -23,7 +23,9 @@
 /// | Cambered             | 1.08   | Slightly harder path / leverage                |
 /// | Swiss / football     | 0.97   | Neutral-grip specialty; mild ease for many     |
 ///
-/// Factors are session-local overrides in the UI; nothing is persisted in v1.
+/// Factors default from [kDefaultBarFactors]. The UI may override them and
+/// persist last-used factors / named profiles via local SharedPreferences
+/// (device prefs only — not cloud / coach_entities).
 library;
 
 import '../../workouts/domain/maximal_load_math.dart';

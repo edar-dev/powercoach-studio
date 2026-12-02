@@ -94,4 +94,28 @@ abstract final class SettingsPrefsKeys {
 
   static String coachEntitiesMigrationProgressKey(String userId) =>
       '$coachEntitiesMigrationProgressPrefix$userId';
+
+  /// Coach tools default mass unit (`kg` / `lb`).
+  static const coachToolsMassUnit = 'coach_tools_mass_unit_v1';
+
+  /// Coach tools bar-convert factor overrides (JSON map of variant → factor).
+  static const coachToolsBarFactorsJson = 'coach_tools_bar_factors_json_v1';
+
+  /// Coach tools named bar-convert profiles (JSON list).
+  static const coachToolsBarProfilesJson = 'coach_tools_bar_profiles_json_v1';
+
+  /// Coach tools rest timer default duration (seconds).
+  static const coachToolsRestTimerDefaultSec =
+      'coach_tools_rest_timer_default_sec_v1';
+
+  /// Coach tools RPE table max-reps filter.
+  static const coachToolsRpeTableMaxReps = 'coach_tools_rpe_table_max_reps_v1';
+
+  /// Coach tools plate inventory caps per side (JSON map weight → count).
+  static const coachToolsPlateInventoryCapsJson =
+      'coach_tools_plate_inventory_caps_json_v1';
+
+  /// Coach tools last specialty bar preset weight (in active plate unit).
+  static const coachToolsSpecialtyBarWeight =
+      'coach_tools_specialty_bar_weight_v1';
 }

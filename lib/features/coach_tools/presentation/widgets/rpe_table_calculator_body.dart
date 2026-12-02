@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/rpe_conversion_table.dart';
 import '../../domain/rpe_percent_1rm.dart';
 import 'coach_tool_labeled_dropdown.dart';
@@ -10,6 +11,7 @@ import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_rpe_reps_fields.dart';
 import 'coach_tool_section_card.dart';
+import 'coach_tool_share.dart';
 
 /// Interactive %1RM ↔ RPE ↔ reps converter with a reference grid.
 class RpeTableCalculatorBody extends StatefulWidget {
@@ -25,7 +27,13 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
   RpeTableLookupMode _mode = RpeTableLookupMode.percentFromRpeReps;
   int _reps = 5;
   double _rpe = 8.0;
-  int _maxReps = 10;
+  late int _maxReps;
+
+  @override
+  void initState() {
+    super.initState();
+    _maxReps = CoachToolsPrefsStore.current.rpeTableMaxReps;
+  }
 
   @override
   void dispose() {
@@ -182,16 +190,28 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
           subtitle: lookup == null ? null : _resultSubtitle(l10n, lookup),
           errorText: errorText,
           hint: errorText == null ? l10n.coachToolsFormulaHint : null,
-          footer: lookup != null &&
-                  _mode != RpeTableLookupMode.percentFromRpeReps &&
-                  !lookup.matchedExactly
-              ? _NearestMatchWarning(
-                  text: l10n.coachToolsRpeTableNearestNote,
-                  detail: l10n.coachToolsRpeTableNearestDetail(
-                    formatPercentOfOneRm(lookup.fractionOfOneRm),
-                  ),
-                )
-              : null,
+          footer: lookup == null
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_mode != RpeTableLookupMode.percentFromRpeReps &&
+                        !lookup.matchedExactly)
+                      _NearestMatchWarning(
+                        text: l10n.coachToolsRpeTableNearestNote,
+                        detail: l10n.coachToolsRpeTableNearestDetail(
+                          formatPercentOfOneRm(lookup.fractionOfOneRm),
+                        ),
+                      ),
+                    CoachToolShareButton(
+                      shareText: buildCoachToolShareText(
+                        label: _resultLabel(l10n),
+                        value: _resultValueText(l10n, lookup),
+                        subtitle: _resultSubtitle(l10n, lookup),
+                      ),
+                    ),
+                  ],
+                ),
         ),
         const SizedBox(height: 24),
         CoachToolLabeledDropdown<int>(
@@ -202,7 +222,9 @@ class _RpeTableCalculatorBodyState extends State<RpeTableCalculatorBody> {
               DropdownMenuItem(value: n, child: Text('$n')),
           ],
           onChanged: (v) {
-            if (v != null) setState(() => _maxReps = v);
+            if (v == null) return;
+            setState(() => _maxReps = v);
+            CoachToolsPrefsStore.current.setRpeTableMaxReps(v);
           },
         ),
         const SizedBox(height: 14),

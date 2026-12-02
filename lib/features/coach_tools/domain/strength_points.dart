@@ -22,7 +22,9 @@
 ///   clamped (men 40–200.95 kg, women 40–150.95 kg). Not comparable to classic.
 ///
 /// Inputs are bodyweight (kg), sex/division, and competition **total** (kg).
-/// Single-lift breakdown is out of scope for v1.
+/// Optional per-lift breakdown via [calculateStrengthPointsBreakdown] scores
+/// squat / bench / deadlift individually and sums points (total kg = sum of
+/// entered lifts when provided).
 library;
 
 import 'dart:math' as math;
@@ -526,4 +528,96 @@ double calculateWilks2020Points({
 double _roundToDecimals(double value, int decimals) {
   final factor = math.pow(10, decimals).toDouble();
   return (value * factor).roundToDouble() / factor;
+}
+
+/// Per-lift relative-strength breakdown for meet-day coaching.
+class StrengthPointsBreakdown {
+  const StrengthPointsBreakdown({
+    required this.totalKg,
+    required this.totalPoints,
+    this.squatKg,
+    this.benchKg,
+    this.deadliftKg,
+    this.squatPoints,
+    this.benchPoints,
+    this.deadliftPoints,
+  });
+
+  /// Competition total used for scoring (sum of entered lifts, or explicit).
+  final double totalKg;
+  final double totalPoints;
+  final double? squatKg;
+  final double? benchKg;
+  final double? deadliftKg;
+  final double? squatPoints;
+  final double? benchPoints;
+  final double? deadliftPoints;
+
+  bool get hasLiftBreakdown =>
+      squatPoints != null || benchPoints != null || deadliftPoints != null;
+}
+
+/// Scores optional squat / bench / deadlift loads and a competition total.
+///
+/// When any lift is provided, [totalKg] defaults to the sum of entered lifts
+/// (callers may still pass an explicit [totalKgOverride]). Per-lift points use
+/// the same formula as the total (each lift scored as if it were the total).
+StrengthPointsBreakdown calculateStrengthPointsBreakdown({
+  required StrengthPointsFormula formula,
+  required double bodyweightKg,
+  required StrengthDivision division,
+  double? squatKg,
+  double? benchKg,
+  double? deadliftKg,
+  double? totalKgOverride,
+}) {
+  double? positiveOrNull(double? v) {
+    if (v == null) return null;
+    if (!v.isFinite || v <= 0) return null;
+    return v;
+  }
+
+  final squat = positiveOrNull(squatKg);
+  final bench = positiveOrNull(benchKg);
+  final dead = positiveOrNull(deadliftKg);
+
+  final liftSum = (squat ?? 0) + (bench ?? 0) + (dead ?? 0);
+  final hasLifts = squat != null || bench != null || dead != null;
+  final total = totalKgOverride ??
+      (hasLifts ? liftSum : null);
+  if (total == null) {
+    throw ArgumentError.value(
+      total,
+      'totalKg',
+      'total_out_of_range',
+    );
+  }
+
+  final totalPoints = calculateStrengthPoints(
+    formula: formula,
+    bodyweightKg: bodyweightKg,
+    totalKg: total,
+    division: division,
+  );
+
+  double? pointsFor(double? lift) {
+    if (lift == null) return null;
+    return calculateStrengthPoints(
+      formula: formula,
+      bodyweightKg: bodyweightKg,
+      totalKg: lift,
+      division: division,
+    );
+  }
+
+  return StrengthPointsBreakdown(
+    totalKg: total,
+    totalPoints: totalPoints,
+    squatKg: squat,
+    benchKg: bench,
+    deadliftKg: dead,
+    squatPoints: pointsFor(squat),
+    benchPoints: pointsFor(bench),
+    deadliftPoints: pointsFor(dead),
+  );
 }

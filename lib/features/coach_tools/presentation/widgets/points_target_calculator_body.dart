@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/coach_mass_unit.dart';
 import '../../domain/strength_points.dart';
 import 'coach_tool_labeled_dropdown.dart';
@@ -39,6 +40,12 @@ class _PointsTargetCalculatorBodyState
   CoachMassUnit _unit = CoachMassUnit.kg;
 
   @override
+  void initState() {
+    super.initState();
+    _unit = CoachToolsPrefsStore.current.massUnit;
+  }
+
+  @override
   void dispose() {
     _bodyweightController.dispose();
     _totalController.dispose();
@@ -46,7 +53,7 @@ class _PointsTargetCalculatorBodyState
     super.dispose();
   }
 
-  void _onUnitChanged(CoachMassUnit next) {
+  Future<void> _onUnitChanged(CoachMassUnit next) async {
     if (next == _unit) return;
     rewriteCoachMassController(
       read: () => _bodyweightController.text,
@@ -61,6 +68,7 @@ class _PointsTargetCalculatorBodyState
       to: next,
     );
     setState(() => _unit = next);
+    await CoachToolsPrefsStore.current.setMassUnit(next);
   }
 
   String _formatMassFromKg(double kg) => formatCoachMassFromKg(kg, _unit);

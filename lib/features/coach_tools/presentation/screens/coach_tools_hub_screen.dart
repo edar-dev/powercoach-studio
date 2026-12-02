@@ -11,6 +11,7 @@ import '../../../../core/ui/widgets/stitch_secondary_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/coach_tool_list_tile.dart';
+import '../widgets/coach_tool_public_cta_banner.dart';
 
 /// Public (and authenticated) hub listing the coach calculators.
 class CoachToolsHubScreen extends StatefulWidget {
@@ -253,6 +254,8 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
                               height: 1.45,
                             ),
                           ),
+                          const SizedBox(height: 16),
+                          const CoachToolPublicCtaBanner(),
                           const SizedBox(height: 20),
                           _searchField(l10n, theme),
                           const SizedBox(height: 16),

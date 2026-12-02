@@ -6,12 +6,14 @@ import 'package:flutter/services.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../core/ui/haptics.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/rest_timer.dart';
 import 'coach_tool_choice_chip.dart';
 import 'coach_tool_field_decoration.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
+import 'coach_tool_share.dart';
 import 'coach_tool_text_field.dart';
 
 /// Live rest countdown with ephemeral (in-memory) set notes.
@@ -36,7 +38,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
 
   static const _tickEvery = Duration(milliseconds: 200);
 
-  int _durationSec = kDefaultRestTimerSec;
+  late int _durationSec;
   int _elapsedMs = 0;
   bool _running = false;
   bool _completed = false;
@@ -53,6 +55,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _durationSec = CoachToolsPrefsStore.current.restTimerDefaultSec;
     _customSecController =
         TextEditingController(text: '$_durationSec');
   }
@@ -134,6 +137,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
         _customSecController.text = '$seconds';
       }
     });
+    unawaited(CoachToolsPrefsStore.current.setRestTimerDefaultSec(seconds));
   }
 
   void _onCustomDurationChanged(String raw) {
@@ -150,6 +154,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
       _startedAt = null;
       _completed = false;
     });
+    unawaited(CoachToolsPrefsStore.current.setRestTimerDefaultSec(seconds));
   }
 
   void _startOrResume() {
@@ -283,6 +288,13 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody>
           valueText: formatRestTimerMmSs(remaining),
           subtitle: statusSubtitle,
           hint: l10n.coachToolsRestTimerHint,
+          footer: CoachToolShareButton(
+            shareText: buildCoachToolShareText(
+              label: l10n.coachToolsRestTimerCountdownLabel,
+              value: formatRestTimerMmSs(remaining),
+              subtitle: statusSubtitle,
+            ),
+          ),
         ),
         const SizedBox(height: 20),
         CoachToolSectionCard(

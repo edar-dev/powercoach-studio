@@ -7882,19 +7882,19 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsBodyCompLeanHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter body fat % for FFMI, or age to estimate BF% (Deurenberg).'**
+  /// **'Choose a body-fat method, or enter BF% / age for Deurenberg.'**
   String get coachToolsBodyCompLeanHint;
 
   /// No description provided for @coachToolsBodyCompDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Not medical advice. BMI/FFMI/bands are rough coaching estimates — not diagnosis, lab body composition, or health clearance.'**
+  /// **'Not medical advice. BMI/FFMI/bands and BF% estimates (Deurenberg, Navy, Jackson–Pollock) are rough coaching tools — not diagnosis, lab body composition, or health clearance.'**
   String get coachToolsBodyCompDisclaimer;
 
   /// No description provided for @coachToolsBodyCompFormulaHint.
   ///
   /// In en, this message translates to:
-  /// **'FFMI = FFM ÷ height²; normalized FFMI adjusts to 1.8 m (Kouri). Missing BF% uses Deurenberg (BMI+age+sex). Bands are heuristic only.'**
+  /// **'FFMI = FFM ÷ height²; normalized FFMI adjusts to 1.8 m (Kouri). BF% from measured entry, Deurenberg, Navy girths, or Jackson–Pollock 3-site. Bands are heuristic only.'**
   String get coachToolsBodyCompFormulaHint;
 
   /// No description provided for @coachToolsBodyCompBandHint.
@@ -10778,6 +10778,292 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Closest table value is {percent}% of 1RM.'**
   String coachToolsRpeTableNearestDetail(String percent);
+
+  /// No description provided for @coachToolsPublicCtaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save tools to your clients'**
+  String get coachToolsPublicCtaTitle;
+
+  /// No description provided for @coachToolsPublicCtaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a free coach account to link maximals, keep preferences, and work with your athletes — calculators stay free to try.'**
+  String get coachToolsPublicCtaBody;
+
+  /// No description provided for @coachToolsPublicCtaAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in / create account'**
+  String get coachToolsPublicCtaAction;
+
+  /// No description provided for @coachToolsShareResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get coachToolsShareResult;
+
+  /// No description provided for @coachToolsMaximalSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to client maximal'**
+  String get coachToolsMaximalSaveAction;
+
+  /// No description provided for @coachToolsMaximalSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {value} kg'**
+  String coachToolsMaximalSaveTitle(String value);
+
+  /// No description provided for @coachToolsMaximalSavePickDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should we save it?'**
+  String get coachToolsMaximalSavePickDestination;
+
+  /// No description provided for @coachToolsMaximalSaveWriteKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Write {value} kg'**
+  String coachToolsMaximalSaveWriteKg(String value);
+
+  /// No description provided for @coachToolsMaximalSaveOverwriteKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {from} kg → {to} kg'**
+  String coachToolsMaximalSaveOverwriteKg(String from, String to);
+
+  /// No description provided for @coachToolsMaximalSaveNewCustomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New custom maximal label'**
+  String get coachToolsMaximalSaveNewCustomLabel;
+
+  /// No description provided for @coachToolsMaximalSaveNewCustomAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom maximal'**
+  String get coachToolsMaximalSaveNewCustomAction;
+
+  /// No description provided for @coachToolsMaximalSaveCustomLabelRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a label for the custom maximal.'**
+  String get coachToolsMaximalSaveCustomLabelRequired;
+
+  /// No description provided for @coachToolsMaximalSaveSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximal saved.'**
+  String get coachToolsMaximalSaveSuccess;
+
+  /// No description provided for @coachToolsMaximalSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save maximal. Check your connection and try again.'**
+  String get coachToolsMaximalSaveError;
+
+  /// No description provided for @coachToolsBarConvertSaveFactors.
+  ///
+  /// In en, this message translates to:
+  /// **'Save factors'**
+  String get coachToolsBarConvertSaveFactors;
+
+  /// No description provided for @coachToolsBarConvertResetFactors.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset defaults'**
+  String get coachToolsBarConvertResetFactors;
+
+  /// No description provided for @coachToolsBarConvertSaveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as profile'**
+  String get coachToolsBarConvertSaveProfile;
+
+  /// No description provided for @coachToolsBarConvertLoadProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Load profile'**
+  String get coachToolsBarConvertLoadProfile;
+
+  /// No description provided for @coachToolsBarConvertProfileNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. My gym'**
+  String get coachToolsBarConvertProfileNameHint;
+
+  /// No description provided for @coachToolsBarConvertFactorsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar factors saved on this device.'**
+  String get coachToolsBarConvertFactorsSaved;
+
+  /// No description provided for @coachToolsBarConvertProfileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved on this device.'**
+  String get coachToolsBarConvertProfileSaved;
+
+  /// No description provided for @coachToolsPlatesBarPresetsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar presets'**
+  String get coachToolsPlatesBarPresetsLabel;
+
+  /// No description provided for @coachToolsPlatesInventoryCapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Max per side'**
+  String get coachToolsPlatesInventoryCapLabel;
+
+  /// No description provided for @coachToolsPlatesInventoryCapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional inventory limit (leave blank for unlimited)'**
+  String get coachToolsPlatesInventoryCapHint;
+
+  /// No description provided for @coachToolsPlatesBarPresetAxle.
+  ///
+  /// In en, this message translates to:
+  /// **'Axle'**
+  String get coachToolsPlatesBarPresetAxle;
+
+  /// No description provided for @coachToolsBodyCompMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Body-fat method'**
+  String get coachToolsBodyCompMethodLabel;
+
+  /// No description provided for @coachToolsBodyCompMethodMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured BF%'**
+  String get coachToolsBodyCompMethodMeasured;
+
+  /// No description provided for @coachToolsBodyCompMethodDeurenberg.
+  ///
+  /// In en, this message translates to:
+  /// **'Deurenberg estimate'**
+  String get coachToolsBodyCompMethodDeurenberg;
+
+  /// No description provided for @coachToolsBodyCompMethodNavy.
+  ///
+  /// In en, this message translates to:
+  /// **'US Navy (girths)'**
+  String get coachToolsBodyCompMethodNavy;
+
+  /// No description provided for @coachToolsBodyCompMethodJacksonPollock3.
+  ///
+  /// In en, this message translates to:
+  /// **'Jackson–Pollock 3-site'**
+  String get coachToolsBodyCompMethodJacksonPollock3;
+
+  /// No description provided for @coachToolsBodyCompNeckLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck'**
+  String get coachToolsBodyCompNeckLabel;
+
+  /// No description provided for @coachToolsBodyCompWaistLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get coachToolsBodyCompWaistLabel;
+
+  /// No description provided for @coachToolsBodyCompHipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hip'**
+  String get coachToolsBodyCompHipLabel;
+
+  /// No description provided for @coachToolsBodyCompSkinfoldChestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest skinfold'**
+  String get coachToolsBodyCompSkinfoldChestLabel;
+
+  /// No description provided for @coachToolsBodyCompSkinfoldAbdomenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Abdomen skinfold'**
+  String get coachToolsBodyCompSkinfoldAbdomenLabel;
+
+  /// No description provided for @coachToolsBodyCompSkinfoldTricepsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Triceps skinfold'**
+  String get coachToolsBodyCompSkinfoldTricepsLabel;
+
+  /// No description provided for @coachToolsBodyCompSkinfoldSuprailiacLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Suprailiac skinfold'**
+  String get coachToolsBodyCompSkinfoldSuprailiacLabel;
+
+  /// No description provided for @coachToolsBodyCompSkinfoldThighLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Thigh skinfold'**
+  String get coachToolsBodyCompSkinfoldThighLabel;
+
+  /// No description provided for @coachToolsBodyCompBodyFatNavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Navy estimate'**
+  String get coachToolsBodyCompBodyFatNavy;
+
+  /// No description provided for @coachToolsBodyCompBodyFatJacksonPollock.
+  ///
+  /// In en, this message translates to:
+  /// **'Jackson–Pollock estimate'**
+  String get coachToolsBodyCompBodyFatJacksonPollock;
+
+  /// No description provided for @coachToolsInvalidBodyCompCircumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter valid girths in cm (hip required for female Navy).'**
+  String get coachToolsInvalidBodyCompCircumference;
+
+  /// No description provided for @coachToolsInvalidBodyCompSkinfold.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter skinfolds between 1 and 80 mm.'**
+  String get coachToolsInvalidBodyCompSkinfold;
+
+  /// No description provided for @coachToolsPointsSquatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat'**
+  String get coachToolsPointsSquatLabel;
+
+  /// No description provided for @coachToolsPointsBenchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench'**
+  String get coachToolsPointsBenchLabel;
+
+  /// No description provided for @coachToolsPointsDeadliftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlift'**
+  String get coachToolsPointsDeadliftLabel;
+
+  /// No description provided for @coachToolsPointsLiftBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'S {squat} · B {bench} · D {deadlift}'**
+  String coachToolsPointsLiftBreakdown(
+    String squat,
+    String bench,
+    String deadlift,
+  );
+
+  /// No description provided for @coachToolsPointsLiftFieldsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional lifts — total syncs from their sum when entered.'**
+  String get coachToolsPointsLiftFieldsHint;
 }
 
 class _AppLocalizationsDelegate
