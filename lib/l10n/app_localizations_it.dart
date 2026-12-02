@@ -6191,7 +6191,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsPublicCtaBody =>
-      'Crea un account coach gratuito per collegare i massimali, tenere le preferenze e lavorare con gli atleti — i calcolatori restano provabili senza login.';
+      'Crea un account coach gratuito per salvare i risultati sui massimali dei clienti e gestire gli atleti — i calcolatori restano provabili senza login. Le impostazioni degli strumenti restano su questo dispositivo.';
 
   @override
   String get coachToolsPublicCtaAction => 'Accedi / crea account';
@@ -6348,5 +6348,5 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsPointsLiftFieldsHint =>
-      'Alzate opzionali — il totale si sincronizza dalla loro somma se inserite.';
+      'Alzate opzionali — il totale si sincronizza dalla loro somma se inserite. I punti per alzata sono calcolati separatamente (non sono parti additive del punteggio sul totale gara).';
 }

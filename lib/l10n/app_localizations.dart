@@ -10788,7 +10788,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsPublicCtaBody.
   ///
   /// In en, this message translates to:
-  /// **'Create a free coach account to link maximals, keep preferences, and work with your athletes — calculators stay free to try.'**
+  /// **'Create a free coach account to save results onto client maximals and manage athletes — calculators stay free to try. Device tool settings stay on this device.'**
   String get coachToolsPublicCtaBody;
 
   /// No description provided for @coachToolsPublicCtaAction.
@@ -11062,7 +11062,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsPointsLiftFieldsHint.
   ///
   /// In en, this message translates to:
-  /// **'Optional lifts — total syncs from their sum when entered.'**
+  /// **'Optional lifts — total syncs from their sum when entered. Per-lift points are scored independently (not additive parts of the meet total score).'**
   String get coachToolsPointsLiftFieldsHint;
 }
 

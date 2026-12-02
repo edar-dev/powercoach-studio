@@ -10,6 +10,7 @@ import 'coach_tool_mass_unit_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
+import 'coach_tool_share.dart';
 import 'coach_tool_text_field.dart';
 
 /// Live calculator: set block → work:rest ratio and density (mass/min).
@@ -288,6 +289,20 @@ class _TempoDensityCalculatorBodyState
           subtitle: densitySubtitle,
           hint: errorText == null ? l10n.coachToolsTempoDensityFormulaHint : null,
           errorText: errorText,
+          footer: densityText == null
+              ? null
+              : CoachToolShareButton(
+                  shareText: buildCoachToolShareText(
+                    label: l10n.coachToolsTempoDensityDensityLabel,
+                    value: densityText,
+                    subtitle: [
+                      ?densitySubtitle,
+                      if (errorText == null && ratioText != null)
+                        '${l10n.coachToolsTempoDensityRatioLabel}: $ratioText'
+                            '${ratioSubtitle == null ? '' : ' ($ratioSubtitle)'}',
+                    ].join('\n'),
+                  ),
+                ),
         ),
         const SizedBox(height: 12),
         CoachToolResultCard(

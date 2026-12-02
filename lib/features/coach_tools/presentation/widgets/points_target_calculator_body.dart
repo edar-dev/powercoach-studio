@@ -9,6 +9,7 @@ import 'coach_tool_mass_unit_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
+import 'coach_tool_share.dart';
 
 /// Modes for the ideal BW / points-target calculator.
 enum PointsTargetMode {
@@ -313,6 +314,17 @@ class _PointsTargetCalculatorBodyState
               ? (hint ?? l10n.coachToolsPointsTargetFormulaHint)
               : null,
           errorText: errorText,
+          footer: valueText == null
+              ? null
+              : CoachToolShareButton(
+                  shareText: buildCoachToolShareText(
+                    label: needsBodyweight
+                        ? l10n.coachToolsPointsTargetTotalResultLabel
+                        : l10n.coachToolsPointsTargetBwResultLabel,
+                    value: valueText,
+                    subtitle: subtitle,
+                  ),
+                ),
         ),
       ],
     );

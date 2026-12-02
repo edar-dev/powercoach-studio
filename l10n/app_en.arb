@@ -3098,7 +3098,7 @@
     }
   },
   "coachToolsPublicCtaTitle": "Save tools to your clients",
-  "coachToolsPublicCtaBody": "Create a free coach account to link maximals, keep preferences, and work with your athletes — calculators stay free to try.",
+  "coachToolsPublicCtaBody": "Create a free coach account to save results onto client maximals and manage athletes — calculators stay free to try. Device tool settings stay on this device.",
   "coachToolsPublicCtaAction": "Sign in / create account",
   "coachToolsShareResult": "Share",
   "coachToolsMaximalSaveAction": "Save to client maximal",
@@ -3180,5 +3180,5 @@
       }
     }
   },
-  "coachToolsPointsLiftFieldsHint": "Optional lifts — total syncs from their sum when entered."
+  "coachToolsPointsLiftFieldsHint": "Optional lifts — total syncs from their sum when entered. Per-lift points are scored independently (not additive parts of the meet total score)."
 }

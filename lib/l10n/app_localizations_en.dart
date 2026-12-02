@@ -6134,7 +6134,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsPublicCtaBody =>
-      'Create a free coach account to link maximals, keep preferences, and work with your athletes — calculators stay free to try.';
+      'Create a free coach account to save results onto client maximals and manage athletes — calculators stay free to try. Device tool settings stay on this device.';
 
   @override
   String get coachToolsPublicCtaAction => 'Sign in / create account';
@@ -6291,5 +6291,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsPointsLiftFieldsHint =>
-      'Optional lifts — total syncs from their sum when entered.';
+      'Optional lifts — total syncs from their sum when entered. Per-lift points are scored independently (not additive parts of the meet total score).';
 }

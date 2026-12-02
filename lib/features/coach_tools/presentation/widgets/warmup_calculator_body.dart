@@ -14,6 +14,7 @@ import 'coach_tool_maximal_prefill.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_list_card.dart';
 import 'coach_tool_section_card.dart';
+import 'coach_tool_share.dart';
 
 /// Live calculator: top set / 1RM → ordered warm-up ladder.
 class WarmupCalculatorBody extends StatefulWidget {
@@ -254,6 +255,27 @@ class _WarmupCalculatorBodyState extends State<WarmupCalculatorBody> {
           lines: lines,
           errorText: errorText,
           hint: errorText == null ? l10n.coachToolsWarmupFormulaHint : null,
+          footer: resolvedSets == null || resolvedSets.isEmpty
+              ? null
+              : CoachToolShareButton(
+                  shareText: buildCoachToolShareText(
+                    label: l10n.coachToolsWarmupResultLabel,
+                    value: [
+                      for (var i = 0; i < resolvedSets.length; i++)
+                        '${i + 1}. ${l10n.coachToolsWarmupSetLine(
+                          _formatWarmupPercent(
+                            resolvedSets[i].percentOfTarget,
+                          ),
+                          formatCoachMassFromKg(
+                            resolvedSets[i].loadKg,
+                            _unit,
+                          ),
+                          unitLabel,
+                          '${resolvedSets[i].reps}',
+                        )}',
+                    ].join('\n'),
+                  ),
+                ),
         ),
       ],
     );
