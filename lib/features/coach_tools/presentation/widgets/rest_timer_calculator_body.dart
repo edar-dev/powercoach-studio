@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/theme/stitch_m3_theme.dart';
+import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../core/ui/haptics.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/rest_timer.dart';
@@ -250,7 +251,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
         const SizedBox(height: 20),
         Text(
           l10n.coachToolsRestTimerPresetsLabel.toUpperCase(),
-          style: coachToolFieldLabelStyle,
+          style: coachToolFieldLabelStyle(context),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -284,7 +285,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
           Text(
             durationError,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: const Color(0xFFFCA5A5),
+              color: StitchMobileColors.error,
             ),
           ),
         ],
@@ -322,7 +323,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
         Text(
           l10n.coachToolsRestTimerNotesTitle,
           style: theme.textTheme.titleMedium?.copyWith(
-            color: Colors.white,
+            color: StitchMobileColors.onSurface,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -330,14 +331,14 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
         Text(
           l10n.coachToolsRestTimerNotesSupport,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: MarketingDarkColors.textMuted,
+            color: StitchMobileColors.onSurfaceVariant,
             height: 1.4,
           ),
         ),
         const SizedBox(height: 14),
         Text(
           l10n.coachToolsRestTimerNoteLabel.toUpperCase(),
-          style: coachToolFieldLabelStyle,
+          style: coachToolFieldLabelStyle(context),
         ),
         const SizedBox(height: 6),
         TextField(
@@ -349,12 +350,12 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _addNote(),
           style: const TextStyle(
-            color: MarketingDarkColors.text,
+            color: StitchMobileColors.onSurface,
             fontSize: 15,
             fontWeight: FontWeight.w500,
             height: 1.35,
           ),
-          cursorColor: MarketingDarkColors.brandLight,
+          cursorColor: StitchM3Theme.accent,
           decoration: coachToolFieldDecoration(
             hintText: l10n.coachToolsRestTimerNoteHint,
           ).copyWith(counterText: ''),
@@ -364,7 +365,7 @@ class _RestTimerCalculatorBodyState extends State<RestTimerCalculatorBody> {
           Text(
             noteError,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: const Color(0xFFFCA5A5),
+              color: StitchMobileColors.error,
             ),
           ),
         ],
@@ -422,21 +423,21 @@ class _PresetChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final border = selected
-        ? MarketingDarkColors.brandMid
-        : MarketingDarkColors.borderSubtle;
+        ? StitchM3Theme.accent
+        : StitchMobileColors.surfaceContainerHighest;
     final bg = selected
-        ? MarketingDarkColors.brandMid.withValues(alpha: 0.22)
-        : MarketingDarkColors.surfaceInput;
+        ? StitchM3Theme.accent.withValues(alpha: 0.22)
+        : StitchMobileColors.surfaceContainerLow;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(MarketingDarkColors.radiusXl),
+        borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
         child: Ink(
           decoration: BoxDecoration(
             color: enabled ? bg : bg.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(MarketingDarkColors.radiusXl),
+            borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
             border: Border.all(color: border),
           ),
           child: Padding(
@@ -446,7 +447,7 @@ class _PresetChip extends StatelessWidget {
               style: TextStyle(
                 color: enabled
                     ? Colors.white
-                    : MarketingDarkColors.slate500,
+                    : StitchMobileColors.outline,
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),
@@ -478,9 +479,9 @@ class _SetNoteTile extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
       decoration: BoxDecoration(
-        color: MarketingDarkColors.surfaceElevated.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(MarketingDarkColors.radiusXl),
-        border: Border.all(color: MarketingDarkColors.borderSubtle),
+        color: StitchMobileColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
+        border: Border.all(color: StitchMobileColors.surfaceContainerHighest),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,7 +489,7 @@ class _SetNoteTile extends StatelessWidget {
           Text(
             '$index.',
             style: theme.textTheme.labelLarge?.copyWith(
-              color: MarketingDarkColors.brandSoft,
+              color: StitchMobileColors.primary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -497,7 +498,7 @@ class _SetNoteTile extends StatelessWidget {
             child: Text(
               text,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: MarketingDarkColors.slate300,
+                color: StitchMobileColors.onSurfaceVariant,
                 height: 1.35,
               ),
             ),
@@ -506,7 +507,7 @@ class _SetNoteTile extends StatelessWidget {
             tooltip: removeTooltip,
             onPressed: onRemove,
             icon: const Icon(Icons.close, size: 18),
-            color: MarketingDarkColors.slate400,
+            color: StitchMobileColors.onSurfaceVariant,
           ),
         ],
       ),

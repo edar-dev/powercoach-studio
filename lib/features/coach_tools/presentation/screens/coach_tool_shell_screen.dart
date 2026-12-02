@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/routing/app_navigation.dart';
 import '../../../../core/routing/app_paths.dart';
-import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/coach_tool_id.dart';
 import '../widgets/bar_convert_calculator_body.dart';
@@ -117,10 +117,10 @@ class CoachToolShellScreen extends StatelessWidget {
     final title = _title(l10n);
 
     return Scaffold(
-      backgroundColor: MarketingDarkColors.bg,
+      backgroundColor: StitchMobileColors.surface,
       appBar: AppBar(
-        backgroundColor: MarketingDarkColors.bg,
-        foregroundColor: MarketingDarkColors.slate300,
+        backgroundColor: StitchMobileColors.surface,
+        foregroundColor: StitchMobileColors.onSurfaceVariant,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
@@ -131,7 +131,7 @@ class CoachToolShellScreen extends StatelessWidget {
         title: Text(
           title,
           style: theme.textTheme.titleMedium?.copyWith(
-            color: Colors.white,
+            color: StitchMobileColors.onSurface,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -143,24 +143,24 @@ class CoachToolShellScreen extends StatelessWidget {
               maxWidth: toolId == CoachToolId.rpeTable ? 720 : 560,
             ),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
               children: [
                 Text(
                   title,
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    color: Colors.white,
+                    color: StitchMobileColors.onSurface,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   _description(l10n),
                   style: theme.textTheme.bodyLarge?.copyWith(
-                    color: MarketingDarkColors.textMuted,
+                    color: StitchMobileColors.onSurfaceVariant,
                     height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
                 _body(),
               ],
             ),

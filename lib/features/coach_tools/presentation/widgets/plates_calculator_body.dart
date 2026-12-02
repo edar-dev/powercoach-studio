@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/theme/stitch_m3_theme.dart';
+import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/plate_loading.dart';
 import 'coach_tool_labeled_dropdown.dart';
@@ -143,7 +144,7 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.9,
-            color: MarketingDarkColors.brandSoft,
+            color: StitchMobileColors.primary,
           ),
         ),
         const SizedBox(height: 8),
@@ -158,18 +159,18 @@ class _PlatesCalculatorBodyState extends State<PlatesCalculatorBody> {
                 onSelected: (_) => _togglePlate(weight),
                 showCheckmark: false,
                 selectedColor:
-                    MarketingDarkColors.brandMid.withValues(alpha: 0.35),
+                    StitchM3Theme.accent.withValues(alpha: 0.35),
                 backgroundColor:
-                    MarketingDarkColors.surfaceElevated.withValues(alpha: 0.45),
+                    StitchMobileColors.surfaceContainerLow,
                 side: BorderSide(
                   color: _enabledPlates.contains(weight)
-                      ? MarketingDarkColors.brandMid.withValues(alpha: 0.55)
-                      : MarketingDarkColors.border,
+                      ? StitchM3Theme.accent.withValues(alpha: 0.55)
+                      : StitchMobileColors.surfaceContainerHighest,
                 ),
                 labelStyle: TextStyle(
                   color: _enabledPlates.contains(weight)
                       ? Colors.white
-                      : MarketingDarkColors.slate400,
+                      : StitchMobileColors.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -239,12 +240,12 @@ class _PlatesPerSideResult extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: MarketingDarkColors.surfaceElevated.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(MarketingDarkColors.radius2xl),
+        color: StitchMobileColors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(StitchMobileColors.radiusXl),
         border: Border.all(
           color: hasError
-              ? const Color(0xFFEF4444).withValues(alpha: 0.55)
-              : MarketingDarkColors.brandMid.withValues(alpha: 0.35),
+              ? StitchMobileColors.error.withValues(alpha: 0.55)
+              : StitchM3Theme.accent.withValues(alpha: 0.35),
         ),
       ),
       child: Column(
@@ -256,7 +257,7 @@ class _PlatesPerSideResult extends StatelessWidget {
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.9,
-              color: MarketingDarkColors.brandSoft,
+              color: StitchMobileColors.primary,
             ),
           ),
           const SizedBox(height: 10),
@@ -264,7 +265,7 @@ class _PlatesPerSideResult extends StatelessWidget {
             Text(
               errorText!,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: const Color(0xFFFCA5A5),
+                color: StitchMobileColors.error,
                 height: 1.4,
               ),
             )
@@ -272,7 +273,7 @@ class _PlatesPerSideResult extends StatelessWidget {
             Text(
               emptyBarNote,
               style: theme.textTheme.titleLarge?.copyWith(
-                color: Colors.white,
+                color: StitchMobileColors.onSurface,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.3,
                 height: 1.2,
@@ -284,7 +285,7 @@ class _PlatesPerSideResult extends StatelessWidget {
               Text(
                 plateLine(plates[i]),
                 style: theme.textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
+                  color: StitchMobileColors.onSurface,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.3,
                   height: 1.2,
@@ -295,7 +296,7 @@ class _PlatesPerSideResult extends StatelessWidget {
             Text(
               '—',
               style: theme.textTheme.displaySmall?.copyWith(
-                color: MarketingDarkColors.slate500,
+                color: StitchMobileColors.outline,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -304,7 +305,7 @@ class _PlatesPerSideResult extends StatelessWidget {
             Text(
               achievedLine!,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: MarketingDarkColors.slate300,
+                color: StitchMobileColors.onSurfaceVariant,
               ),
             ),
           ],
@@ -313,7 +314,7 @@ class _PlatesPerSideResult extends StatelessWidget {
             Text(
               remainderLine!,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: const Color(0xFFFBBF24),
+                color: StitchM3Theme.warning,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -323,7 +324,7 @@ class _PlatesPerSideResult extends StatelessWidget {
             Text(
               hint!,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: MarketingDarkColors.textDim,
+                color: StitchMobileColors.outline,
                 height: 1.4,
               ),
             ),

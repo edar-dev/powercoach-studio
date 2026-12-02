@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/theme/stitch_m3_theme.dart';
+import '../../../../core/theme/stitch_mobile_colors.dart';
 
 /// Tappable row for one calculator on the public tools hub.
 class CoachToolListTile extends StatelessWidget {
@@ -21,75 +22,80 @@ class CoachToolListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final radius = BorderRadius.circular(StitchMobileColors.radiusXl);
 
     return Material(
-      color: MarketingDarkColors.surfaceElevated.withValues(alpha: 0.55),
-      borderRadius: BorderRadius.circular(MarketingDarkColors.radius2xl),
+      color: StitchMobileColors.surfaceContainerLow,
+      borderRadius: radius,
       child: InkWell(
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();
         },
-        borderRadius: BorderRadius.circular(MarketingDarkColors.radius2xl),
+        borderRadius: radius,
         child: Ink(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(MarketingDarkColors.radius2xl),
+            borderRadius: radius,
             border: Border.all(
-              color: MarketingDarkColors.border.withValues(alpha: 0.9),
+              color: StitchMobileColors.surfaceContainerHighest
+                  .withValues(alpha: 0.85),
             ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: MarketingDarkColors.brand.withValues(alpha: 0.18),
-                    borderRadius:
-                        BorderRadius.circular(MarketingDarkColors.radiusXl),
-                    border: Border.all(
-                      color:
-                          MarketingDarkColors.brandMid.withValues(alpha: 0.35),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: StitchM3Theme.accent.withValues(alpha: 0.14),
+                      borderRadius:
+                          BorderRadius.circular(StitchMobileColors.radiusLg),
+                      border: Border.all(
+                        color: StitchM3Theme.accent.withValues(alpha: 0.28),
+                      ),
+                    ),
+                    child: Icon(
+                      icon,
+                      color: StitchMobileColors.primary,
+                      size: 20,
                     ),
                   ),
-                  child: Icon(
-                    icon,
-                    color: MarketingDarkColors.brandLight,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: StitchMobileColors.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        description,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: MarketingDarkColors.textMuted,
-                          height: 1.4,
+                        const SizedBox(height: 2),
+                        Text(
+                          description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: StitchMobileColors.onSurfaceVariant,
+                            height: 1.35,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  Icons.chevron_right,
-                  color: MarketingDarkColors.slate300.withValues(alpha: 0.7),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.chevron_right,
+                    color: StitchMobileColors.outline.withValues(alpha: 0.8),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

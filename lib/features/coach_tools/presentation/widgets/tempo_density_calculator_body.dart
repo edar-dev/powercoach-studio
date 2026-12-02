@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/theme/stitch_m3_theme.dart';
+import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/tempo_density.dart';
 import 'coach_tool_field_decoration.dart';
@@ -267,7 +268,7 @@ class _TempoStringField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label.toUpperCase(), style: coachToolFieldLabelStyle),
+        Text(label.toUpperCase(), style: coachToolFieldLabelStyle(context)),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
@@ -278,11 +279,11 @@ class _TempoStringField extends StatelessWidget {
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-\s]')),
           ],
           style: const TextStyle(
-            color: MarketingDarkColors.text,
+            color: StitchMobileColors.onSurface,
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
-          cursorColor: MarketingDarkColors.brandLight,
+          cursorColor: StitchM3Theme.accent,
           decoration: coachToolFieldDecoration(hintText: hint),
         ),
       ],
