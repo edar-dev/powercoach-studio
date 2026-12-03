@@ -8056,8 +8056,13 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsBodyCompFfmiSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'FFM {ffm} kg · BF {bf}% ({source})'**
-  String coachToolsBodyCompFfmiSubtitle(String ffm, String bf, String source);
+  /// **'FFM {ffm} {unit} · BF {bf}% ({source})'**
+  String coachToolsBodyCompFfmiSubtitle(
+    String ffm,
+    String unit,
+    String bf,
+    String source,
+  );
 
   /// No description provided for @coachToolsBodyCompBodyFatMeasured.
   ///

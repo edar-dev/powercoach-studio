@@ -1,6 +1,8 @@
 import 'plate_loading.dart';
 
-/// Session-local mass unit for coach calculators (not persisted in P1).
+/// Mass unit for coach calculators (UI boundary; domain math stays kg).
+///
+/// Preference is persisted locally in SharedPreferences by the prefs store.
 enum CoachMassUnit {
   kg,
   lb,

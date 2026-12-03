@@ -76,10 +76,12 @@ class CoachToolsPrefsStore extends ChangeNotifier {
   double? _specialtyBarWeightKg;
   double? _specialtyBarWeightLb;
   MeetSetupCard _meetSetup = MeetSetupCard.empty();
+  String? _lastPrefillCustomerId;
   bool _loaded = false;
 
   bool get isLoaded => _loaded;
   CoachMassUnit get massUnit => _massUnit;
+  String? get lastPrefillCustomerId => _lastPrefillCustomerId;
   Map<BarVariant, double> get barFactors => Map.unmodifiable(_barFactors);
   List<CoachToolsBarProfile> get barProfiles =>
       List.unmodifiable(_barProfiles);
@@ -138,6 +140,12 @@ class CoachToolsPrefsStore extends ChangeNotifier {
     _meetSetup = _parseMeetSetup(
       prefs.getString(SettingsPrefsKeys.coachToolsMeetSetupJson),
     );
+    final lastCustomer =
+        prefs.getString(SettingsPrefsKeys.coachToolsLastPrefillCustomerId);
+    _lastPrefillCustomerId =
+        (lastCustomer == null || lastCustomer.trim().isEmpty)
+            ? null
+            : lastCustomer.trim();
     _loaded = true;
     notifyListeners();
   }
@@ -147,6 +155,23 @@ class CoachToolsPrefsStore extends ChangeNotifier {
     _massUnit = unit;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(SettingsPrefsKeys.coachToolsMassUnit, unit.name);
+    notifyListeners();
+  }
+
+  Future<void> setLastPrefillCustomerId(String? customerId) async {
+    final next = customerId?.trim();
+    final normalized = (next == null || next.isEmpty) ? null : next;
+    if (_lastPrefillCustomerId == normalized && _loaded) return;
+    _lastPrefillCustomerId = normalized;
+    final prefs = await SharedPreferences.getInstance();
+    if (normalized == null) {
+      await prefs.remove(SettingsPrefsKeys.coachToolsLastPrefillCustomerId);
+    } else {
+      await prefs.setString(
+        SettingsPrefsKeys.coachToolsLastPrefillCustomerId,
+        normalized,
+      );
+    }
     notifyListeners();
   }
 

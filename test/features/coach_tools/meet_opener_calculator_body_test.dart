@@ -5,8 +5,13 @@ import 'package:powercoach_studio/features/coach_tools/domain/coach_mass_unit.da
 import 'package:powercoach_studio/features/coach_tools/domain/meet_opener.dart';
 import 'package:powercoach_studio/features/coach_tools/presentation/widgets/meet_opener_calculator_body.dart';
 import 'package:powercoach_studio/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('meet opener shows rounded attempt plan for 200 kg @ 91%',
       (tester) async {
     await tester.pumpWidget(
@@ -17,7 +22,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: const Scaffold(
           body: SingleChildScrollView(
-            child: MeetOpenerCalculatorBody(),
+            child: MeetOpenerCalculatorBody(isAuthenticated: false),
           ),
         ),
       ),
@@ -69,7 +74,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: const Scaffold(
           body: SingleChildScrollView(
-            child: MeetOpenerCalculatorBody(),
+            child: MeetOpenerCalculatorBody(isAuthenticated: false),
           ),
         ),
       ),
@@ -84,5 +89,43 @@ void main() {
       find.textContaining('opener buffer between 85% and 97%'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('meet opener hides maximal prefill when signed out',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: MeetOpenerCalculatorBody(isAuthenticated: false),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('From customer maximal'), findsNothing);
+  });
+
+  testWidgets('meet opener shows maximal prefill when authenticated',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('it'), Locale('en')],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: MeetOpenerCalculatorBody(isAuthenticated: true),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('From customer maximal'), findsOneWidget);
   });
 }

@@ -129,4 +129,8 @@ abstract final class SettingsPrefsKeys {
 
   /// Coach tools meet rack / setup card (JSON [MeetSetupCard]).
   static const coachToolsMeetSetupJson = 'coach_tools_meet_setup_json_v1';
+
+  /// Last customer id used for coach-tools maximal prefill (local only).
+  static const coachToolsLastPrefillCustomerId =
+      'coach_tools_last_prefill_customer_id_v1';
 }
