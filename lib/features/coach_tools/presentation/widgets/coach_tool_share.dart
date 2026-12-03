@@ -4,11 +4,39 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 
+/// Builds a relative or absolute shareable coach-tool URL.
+///
+/// When [origin] is null/empty, returns a path-only URI (preferred for tests
+/// and in-app share text). Query entries with empty values are omitted.
+String buildCoachToolDeepLink({
+  required String path,
+  Map<String, String> query = const {},
+  String? origin,
+}) {
+  final cleaned = <String, String>{
+    for (final e in query.entries)
+      if (e.key.trim().isNotEmpty && e.value.trim().isNotEmpty)
+        e.key.trim(): e.value.trim(),
+  };
+  final relative = Uri(
+    path: path,
+    queryParameters: cleaned.isEmpty ? null : cleaned,
+  );
+  final base = origin?.trim();
+  if (base == null || base.isEmpty) {
+    return relative.toString();
+  }
+  return Uri.parse(base).resolveUri(relative).toString();
+}
+
 /// Builds plain-text share payload for a coach tool result.
+///
+/// When [deepLink] is set, it is appended as the last line.
 String buildCoachToolShareText({
   required String label,
   required String value,
   String? subtitle,
+  String? deepLink,
 }) {
   final buffer = StringBuffer()
     ..writeln(label.trim())
@@ -16,6 +44,10 @@ String buildCoachToolShareText({
   final sub = subtitle?.trim();
   if (sub != null && sub.isNotEmpty) {
     buffer.writeln(sub);
+  }
+  final link = deepLink?.trim();
+  if (link != null && link.isNotEmpty) {
+    buffer.writeln(link);
   }
   return buffer.toString().trimRight();
 }

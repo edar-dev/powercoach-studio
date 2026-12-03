@@ -44,4 +44,40 @@ void main() {
       expect(prefill.isEmpty, isTrue);
     });
   });
+
+  group('CoachToolQueryPrefill.toQuery', () {
+    test('emits compact keys for non-null fields', () {
+      const prefill = CoachToolQueryPrefill(
+        weightKg: 100,
+        reps: 5,
+        rpe: 8.5,
+        percentOfOneRm: 80,
+        durationSec: 120,
+      );
+      expect(prefill.toQuery(), {
+        'w': '100',
+        'reps': '5',
+        'rpe': '8.5',
+        'pct': '80',
+        'sec': '120',
+      });
+    });
+
+    test('omits null fields', () {
+      const prefill = CoachToolQueryPrefill(weightKg: 140.25, reps: 3);
+      expect(prefill.toQuery(), {'w': '140.25', 'reps': '3'});
+    });
+
+    test('round-trips with fromQuery for core fields', () {
+      final original = CoachToolQueryPrefill.fromQuery({
+        'w': '100',
+        'reps': '5',
+        'rpe': '8',
+      });
+      final again = CoachToolQueryPrefill.fromQuery(original.toQuery());
+      expect(again.weightKg, original.weightKg);
+      expect(again.reps, original.reps);
+      expect(again.rpe, original.rpe);
+    });
+  });
 }

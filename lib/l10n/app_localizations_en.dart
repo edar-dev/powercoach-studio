@@ -3848,6 +3848,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachToolsOneRmShortTitle => '1RM';
 
   @override
+  String get coachToolsOneRmFormulasShortTitle => '1RM formulas';
+
+  @override
   String get coachToolsLoadShortTitle => 'Load';
 
   @override
@@ -4089,6 +4092,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachToolsOneRmDescription =>
       'Estimate a one-rep max from a working set and RPE (continuous Epley+RIR — not an RTS table).';
+
+  @override
+  String get coachToolsOneRmFormulasTitle => 'Advanced 1RM formulas';
+
+  @override
+  String get coachToolsOneRmFormulasDescription =>
+      'Compare Epley, Brzycki, and Lombardi 1RM estimates side by side plus their arithmetic mean (reps only, no RPE).';
+
+  @override
+  String get coachToolsOneRmFormulasRepsLabel => 'Reps (1–10)';
+
+  @override
+  String get coachToolsOneRmFormulasEpleyName => 'Epley';
+
+  @override
+  String get coachToolsOneRmFormulasEpleyBadge => 'Base';
+
+  @override
+  String get coachToolsOneRmFormulasEpleyBlurb =>
+      'Best for low-to-moderate reps (1–10).';
+
+  @override
+  String get coachToolsOneRmFormulasBrzyckiName => 'Brzycki';
+
+  @override
+  String get coachToolsOneRmFormulasBrzyckiBadge => 'Conservative';
+
+  @override
+  String get coachToolsOneRmFormulasBrzyckiBlurb =>
+      'Accurate and cautious on higher reps.';
+
+  @override
+  String get coachToolsOneRmFormulasLombardiName => 'Lombardi';
+
+  @override
+  String get coachToolsOneRmFormulasLombardiBadge => 'Non-linear';
+
+  @override
+  String get coachToolsOneRmFormulasLombardiBlurb =>
+      'Exponential model based on relative loads.';
+
+  @override
+  String get coachToolsOneRmFormulasAverageLabel => 'Weighted average 1RM';
+
+  @override
+  String get coachToolsOneRmFormulasReliabilityLabel => 'Consensus reliability';
+
+  @override
+  String coachToolsOneRmFormulasDeltaLine(
+    String delta,
+    String unit,
+    String percent,
+  ) {
+    return '$delta $unit vs entered load ($percent% of estimated max)';
+  }
+
+  @override
+  String get coachToolsOneRmFormulasFormulaHint =>
+      'Epley = w×(1+r/30). Brzycki = w×36/(37−r). Lombardi = w×r^0.10. Average is the arithmetic mean of the three (1 decimal, no 0.5 rounding).';
 
   @override
   String get coachToolsLoadTitle => 'Load from 1RM + RPE + reps';

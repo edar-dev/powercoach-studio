@@ -39,6 +39,24 @@ class CoachToolQueryPrefill {
       percentOfOneRm == null &&
       durationSec == null;
 
+  /// Serializes non-null fields to compact shareable query params.
+  ///
+  /// Emits `w`, `reps`, `rpe`, `pct`, `sec` when set.
+  Map<String, String> toQuery() {
+    final map = <String, String>{};
+    final w = weightKg;
+    if (w != null) map['w'] = _compactQueryNumber(w);
+    final r = reps;
+    if (r != null) map['reps'] = r.toString();
+    final pe = rpe;
+    if (pe != null) map['rpe'] = _compactQueryNumber(pe);
+    final pct = percentOfOneRm;
+    if (pct != null) map['pct'] = _compactQueryNumber(pct);
+    final sec = durationSec;
+    if (sec != null) map['sec'] = sec.toString();
+    return map;
+  }
+
   /// Parses query map keys used by shareable tool URLs.
   ///
   /// Supported keys:
@@ -112,5 +130,16 @@ class CoachToolQueryPrefill {
     final trimmed = raw.trim().replaceAll(',', '.');
     if (trimmed.isEmpty) return null;
     return double.tryParse(trimmed);
+  }
+
+  static String _compactQueryNumber(double value) {
+    if (!value.isFinite) return value.toString();
+    if ((value - value.roundToDouble()).abs() < 1e-9) {
+      return value.round().toString();
+    }
+    var text = value.toStringAsFixed(4);
+    text = text.replaceFirst(RegExp(r'0+$'), '');
+    text = text.replaceFirst(RegExp(r'\.$'), '');
+    return text;
   }
 }

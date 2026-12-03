@@ -23,6 +23,7 @@ import '../widgets/meet_setup_calculator_body.dart';
 import '../widgets/meet_timer_calculator_body.dart';
 import '../widgets/meet_total_calculator_body.dart';
 import '../widgets/one_rm_calculator_body.dart';
+import '../widgets/one_rm_formulas_calculator_body.dart';
 import '../widgets/peaking_calculator_body.dart';
 import '../widgets/plates_calculator_body.dart';
 import '../widgets/points_calculator_body.dart';
@@ -84,6 +85,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsWeeklyVolumeTitle;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmTitle;
+      case CoachToolId.oneRmFormulas:
+        return l10n.coachToolsOneRmFormulasTitle;
       case CoachToolId.load:
         return l10n.coachToolsLoadTitle;
       case CoachToolId.rpeTable:
@@ -135,6 +138,8 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsWeeklyVolumeDescription;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmDescription;
+      case CoachToolId.oneRmFormulas:
+        return l10n.coachToolsOneRmFormulasDescription;
       case CoachToolId.load:
         return l10n.coachToolsLoadDescription;
       case CoachToolId.rpeTable:
@@ -191,6 +196,10 @@ class CoachToolShellScreen extends StatelessWidget {
         return OneRmCalculatorBody(
           queryPrefill: hasPrefill ? prefill : null,
         );
+      case CoachToolId.oneRmFormulas:
+        return OneRmFormulasCalculatorBody(
+          queryPrefill: hasPrefill ? prefill : null,
+        );
       case CoachToolId.load:
         return LoadCalculatorBody(
           queryPrefill: hasPrefill ? prefill : null,
@@ -234,6 +243,7 @@ class CoachToolShellScreen extends StatelessWidget {
       case CoachToolId.pointsCompare:
       case CoachToolId.strengthStandards:
       case CoachToolId.weeklyVolume:
+      case CoachToolId.oneRmFormulas:
         return 720;
       default:
         return 560;

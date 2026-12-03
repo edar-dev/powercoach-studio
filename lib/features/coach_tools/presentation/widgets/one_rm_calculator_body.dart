@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/routing/app_paths.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../customers/data/customer_maximal_repository.dart';
 import '../../../customers/data/customer_measurement_repository.dart';
@@ -128,13 +129,21 @@ class _OneRmCalculatorBodyState extends State<OneRmCalculatorBody> {
         ),
       );
     }
-    if (valueText != null) {
+    if (valueText != null && weightKg != null) {
       footerChildren.add(
         CoachToolShareButton(
           shareText: buildCoachToolShareText(
             label: l10n.coachToolsEstimatedOneRm,
             value: valueText,
             subtitle: subtitle,
+            deepLink: buildCoachToolDeepLink(
+              path: AppPaths.toolsOneRm,
+              query: CoachToolQueryPrefill(
+                weightKg: weightKg,
+                reps: _reps,
+                rpe: _rpe,
+              ).toQuery(),
+            ),
           ),
         ),
       );

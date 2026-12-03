@@ -13,6 +13,7 @@ class CoachToolResultCard extends StatelessWidget {
     this.hint,
     this.errorText,
     this.footer,
+    this.badge,
   });
 
   final String label;
@@ -21,6 +22,9 @@ class CoachToolResultCard extends StatelessWidget {
   final String? hint;
   final String? errorText;
   final Widget? footer;
+
+  /// Optional trailing chip in the header row (e.g. reliability label).
+  final String? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -42,14 +46,39 @@ class CoachToolResultCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.9,
-              color: StitchMobileColors.primary,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  label.toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.9,
+                    color: StitchMobileColors.primary,
+                  ),
+                ),
+              ),
+              if (badge != null && badge!.trim().isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: StitchMobileColors.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    badge!,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: StitchMobileColors.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: 10),
           if (hasError)

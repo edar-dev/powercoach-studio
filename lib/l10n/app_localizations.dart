@@ -6958,6 +6958,12 @@ abstract class AppLocalizations {
   /// **'1RM'**
   String get coachToolsOneRmShortTitle;
 
+  /// No description provided for @coachToolsOneRmFormulasShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1RM formulas'**
+  String get coachToolsOneRmFormulasShortTitle;
+
   /// No description provided for @coachToolsLoadShortTitle.
   ///
   /// In en, this message translates to:
@@ -7375,6 +7381,106 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Estimate a one-rep max from a working set and RPE (continuous Epley+RIR — not an RTS table).'**
   String get coachToolsOneRmDescription;
+
+  /// No description provided for @coachToolsOneRmFormulasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced 1RM formulas'**
+  String get coachToolsOneRmFormulasTitle;
+
+  /// No description provided for @coachToolsOneRmFormulasDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare Epley, Brzycki, and Lombardi 1RM estimates side by side plus their arithmetic mean (reps only, no RPE).'**
+  String get coachToolsOneRmFormulasDescription;
+
+  /// No description provided for @coachToolsOneRmFormulasRepsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps (1–10)'**
+  String get coachToolsOneRmFormulasRepsLabel;
+
+  /// No description provided for @coachToolsOneRmFormulasEpleyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Epley'**
+  String get coachToolsOneRmFormulasEpleyName;
+
+  /// No description provided for @coachToolsOneRmFormulasEpleyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Base'**
+  String get coachToolsOneRmFormulasEpleyBadge;
+
+  /// No description provided for @coachToolsOneRmFormulasEpleyBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Best for low-to-moderate reps (1–10).'**
+  String get coachToolsOneRmFormulasEpleyBlurb;
+
+  /// No description provided for @coachToolsOneRmFormulasBrzyckiName.
+  ///
+  /// In en, this message translates to:
+  /// **'Brzycki'**
+  String get coachToolsOneRmFormulasBrzyckiName;
+
+  /// No description provided for @coachToolsOneRmFormulasBrzyckiBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Conservative'**
+  String get coachToolsOneRmFormulasBrzyckiBadge;
+
+  /// No description provided for @coachToolsOneRmFormulasBrzyckiBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Accurate and cautious on higher reps.'**
+  String get coachToolsOneRmFormulasBrzyckiBlurb;
+
+  /// No description provided for @coachToolsOneRmFormulasLombardiName.
+  ///
+  /// In en, this message translates to:
+  /// **'Lombardi'**
+  String get coachToolsOneRmFormulasLombardiName;
+
+  /// No description provided for @coachToolsOneRmFormulasLombardiBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-linear'**
+  String get coachToolsOneRmFormulasLombardiBadge;
+
+  /// No description provided for @coachToolsOneRmFormulasLombardiBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Exponential model based on relative loads.'**
+  String get coachToolsOneRmFormulasLombardiBlurb;
+
+  /// No description provided for @coachToolsOneRmFormulasAverageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted average 1RM'**
+  String get coachToolsOneRmFormulasAverageLabel;
+
+  /// No description provided for @coachToolsOneRmFormulasReliabilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Consensus reliability'**
+  String get coachToolsOneRmFormulasReliabilityLabel;
+
+  /// No description provided for @coachToolsOneRmFormulasDeltaLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{delta} {unit} vs entered load ({percent}% of estimated max)'**
+  String coachToolsOneRmFormulasDeltaLine(
+    String delta,
+    String unit,
+    String percent,
+  );
+
+  /// No description provided for @coachToolsOneRmFormulasFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Epley = w×(1+r/30). Brzycki = w×36/(37−r). Lombardi = w×r^0.10. Average is the arithmetic mean of the three (1 decimal, no 0.5 rounding).'**
+  String get coachToolsOneRmFormulasFormulaHint;
 
   /// No description provided for @coachToolsLoadTitle.
   ///

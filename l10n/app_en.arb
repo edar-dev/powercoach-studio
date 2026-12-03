@@ -1750,6 +1750,7 @@
   "coachToolsProgressionShortTitle": "Set progression",
   "coachToolsWeeklyVolumeShortTitle": "Weekly volume",
   "coachToolsOneRmShortTitle": "1RM",
+  "coachToolsOneRmFormulasShortTitle": "1RM formulas",
   "coachToolsLoadShortTitle": "Load",
   "coachToolsRpeTableShortTitle": "RPE table",
   "coachToolsPointsShortTitle": "Strength points",
@@ -1864,6 +1865,35 @@
   "coachToolsWeeklyVolumeNoHardSets": "Mark at least one hard set, or turn off the hard-sets-only filter.",
   "coachToolsOneRmTitle": "1RM from set × reps × RPE",
   "coachToolsOneRmDescription": "Estimate a one-rep max from a working set and RPE (continuous Epley+RIR — not an RTS table).",
+  "coachToolsOneRmFormulasTitle": "Advanced 1RM formulas",
+  "coachToolsOneRmFormulasDescription": "Compare Epley, Brzycki, and Lombardi 1RM estimates side by side plus their arithmetic mean (reps only, no RPE).",
+  "coachToolsOneRmFormulasRepsLabel": "Reps (1–10)",
+  "coachToolsOneRmFormulasEpleyName": "Epley",
+  "coachToolsOneRmFormulasEpleyBadge": "Base",
+  "coachToolsOneRmFormulasEpleyBlurb": "Best for low-to-moderate reps (1–10).",
+  "coachToolsOneRmFormulasBrzyckiName": "Brzycki",
+  "coachToolsOneRmFormulasBrzyckiBadge": "Conservative",
+  "coachToolsOneRmFormulasBrzyckiBlurb": "Accurate and cautious on higher reps.",
+  "coachToolsOneRmFormulasLombardiName": "Lombardi",
+  "coachToolsOneRmFormulasLombardiBadge": "Non-linear",
+  "coachToolsOneRmFormulasLombardiBlurb": "Exponential model based on relative loads.",
+  "coachToolsOneRmFormulasAverageLabel": "Weighted average 1RM",
+  "coachToolsOneRmFormulasReliabilityLabel": "Consensus reliability",
+  "coachToolsOneRmFormulasDeltaLine": "{delta} {unit} vs entered load ({percent}% of estimated max)",
+  "@coachToolsOneRmFormulasDeltaLine": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsOneRmFormulasFormulaHint": "Epley = w×(1+r/30). Brzycki = w×36/(37−r). Lombardi = w×r^0.10. Average is the arithmetic mean of the three (1 decimal, no 0.5 rounding).",
   "coachToolsLoadTitle": "Load from 1RM + RPE + reps",
   "coachToolsLoadDescription": "Prescribe a working weight from max, target RPE, and reps (same Epley+RIR model as 1RM).",
   "coachToolsRpeTableTitle": "%1RM ↔ RPE table",

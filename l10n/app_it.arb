@@ -1750,6 +1750,7 @@
   "coachToolsProgressionShortTitle": "Progressione set",
   "coachToolsWeeklyVolumeShortTitle": "Volume settimanale",
   "coachToolsOneRmShortTitle": "1RM",
+  "coachToolsOneRmFormulasShortTitle": "Formule 1RM",
   "coachToolsLoadShortTitle": "Carico",
   "coachToolsRpeTableShortTitle": "Tabella RPE",
   "coachToolsPointsShortTitle": "Punti forza",
@@ -1864,6 +1865,35 @@
   "coachToolsWeeklyVolumeNoHardSets": "Segna almeno un hard set, oppure disattiva il filtro solo hard set.",
   "coachToolsOneRmTitle": "Massimale da serie × reps × RPE",
   "coachToolsOneRmDescription": "Stima l'1RM da una serie di lavoro e dall'RPE (modello continuo Epley+RIR — non una tabella RTS).",
+  "coachToolsOneRmFormulasTitle": "Formule 1RM avanzate",
+  "coachToolsOneRmFormulasDescription": "Confronta stime 1RM Epley, Brzycki e Lombardi fianco a fianco e la media aritmetica (solo reps, senza RPE).",
+  "coachToolsOneRmFormulasRepsLabel": "Ripetizioni (1–10)",
+  "coachToolsOneRmFormulasEpleyName": "Epley",
+  "coachToolsOneRmFormulasEpleyBadge": "Base",
+  "coachToolsOneRmFormulasEpleyBlurb": "Ideale per basse e medie ripetizioni (1–10).",
+  "coachToolsOneRmFormulasBrzyckiName": "Brzycki",
+  "coachToolsOneRmFormulasBrzyckiBadge": "Conservativo",
+  "coachToolsOneRmFormulasBrzyckiBlurb": "Molto accurato e prudente sulle alte ripetizioni.",
+  "coachToolsOneRmFormulasLombardiName": "Lombardi",
+  "coachToolsOneRmFormulasLombardiBadge": "Non-lineare",
+  "coachToolsOneRmFormulasLombardiBlurb": "Modello esponenziale basato su carichi relativi.",
+  "coachToolsOneRmFormulasAverageLabel": "Media ponderata 1RM",
+  "coachToolsOneRmFormulasReliabilityLabel": "Attendibilità consensuale",
+  "coachToolsOneRmFormulasDeltaLine": "{delta} {unit} rispetto al carico inserito ({percent}% del massimale stimato)",
+  "@coachToolsOneRmFormulasDeltaLine": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsOneRmFormulasFormulaHint": "Epley = w×(1+r/30). Brzycki = w×36/(37−r). Lombardi = w×r^0.10. La media è aritmetica delle tre stime (1 decimale, senza arrotondamento a 0,5).",
   "coachToolsLoadTitle": "Carico da massimale + RPE + reps",
   "coachToolsLoadDescription": "Prescrivi il carico di lavoro da massimale, RPE e ripetizioni (stesso modello Epley+RIR dell'1RM).",
   "coachToolsRpeTableTitle": "Tabella %1RM ↔ RPE",
