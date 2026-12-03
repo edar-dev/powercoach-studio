@@ -49,6 +49,15 @@ void main() {
       findsWidgets,
     );
     expect(find.textContaining('IPF GL'), findsWidgets);
+    expect(find.textContaining('Wilks (classic)'), findsWidgets);
+    expect(find.textContaining('Wilks 2020'), findsWidgets);
+    final wilks2020 = result.rows.firstWhere(
+      (r) => r.formula == StrengthPointsFormula.wilks2020,
+    );
+    expect(
+      find.textContaining(wilks2020.pointsA.toStringAsFixed(2)),
+      findsWidgets,
+    );
   });
 
   testWidgets('points compare shows delta when athlete B is filled',

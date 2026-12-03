@@ -1,6 +1,9 @@
-/// Side-by-side relative-strength scoring across IPF GL / DOTS / Wilks.
+/// Side-by-side relative-strength scoring across IPF GL / DOTS / Wilks
+/// classic / Wilks 2020.
 ///
 /// Reuses [calculateStrengthPoints] — does not reimplement formula math.
+/// Default order is [kPointsCompareFormulas] (classic Wilks ~500 scale,
+/// Wilks 2020 ~600 scale — not comparable to each other).
 library;
 
 import 'strength_points.dart';

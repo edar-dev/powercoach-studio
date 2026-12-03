@@ -1770,7 +1770,7 @@
   "coachToolsMeetTotalTitle": "Totale gara",
   "coachToolsMeetTotalDescription": "Somma SBD, contributo % al totale e gap rispetto all'obiettivo.",
   "coachToolsPointsCompareTitle": "Confronto punti",
-  "coachToolsPointsCompareDescription": "Confronta IPF GL, DOTS e Wilks fianco a fianco per uno o due atleti.",
+  "coachToolsPointsCompareDescription": "Confronta IPF GL, DOTS, Wilks classico e Wilks 2020 fianco a fianco per uno o due atleti.",
   "coachToolsStrengthStandardsTitle": "Standard di forza",
   "coachToolsStrengthStandardsDescription": "Stima gli standard RAW da principiante a élite per peso corporeo, sesso e alzata.",
   "coachToolsPeakingTitle": "Peaking / taper",
@@ -2455,7 +2455,7 @@
       }
     }
   },
-  "coachToolsPointsCompareFormulaHint": "IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classic (~500) · Wilks 2020 (~600). Confronto affiancato per il coaching — non una classifica ufficiale.",
+  "coachToolsPointsCompareFormulaHint": "IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classico (~500) · Wilks 2020 (~600). Confronto affiancato per il coaching — non una classifica ufficiale.",
   "coachToolsStrengthStandardsLiftLabel": "Alzata",
   "coachToolsStrengthStandardsYourLiftLabel": "Il tuo carico (opzionale)",
   "coachToolsStrengthStandardsLevelNovice": "Principiante",

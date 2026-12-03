@@ -3912,7 +3912,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsPointsCompareDescription =>
-      'Compare IPF GL, DOTS, and Wilks side by side for one or two lifters.';
+      'Compare IPF GL, DOTS, Wilks classic, and Wilks 2020 side by side for one or two lifters.';
 
   @override
   String get coachToolsStrengthStandardsTitle => 'Strength standards';
