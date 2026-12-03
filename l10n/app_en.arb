@@ -1730,6 +1730,7 @@
   "coachToolsHubSupport": "Quick calculators and utilities for programming and load calculations in the weight room.",
   "coachToolsHubSearchHint": "Search tools...",
   "coachToolsHubCategoryPowerlifting": "Powerlifting / Meet",
+  "coachToolsHubCategoryProgramming": "Programming",
   "coachToolsHubCategoryStrength": "Strength",
   "coachToolsHubCategoryLoads": "Loads",
   "coachToolsHubCategoryTimer": "Timer",
@@ -1746,6 +1747,8 @@
   "coachToolsMeetSetupShortTitle": "Meet setup",
   "coachToolsEquippedRawShortTitle": "Equipped ↔ raw",
   "coachToolsMeetTimerShortTitle": "Meet timer",
+  "coachToolsProgressionShortTitle": "Set progression",
+  "coachToolsWeeklyVolumeShortTitle": "Weekly volume",
   "coachToolsOneRmShortTitle": "1RM",
   "coachToolsLoadShortTitle": "Load",
   "coachToolsRpeTableShortTitle": "RPE table",
@@ -1780,6 +1783,85 @@
   "coachToolsEquippedRawDescription": "Rough coaching estimate converting equipped and raw loads or totals. Factors are adjustable and highly individual.",
   "coachToolsMeetTimerTitle": "Meet day timer",
   "coachToolsMeetTimerDescription": "Platform call countdown and intervals between attempts for meet day.",
+  "coachToolsProgressionTitle": "Set progression",
+  "coachToolsProgressionDescription": "Calculate next-week load from the current set (load/reps/RPE) or %1RM with a weekly increment.",
+  "coachToolsProgressionBasisLabel": "Basis",
+  "coachToolsProgressionBasisWorkingSet": "Working set (load + RPE)",
+  "coachToolsProgressionBasisPercent": "% of 1RM",
+  "coachToolsProgressionCurrentLoadLabel": "Current load",
+  "coachToolsProgressionCurrentRpeLabel": "Current week RPE",
+  "coachToolsProgressionTargetRpeLabel": "Target RPE next week",
+  "coachToolsProgressionCurrentPercentLabel": "Current %1RM",
+  "coachToolsProgressionTargetPercentLabel": "Target %1RM",
+  "coachToolsProgressionIncrementLabel": "Weekly increment",
+  "coachToolsProgressionResultLabel": "Recommended load next week",
+  "coachToolsProgressionDeltaLine": "{delta} {unit} vs current load ({percent}%)",
+  "@coachToolsProgressionDeltaLine": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsProgressionFormulaHint": "Working set: estimate 1RM (Epley+RIR), apply increment %, prescribe at target RPE/reps. Same RPE+reps → load × (1 + %/100). %1RM basis bumps the max then multiplies by target %. Rounded to 0.5 kg.",
+  "coachToolsInvalidProgressionIncrement": "Enter an increment between -20% and +20%.",
+  "coachToolsWeeklyVolumeTitle": "Weekly volume",
+  "coachToolsWeeklyVolumeDescription": "Session and weekly tonnage from sets × reps × load, plus hard-set counts.",
+  "coachToolsWeeklyVolumeHardSetsOnlyLabel": "Count tonnage from hard sets only",
+  "coachToolsWeeklyVolumeSessionsLabel": "Sessions per week",
+  "coachToolsWeeklyVolumeSetsHeading": "{count} sets configured",
+  "@coachToolsWeeklyVolumeSetsHeading": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeeklyVolumeSetIndex": "Set #{index}",
+  "@coachToolsWeeklyVolumeSetIndex": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeeklyVolumeLoadLabel": "Load",
+  "coachToolsWeeklyVolumeHardSetLabel": "Hard set (RPE ≥ 8)",
+  "coachToolsWeeklyVolumeAddSet": "Add set",
+  "coachToolsWeeklyVolumeRemoveSet": "Remove set",
+  "coachToolsWeeklyVolumeResultLabel": "Total weekly tonnage",
+  "coachToolsWeeklyVolumeSubtitle": "Hard sets: {hardSets} · Session volume: {session} {sessionUnit} · Avg intensity: {intensity} {intensityUnit}",
+  "@coachToolsWeeklyVolumeSubtitle": {
+    "placeholders": {
+      "hardSets": {
+        "type": "String"
+      },
+      "session": {
+        "type": "String"
+      },
+      "sessionUnit": {
+        "type": "String"
+      },
+      "intensity": {
+        "type": "String"
+      },
+      "intensityUnit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeeklyVolumeFormulaHint": "Tonnage = Σ(reps × load). Weekly = session × sessions/week. Avg intensity = tonnage ÷ total reps. Hard sets are coach-marked (typical RPE ≥ 8); optional filter limits tonnage to those sets.",
+  "coachToolsInvalidWeeklyVolumeSessions": "Enter sessions per week between 1 and 14.",
+  "coachToolsInvalidWeeklyVolumeReps": "Enter reps between 1 and 100 for each set.",
+  "coachToolsInvalidWeeklyVolumeLoad": "Enter a positive load for each set.",
+  "coachToolsInvalidWeeklyVolumeSets": "Add between 1 and 30 sets.",
+  "coachToolsWeeklyVolumeNoHardSets": "Mark at least one hard set, or turn off the hard-sets-only filter.",
   "coachToolsOneRmTitle": "1RM from set × reps × RPE",
   "coachToolsOneRmDescription": "Estimate a one-rep max from a working set and RPE (continuous Epley+RIR — not an RTS table).",
   "coachToolsLoadTitle": "Load from 1RM + RPE + reps",

@@ -6838,6 +6838,12 @@ abstract class AppLocalizations {
   /// **'Powerlifting / Meet'**
   String get coachToolsHubCategoryPowerlifting;
 
+  /// No description provided for @coachToolsHubCategoryProgramming.
+  ///
+  /// In en, this message translates to:
+  /// **'Programming'**
+  String get coachToolsHubCategoryProgramming;
+
   /// No description provided for @coachToolsHubCategoryStrength.
   ///
   /// In en, this message translates to:
@@ -6933,6 +6939,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Meet timer'**
   String get coachToolsMeetTimerShortTitle;
+
+  /// No description provided for @coachToolsProgressionShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set progression'**
+  String get coachToolsProgressionShortTitle;
+
+  /// No description provided for @coachToolsWeeklyVolumeShortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly volume'**
+  String get coachToolsWeeklyVolumeShortTitle;
 
   /// No description provided for @coachToolsOneRmShortTitle.
   ///
@@ -7137,6 +7155,214 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Platform call countdown and intervals between attempts for meet day.'**
   String get coachToolsMeetTimerDescription;
+
+  /// No description provided for @coachToolsProgressionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set progression'**
+  String get coachToolsProgressionTitle;
+
+  /// No description provided for @coachToolsProgressionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate next-week load from the current set (load/reps/RPE) or %1RM with a weekly increment.'**
+  String get coachToolsProgressionDescription;
+
+  /// No description provided for @coachToolsProgressionBasisLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Basis'**
+  String get coachToolsProgressionBasisLabel;
+
+  /// No description provided for @coachToolsProgressionBasisWorkingSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Working set (load + RPE)'**
+  String get coachToolsProgressionBasisWorkingSet;
+
+  /// No description provided for @coachToolsProgressionBasisPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'% of 1RM'**
+  String get coachToolsProgressionBasisPercent;
+
+  /// No description provided for @coachToolsProgressionCurrentLoadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current load'**
+  String get coachToolsProgressionCurrentLoadLabel;
+
+  /// No description provided for @coachToolsProgressionCurrentRpeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current week RPE'**
+  String get coachToolsProgressionCurrentRpeLabel;
+
+  /// No description provided for @coachToolsProgressionTargetRpeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target RPE next week'**
+  String get coachToolsProgressionTargetRpeLabel;
+
+  /// No description provided for @coachToolsProgressionCurrentPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current %1RM'**
+  String get coachToolsProgressionCurrentPercentLabel;
+
+  /// No description provided for @coachToolsProgressionTargetPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target %1RM'**
+  String get coachToolsProgressionTargetPercentLabel;
+
+  /// No description provided for @coachToolsProgressionIncrementLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly increment'**
+  String get coachToolsProgressionIncrementLabel;
+
+  /// No description provided for @coachToolsProgressionResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended load next week'**
+  String get coachToolsProgressionResultLabel;
+
+  /// No description provided for @coachToolsProgressionDeltaLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{delta} {unit} vs current load ({percent}%)'**
+  String coachToolsProgressionDeltaLine(
+    String delta,
+    String unit,
+    String percent,
+  );
+
+  /// No description provided for @coachToolsProgressionFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Working set: estimate 1RM (Epley+RIR), apply increment %, prescribe at target RPE/reps. Same RPE+reps → load × (1 + %/100). %1RM basis bumps the max then multiplies by target %. Rounded to 0.5 kg.'**
+  String get coachToolsProgressionFormulaHint;
+
+  /// No description provided for @coachToolsInvalidProgressionIncrement.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an increment between -20% and +20%.'**
+  String get coachToolsInvalidProgressionIncrement;
+
+  /// No description provided for @coachToolsWeeklyVolumeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly volume'**
+  String get coachToolsWeeklyVolumeTitle;
+
+  /// No description provided for @coachToolsWeeklyVolumeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Session and weekly tonnage from sets × reps × load, plus hard-set counts.'**
+  String get coachToolsWeeklyVolumeDescription;
+
+  /// No description provided for @coachToolsWeeklyVolumeHardSetsOnlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Count tonnage from hard sets only'**
+  String get coachToolsWeeklyVolumeHardSetsOnlyLabel;
+
+  /// No description provided for @coachToolsWeeklyVolumeSessionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions per week'**
+  String get coachToolsWeeklyVolumeSessionsLabel;
+
+  /// No description provided for @coachToolsWeeklyVolumeSetsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sets configured'**
+  String coachToolsWeeklyVolumeSetsHeading(String count);
+
+  /// No description provided for @coachToolsWeeklyVolumeSetIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Set #{index}'**
+  String coachToolsWeeklyVolumeSetIndex(String index);
+
+  /// No description provided for @coachToolsWeeklyVolumeLoadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get coachToolsWeeklyVolumeLoadLabel;
+
+  /// No description provided for @coachToolsWeeklyVolumeHardSetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard set (RPE ≥ 8)'**
+  String get coachToolsWeeklyVolumeHardSetLabel;
+
+  /// No description provided for @coachToolsWeeklyVolumeAddSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add set'**
+  String get coachToolsWeeklyVolumeAddSet;
+
+  /// No description provided for @coachToolsWeeklyVolumeRemoveSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove set'**
+  String get coachToolsWeeklyVolumeRemoveSet;
+
+  /// No description provided for @coachToolsWeeklyVolumeResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total weekly tonnage'**
+  String get coachToolsWeeklyVolumeResultLabel;
+
+  /// No description provided for @coachToolsWeeklyVolumeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard sets: {hardSets} · Session volume: {session} {sessionUnit} · Avg intensity: {intensity} {intensityUnit}'**
+  String coachToolsWeeklyVolumeSubtitle(
+    String hardSets,
+    String session,
+    String sessionUnit,
+    String intensity,
+    String intensityUnit,
+  );
+
+  /// No description provided for @coachToolsWeeklyVolumeFormulaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonnage = Σ(reps × load). Weekly = session × sessions/week. Avg intensity = tonnage ÷ total reps. Hard sets are coach-marked (typical RPE ≥ 8); optional filter limits tonnage to those sets.'**
+  String get coachToolsWeeklyVolumeFormulaHint;
+
+  /// No description provided for @coachToolsInvalidWeeklyVolumeSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter sessions per week between 1 and 14.'**
+  String get coachToolsInvalidWeeklyVolumeSessions;
+
+  /// No description provided for @coachToolsInvalidWeeklyVolumeReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter reps between 1 and 100 for each set.'**
+  String get coachToolsInvalidWeeklyVolumeReps;
+
+  /// No description provided for @coachToolsInvalidWeeklyVolumeLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive load for each set.'**
+  String get coachToolsInvalidWeeklyVolumeLoad;
+
+  /// No description provided for @coachToolsInvalidWeeklyVolumeSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Add between 1 and 30 sets.'**
+  String get coachToolsInvalidWeeklyVolumeSets;
+
+  /// No description provided for @coachToolsWeeklyVolumeNoHardSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark at least one hard set, or turn off the hard-sets-only filter.'**
+  String get coachToolsWeeklyVolumeNoHardSets;
 
   /// No description provided for @coachToolsOneRmTitle.
   ///

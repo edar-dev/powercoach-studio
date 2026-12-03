@@ -3787,6 +3787,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachToolsHubCategoryPowerlifting => 'Powerlifting / Meet';
 
   @override
+  String get coachToolsHubCategoryProgramming => 'Programming';
+
+  @override
   String get coachToolsHubCategoryStrength => 'Strength';
 
   @override
@@ -3834,6 +3837,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachToolsMeetTimerShortTitle => 'Meet timer';
+
+  @override
+  String get coachToolsProgressionShortTitle => 'Set progression';
+
+  @override
+  String get coachToolsWeeklyVolumeShortTitle => 'Weekly volume';
 
   @override
   String get coachToolsOneRmShortTitle => '1RM';
@@ -3946,6 +3955,133 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachToolsMeetTimerDescription =>
       'Platform call countdown and intervals between attempts for meet day.';
+
+  @override
+  String get coachToolsProgressionTitle => 'Set progression';
+
+  @override
+  String get coachToolsProgressionDescription =>
+      'Calculate next-week load from the current set (load/reps/RPE) or %1RM with a weekly increment.';
+
+  @override
+  String get coachToolsProgressionBasisLabel => 'Basis';
+
+  @override
+  String get coachToolsProgressionBasisWorkingSet => 'Working set (load + RPE)';
+
+  @override
+  String get coachToolsProgressionBasisPercent => '% of 1RM';
+
+  @override
+  String get coachToolsProgressionCurrentLoadLabel => 'Current load';
+
+  @override
+  String get coachToolsProgressionCurrentRpeLabel => 'Current week RPE';
+
+  @override
+  String get coachToolsProgressionTargetRpeLabel => 'Target RPE next week';
+
+  @override
+  String get coachToolsProgressionCurrentPercentLabel => 'Current %1RM';
+
+  @override
+  String get coachToolsProgressionTargetPercentLabel => 'Target %1RM';
+
+  @override
+  String get coachToolsProgressionIncrementLabel => 'Weekly increment';
+
+  @override
+  String get coachToolsProgressionResultLabel => 'Recommended load next week';
+
+  @override
+  String coachToolsProgressionDeltaLine(
+    String delta,
+    String unit,
+    String percent,
+  ) {
+    return '$delta $unit vs current load ($percent%)';
+  }
+
+  @override
+  String get coachToolsProgressionFormulaHint =>
+      'Working set: estimate 1RM (Epley+RIR), apply increment %, prescribe at target RPE/reps. Same RPE+reps → load × (1 + %/100). %1RM basis bumps the max then multiplies by target %. Rounded to 0.5 kg.';
+
+  @override
+  String get coachToolsInvalidProgressionIncrement =>
+      'Enter an increment between -20% and +20%.';
+
+  @override
+  String get coachToolsWeeklyVolumeTitle => 'Weekly volume';
+
+  @override
+  String get coachToolsWeeklyVolumeDescription =>
+      'Session and weekly tonnage from sets × reps × load, plus hard-set counts.';
+
+  @override
+  String get coachToolsWeeklyVolumeHardSetsOnlyLabel =>
+      'Count tonnage from hard sets only';
+
+  @override
+  String get coachToolsWeeklyVolumeSessionsLabel => 'Sessions per week';
+
+  @override
+  String coachToolsWeeklyVolumeSetsHeading(String count) {
+    return '$count sets configured';
+  }
+
+  @override
+  String coachToolsWeeklyVolumeSetIndex(String index) {
+    return 'Set #$index';
+  }
+
+  @override
+  String get coachToolsWeeklyVolumeLoadLabel => 'Load';
+
+  @override
+  String get coachToolsWeeklyVolumeHardSetLabel => 'Hard set (RPE ≥ 8)';
+
+  @override
+  String get coachToolsWeeklyVolumeAddSet => 'Add set';
+
+  @override
+  String get coachToolsWeeklyVolumeRemoveSet => 'Remove set';
+
+  @override
+  String get coachToolsWeeklyVolumeResultLabel => 'Total weekly tonnage';
+
+  @override
+  String coachToolsWeeklyVolumeSubtitle(
+    String hardSets,
+    String session,
+    String sessionUnit,
+    String intensity,
+    String intensityUnit,
+  ) {
+    return 'Hard sets: $hardSets · Session volume: $session $sessionUnit · Avg intensity: $intensity $intensityUnit';
+  }
+
+  @override
+  String get coachToolsWeeklyVolumeFormulaHint =>
+      'Tonnage = Σ(reps × load). Weekly = session × sessions/week. Avg intensity = tonnage ÷ total reps. Hard sets are coach-marked (typical RPE ≥ 8); optional filter limits tonnage to those sets.';
+
+  @override
+  String get coachToolsInvalidWeeklyVolumeSessions =>
+      'Enter sessions per week between 1 and 14.';
+
+  @override
+  String get coachToolsInvalidWeeklyVolumeReps =>
+      'Enter reps between 1 and 100 for each set.';
+
+  @override
+  String get coachToolsInvalidWeeklyVolumeLoad =>
+      'Enter a positive load for each set.';
+
+  @override
+  String get coachToolsInvalidWeeklyVolumeSets => 'Add between 1 and 30 sets.';
+
+  @override
+  String get coachToolsWeeklyVolumeNoHardSets =>
+      'Mark at least one hard set, or turn off the hard-sets-only filter.';
 
   @override
   String get coachToolsOneRmTitle => '1RM from set × reps × RPE';
