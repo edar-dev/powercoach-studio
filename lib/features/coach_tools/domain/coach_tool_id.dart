@@ -36,6 +36,7 @@ enum CoachToolId {
   progression,
   weeklyVolume,
   oneRm,
+  oneRmFormulas,
   load,
   rpeTable,
   points,
@@ -65,6 +66,7 @@ enum CoachToolId {
       case CoachToolId.weeklyVolume:
         return CoachToolCategory.programming;
       case CoachToolId.oneRm:
+      case CoachToolId.oneRmFormulas:
       case CoachToolId.load:
       case CoachToolId.rpeTable:
       case CoachToolId.points:
@@ -110,6 +112,8 @@ enum CoachToolId {
         return AppPaths.toolsWeeklyVolume;
       case CoachToolId.oneRm:
         return AppPaths.toolsOneRm;
+      case CoachToolId.oneRmFormulas:
+        return AppPaths.toolsOneRmFormulas;
       case CoachToolId.load:
         return AppPaths.toolsLoad;
       case CoachToolId.rpeTable:
@@ -162,6 +166,8 @@ enum CoachToolId {
         return 'weekly-volume';
       case CoachToolId.oneRm:
         return 'one-rm';
+      case CoachToolId.oneRmFormulas:
+        return 'one-rm-formulas';
       case CoachToolId.load:
         return 'load';
       case CoachToolId.rpeTable:

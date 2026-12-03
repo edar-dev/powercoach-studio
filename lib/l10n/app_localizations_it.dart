@@ -3885,6 +3885,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coachToolsOneRmShortTitle => '1RM';
 
   @override
+  String get coachToolsOneRmFormulasShortTitle => 'Formule 1RM';
+
+  @override
   String get coachToolsLoadShortTitle => 'Carico';
 
   @override
@@ -4130,6 +4133,66 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get coachToolsOneRmDescription =>
       'Stima l\'1RM da una serie di lavoro e dall\'RPE (modello continuo Epley+RIR — non una tabella RTS).';
+
+  @override
+  String get coachToolsOneRmFormulasTitle => 'Formule 1RM avanzate';
+
+  @override
+  String get coachToolsOneRmFormulasDescription =>
+      'Confronta stime 1RM Epley, Brzycki e Lombardi fianco a fianco e la media aritmetica (solo reps, senza RPE).';
+
+  @override
+  String get coachToolsOneRmFormulasRepsLabel => 'Ripetizioni (1–10)';
+
+  @override
+  String get coachToolsOneRmFormulasEpleyName => 'Epley';
+
+  @override
+  String get coachToolsOneRmFormulasEpleyBadge => 'Base';
+
+  @override
+  String get coachToolsOneRmFormulasEpleyBlurb =>
+      'Ideale per basse e medie ripetizioni (1–10).';
+
+  @override
+  String get coachToolsOneRmFormulasBrzyckiName => 'Brzycki';
+
+  @override
+  String get coachToolsOneRmFormulasBrzyckiBadge => 'Conservativo';
+
+  @override
+  String get coachToolsOneRmFormulasBrzyckiBlurb =>
+      'Molto accurato e prudente sulle alte ripetizioni.';
+
+  @override
+  String get coachToolsOneRmFormulasLombardiName => 'Lombardi';
+
+  @override
+  String get coachToolsOneRmFormulasLombardiBadge => 'Non-lineare';
+
+  @override
+  String get coachToolsOneRmFormulasLombardiBlurb =>
+      'Modello esponenziale basato su carichi relativi.';
+
+  @override
+  String get coachToolsOneRmFormulasAverageLabel => 'Media ponderata 1RM';
+
+  @override
+  String get coachToolsOneRmFormulasReliabilityLabel =>
+      'Attendibilità consensuale';
+
+  @override
+  String coachToolsOneRmFormulasDeltaLine(
+    String delta,
+    String unit,
+    String percent,
+  ) {
+    return '$delta $unit rispetto al carico inserito ($percent% del massimale stimato)';
+  }
+
+  @override
+  String get coachToolsOneRmFormulasFormulaHint =>
+      'Epley = w×(1+r/30). Brzycki = w×36/(37−r). Lombardi = w×r^0.10. La media è aritmetica delle tre stime (1 decimale, senza arrotondamento a 0,5).';
 
   @override
   String get coachToolsLoadTitle => 'Carico da massimale + RPE + reps';

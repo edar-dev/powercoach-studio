@@ -27,7 +27,7 @@ Every **important full-page feature** must have its own **top-level GoRouter pat
 |---------|------|----------|
 | Subscription / billing | `/subscription` | `AppPaths.subscription` |
 | Coach tools hub | `/tools` | `AppPaths.tools` |
-| Coach tool calculators | `/tools/meet-opener`, `/tools/attempt-planner`, `/tools/meet-total`, `/tools/points-compare`, `/tools/strength-standards`, `/tools/peaking`, `/tools/weight-cut`, `/tools/meet-setup`, `/tools/equipped-raw`, `/tools/meet-timer`, `/tools/progression`, `/tools/weekly-volume`, `/tools/one-rm`, `/tools/load`, `/tools/rpe-table`, `/tools/points`, `/tools/points-target`, `/tools/warmup`, `/tools/bar-convert`, `/tools/plates`, `/tools/tempo-density`, `/tools/body-comp`, `/tools/rest-timer` | `AppPaths.tools*` |
+| Coach tool calculators | `/tools/meet-opener`, `/tools/attempt-planner`, `/tools/meet-total`, `/tools/points-compare`, `/tools/strength-standards`, `/tools/peaking`, `/tools/weight-cut`, `/tools/meet-setup`, `/tools/equipped-raw`, `/tools/meet-timer`, `/tools/progression`, `/tools/weekly-volume`, `/tools/one-rm`, `/tools/one-rm-formulas`, `/tools/load`, `/tools/rpe-table`, `/tools/points`, `/tools/points-target`, `/tools/warmup`, `/tools/bar-convert`, `/tools/plates`, `/tools/tempo-density`, `/tools/body-comp`, `/tools/rest-timer` | `AppPaths.tools*` |
 | Customers list | `/customers` | — |
 | Customer detail | `/customers/:id` | — |
 | Dashboard (Today) | `/dashboard` | — |

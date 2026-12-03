@@ -112,6 +112,12 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
         body: l10n.coachToolsOneRmDescription,
       ),
       (
+        id: CoachToolId.oneRmFormulas,
+        icon: Icons.functions,
+        title: l10n.coachToolsOneRmFormulasShortTitle,
+        body: l10n.coachToolsOneRmFormulasDescription,
+      ),
+      (
         id: CoachToolId.load,
         icon: Icons.monitor_weight_outlined,
         title: l10n.coachToolsLoadShortTitle,

@@ -55,6 +55,8 @@ abstract final class AppPaths {
 
   static const toolsOneRm = '/tools/one-rm';
 
+  static const toolsOneRmFormulas = '/tools/one-rm-formulas';
+
   static const toolsLoad = '/tools/load';
 
   static const toolsRpeTable = '/tools/rpe-table';

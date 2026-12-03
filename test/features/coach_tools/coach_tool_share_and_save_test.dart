@@ -25,6 +25,28 @@ void main() {
     );
   });
 
+  test('buildCoachToolDeepLink builds relative path with query', () {
+    expect(
+      buildCoachToolDeepLink(
+        path: '/tools/one-rm',
+        query: const {'w': '100', 'reps': '5', 'rpe': '8'},
+      ),
+      '/tools/one-rm?w=100&reps=5&rpe=8',
+    );
+  });
+
+  test('buildCoachToolShareText appends deep link as last line', () {
+    expect(
+      buildCoachToolShareText(
+        label: 'Estimated 1RM',
+        value: '123.5 kg',
+        subtitle: '81.1% of 1RM',
+        deepLink: '/tools/one-rm?w=100&reps=5&rpe=8',
+      ),
+      'Estimated 1RM\n123.5 kg\n81.1% of 1RM\n/tools/one-rm?w=100&reps=5&rpe=8',
+    );
+  });
+
   testWidgets('share button appears on one-rm result', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

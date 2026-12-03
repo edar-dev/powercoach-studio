@@ -19,6 +19,7 @@ void main() {
     expect(CoachToolId.progression.category, CoachToolCategory.programming);
     expect(CoachToolId.weeklyVolume.category, CoachToolCategory.programming);
     expect(CoachToolId.oneRm.category, CoachToolCategory.strength);
+    expect(CoachToolId.oneRmFormulas.category, CoachToolCategory.strength);
     expect(CoachToolId.load.category, CoachToolCategory.strength);
     expect(CoachToolId.rpeTable.category, CoachToolCategory.strength);
     expect(CoachToolId.points.category, CoachToolCategory.strength);
