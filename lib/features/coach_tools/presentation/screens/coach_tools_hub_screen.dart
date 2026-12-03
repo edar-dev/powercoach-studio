@@ -94,6 +94,18 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
         body: l10n.coachToolsMeetTimerDescription,
       ),
       (
+        id: CoachToolId.progression,
+        icon: Icons.trending_up_outlined,
+        title: l10n.coachToolsProgressionShortTitle,
+        body: l10n.coachToolsProgressionDescription,
+      ),
+      (
+        id: CoachToolId.weeklyVolume,
+        icon: Icons.bar_chart_outlined,
+        title: l10n.coachToolsWeeklyVolumeShortTitle,
+        body: l10n.coachToolsWeeklyVolumeDescription,
+      ),
+      (
         id: CoachToolId.oneRm,
         icon: Icons.fitness_center_outlined,
         title: l10n.coachToolsOneRmShortTitle,
@@ -218,6 +230,8 @@ class _CoachToolsHubScreenState extends State<CoachToolsHubScreen> {
     switch (category) {
       case CoachToolCategory.powerlifting:
         return l10n.coachToolsHubCategoryPowerlifting;
+      case CoachToolCategory.programming:
+        return l10n.coachToolsHubCategoryProgramming;
       case CoachToolCategory.strength:
         return l10n.coachToolsHubCategoryStrength;
       case CoachToolCategory.loads:

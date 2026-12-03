@@ -28,11 +28,13 @@ import '../widgets/plates_calculator_body.dart';
 import '../widgets/points_calculator_body.dart';
 import '../widgets/points_compare_calculator_body.dart';
 import '../widgets/points_target_calculator_body.dart';
+import '../widgets/progression_calculator_body.dart';
 import '../widgets/rest_timer_calculator_body.dart';
 import '../widgets/rpe_table_calculator_body.dart';
 import '../widgets/strength_standards_calculator_body.dart';
 import '../widgets/tempo_density_calculator_body.dart';
 import '../widgets/warmup_calculator_body.dart';
+import '../widgets/weekly_volume_calculator_body.dart';
 import '../widgets/weight_cut_calculator_body.dart';
 
 /// Shell for an individual coach tool route (public + authenticated).
@@ -76,6 +78,10 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsEquippedRawTitle;
       case CoachToolId.meetTimer:
         return l10n.coachToolsMeetTimerTitle;
+      case CoachToolId.progression:
+        return l10n.coachToolsProgressionTitle;
+      case CoachToolId.weeklyVolume:
+        return l10n.coachToolsWeeklyVolumeTitle;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmTitle;
       case CoachToolId.load:
@@ -123,6 +129,10 @@ class CoachToolShellScreen extends StatelessWidget {
         return l10n.coachToolsEquippedRawDescription;
       case CoachToolId.meetTimer:
         return l10n.coachToolsMeetTimerDescription;
+      case CoachToolId.progression:
+        return l10n.coachToolsProgressionDescription;
+      case CoachToolId.weeklyVolume:
+        return l10n.coachToolsWeeklyVolumeDescription;
       case CoachToolId.oneRm:
         return l10n.coachToolsOneRmDescription;
       case CoachToolId.load:
@@ -173,6 +183,10 @@ class CoachToolShellScreen extends StatelessWidget {
         return MeetTimerCalculatorBody(
           queryPrefill: hasPrefill ? prefill : null,
         );
+      case CoachToolId.progression:
+        return const ProgressionCalculatorBody();
+      case CoachToolId.weeklyVolume:
+        return const WeeklyVolumeCalculatorBody();
       case CoachToolId.oneRm:
         return OneRmCalculatorBody(
           queryPrefill: hasPrefill ? prefill : null,
@@ -219,6 +233,7 @@ class CoachToolShellScreen extends StatelessWidget {
       case CoachToolId.attemptPlanner:
       case CoachToolId.pointsCompare:
       case CoachToolId.strengthStandards:
+      case CoachToolId.weeklyVolume:
         return 720;
       default:
         return 560;

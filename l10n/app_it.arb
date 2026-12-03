@@ -1730,6 +1730,7 @@
   "coachToolsHubSupport": "Calcolatori e utility rapide per la programmazione e il calcolo dei carichi in sala pesi.",
   "coachToolsHubSearchHint": "Cerca strumento...",
   "coachToolsHubCategoryPowerlifting": "Powerlifting / Gara",
+  "coachToolsHubCategoryProgramming": "Programmazione",
   "coachToolsHubCategoryStrength": "Forza",
   "coachToolsHubCategoryLoads": "Carichi",
   "coachToolsHubCategoryTimer": "Timer",
@@ -1746,6 +1747,8 @@
   "coachToolsMeetSetupShortTitle": "Setup gara",
   "coachToolsEquippedRawShortTitle": "Equipped ↔ raw",
   "coachToolsMeetTimerShortTitle": "Timer gara",
+  "coachToolsProgressionShortTitle": "Progressione set",
+  "coachToolsWeeklyVolumeShortTitle": "Volume settimanale",
   "coachToolsOneRmShortTitle": "1RM",
   "coachToolsLoadShortTitle": "Carico",
   "coachToolsRpeTableShortTitle": "Tabella RPE",
@@ -1780,6 +1783,85 @@
   "coachToolsEquippedRawDescription": "Stima coaching approssimativa per convertire carichi o totali equipped e raw. I fattori sono regolabili e molto individuali.",
   "coachToolsMeetTimerTitle": "Timer giorno gara",
   "coachToolsMeetTimerDescription": "Countdown della chiamata in pedana e intervalli tra i tentativi.",
+  "coachToolsProgressionTitle": "Progressione set",
+  "coachToolsProgressionDescription": "Calcola il carico della prossima settimana dalla serie attuale (carico/reps/RPE) o dalla %1RM con incremento settimanale.",
+  "coachToolsProgressionBasisLabel": "Base",
+  "coachToolsProgressionBasisWorkingSet": "Serie di lavoro (carico + RPE)",
+  "coachToolsProgressionBasisPercent": "% di 1RM",
+  "coachToolsProgressionCurrentLoadLabel": "Carico attuale",
+  "coachToolsProgressionCurrentRpeLabel": "RPE settimana corrente",
+  "coachToolsProgressionTargetRpeLabel": "Target RPE prossima settimana",
+  "coachToolsProgressionCurrentPercentLabel": "%1RM corrente",
+  "coachToolsProgressionTargetPercentLabel": "%1RM target",
+  "coachToolsProgressionIncrementLabel": "Incremento settimanale",
+  "coachToolsProgressionResultLabel": "Carico consigliato prossima settimana",
+  "coachToolsProgressionDeltaLine": "{delta} {unit} rispetto al carico inserito ({percent}%)",
+  "@coachToolsProgressionDeltaLine": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsProgressionFormulaHint": "Serie di lavoro: stima 1RM (Epley+RIR), applica l'incremento %, prescrivi a RPE/reps target. Stesso RPE+reps → carico × (1 + %/100). Base %1RM: alza il massimale e moltiplica per la % target. Arrotondato a 0,5 kg.",
+  "coachToolsInvalidProgressionIncrement": "Inserisci un incremento tra -20% e +20%.",
+  "coachToolsWeeklyVolumeTitle": "Volume settimanale",
+  "coachToolsWeeklyVolumeDescription": "Tonnellaggio di sessione e settimanale da serie × reps × carico, più conteggio hard set.",
+  "coachToolsWeeklyVolumeHardSetsOnlyLabel": "Calcola il tonnellaggio solo sugli hard set",
+  "coachToolsWeeklyVolumeSessionsLabel": "Sessioni a settimana",
+  "coachToolsWeeklyVolumeSetsHeading": "{count} serie configurate",
+  "@coachToolsWeeklyVolumeSetsHeading": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeeklyVolumeSetIndex": "Serie #{index}",
+  "@coachToolsWeeklyVolumeSetIndex": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeeklyVolumeLoadLabel": "Carico",
+  "coachToolsWeeklyVolumeHardSetLabel": "Hard set (RPE ≥ 8)",
+  "coachToolsWeeklyVolumeAddSet": "Aggiungi serie",
+  "coachToolsWeeklyVolumeRemoveSet": "Rimuovi serie",
+  "coachToolsWeeklyVolumeResultLabel": "Tonnellaggio totale settimanale",
+  "coachToolsWeeklyVolumeSubtitle": "Hard set: {hardSets} · Vol. sessione: {session} {sessionUnit} · Intensità med.: {intensity} {intensityUnit}",
+  "@coachToolsWeeklyVolumeSubtitle": {
+    "placeholders": {
+      "hardSets": {
+        "type": "String"
+      },
+      "session": {
+        "type": "String"
+      },
+      "sessionUnit": {
+        "type": "String"
+      },
+      "intensity": {
+        "type": "String"
+      },
+      "intensityUnit": {
+        "type": "String"
+      }
+    }
+  },
+  "coachToolsWeeklyVolumeFormulaHint": "Tonnellaggio = Σ(reps × carico). Settimanale = sessione × sessioni/settimana. Intensità media = tonnellaggio ÷ reps totali. Gli hard set sono marcati dal coach (tipicamente RPE ≥ 8); il filtro opzionale limita il tonnellaggio a quelle serie.",
+  "coachToolsInvalidWeeklyVolumeSessions": "Inserisci sessioni a settimana tra 1 e 14.",
+  "coachToolsInvalidWeeklyVolumeReps": "Inserisci reps tra 1 e 100 per ogni serie.",
+  "coachToolsInvalidWeeklyVolumeLoad": "Inserisci un carico positivo per ogni serie.",
+  "coachToolsInvalidWeeklyVolumeSets": "Aggiungi tra 1 e 30 serie.",
+  "coachToolsWeeklyVolumeNoHardSets": "Segna almeno un hard set, oppure disattiva il filtro solo hard set.",
   "coachToolsOneRmTitle": "Massimale da serie × reps × RPE",
   "coachToolsOneRmDescription": "Stima l'1RM da una serie di lavoro e dall'RPE (modello continuo Epley+RIR — non una tabella RTS).",
   "coachToolsLoadTitle": "Carico da massimale + RPE + reps",

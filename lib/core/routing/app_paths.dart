@@ -49,6 +49,10 @@ abstract final class AppPaths {
 
   static const toolsMeetTimer = '/tools/meet-timer';
 
+  static const toolsProgression = '/tools/progression';
+
+  static const toolsWeeklyVolume = '/tools/weekly-volume';
+
   static const toolsOneRm = '/tools/one-rm';
 
   static const toolsLoad = '/tools/load';

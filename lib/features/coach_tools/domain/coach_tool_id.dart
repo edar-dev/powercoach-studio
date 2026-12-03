@@ -5,6 +5,9 @@ enum CoachToolCategory {
   /// Meet-day / powerlifting attempt tools.
   powerlifting,
 
+  /// Week-to-week programming / volume tools.
+  programming,
+
   /// Strength / RPE / points / warmup.
   strength,
 
@@ -30,6 +33,8 @@ enum CoachToolId {
   meetSetup,
   equippedRaw,
   meetTimer,
+  progression,
+  weeklyVolume,
   oneRm,
   load,
   rpeTable,
@@ -56,6 +61,9 @@ enum CoachToolId {
       case CoachToolId.equippedRaw:
       case CoachToolId.meetTimer:
         return CoachToolCategory.powerlifting;
+      case CoachToolId.progression:
+      case CoachToolId.weeklyVolume:
+        return CoachToolCategory.programming;
       case CoachToolId.oneRm:
       case CoachToolId.load:
       case CoachToolId.rpeTable:
@@ -96,6 +104,10 @@ enum CoachToolId {
         return AppPaths.toolsEquippedRaw;
       case CoachToolId.meetTimer:
         return AppPaths.toolsMeetTimer;
+      case CoachToolId.progression:
+        return AppPaths.toolsProgression;
+      case CoachToolId.weeklyVolume:
+        return AppPaths.toolsWeeklyVolume;
       case CoachToolId.oneRm:
         return AppPaths.toolsOneRm;
       case CoachToolId.load:
@@ -144,6 +156,10 @@ enum CoachToolId {
         return 'equipped-raw';
       case CoachToolId.meetTimer:
         return 'meet-timer';
+      case CoachToolId.progression:
+        return 'progression';
+      case CoachToolId.weeklyVolume:
+        return 'weekly-volume';
       case CoachToolId.oneRm:
         return 'one-rm';
       case CoachToolId.load:
