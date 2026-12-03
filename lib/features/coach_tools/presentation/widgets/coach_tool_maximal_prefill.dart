@@ -13,16 +13,21 @@ import '../../../customers/data/models/customer_measurement.dart';
 import '../../../workouts/domain/maximal_kg_resolver.dart';
 import '../../../workouts/domain/maximal_load_math.dart';
 import '../../../workouts/domain/maximal_ref.dart';
+import '../../data/coach_tools_prefs_store.dart';
 
 /// Selected customer maximal for coach-tool prefill (kg SoT).
 class CoachToolMaximalPrefillResult {
   const CoachToolMaximalPrefillResult({
     required this.weightKg,
     required this.label,
+    this.lift,
   });
 
   final double weightKg;
   final String label;
+
+  /// Set when the pick came from a measurement SBD lift (not custom).
+  final MaximalLift? lift;
 }
 
 /// Compact "From customer maximal" entry that opens a two-step pick sheet.
@@ -168,11 +173,20 @@ class _PrefillFlowBodyState extends State<_PrefillFlowBody> {
     try {
       final customers = await widget.customerRepository.getAll();
       if (!mounted) return;
+      final lastId = CoachToolsPrefsStore.current.lastPrefillCustomerId;
+      final active = customers.where((c) => !c.isArchived).toList()
+        ..sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        );
+      if (lastId != null) {
+        final lastIndex = active.indexWhere((c) => c.id == lastId);
+        if (lastIndex > 0) {
+          final last = active.removeAt(lastIndex);
+          active.insert(0, last);
+        }
+      }
       setState(() {
-        _customers = customers.where((c) => !c.isArchived).toList()
-          ..sort(
-            (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-          );
+        _customers = active;
         _loading = false;
       });
     } catch (e, stack) {
@@ -195,6 +209,8 @@ class _PrefillFlowBodyState extends State<_PrefillFlowBody> {
       _measurements = const [];
       _customs = const [];
     });
+    // Persist last pick locally (no cloud write of calculator state).
+    await CoachToolsPrefsStore.current.setLastPrefillCustomerId(customer.id);
     try {
       final measurements =
           await widget.measurementRepository.getByCustomerId(customer.id);
@@ -246,10 +262,18 @@ class _PrefillFlowBodyState extends State<_PrefillFlowBody> {
     );
   }
 
-  void _pick({required double weightKg, required String label}) {
+  void _pick({
+    required double weightKg,
+    required String label,
+    MaximalLift? lift,
+  }) {
     if (weightKg <= 0) return;
     widget.onResult(
-      CoachToolMaximalPrefillResult(weightKg: weightKg, label: label),
+      CoachToolMaximalPrefillResult(
+        weightKg: weightKg,
+        label: label,
+        lift: lift,
+      ),
     );
   }
 
@@ -426,6 +450,7 @@ class _PrefillFlowBodyState extends State<_PrefillFlowBody> {
                       onTap: () => _pick(
                         weightKg: entry.$2,
                         label: _liftLabel(l10n, entry.$1),
+                        lift: entry.$1,
                       ),
                     ),
                 ],

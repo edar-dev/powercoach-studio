@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../customers/data/customer_maximal_repository.dart';
+import '../../../customers/data/customer_measurement_repository.dart';
+import '../../../customers/data/customer_repository.dart';
 import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/coach_mass_unit.dart';
 import '../../domain/peaking.dart';
 import 'coach_tool_choice_chip.dart';
 import 'coach_tool_mass_unit_dropdown.dart';
+import 'coach_tool_maximal_prefill.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_list_card.dart';
 import 'coach_tool_section_card.dart';
@@ -14,7 +18,19 @@ import 'coach_tool_share.dart';
 
 /// Live calculator: weeks-to-meet peaking / taper template from training max.
 class PeakingCalculatorBody extends StatefulWidget {
-  const PeakingCalculatorBody({super.key});
+  const PeakingCalculatorBody({
+    super.key,
+    this.isAuthenticated,
+    this.customerRepository,
+    this.measurementRepository,
+    this.maximalRepository,
+  });
+
+  /// Optional auth override for tests (`null` → Supabase session).
+  final bool? isAuthenticated;
+  final CustomerRepository? customerRepository;
+  final CustomerMeasurementRepository? measurementRepository;
+  final CustomerMaximalRepository? maximalRepository;
 
   @override
   State<PeakingCalculatorBody> createState() => _PeakingCalculatorBodyState();
@@ -51,6 +67,11 @@ class _PeakingCalculatorBodyState extends State<PeakingCalculatorBody> {
     );
     setState(() => _unit = next);
     await CoachToolsPrefsStore.current.setMassUnit(next);
+  }
+
+  void _applyPrefill(CoachToolMaximalPrefillResult result) {
+    _tmController.text = formatCoachMassFromKg(result.weightKg, _unit);
+    setState(() {});
   }
 
   String _phaseLabel(AppLocalizations l10n, PeakingPhase phase) {
@@ -168,6 +189,13 @@ class _PeakingCalculatorBodyState extends State<PeakingCalculatorBody> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              CoachToolMaximalPrefillButton(
+                isAuthenticated: widget.isAuthenticated,
+                customerRepository: widget.customerRepository,
+                measurementRepository: widget.measurementRepository,
+                maximalRepository: widget.maximalRepository,
+                onSelected: _applyPrefill,
+              ),
               CoachToolMassUnitDropdown(
                 value: _unit,
                 onChanged: _onUnitChanged,

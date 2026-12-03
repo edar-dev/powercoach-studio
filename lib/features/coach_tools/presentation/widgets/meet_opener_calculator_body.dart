@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/stitch_mobile_colors.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../customers/data/customer_maximal_repository.dart';
+import '../../../customers/data/customer_measurement_repository.dart';
+import '../../../customers/data/customer_repository.dart';
+import '../../../workouts/domain/maximal_ref.dart';
 import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/coach_mass_unit.dart';
 import '../../domain/meet_opener.dart';
 import 'coach_tool_choice_chip.dart';
 import 'coach_tool_mass_unit_dropdown.dart';
+import 'coach_tool_maximal_prefill.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_list_card.dart';
 import 'coach_tool_section_card.dart';
@@ -14,7 +19,19 @@ import 'coach_tool_share.dart';
 
 /// Live calculator: 1RM / best → opener / 2nd / 3rd with buffer % + risk.
 class MeetOpenerCalculatorBody extends StatefulWidget {
-  const MeetOpenerCalculatorBody({super.key});
+  const MeetOpenerCalculatorBody({
+    super.key,
+    this.isAuthenticated,
+    this.customerRepository,
+    this.measurementRepository,
+    this.maximalRepository,
+  });
+
+  /// Optional auth override for tests (`null` → Supabase session).
+  final bool? isAuthenticated;
+  final CustomerRepository? customerRepository;
+  final CustomerMeasurementRepository? measurementRepository;
+  final CustomerMaximalRepository? maximalRepository;
 
   @override
   State<MeetOpenerCalculatorBody> createState() =>
@@ -53,6 +70,26 @@ class _MeetOpenerCalculatorBodyState extends State<MeetOpenerCalculatorBody> {
     );
     setState(() => _unit = next);
     await CoachToolsPrefsStore.current.setMassUnit(next);
+  }
+
+  void _applyPrefill(CoachToolMaximalPrefillResult result) {
+    _maxController.text = formatCoachMassFromKg(result.weightKg, _unit);
+    final lift = _meetLiftFromMaximal(result.lift);
+    setState(() {
+      if (lift != null) _lift = lift;
+    });
+  }
+
+  static MeetLift? _meetLiftFromMaximal(MaximalLift? lift) {
+    if (lift == null) return null;
+    switch (lift) {
+      case MaximalLift.squat:
+        return MeetLift.squat;
+      case MaximalLift.bench:
+        return MeetLift.bench;
+      case MaximalLift.deadlift:
+        return MeetLift.deadlift;
+    }
   }
 
   String _liftLabel(AppLocalizations l10n, MeetLift lift) {
@@ -222,6 +259,13 @@ class _MeetOpenerCalculatorBodyState extends State<MeetOpenerCalculatorBody> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              CoachToolMaximalPrefillButton(
+                isAuthenticated: widget.isAuthenticated,
+                customerRepository: widget.customerRepository,
+                measurementRepository: widget.measurementRepository,
+                maximalRepository: widget.maximalRepository,
+                onSelected: _applyPrefill,
+              ),
               CoachToolMassUnitDropdown(
                 value: _unit,
                 onChanged: _onUnitChanged,

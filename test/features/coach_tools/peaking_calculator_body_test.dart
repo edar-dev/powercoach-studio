@@ -20,12 +20,13 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: const Scaffold(
           body: SingleChildScrollView(
-            child: PeakingCalculatorBody(),
+            child: PeakingCalculatorBody(isAuthenticated: false),
           ),
         ),
       ),
     );
 
+    expect(find.text('From customer maximal'), findsNothing);
     expect(find.text('PEAKING PLAN'), findsOneWidget);
 
     final fields = find.byType(TextField);

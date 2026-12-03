@@ -4524,8 +4524,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String coachToolsBodyCompFfmiSubtitle(String ffm, String bf, String source) {
-    return 'FFM $ffm kg · BF $bf% ($source)';
+  String coachToolsBodyCompFfmiSubtitle(
+    String ffm,
+    String unit,
+    String bf,
+    String source,
+  ) {
+    return 'FFM $ffm $unit · BF $bf% ($source)';
   }
 
   @override

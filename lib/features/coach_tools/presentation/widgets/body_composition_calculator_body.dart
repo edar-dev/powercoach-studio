@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../data/coach_tools_prefs_store.dart';
 import '../../domain/body_composition.dart';
+import '../../domain/coach_mass_unit.dart';
 import 'coach_tool_labeled_dropdown.dart';
+import 'coach_tool_mass_unit_dropdown.dart';
 import 'coach_tool_numeric_field.dart';
 import 'coach_tool_result_card.dart';
 import 'coach_tool_section_card.dart';
@@ -32,6 +35,13 @@ class _BodyCompositionCalculatorBodyState
 
   StrengthDivision _division = StrengthDivision.male;
   BodyFatEstimationMethod _method = BodyFatEstimationMethod.deurenberg;
+  CoachMassUnit _unit = CoachMassUnit.kg;
+
+  @override
+  void initState() {
+    super.initState();
+    _unit = CoachToolsPrefsStore.current.massUnit;
+  }
 
   @override
   void dispose() {
@@ -46,6 +56,18 @@ class _BodyCompositionCalculatorBodyState
     _skinfold2Controller.dispose();
     _thighController.dispose();
     super.dispose();
+  }
+
+  Future<void> _onUnitChanged(CoachMassUnit next) async {
+    if (next == _unit) return;
+    rewriteCoachMassController(
+      read: () => _weightController.text,
+      write: (v) => _weightController.text = v,
+      from: _unit,
+      to: next,
+    );
+    setState(() => _unit = next);
+    await CoachToolsPrefsStore.current.setMassUnit(next);
   }
 
   String _bmiCategoryLabel(AppLocalizations l10n, BmiCategory category) {
@@ -114,8 +136,9 @@ class _BodyCompositionCalculatorBodyState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final unitLabel = coachMassUnitLabel(l10n, _unit);
     final height = parseCoachToolNumber(_heightController.text);
-    final weight = parseCoachToolNumber(_weightController.text);
+    final weightKg = parseCoachMassToKg(_weightController.text, _unit);
     final bodyFat = parseCoachToolNumber(_bodyFatController.text);
     final age = parseCoachToolNumber(_ageController.text);
     final neck = parseCoachToolNumber(_neckController.text);
@@ -134,12 +157,12 @@ class _BodyCompositionCalculatorBodyState
 
     if (!heightEmpty && (height == null || height <= 0)) {
       errorText = l10n.coachToolsInvalidBodyCompHeight;
-    } else if (!weightEmpty && (weight == null || weight <= 0)) {
+    } else if (!weightEmpty && (weightKg == null || weightKg <= 0)) {
       errorText = l10n.coachToolsInvalidBodyCompWeight;
-    } else if (height != null && weight != null) {
+    } else if (height != null && weightKg != null) {
       final sizeError = validateBodyCompositionSizeInputs(
         heightCm: height,
-        bodyweightKg: weight,
+        bodyweightKg: weightKg,
       );
       if (sizeError != null) {
         errorText = _mapError(l10n, sizeError);
@@ -150,7 +173,7 @@ class _BodyCompositionCalculatorBodyState
               if (_bodyFatController.text.trim().isEmpty) {
                 bmiOnly = calculateBodyCompositionBmiOnly(
                   heightCm: height,
-                  bodyweightKg: weight,
+                  bodyweightKg: weightKg,
                   division: _division,
                 );
               } else if (bodyFat == null || bodyFat <= 0) {
@@ -158,7 +181,7 @@ class _BodyCompositionCalculatorBodyState
               } else {
                 full = calculateBodyCompositionForMethod(
                   heightCm: height,
-                  bodyweightKg: weight,
+                  bodyweightKg: weightKg,
                   division: _division,
                   method: BodyFatEstimationMethod.measured,
                   bodyFatPercent: bodyFat,
@@ -168,7 +191,7 @@ class _BodyCompositionCalculatorBodyState
               if (_ageController.text.trim().isEmpty) {
                 bmiOnly = calculateBodyCompositionBmiOnly(
                   heightCm: height,
-                  bodyweightKg: weight,
+                  bodyweightKg: weightKg,
                   division: _division,
                 );
               } else if (age == null || age <= 0) {
@@ -176,7 +199,7 @@ class _BodyCompositionCalculatorBodyState
               } else {
                 full = calculateBodyCompositionForMethod(
                   heightCm: height,
-                  bodyweightKg: weight,
+                  bodyweightKg: weightKg,
                   division: _division,
                   method: BodyFatEstimationMethod.deurenberg,
                   ageYears: age,
@@ -189,7 +212,7 @@ class _BodyCompositionCalculatorBodyState
                       _hipController.text.trim().isEmpty)) {
                 bmiOnly = calculateBodyCompositionBmiOnly(
                   heightCm: height,
-                  bodyweightKg: weight,
+                  bodyweightKg: weightKg,
                   division: _division,
                 );
               } else if (neck == null ||
@@ -199,7 +222,7 @@ class _BodyCompositionCalculatorBodyState
               } else {
                 full = calculateBodyCompositionForMethod(
                   heightCm: height,
-                  bodyweightKg: weight,
+                  bodyweightKg: weightKg,
                   division: _division,
                   method: BodyFatEstimationMethod.navy,
                   navy: NavyCircumferenceInputs(
@@ -216,7 +239,7 @@ class _BodyCompositionCalculatorBodyState
                   _thighController.text.trim().isEmpty) {
                 bmiOnly = calculateBodyCompositionBmiOnly(
                   heightCm: height,
-                  bodyweightKg: weight,
+                  bodyweightKg: weightKg,
                   division: _division,
                 );
               } else if (age == null ||
@@ -227,7 +250,7 @@ class _BodyCompositionCalculatorBodyState
               } else {
                 full = calculateBodyCompositionForMethod(
                   heightCm: height,
-                  bodyweightKg: weight,
+                  bodyweightKg: weightKg,
                   division: _division,
                   method: BodyFatEstimationMethod.jacksonPollock3,
                   ageYears: age,
@@ -262,7 +285,8 @@ class _BodyCompositionCalculatorBodyState
     final ffmiSubtitle = !hasLean
         ? null
         : l10n.coachToolsBodyCompFfmiSubtitle(
-            formatBodyCompositionNumber(full.fatFreeMassKg),
+            formatCoachMassFromKg(full.fatFreeMassKg, _unit),
+            unitLabel,
             formatBodyCompositionNumber(full.bodyFatPercent),
             _bfSourceLabel(l10n, full),
           );
@@ -285,6 +309,11 @@ class _BodyCompositionCalculatorBodyState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              CoachToolMassUnitDropdown(
+                value: _unit,
+                onChanged: _onUnitChanged,
+              ),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
@@ -301,8 +330,8 @@ class _BodyCompositionCalculatorBodyState
                     child: CoachToolNumericField(
                       label: l10n.coachToolsBodyweightLabel,
                       controller: _weightController,
-                      suffixText: l10n.coachToolsUnitKg,
-                      hint: '80',
+                      suffixText: unitLabel,
+                      hint: _unit == CoachMassUnit.kg ? '80' : '176',
                       onChanged: (_) => setState(() {}),
                     ),
                   ),

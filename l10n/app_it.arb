@@ -2102,10 +2102,13 @@
       }
     }
   },
-  "coachToolsBodyCompFfmiSubtitle": "FFM {ffm} kg · BF {bf}% ({source})",
+  "coachToolsBodyCompFfmiSubtitle": "FFM {ffm} {unit} · BF {bf}% ({source})",
   "@coachToolsBodyCompFfmiSubtitle": {
     "placeholders": {
       "ffm": {
+        "type": "String"
+      },
+      "unit": {
         "type": "String"
       },
       "bf": {

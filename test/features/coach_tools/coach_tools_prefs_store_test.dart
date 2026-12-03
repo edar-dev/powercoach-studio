@@ -27,6 +27,17 @@ void main() {
     expect(reloaded.rpeTableMaxReps, 15);
   });
 
+  test('persists last prefill customer id', () async {
+    final store = CoachToolsPrefsStore.instance;
+    await store.setLastPrefillCustomerId('cust-42');
+    await store.load();
+    expect(store.lastPrefillCustomerId, 'cust-42');
+
+    await store.setLastPrefillCustomerId(null);
+    await store.load();
+    expect(store.lastPrefillCustomerId, isNull);
+  });
+
   test('persists meet timer call and interval defaults', () async {
     final store = CoachToolsPrefsStore.instance;
     await store.setMeetTimerCallDefaultSec(90);
