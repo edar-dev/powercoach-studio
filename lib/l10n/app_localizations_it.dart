@@ -3949,7 +3949,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsPointsCompareDescription =>
-      'Confronta IPF GL, DOTS e Wilks fianco a fianco per uno o due atleti.';
+      'Confronta IPF GL, DOTS, Wilks classico e Wilks 2020 fianco a fianco per uno o due atleti.';
 
   @override
   String get coachToolsStrengthStandardsTitle => 'Standard di forza';
@@ -5095,7 +5095,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get coachToolsPointsCompareFormulaHint =>
-      'IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classic (~500) · Wilks 2020 (~600). Confronto affiancato per il coaching — non una classifica ufficiale.';
+      'IPF GL (classic/raw, maggio 2020) · DOTS · Wilks classico (~500) · Wilks 2020 (~600). Confronto affiancato per il coaching — non una classifica ufficiale.';
 
   @override
   String get coachToolsStrengthStandardsLiftLabel => 'Alzata';

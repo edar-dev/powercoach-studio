@@ -7081,7 +7081,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachToolsPointsCompareDescription.
   ///
   /// In en, this message translates to:
-  /// **'Compare IPF GL, DOTS, and Wilks side by side for one or two lifters.'**
+  /// **'Compare IPF GL, DOTS, Wilks classic, and Wilks 2020 side by side for one or two lifters.'**
   String get coachToolsPointsCompareDescription;
 
   /// No description provided for @coachToolsStrengthStandardsTitle.

@@ -38,6 +38,16 @@ void main() {
 
       expect(result.hasAthleteB, isFalse);
       expect(result.rows, hasLength(kPointsCompareFormulas.length));
+      expect(
+        kPointsCompareFormulas,
+        containsAll(<StrengthPointsFormula>[
+          StrengthPointsFormula.ipfGl,
+          StrengthPointsFormula.dots,
+          StrengthPointsFormula.wilksClassic,
+          StrengthPointsFormula.wilks2020,
+        ]),
+      );
+      expect(result.rows.map((r) => r.formula).toList(), kPointsCompareFormulas);
       expect(result.rows.first.formula, StrengthPointsFormula.ipfGl);
       expect(result.rows.first.pointsB, isNull);
       expect(result.rows.first.delta, isNull);
@@ -48,6 +58,37 @@ void main() {
         division: StrengthDivision.male,
       );
       expect(result.rows.first.pointsA, closeTo(ipf, 1e-6));
+
+      final wilksClassicRow = result.rows.firstWhere(
+        (r) => r.formula == StrengthPointsFormula.wilksClassic,
+      );
+      final wilks2020Row = result.rows.firstWhere(
+        (r) => r.formula == StrengthPointsFormula.wilks2020,
+      );
+      expect(
+        wilksClassicRow.pointsA,
+        closeTo(
+          calculateWilksPoints(
+            bodyweightKg: 100,
+            totalKg: 700,
+            division: StrengthDivision.male,
+          ),
+          1e-9,
+        ),
+      );
+      expect(
+        wilks2020Row.pointsA,
+        closeTo(
+          calculateWilks2020Points(
+            bodyweightKg: 100,
+            totalKg: 700,
+            division: StrengthDivision.male,
+          ),
+          1e-9,
+        ),
+      );
+      // Different scales — classic (~500) vs 2020 (~600) must diverge.
+      expect(wilksClassicRow.pointsA, isNot(closeTo(wilks2020Row.pointsA, 1.0)));
     });
 
     test('computes delta as A minus B', () {

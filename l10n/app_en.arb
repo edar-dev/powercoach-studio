@@ -1770,7 +1770,7 @@
   "coachToolsMeetTotalTitle": "Meet total",
   "coachToolsMeetTotalDescription": "SBD sum, % of total per lift, and gap versus goal.",
   "coachToolsPointsCompareTitle": "Points compare",
-  "coachToolsPointsCompareDescription": "Compare IPF GL, DOTS, and Wilks side by side for one or two lifters.",
+  "coachToolsPointsCompareDescription": "Compare IPF GL, DOTS, Wilks classic, and Wilks 2020 side by side for one or two lifters.",
   "coachToolsStrengthStandardsTitle": "Strength standards",
   "coachToolsStrengthStandardsDescription": "Estimate novice → elite RAW standards by bodyweight, sex, and lift.",
   "coachToolsPeakingTitle": "Peaking / taper",
