@@ -3068,6 +3068,12 @@ abstract class AppLocalizations {
   /// **'Unpin'**
   String get exerciseLibraryUnpin;
 
+  /// No description provided for @exerciseLibraryRecentsAndPins.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent & pinned'**
+  String get exerciseLibraryRecentsAndPins;
+
   /// No description provided for @exerciseLibraryCancel.
   ///
   /// In en, this message translates to:

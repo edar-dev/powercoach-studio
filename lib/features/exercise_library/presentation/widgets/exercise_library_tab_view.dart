@@ -4,10 +4,12 @@ import '../../../../core/theme/marketing_dark_colors.dart';
 import '../../../../core/ui/breakpoints.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/custom_exercise_item.dart';
+import '../../domain/exercise_library_hub_shortcuts.dart';
 import '../../domain/exercise_library_muscle_filter.dart';
 import '../../domain/exercise_library_tree_helpers.dart';
 import 'exercise_library_card.dart';
 import 'exercise_library_list_tile.dart';
+import 'exercise_library_recents_pins_section.dart';
 import 'exercise_library_toolbar.dart';
 
 /// Initial visible root count and scroll batch size for library browse.
@@ -35,6 +37,8 @@ class ExerciseLibraryTabView extends StatefulWidget {
     required this.onAddVariant,
     required this.onTogglePin,
     required this.isPinned,
+    this.pinnedIds = const <String>{},
+    this.recentIds = const <String>[],
   });
 
   final bool isMobility;
@@ -56,6 +60,12 @@ class ExerciseLibraryTabView extends StatefulWidget {
   final void Function(CustomExerciseItem item) onAddVariant;
   final void Function(CustomExerciseItem item) onTogglePin;
   final bool Function(CustomExerciseItem item) isPinned;
+
+  /// Prefs-backed pin ids for hub shortcuts (and pin chip avatars).
+  final Set<String> pinnedIds;
+
+  /// Prefs-backed recent ids (most recent first) for hub shortcuts.
+  final List<String> recentIds;
 
   @override
   State<ExerciseLibraryTabView> createState() => _ExerciseLibraryTabViewState();
@@ -86,6 +96,26 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
       muscled,
       mode: widget.sortMode,
       isPinned: widget.isPinned,
+    );
+  }
+
+  /// Picker-parity shortcuts: hide while searching so browse stays dense.
+  ExerciseLibraryHubShortcuts? _hubShortcutsOrNull() {
+    if (widget.searchQuery.trim().isNotEmpty) return null;
+    final shortcuts = resolveExerciseLibraryHubShortcuts(
+      roots: widget.buildList(),
+      pinnedIds: widget.pinnedIds,
+      recentIds: widget.recentIds,
+      muscleFilter: widget.muscleFilter,
+    );
+    return shortcuts.isEmpty ? null : shortcuts;
+  }
+
+  Widget _hubShortcutsHeader(ExerciseLibraryHubShortcuts shortcuts) {
+    return ExerciseLibraryRecentsPinsSection(
+      shortcuts: shortcuts,
+      pinnedIds: widget.pinnedIds,
+      onSelect: widget.onEdit,
     );
   }
 
@@ -229,6 +259,8 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
 
                     final visible = _visibleItems(list);
                     final shown = visible.length;
+                    final shortcuts = _hubShortcutsOrNull();
+                    final shortcutHeaderCount = shortcuts == null ? 0 : 1;
 
                     if (widget.viewMode == ExerciseLibraryViewMode.list) {
                       return NotificationListener<ScrollNotification>(
@@ -240,17 +272,21 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
                             horizontal: 16,
                             vertical: 8,
                           ).copyWith(bottom: 112),
-                          itemCount: visible.length + 1,
+                          itemCount: visible.length + 1 + shortcutHeaderCount,
                           itemBuilder: (context, index) {
-                            if (index == visible.length) {
+                            if (shortcuts != null && index == 0) {
+                              return _hubShortcutsHeader(shortcuts);
+                            }
+                            final itemIndex = index - shortcutHeaderCount;
+                            if (itemIndex == visible.length) {
                               return _BrowseStatusFooter(
                                 from: shown == 0 ? 0 : 1,
                                 to: shown,
                                 total: list.length,
                               );
                             }
-                            final it = visible[index];
-                            if (index == visible.length - 1) {
+                            final it = visible[itemIndex];
+                            if (itemIndex == visible.length - 1) {
                               WidgetsBinding.instance.addPostFrameCallback((_) {
                                 if (mounted) _loadMoreIfNeeded(list.length);
                               });
@@ -275,6 +311,13 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
                       child: CustomScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         slivers: [
+                          if (shortcuts != null)
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                              sliver: SliverToBoxAdapter(
+                                child: _hubShortcutsHeader(shortcuts),
+                              ),
+                            ),
                           SliverPadding(
                             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                             sliver: SliverGrid(

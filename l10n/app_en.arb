@@ -707,6 +707,8 @@
   "exerciseLibraryDelete": "Delete",
   "exerciseLibraryPin": "Pin",
   "exerciseLibraryUnpin": "Unpin",
+  "exerciseLibraryRecentsAndPins": "Recent & pinned",
+
   "exerciseLibraryCancel": "Cancel",
   "exerciseLibrarySave": "Save",
   "exerciseLibraryRetry": "Retry",

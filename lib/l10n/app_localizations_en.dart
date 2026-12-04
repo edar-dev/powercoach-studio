@@ -1677,6 +1677,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exerciseLibraryUnpin => 'Unpin';
 
   @override
+  String get exerciseLibraryRecentsAndPins => 'Recent & pinned';
+
+  @override
   String get exerciseLibraryCancel => 'Cancel';
 
   @override
