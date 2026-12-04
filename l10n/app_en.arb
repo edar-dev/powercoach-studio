@@ -691,6 +691,7 @@
   "exerciseLibraryViewList": "List",
   "exerciseLibraryBack": "Back",
   "exerciseLibraryImport": "Import",
+  "exerciseLibraryRestorePowercoachCatalog": "Restore PowerCoach catalog",
   "exerciseLibraryExport": "Export",
   "exerciseLibraryExportStandard": "Download exercises JSON",
   "exerciseLibraryExportMobility": "Download mobility JSON",

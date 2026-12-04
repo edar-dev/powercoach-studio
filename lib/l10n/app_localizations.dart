@@ -2972,6 +2972,12 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get exerciseLibraryImport;
 
+  /// No description provided for @exerciseLibraryRestorePowercoachCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore PowerCoach catalog'**
+  String get exerciseLibraryRestorePowercoachCatalog;
+
   /// No description provided for @exerciseLibraryExport.
   ///
   /// In en, this message translates to:

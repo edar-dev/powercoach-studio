@@ -163,6 +163,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
 
   Future<void> _import() => _importHandler.showImportSheet();
 
+  Future<void> _restoreDefaultCatalog() =>
+      _importHandler.importDefaultCatalog();
+
   Future<void> _togglePin(CustomExerciseItem item) async {
     await _pinnedStore.toggle(item.id);
     if (!mounted) return;
@@ -193,15 +196,15 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
         showTitle: !slimHub,
         actions: [
           if (!slimHub) ...[
-            TextButton.icon(
+            IconButton(
+              icon: const Icon(Icons.restart_alt),
+              tooltip: l10n.exerciseLibraryRestorePowercoachCatalog,
               onPressed: _loading
                   ? null
                   : () {
                       HapticFeedback.mediumImpact();
-                      _import();
+                      _restoreDefaultCatalog();
                     },
-              icon: const Icon(Icons.upload_file_outlined, size: 18),
-              label: Text(l10n.exerciseLibraryImport),
             ),
             IconButton(
               icon: const Icon(Icons.settings_outlined),
@@ -287,11 +290,11 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: ExerciseLibraryPageHeader(
                 onNewExercise: _loading ? null : _openNewExercise,
-                onImport: _loading
+                onRestoreDefaultCatalog: _loading
                     ? null
                     : () {
                         HapticFeedback.mediumImpact();
-                        _import();
+                        _restoreDefaultCatalog();
                       },
               ),
             ),
@@ -317,9 +320,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
                   error: _error,
                   allItemsEmpty: _items.isEmpty,
                   onRefresh: _load,
-                  onImport: () {
+                  onRestoreDefaultCatalog: () {
                     HapticFeedback.mediumImpact();
-                    _import();
+                    _restoreDefaultCatalog();
                   },
                   buildList: () => filterExerciseRootsByMobility(_items, false),
                   searchQuery: _searchQuery,
@@ -338,9 +341,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
                   error: _error,
                   allItemsEmpty: _items.isEmpty,
                   onRefresh: _load,
-                  onImport: () {
+                  onRestoreDefaultCatalog: () {
                     HapticFeedback.mediumImpact();
-                    _import();
+                    _restoreDefaultCatalog();
                   },
                   buildList: () => filterExerciseRootsByMobility(_items, true),
                   searchQuery: _searchQuery,
