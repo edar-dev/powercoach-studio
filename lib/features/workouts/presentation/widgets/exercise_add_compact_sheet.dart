@@ -6,7 +6,8 @@ import '../../../../core/ui/breakpoints.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../exercise_library/data/custom_exercise_item.dart';
 import '../../../exercise_library/data/recent_exercises_store.dart';
-import '../../../exercise_library/domain/exercise_library_tree_helpers.dart';
+import '../../../exercise_library/domain/exercise_library_muscle_filter.dart';
+import '../../../exercise_library/presentation/widgets/exercise_muscle_filter_chips.dart';
 import '../../data/workout_routine_model.dart';
 import '../../domain/workout_exercise_mutations.dart';
 import 'exercise_add_sheet_loader.dart';
@@ -49,6 +50,7 @@ class _ExerciseAddCompactSheetState extends State<ExerciseAddCompactSheet> {
   List<CustomExerciseItem> _treeRoots = [];
   List<CustomExerciseItem> _recentExercises = [];
   Set<String> _pinnedExerciseIds = <String>{};
+  ExerciseLibraryMuscleGroup _muscleFilter = ExerciseLibraryMuscleGroup.all;
   bool _loadingExercises = true;
   bool _exerciseLoadFailed = false;
 
@@ -130,10 +132,17 @@ class _ExerciseAddCompactSheetState extends State<ExerciseAddCompactSheet> {
 
     final query = _searchController.text;
     final searching = query.trim().isNotEmpty;
-    final visibleRoots = searching
-        ? filterExerciseTreeByQuery(_treeRoots, query)
-        : _treeRoots;
+    final visibleRoots = filterExercisePickerRootsByQueryAndMuscle(
+      _treeRoots,
+      query,
+      _muscleFilter,
+    );
+    final visibleRecent = filterExercisesByMuscle(
+      _recentExercises,
+      _muscleFilter,
+    );
     final showRecent = !searching;
+    final muscleFiltering = _muscleFilter != ExerciseLibraryMuscleGroup.all;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -152,7 +161,12 @@ class _ExerciseAddCompactSheetState extends State<ExerciseAddCompactSheet> {
           ),
           onChanged: (_) => setState(() {}),
         ),
-        if (showRecent && _recentExercises.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        ExerciseMuscleFilterChips(
+          selected: _muscleFilter,
+          onSelected: (group) => setState(() => _muscleFilter = group),
+        ),
+        if (showRecent && visibleRecent.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
             l10n.workoutBuilderCompactAddRecent,
@@ -165,7 +179,7 @@ class _ExerciseAddCompactSheetState extends State<ExerciseAddCompactSheet> {
           Wrap(
             spacing: 6,
             runSpacing: 6,
-            children: _recentExercises
+            children: visibleRecent
                 .map(
                   (e) => ActionChip(
                     label: Text(e.name),
@@ -193,7 +207,7 @@ class _ExerciseAddCompactSheetState extends State<ExerciseAddCompactSheet> {
                   roots: visibleRoots,
                   pinnedIds: _pinnedExerciseIds,
                   onPick: _addExercise,
-                  forceExpandAll: searching,
+                  forceExpandAll: searching || muscleFiltering,
                 ),
         ),
         const SizedBox(height: 8),

@@ -5,6 +5,7 @@ import '../../../exercise_library/data/custom_exercise_item.dart';
 import '../../../exercise_library/data/custom_exercise_repository.dart';
 import '../../../exercise_library/data/recent_exercises_store.dart';
 import '../../../exercise_library/domain/exercise_autocomplete_filter.dart';
+import '../../../exercise_library/domain/exercise_library_muscle_filter.dart';
 import '../../data/workout_routine_model.dart';
 import '../../domain/exercise_picker_index_helpers.dart';
 import 'exercise_add_create_new_fields.dart';
@@ -64,6 +65,7 @@ class AddExerciseDialogContentState extends State<AddExerciseDialogContent> {
   String _librarySearchText = '';
   String? _librarySelectionError;
   String? _nameValidationError;
+  ExerciseLibraryMuscleGroup _muscleFilter = ExerciseLibraryMuscleGroup.all;
 
   bool get _apiConfigured => true;
 
@@ -276,6 +278,9 @@ class AddExerciseDialogContentState extends State<AddExerciseDialogContent> {
                   exerciseFilter: _exerciseFilter,
                   isMounted: () => mounted,
                   onExerciseSelected: _onExerciseSelected,
+                  muscleFilter: _muscleFilter,
+                  onMuscleFilterSelected: (group) =>
+                      setState(() => _muscleFilter = group),
                   onSearchTextChanged: _onLibrarySearchTextChanged,
                   selectionErrorText: _librarySelectionError,
                 )

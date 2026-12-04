@@ -12,8 +12,9 @@ import '../../../exercise_library/data/custom_exercise_item.dart';
 import '../../../exercise_library/data/custom_exercise_repository.dart';
 import '../../../exercise_library/data/recent_exercises_store.dart';
 import '../../../exercise_library/domain/exercise_catalog_source.dart';
-import '../../../exercise_library/domain/exercise_library_tree_helpers.dart';
+import '../../../exercise_library/domain/exercise_library_muscle_filter.dart';
 import '../../../exercise_library/presentation/widgets/custom_exercise_edit_dialog.dart';
+import '../../../exercise_library/presentation/widgets/exercise_muscle_filter_chips.dart';
 import '../../domain/exercise_picker_index_helpers.dart';
 import 'exercise_add_sheet_loader.dart';
 import 'exercise_picker_tree_list.dart';
@@ -81,6 +82,7 @@ class _ExerciseLibraryPickPanelState extends State<ExerciseLibraryPickPanel> {
   List<CustomExerciseItem> _recentExercises = [];
   Set<String> _pinnedExerciseIds = <String>{};
   final Map<String, String> _exerciseParentName = {};
+  ExerciseLibraryMuscleGroup _muscleFilter = ExerciseLibraryMuscleGroup.all;
   bool _loadingExercises = true;
   bool _exerciseLoadFailed = false;
 
@@ -216,10 +218,17 @@ class _ExerciseLibraryPickPanelState extends State<ExerciseLibraryPickPanel> {
 
     final query = _searchController.text;
     final searching = query.trim().isNotEmpty;
-    final visibleRoots = searching
-        ? filterExerciseTreeByQuery(_treeRoots, query)
-        : _treeRoots;
+    final visibleRoots = filterExercisePickerRootsByQueryAndMuscle(
+      _treeRoots,
+      query,
+      _muscleFilter,
+    );
+    final visibleRecent = filterExercisesByMuscle(
+      _recentExercises,
+      _muscleFilter,
+    );
     final libraryEmpty = _treeRoots.isEmpty;
+    final muscleFiltering = _muscleFilter != ExerciseLibraryMuscleGroup.all;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -238,7 +247,12 @@ class _ExerciseLibraryPickPanelState extends State<ExerciseLibraryPickPanel> {
             ),
           ),
         ),
-        if (!searching && _recentExercises.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        ExerciseMuscleFilterChips(
+          selected: _muscleFilter,
+          onSelected: (group) => setState(() => _muscleFilter = group),
+        ),
+        if (!searching && visibleRecent.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
             l10n.workoutBuilderCompactAddRecent,
@@ -251,7 +265,7 @@ class _ExerciseLibraryPickPanelState extends State<ExerciseLibraryPickPanel> {
           Wrap(
             spacing: 6,
             runSpacing: 6,
-            children: _recentExercises
+            children: visibleRecent
                 .map(
                   (e) => ActionChip(
                     label: Text(e.name),
@@ -270,7 +284,7 @@ class _ExerciseLibraryPickPanelState extends State<ExerciseLibraryPickPanel> {
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: !searching && libraryEmpty
+                    child: !searching && !muscleFiltering && libraryEmpty
                         ? Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -304,7 +318,7 @@ class _ExerciseLibraryPickPanelState extends State<ExerciseLibraryPickPanel> {
                   roots: visibleRoots,
                   pinnedIds: _pinnedExerciseIds,
                   onPick: _pick,
-                  forceExpandAll: searching,
+                  forceExpandAll: searching || muscleFiltering,
                 ),
         ),
         const SizedBox(height: 8),

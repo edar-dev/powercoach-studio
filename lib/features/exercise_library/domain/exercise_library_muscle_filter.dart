@@ -91,6 +91,29 @@ List<CustomExerciseItem> filterExerciseRootsByMuscle(
   }).toList();
 }
 
+/// Filters a flat exercise list (recents / autocomplete options) by [filter].
+List<CustomExerciseItem> filterExercisesByMuscle(
+  Iterable<CustomExerciseItem> items,
+  ExerciseLibraryMuscleGroup filter,
+) {
+  if (filter == ExerciseLibraryMuscleGroup.all) return items.toList();
+  return items
+      .where((item) => exerciseMatchesMuscleFilter(item, filter))
+      .toList();
+}
+
+/// Builder picker compose: search (token-AND tree) then muscle roots filter.
+List<CustomExerciseItem> filterExercisePickerRootsByQueryAndMuscle(
+  List<CustomExerciseItem> roots,
+  String query,
+  ExerciseLibraryMuscleGroup muscleFilter,
+) {
+  final queried = query.trim().isEmpty
+      ? roots
+      : filterExerciseTreeByQuery(roots, query);
+  return filterExerciseRootsByMuscle(queried, muscleFilter);
+}
+
 /// Ordered (keyword, group) rules — first match wins.
 const _muscleKeywordRules = <(String, ExerciseLibraryMuscleGroup)>[
   // Shoulders (specific raises before generic tokens)
