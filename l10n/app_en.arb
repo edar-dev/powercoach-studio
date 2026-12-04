@@ -1542,6 +1542,55 @@
   "customerTabMaximals": "Maximals",
   "customerMaximalsEmpty": "No maximals recorded yet.",
   "customerMaximalsMeasurementEmpty": "No 1RM values in measurements yet.",
+  "customerMaximalsMainLiftsSection": "Main lifts",
+  "customerMaximalsFromMeasurementsBadge": "From measurements",
+  "customerMaximalsCustomSectionTitle": "Custom",
+  "customerMaximalsAdd": "Add maximal",
+  "customerMaximalsAddCustom": "Add custom exercise",
+  "customerMaximalsSetFromMeasurements": "Set from measurements",
+  "customerMaximalsEmptyKg": "— kg",
+  "customerMaximalsNoRecord": "No record yet",
+  "customerMaximalsCustomEmptyTitle": "No custom exercises yet",
+  "customerMaximalsCustomEmptyHint": "Add accessories and variants to track.",
+  "customerMaximalsSourceHint": "Main maximals come from measurements; custom ones are coach-authored.",
+  "customerMaximalsLastMeasurement": "Last measurement: {date}",
+  "@customerMaximalsLastMeasurement": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "customerMaximalsAddedOn": "Added {date}",
+  "@customerMaximalsAddedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "customerMaximalsFromMeasurementChip": "From measurement",
+  "customerMaximalsDeleteCustomTitle": "Delete maximal?",
+  "customerMaximalsDeleteCustomMessage": "Remove \"{label}\" from custom maximals? Measurements are unchanged.",
+  "@customerMaximalsDeleteCustomMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "customerMaximalsDeleted": "Maximal deleted.",
+  "customerMaximalsDeleteError": "Could not delete maximal.",
+  "maximalCustomFormHint": "Saved as a coach-authored custom maximal, not in measurements.",
+  "maximalTargetLoadLabel": "Calculated load",
+  "maximalTargetLoadWithKg": "{kg} kg",
+  "@maximalTargetLoadWithKg": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardWorkoutBuilderDraft": "Draft builder",
   "workoutBuilderSandboxTitle": "Draft builder",
   "workoutBuilderSandboxBanner": "Local draft on this device — not on a client",
@@ -3293,13 +3342,14 @@
     }
   },
   "maximalAssociateTitle": "Link maximal",
-  "maximalAssociateMeasurementSection": "From measurements (1RM)",
-  "maximalAssociateCustomSection": "Custom maximals",
+  "maximalAssociateMeasurementSection": "From measurements",
+  "maximalAssociateCustomSection": "Custom",
   "maximalAssociateCreateCustom": "Create custom maximal",
   "maximalAssociateCustomEmpty": "No custom maximals yet",
   "maximalAssociateClear": "Remove link",
   "maximalAssociateEditCustom": "Edit",
   "maximalAssociateEditMeasurement": "Edit 1RM",
+  "maximalAssociatePickHint": "Pick an existing maximal. To create or edit one, use the client Maximals tab.",
   "maximalAssociateLiftWithKg": "{lift}: {kg} kg",
   "@maximalAssociateLiftWithKg": {
     "placeholders": {
@@ -3336,7 +3386,7 @@
       }
     }
   },
-  "maximalMeasurement1rmHint": "Updates the latest measurement 1RM (or creates one if missing).",
+  "maximalMeasurement1rmHint": "Updates the official SBD measurement, not a custom maximal.",
   "maximalMeasurement1rmSaved": "1RM updated.",
   "maximalMeasurement1rmSaveError": "Could not update 1RM.",
   "settingsBackupModuleTitle": "Backup & Sync",

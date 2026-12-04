@@ -3371,6 +3371,80 @@ class AppLocalizationsEn extends AppLocalizations {
       'No 1RM values in measurements yet.';
 
   @override
+  String get customerMaximalsMainLiftsSection => 'Main lifts';
+
+  @override
+  String get customerMaximalsFromMeasurementsBadge => 'From measurements';
+
+  @override
+  String get customerMaximalsCustomSectionTitle => 'Custom';
+
+  @override
+  String get customerMaximalsAdd => 'Add maximal';
+
+  @override
+  String get customerMaximalsAddCustom => 'Add custom exercise';
+
+  @override
+  String get customerMaximalsSetFromMeasurements => 'Set from measurements';
+
+  @override
+  String get customerMaximalsEmptyKg => '— kg';
+
+  @override
+  String get customerMaximalsNoRecord => 'No record yet';
+
+  @override
+  String get customerMaximalsCustomEmptyTitle => 'No custom exercises yet';
+
+  @override
+  String get customerMaximalsCustomEmptyHint =>
+      'Add accessories and variants to track.';
+
+  @override
+  String get customerMaximalsSourceHint =>
+      'Main maximals come from measurements; custom ones are coach-authored.';
+
+  @override
+  String customerMaximalsLastMeasurement(String date) {
+    return 'Last measurement: $date';
+  }
+
+  @override
+  String customerMaximalsAddedOn(String date) {
+    return 'Added $date';
+  }
+
+  @override
+  String get customerMaximalsFromMeasurementChip => 'From measurement';
+
+  @override
+  String get customerMaximalsDeleteCustomTitle => 'Delete maximal?';
+
+  @override
+  String customerMaximalsDeleteCustomMessage(String label) {
+    return 'Remove \"$label\" from custom maximals? Measurements are unchanged.';
+  }
+
+  @override
+  String get customerMaximalsDeleted => 'Maximal deleted.';
+
+  @override
+  String get customerMaximalsDeleteError => 'Could not delete maximal.';
+
+  @override
+  String get maximalCustomFormHint =>
+      'Saved as a coach-authored custom maximal, not in measurements.';
+
+  @override
+  String get maximalTargetLoadLabel => 'Calculated load';
+
+  @override
+  String maximalTargetLoadWithKg(String kg) {
+    return '$kg kg';
+  }
+
+  @override
   String get dashboardWorkoutBuilderDraft => 'Draft builder';
 
   @override
@@ -6384,10 +6458,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maximalAssociateTitle => 'Link maximal';
 
   @override
-  String get maximalAssociateMeasurementSection => 'From measurements (1RM)';
+  String get maximalAssociateMeasurementSection => 'From measurements';
 
   @override
-  String get maximalAssociateCustomSection => 'Custom maximals';
+  String get maximalAssociateCustomSection => 'Custom';
 
   @override
   String get maximalAssociateCreateCustom => 'Create custom maximal';
@@ -6403,6 +6477,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maximalAssociateEditMeasurement => 'Edit 1RM';
+
+  @override
+  String get maximalAssociatePickHint =>
+      'Pick an existing maximal. To create or edit one, use the client Maximals tab.';
 
   @override
   String maximalAssociateLiftWithKg(String lift, String kg) {
@@ -6450,7 +6528,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get maximalMeasurement1rmHint =>
-      'Updates the latest measurement 1RM (or creates one if missing).';
+      'Updates the official SBD measurement, not a custom maximal.';
 
   @override
   String get maximalMeasurement1rmSaved => '1RM updated.';
