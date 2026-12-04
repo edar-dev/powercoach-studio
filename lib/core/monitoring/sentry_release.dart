@@ -5,11 +5,11 @@
 class SentryReleaseInfo {
   const SentryReleaseInfo._();
 
-  /// Marketing / pubspec version without `+build` (e.g. `1.0.21`).
+  /// Marketing / pubspec version without `+build` (e.g. `1.0.22`).
   static const String appVersion =
       String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
 
-  /// Pubspec build number after `+` (e.g. `22`).
+  /// Pubspec build number after `+` (e.g. `23`).
   static const String appBuild =
       String.fromEnvironment('APP_BUILD', defaultValue: '0');
 
