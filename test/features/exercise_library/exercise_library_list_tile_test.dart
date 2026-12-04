@@ -4,11 +4,20 @@ import 'package:powercoach_studio/features/exercise_library/data/custom_exercise
 import 'package:powercoach_studio/features/exercise_library/presentation/widgets/exercise_library_list_tile.dart';
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
-CustomExerciseItem _leaf({required String id, required String name}) {
+CustomExerciseItem _leaf({
+  required String id,
+  required String name,
+  String? description,
+  String? primaryMuscleGroup,
+  List<String> secondaryMuscleGroups = const [],
+}) {
   final now = DateTime(2026, 1, 1);
   return CustomExerciseItem(
     id: id,
     name: name,
+    description: description,
+    primaryMuscleGroup: primaryMuscleGroup,
+    secondaryMuscleGroups: secondaryMuscleGroups,
     createdAt: now,
     updatedAt: now,
   );
@@ -92,5 +101,62 @@ void main() {
     expect(find.byIcon(Icons.folder_outlined), findsOneWidget);
     // Variant-count subtitle was removed; children appear when expanded.
     expect(find.text('2 variants'), findsNothing);
+  });
+
+  testWidgets('list tile shows muscle chips when primary is set', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ExerciseLibraryListTile(
+            item: _leaf(
+              id: '1',
+              name: 'Back Squat',
+              description: 'Compounds',
+              primaryMuscleGroup: 'legs',
+              secondaryMuscleGroups: const ['core'],
+            ),
+            isPinned: (_) => false,
+            onEdit: (_) {},
+            onDelete: (_) {},
+            onAddVariant: (_) {},
+            onTogglePin: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Compounds'), findsOneWidget);
+    expect(find.byKey(const ValueKey('muscle-chip-primary-legs')), findsOneWidget);
+    expect(find.byKey(const ValueKey('muscle-chip-secondary-core')), findsOneWidget);
+    expect(find.text('Legs'), findsOneWidget);
+    expect(find.text('Core'), findsOneWidget);
+  });
+
+  testWidgets('list tile omits muscle chips when unset', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ExerciseLibraryListTile(
+            item: _leaf(id: '1', name: 'Mystery Move'),
+            isPinned: (_) => false,
+            onEdit: (_) {},
+            onDelete: (_) {},
+            onAddVariant: (_) {},
+            onTogglePin: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('muscle-chip-primary-legs')), findsNothing);
+    expect(find.text('Not set'), findsNothing);
   });
 }
