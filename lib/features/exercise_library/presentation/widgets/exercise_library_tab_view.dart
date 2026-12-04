@@ -67,12 +67,13 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
   @override
   void didUpdateWidget(covariant ExerciseLibraryTabView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Do not reset on loading flips — pull-to-refresh / reload should keep
+    // the scrolled window (old page index also reset on loading; improve here).
     if (oldWidget.searchQuery != widget.searchQuery ||
         oldWidget.muscleFilter != widget.muscleFilter ||
         oldWidget.sortMode != widget.sortMode ||
         oldWidget.viewMode != widget.viewMode ||
-        oldWidget.isMobility != widget.isMobility ||
-        oldWidget.loading != widget.loading) {
+        oldWidget.isMobility != widget.isMobility) {
       _visibleCount = kExerciseLibraryPageSize;
     }
   }
