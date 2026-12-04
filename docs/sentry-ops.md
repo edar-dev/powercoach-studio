@@ -11,10 +11,10 @@ PowerCoach Studio uses opt-in `sentry_flutter` in **release** builds when `SENTR
 | `environment` | from `SENTRY_ENVIRONMENT` | Defaults to **`production`** when unset (Sentry only runs in release). Local release tests: set `SENTRY_ENVIRONMENT=development` in `.env`. |
 | DSN | `SENTRY_DSN` | Empty = Sentry disabled (keep opt-in) |
 
-Example for `version: 1.0.13+14` in `pubspec.yaml`:
+Example for `version: 1.0.14+15` in `pubspec.yaml`:
 
-- release: `powercoach-studio@1.0.13`
-- dist: `14`
+- release: `powercoach-studio@1.0.14`
+- dist: `15`
 
 Keep CI upload (`scripts/sentry-upload.sh`) on the **same** `SENTRY_RELEASE` / `SENTRY_DIST` strings so stack traces resolve.
 
