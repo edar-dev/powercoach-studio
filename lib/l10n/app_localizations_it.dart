@@ -1598,6 +1598,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get exerciseLibraryExport => 'Esporta';
 
   @override
+  String get exerciseLibraryExportStandard => 'Scarica JSON esercizi';
+
+  @override
+  String get exerciseLibraryExportMobility => 'Scarica JSON mobilità';
+
+  @override
+  String get exerciseLibraryExportSuccess => 'Esportazione pronta.';
+
+  @override
   String get exerciseLibraryImportSourceTitle => 'Importa esercizi';
 
   @override
@@ -1665,17 +1674,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get exerciseLibraryExportEmpty =>
-      'Niente da esportare. Aggiungi prima degli esercizi.';
+      'Niente da esportare in questa scheda. Aggiungi prima degli esercizi.';
 
   @override
-  String get exerciseLibraryClearAll => 'Svuota libreria';
+  String get exerciseLibraryClearAll => 'Svuota tutta la libreria';
 
   @override
   String get exerciseLibraryClearAllTitle => 'Svuotare tutta la libreria?';
 
   @override
   String get exerciseLibraryClearAllMessage =>
-      'Verranno rimossi tutti gli esercizi e quelli di mobilità. I piani di allenamento non vengono cancellati. Questa azione non può essere annullata.';
+      'Rimuove tutti gli esercizi e quelli di mobilità della libreria (entrambe le schede). L\'esportazione scarica solo la scheda corrente. I piani di allenamento non vengono cancellati. Questa azione non può essere annullata.';
 
   @override
   String get exerciseLibraryClearAllConfirm => 'Svuota';

@@ -1583,6 +1583,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exerciseLibraryExport => 'Export';
 
   @override
+  String get exerciseLibraryExportStandard => 'Download exercises JSON';
+
+  @override
+  String get exerciseLibraryExportMobility => 'Download mobility JSON';
+
+  @override
+  String get exerciseLibraryExportSuccess => 'Export ready.';
+
+  @override
   String get exerciseLibraryImportSourceTitle => 'Import exercises';
 
   @override
@@ -1648,17 +1657,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exerciseLibraryExportEmpty =>
-      'Nothing to export. Add exercises first.';
+      'Nothing to export in this tab. Add exercises first.';
 
   @override
-  String get exerciseLibraryClearAll => 'Clear library';
+  String get exerciseLibraryClearAll => 'Clear entire library';
 
   @override
   String get exerciseLibraryClearAllTitle => 'Clear the entire library?';
 
   @override
   String get exerciseLibraryClearAllMessage =>
-      'All exercises and mobility exercises will be removed. Workout plans are not deleted. This cannot be undone.';
+      'Removes every exercise and mobility exercise in the library (both tabs). Export downloads only the current tab. Workout plans are not deleted. This cannot be undone.';
 
   @override
   String get exerciseLibraryClearAllConfirm => 'Clear';

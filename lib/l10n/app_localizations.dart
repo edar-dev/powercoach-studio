@@ -2906,6 +2906,24 @@ abstract class AppLocalizations {
   /// **'Export'**
   String get exerciseLibraryExport;
 
+  /// No description provided for @exerciseLibraryExportStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Download exercises JSON'**
+  String get exerciseLibraryExportStandard;
+
+  /// No description provided for @exerciseLibraryExportMobility.
+  ///
+  /// In en, this message translates to:
+  /// **'Download mobility JSON'**
+  String get exerciseLibraryExportMobility;
+
+  /// No description provided for @exerciseLibraryExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Export ready.'**
+  String get exerciseLibraryExportSuccess;
+
   /// No description provided for @exerciseLibraryImportSourceTitle.
   ///
   /// In en, this message translates to:
@@ -3029,13 +3047,13 @@ abstract class AppLocalizations {
   /// No description provided for @exerciseLibraryExportEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Nothing to export. Add exercises first.'**
+  /// **'Nothing to export in this tab. Add exercises first.'**
   String get exerciseLibraryExportEmpty;
 
   /// No description provided for @exerciseLibraryClearAll.
   ///
   /// In en, this message translates to:
-  /// **'Clear library'**
+  /// **'Clear entire library'**
   String get exerciseLibraryClearAll;
 
   /// No description provided for @exerciseLibraryClearAllTitle.
@@ -3047,7 +3065,7 @@ abstract class AppLocalizations {
   /// No description provided for @exerciseLibraryClearAllMessage.
   ///
   /// In en, this message translates to:
-  /// **'All exercises and mobility exercises will be removed. Workout plans are not deleted. This cannot be undone.'**
+  /// **'Removes every exercise and mobility exercise in the library (both tabs). Export downloads only the current tab. Workout plans are not deleted. This cannot be undone.'**
   String get exerciseLibraryClearAllMessage;
 
   /// No description provided for @exerciseLibraryClearAllConfirm.

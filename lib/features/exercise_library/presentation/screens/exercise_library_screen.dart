@@ -229,7 +229,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
               PopupMenuItem(
                 value: 'export',
                 child: Text(
-                  l10n.exerciseLibraryExport,
+                  _tabController.index == 1
+                      ? l10n.exerciseLibraryExportMobility
+                      : l10n.exerciseLibraryExportStandard,
                   style: const TextStyle(color: MarketingDarkColors.text),
                 ),
               ),
