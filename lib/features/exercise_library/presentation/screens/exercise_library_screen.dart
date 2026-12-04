@@ -179,7 +179,17 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
         showLogo: !slimHub,
         showTitle: !slimHub,
         actions: [
-          if (!slimHub)
+          if (!slimHub) ...[
+            TextButton.icon(
+              onPressed: _loading
+                  ? null
+                  : () {
+                      HapticFeedback.mediumImpact();
+                      _import();
+                    },
+              icon: const Icon(Icons.upload_file_outlined, size: 18),
+              label: Text(l10n.exerciseLibraryImport),
+            ),
             IconButton(
               icon: const Icon(Icons.settings_outlined),
               tooltip: l10n.settingsTitle,
@@ -188,9 +198,11 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
                 navigateTo(context, AppPaths.settings);
               },
             ),
+          ],
           PopupMenuButton<String>(
             enabled: !_loading,
             icon: const Icon(Icons.more_vert),
+            tooltip: MaterialLocalizations.of(context).moreButtonTooltip,
             color: MarketingDarkColors.surface800,
             onSelected: (value) {
               if (value == 'import') {
@@ -251,6 +263,12 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: ExerciseLibraryPageHeader(
                 onNewExercise: _loading ? null : _openNewExercise,
+                onImport: _loading
+                    ? null
+                    : () {
+                        HapticFeedback.mediumImpact();
+                        _import();
+                      },
               ),
             ),
           if (showToolbar)
@@ -275,6 +293,10 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
                   error: _error,
                   allItemsEmpty: _items.isEmpty,
                   onRefresh: _load,
+                  onImport: () {
+                    HapticFeedback.mediumImpact();
+                    _import();
+                  },
                   buildList: () => filterExerciseRootsByMobility(_items, false),
                   searchQuery: _searchQuery,
                   muscleFilter: _muscleFilter,
@@ -292,6 +314,10 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
                   error: _error,
                   allItemsEmpty: _items.isEmpty,
                   onRefresh: _load,
+                  onImport: () {
+                    HapticFeedback.mediumImpact();
+                    _import();
+                  },
                   buildList: () => filterExerciseRootsByMobility(_items, true),
                   searchQuery: _searchQuery,
                   muscleFilter: _muscleFilter,
