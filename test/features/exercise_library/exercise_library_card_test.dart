@@ -54,7 +54,7 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 320,
-            height: 360,
+            height: 200,
             child: ExerciseLibraryCard(
               item: _leaf(id: '1', name: 'Bench Press'),
               isPinned: false,
@@ -92,7 +92,7 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 320,
-            height: 360,
+            height: 200,
             child: ExerciseLibraryCard(
               item: _folder(
                 id: 'squat',
@@ -131,7 +131,7 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 320,
-            height: 360,
+            height: 200,
             child: ExerciseLibraryCard(
               item: _leaf(
                 id: '1',
@@ -172,7 +172,7 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 320,
-            height: 360,
+            height: 200,
             child: ExerciseLibraryCard(
               item: _leaf(id: '1', name: 'Custom Move'),
               isPinned: false,
