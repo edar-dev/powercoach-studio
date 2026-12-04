@@ -10,7 +10,11 @@ import 'exercise_library_card.dart';
 import 'exercise_library_list_tile.dart';
 import 'exercise_library_toolbar.dart';
 
-const int kExerciseLibraryPageSize = 12;
+/// Initial visible root count and scroll batch size for library browse.
+const int kExerciseLibraryPageSize = 24;
+
+/// Pixels from the bottom that trigger loading the next batch.
+const double kExerciseLibraryLoadMoreThreshold = 240;
 
 class ExerciseLibraryTabView extends StatefulWidget {
   const ExerciseLibraryTabView({
@@ -58,7 +62,7 @@ class ExerciseLibraryTabView extends StatefulWidget {
 }
 
 class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
-  int _page = 0;
+  int _visibleCount = kExerciseLibraryPageSize;
 
   @override
   void didUpdateWidget(covariant ExerciseLibraryTabView oldWidget) {
@@ -69,7 +73,7 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
         oldWidget.viewMode != widget.viewMode ||
         oldWidget.isMobility != widget.isMobility ||
         oldWidget.loading != widget.loading) {
-      _page = 0;
+      _visibleCount = kExerciseLibraryPageSize;
     }
   }
 
@@ -97,6 +101,35 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
     if (width >= AppBreakpoints.desktop) return 3;
     if (width >= AppBreakpoints.tablet) return 2;
     return 1;
+  }
+
+  void _loadMoreIfNeeded(int total) {
+    if (_visibleCount >= total) return;
+    setState(() {
+      _visibleCount = (_visibleCount + kExerciseLibraryPageSize).clamp(
+        0,
+        total,
+      );
+    });
+  }
+
+  bool _onScrollNotification(ScrollNotification notification, int total) {
+    if (notification is! ScrollUpdateNotification &&
+        notification is! OverscrollNotification &&
+        notification is! ScrollEndNotification) {
+      return false;
+    }
+    final metrics = notification.metrics;
+    if (!metrics.hasPixels || !metrics.hasContentDimensions) return false;
+    if (metrics.pixels >= metrics.maxScrollExtent - kExerciseLibraryLoadMoreThreshold) {
+      _loadMoreIfNeeded(total);
+    }
+    return false;
+  }
+
+  List<CustomExerciseItem> _visibleItems(List<CustomExerciseItem> list) {
+    final count = _visibleCount.clamp(0, list.length);
+    return list.sublist(0, count);
   }
 
   @override
@@ -191,103 +224,95 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
                       );
                     }
 
-                    final pageCount =
-                        (list.length / kExerciseLibraryPageSize)
-                            .ceil()
-                            .clamp(1, 0x7fffffff);
-                    final page = _page.clamp(0, pageCount - 1);
-                    final start = page * kExerciseLibraryPageSize;
-                    final end =
-                        (start + kExerciseLibraryPageSize).clamp(0, list.length);
-                    final pageItems = list.sublist(start, end);
+                    final visible = _visibleItems(list);
+                    final shown = visible.length;
 
                     if (widget.viewMode == ExerciseLibraryViewMode.list) {
-                      return ListView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ).copyWith(bottom: 112),
-                        itemCount: pageItems.length + 1,
-                        itemBuilder: (context, index) {
-                          if (index == pageItems.length) {
-                            return _PaginationFooter(
-                              from: start + 1,
-                              to: end,
-                              total: list.length,
-                              page: page,
-                              pageCount: pageCount,
-                              onPrev: page > 0
-                                  ? () => setState(() => _page = page - 1)
-                                  : null,
-                              onNext: page < pageCount - 1
-                                  ? () => setState(() => _page = page + 1)
-                                  : null,
+                      return NotificationListener<ScrollNotification>(
+                        onNotification: (n) =>
+                            _onScrollNotification(n, list.length),
+                        child: ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ).copyWith(bottom: 112),
+                          itemCount: visible.length + 1,
+                          itemBuilder: (context, index) {
+                            if (index == visible.length) {
+                              return _BrowseStatusFooter(
+                                from: shown == 0 ? 0 : 1,
+                                to: shown,
+                                total: list.length,
+                              );
+                            }
+                            final it = visible[index];
+                            if (index == visible.length - 1) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted) _loadMoreIfNeeded(list.length);
+                              });
+                            }
+                            return ExerciseLibraryListTile(
+                              item: it,
+                              isPinned: widget.isPinned,
+                              onEdit: widget.onEdit,
+                              onDelete: widget.onDelete,
+                              onAddVariant: widget.onAddVariant,
+                              onTogglePin: widget.onTogglePin,
                             );
-                          }
-                          final it = pageItems[index];
-                          return ExerciseLibraryListTile(
-                            item: it,
-                            isPinned: widget.isPinned,
-                            onEdit: widget.onEdit,
-                            onDelete: widget.onDelete,
-                            onAddVariant: widget.onAddVariant,
-                            onTogglePin: widget.onTogglePin,
-                          );
-                        },
+                          },
+                        ),
                       );
                     }
 
                     final columns = _gridColumns(context);
-                    return CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                          sliver: SliverGrid(
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: columns,
-                              mainAxisSpacing: 12,
-                              crossAxisSpacing: 12,
-                              childAspectRatio: columns == 1 ? 1.15 : 0.78,
-                            ),
-                            delegate: SliverChildBuilderDelegate(
-                              (context, index) {
-                                final it = pageItems[index];
-                                return ExerciseLibraryCard(
-                                  item: it,
-                                  isPinned: widget.isPinned(it),
-                                  onDetails: () => widget.onEdit(it),
-                                  onAdd: () => _onCardAdd(it),
-                                  onDelete: () => widget.onDelete(it),
-                                  onTogglePin: () => widget.onTogglePin(it),
-                                  onEdit: () => widget.onEdit(it),
-                                );
-                              },
-                              childCount: pageItems.length,
-                            ),
-                          ),
-                        ),
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
-                            child: _PaginationFooter(
-                              from: start + 1,
-                              to: end,
-                              total: list.length,
-                              page: page,
-                              pageCount: pageCount,
-                              onPrev: page > 0
-                                  ? () => setState(() => _page = page - 1)
-                                  : null,
-                              onNext: page < pageCount - 1
-                                  ? () => setState(() => _page = page + 1)
-                                  : null,
+                    return NotificationListener<ScrollNotification>(
+                      onNotification: (n) =>
+                          _onScrollNotification(n, list.length),
+                      child: CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                            sliver: SliverGrid(
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: columns,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                // Denser after removing the decorative hero.
+                                childAspectRatio: columns == 1 ? 2.15 : 1.35,
+                              ),
+                              delegate: SliverChildBuilderDelegate(
+                                (context, index) {
+                                  final it = visible[index];
+                                  return ExerciseLibraryCard(
+                                    item: it,
+                                    isPinned: widget.isPinned(it),
+                                    onDetails: () => widget.onEdit(it),
+                                    onAdd: () => _onCardAdd(it),
+                                    onDelete: () => widget.onDelete(it),
+                                    onTogglePin: () => widget.onTogglePin(it),
+                                    onEdit: () => widget.onEdit(it),
+                                  );
+                                },
+                                childCount: visible.length,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.fromLTRB(16, 0, 16, 112),
+                              child: _BrowseStatusFooter(
+                                from: shown == 0 ? 0 : 1,
+                                to: shown,
+                                total: list.length,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -295,24 +320,16 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
   }
 }
 
-class _PaginationFooter extends StatelessWidget {
-  const _PaginationFooter({
+class _BrowseStatusFooter extends StatelessWidget {
+  const _BrowseStatusFooter({
     required this.from,
     required this.to,
     required this.total,
-    required this.page,
-    required this.pageCount,
-    required this.onPrev,
-    required this.onNext,
   });
 
   final int from;
   final int to;
   final int total;
-  final int page;
-  final int pageCount;
-  final VoidCallback? onPrev;
-  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -322,42 +339,18 @@ class _PaginationFooter extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 4),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: MarketingDarkColors.surface900.withValues(alpha: 0.7),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: MarketingDarkColors.border),
         ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.exerciseLibraryPaginationRange(from, to, total),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: MarketingDarkColors.slate300,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: l10n.exerciseLibraryPaginationPrev,
-              icon: const Icon(Icons.chevron_left, size: 20),
-              visualDensity: VisualDensity.compact,
-              onPressed: onPrev,
-            ),
-            Text(
-              '${page + 1}/$pageCount',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: MarketingDarkColors.slate400,
-              ),
-            ),
-            IconButton(
-              tooltip: l10n.exerciseLibraryPaginationNext,
-              icon: const Icon(Icons.chevron_right, size: 20),
-              visualDensity: VisualDensity.compact,
-              onPressed: onNext,
-            ),
-          ],
+        child: Text(
+          l10n.exerciseLibraryPaginationRange(from, to, total),
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: MarketingDarkColors.slate300,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     );
