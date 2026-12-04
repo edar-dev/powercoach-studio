@@ -72,9 +72,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Recent & pinned'), findsOneWidget);
-    expect(find.text('Squat'), findsOneWidget);
-    expect(find.text('Bench Press'), findsOneWidget);
-    expect(find.text('Deadlift'), findsOneWidget);
+    // Labels also appear in list tiles; scope to shortcut chips.
+    expect(find.widgetWithText(ActionChip, 'Squat'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Bench Press'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Deadlift'), findsOneWidget);
     expect(find.byIcon(Icons.push_pin), findsWidgets);
   });
 
