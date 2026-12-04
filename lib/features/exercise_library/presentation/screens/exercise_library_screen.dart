@@ -12,8 +12,9 @@ import '../../../../core/theme/stitch_m3_theme.dart';
 import '../../../../core/ui/widgets/stitch_app_bar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/custom_exercise_item.dart';
-import '../../data/pinned_exercises_store.dart';
 import '../../data/custom_exercise_repository.dart';
+import '../../data/pinned_exercises_store.dart';
+import '../../data/recent_exercises_store.dart';
 import '../../domain/default_exercise_catalog_seeder.dart';
 import '../../domain/exercise_library_muscle_filter.dart';
 import '../../domain/exercise_library_tree_helpers.dart';
@@ -38,8 +39,10 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
     with SingleTickerProviderStateMixin {
   final CustomExerciseRepository _exerciseRepo = CustomExerciseRepository();
   final PinnedExercisesStore _pinnedStore = PinnedExercisesStore.instance;
+  final RecentExercisesStore _recentStore = RecentExercisesStore.instance;
   List<CustomExerciseItem> _items = [];
   Set<String> _pinnedIds = <String>{};
+  List<String> _recentIds = <String>[];
   bool _loading = true;
   String? _error;
   late final TabController _tabController;
@@ -129,10 +132,12 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
       ).ensureSeeded();
       final items = await _exerciseRepo.getTree();
       final pinned = await _pinnedStore.getPinnedIds();
+      final recent = await _recentStore.getRecentIds();
       if (mounted) {
         setState(() {
           _items = items;
           _pinnedIds = pinned;
+          _recentIds = recent;
           _loading = false;
           _error = null;
         });
@@ -334,6 +339,8 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
                   onAddVariant: _crudHandler.showAddVariantDialog,
                   onTogglePin: _togglePin,
                   isPinned: (item) => _pinnedIds.contains(item.id),
+                  pinnedIds: _pinnedIds,
+                  recentIds: _recentIds,
                 ),
                 ExerciseLibraryTabView(
                   isMobility: true,
@@ -355,6 +362,8 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
                   onAddVariant: _crudHandler.showAddVariantDialog,
                   onTogglePin: _togglePin,
                   isPinned: (item) => _pinnedIds.contains(item.id),
+                  pinnedIds: _pinnedIds,
+                  recentIds: _recentIds,
                 ),
               ],
             ),
