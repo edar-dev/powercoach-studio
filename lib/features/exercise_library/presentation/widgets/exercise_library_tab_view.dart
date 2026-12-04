@@ -286,6 +286,14 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
                               delegate: SliverChildBuilderDelegate(
                                 (context, index) {
                                   final it = visible[index];
+                                  if (index == visible.length - 1) {
+                                    WidgetsBinding.instance
+                                        .addPostFrameCallback((_) {
+                                      if (mounted) {
+                                        _loadMoreIfNeeded(list.length);
+                                      }
+                                    });
+                                  }
                                   return ExerciseLibraryCard(
                                     item: it,
                                     isPinned: widget.isPinned(it),
