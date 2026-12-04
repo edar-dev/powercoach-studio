@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/marketing_dark_colors.dart';
+import '../../../../core/ui/breakpoints.dart';
 import '../../../../core/ui/widgets/app_search_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/exercise_library_muscle_filter.dart';
@@ -8,6 +9,13 @@ import '../../domain/exercise_library_tree_helpers.dart';
 import 'exercise_muscle_filter_chips.dart';
 
 enum ExerciseLibraryViewMode { grid, list }
+
+/// Phone defaults to denser list; tablet/desktop keep grid.
+ExerciseLibraryViewMode defaultExerciseLibraryViewMode(BuildContext context) {
+  return Breakpoints.isTabletOrWider(context)
+      ? ExerciseLibraryViewMode.grid
+      : ExerciseLibraryViewMode.list;
+}
 
 /// Dense search + muscle chips + sort + grid/list toggle (Stitch control bar).
 class ExerciseLibraryToolbar extends StatefulWidget {

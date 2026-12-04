@@ -48,6 +48,7 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
   ExerciseLibraryMuscleGroup _muscleFilter = ExerciseLibraryMuscleGroup.all;
   ExerciseLibrarySortMode _sortMode = ExerciseLibrarySortMode.alphabetical;
   ExerciseLibraryViewMode _viewMode = ExerciseLibraryViewMode.grid;
+  bool _viewModeInitialized = false;
 
   ExerciseLibraryImportHandler get _importHandler => ExerciseLibraryImportHandler(
         context: context,
@@ -90,6 +91,10 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (!_viewModeInitialized) {
+      _viewModeInitialized = true;
+      _viewMode = defaultExerciseLibraryViewMode(context);
+    }
     // Shell global search seeds the local filter via `?q=` (no backend index).
     final q = GoRouterState.of(context).uri.queryParameters['q'] ?? '';
     if (q == _lastRouteSearchQ) return;

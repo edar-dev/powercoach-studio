@@ -29,7 +29,7 @@ class ExerciseLibraryListTile extends StatelessWidget {
     final pinned = isPinned(item);
     final l10n = AppLocalizations.of(context);
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 4),
       child: ExpansionTile(
         leading: Icon(
           hasChildren ? Icons.folder_outlined : Icons.fitness_center_outlined,
