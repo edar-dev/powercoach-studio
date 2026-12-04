@@ -332,6 +332,8 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen>
                   CustomerDetailMaximalsTab(
                     customerId: widget.customerId,
                     measurements: _measurements,
+                    measurementRepository: _measurementRepo,
+                    onReloadMeasurements: _loadMeasurements,
                   ),
                 ],
                 ),

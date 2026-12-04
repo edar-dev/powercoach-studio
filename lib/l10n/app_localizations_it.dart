@@ -3403,6 +3403,82 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessun 1RM nelle misure ancora.';
 
   @override
+  String get customerMaximalsMainLiftsSection => 'Alzi principali';
+
+  @override
+  String get customerMaximalsFromMeasurementsBadge => 'Da misure';
+
+  @override
+  String get customerMaximalsCustomSectionTitle => 'Personalizzati';
+
+  @override
+  String get customerMaximalsAdd => 'Aggiungi massimale';
+
+  @override
+  String get customerMaximalsAddCustom => 'Aggiungi esercizio personalizzato';
+
+  @override
+  String get customerMaximalsSetFromMeasurements => 'Imposta da misure';
+
+  @override
+  String get customerMaximalsEmptyKg => '— kg';
+
+  @override
+  String get customerMaximalsNoRecord => 'Nessun record registrato';
+
+  @override
+  String get customerMaximalsCustomEmptyTitle =>
+      'Nessun esercizio personalizzato';
+
+  @override
+  String get customerMaximalsCustomEmptyHint =>
+      'Aggiungi accessori e varianti da monitorare.';
+
+  @override
+  String get customerMaximalsSourceHint =>
+      'I massimali principali vengono dalle misure; i personalizzati sono del coach.';
+
+  @override
+  String customerMaximalsLastMeasurement(String date) {
+    return 'Ultima misura: $date';
+  }
+
+  @override
+  String customerMaximalsAddedOn(String date) {
+    return 'Inserito il $date';
+  }
+
+  @override
+  String get customerMaximalsFromMeasurementChip => 'Da misura';
+
+  @override
+  String get customerMaximalsDeleteCustomTitle => 'Elimina massimale?';
+
+  @override
+  String customerMaximalsDeleteCustomMessage(String label) {
+    return 'Rimuovere \"$label\" dai personalizzati? Non modifica le misure.';
+  }
+
+  @override
+  String get customerMaximalsDeleted => 'Massimale eliminato.';
+
+  @override
+  String get customerMaximalsDeleteError =>
+      'Impossibile eliminare il massimale.';
+
+  @override
+  String get maximalCustomFormHint =>
+      'Salvato come massimale personalizzato del coach, non nelle misure.';
+
+  @override
+  String get maximalTargetLoadLabel => 'Carico calcolato';
+
+  @override
+  String maximalTargetLoadWithKg(String kg) {
+    return '$kg kg';
+  }
+
+  @override
   String get dashboardWorkoutBuilderDraft => 'Builder bozza';
 
   @override
@@ -6411,7 +6487,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get maximalSetCta => 'Collega massimale';
 
   @override
-  String get maximalSetCtaChange => 'Modifica';
+  String get maximalSetCtaChange => 'Cambia';
 
   @override
   String get maximalToggleLatest => 'Ultimo';
@@ -6448,10 +6524,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get maximalAssociateTitle => 'Collega massimale';
 
   @override
-  String get maximalAssociateMeasurementSection => 'Da misure (1RM)';
+  String get maximalAssociateMeasurementSection => 'Da misure';
 
   @override
-  String get maximalAssociateCustomSection => 'Massimali personalizzati';
+  String get maximalAssociateCustomSection => 'Personalizzati';
 
   @override
   String get maximalAssociateCreateCustom => 'Crea massimale personalizzato';
@@ -6467,6 +6543,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get maximalAssociateEditMeasurement => 'Modifica 1RM';
+
+  @override
+  String get maximalAssociatePickHint =>
+      'Scegli un massimale già registrato. Per crearne o modificarne uno, usa la scheda Massimali del cliente.';
 
   @override
   String maximalAssociateLiftWithKg(String lift, String kg) {
@@ -6514,7 +6594,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get maximalMeasurement1rmHint =>
-      'Aggiorna il 1RM più recente (o ne crea uno nuovo se manca).';
+      'Aggiorna la misura ufficiale SBD, non un personalizzato.';
 
   @override
   String get maximalMeasurement1rmSaved => '1RM aggiornato.';

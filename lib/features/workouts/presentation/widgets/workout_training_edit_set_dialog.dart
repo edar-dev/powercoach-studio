@@ -433,6 +433,9 @@ class _EditSetMaximalHostState extends State<_EditSetMaximalHost> {
       clear: result.cleared,
     );
     await _loadData();
+    if (!mounted) return;
+    if (result.cleared) return;
+    _applyCurrentPercent(maximalKg: _resolvedKg);
   }
 
   @override

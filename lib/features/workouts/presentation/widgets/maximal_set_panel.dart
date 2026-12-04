@@ -4,9 +4,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/maximal_load_math.dart';
 import '../../domain/maximal_ref.dart';
 import 'maximal_percent_chips.dart';
-import 'maximal_percent_slider.dart';
 
-/// Massimale header + resolve-mode toggle + % chips/slider for the set editor.
+/// Massimale header + resolve-mode toggle + % chips for the set editor.
 ///
 /// Pure presentation: callers resolve kg and supply [onApplyLoad] with a
 /// formatted load string (e.g. `"80kg"`). [onSetMaximal] opens associate/edit.
@@ -164,19 +163,26 @@ class MaximalSetPanel extends StatelessWidget {
             ],
             if (_hasResolvedKg) ...[
               const SizedBox(height: 6),
+              // Thinned set-load: chips only (no stacked slider).
               MaximalPercentChips(
                 selectedPercent: percent,
                 enabled: _canApply,
                 onPercentSelected: _applyPercent,
               ),
-              const SizedBox(height: 2),
-              MaximalPercentSlider(
-                percent: percent,
-                maximalKg: maximalKg,
-                incrementKg: incrementKg,
-                enabled: _canApply,
-                onChanged: _applyPercent,
+              const SizedBox(height: 10),
+              _TargetLoadReadout(
+                label: l10n.maximalTargetLoadLabel,
+                kgLabel: l10n.maximalTargetLoadWithKg(
+                  formatMaximalDisplayKg(
+                    applyPercentRounded(
+                      maximalKg: maximalKg!,
+                      percent: percent,
+                      incrementKg: incrementKg,
+                    ),
+                  ),
+                ),
               ),
+              const SizedBox(height: 4),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -189,6 +195,50 @@ class MaximalSetPanel extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TargetLoadReadout extends StatelessWidget {
+  const _TargetLoadReadout({
+    required this.label,
+    required this.kgLabel,
+  });
+
+  final String label;
+  final String kgLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: cs.outlineVariant.withValues(alpha: 0.7),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              kgLabel,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ],
         ),
       ),

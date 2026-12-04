@@ -6064,6 +6064,132 @@ abstract class AppLocalizations {
   /// **'No 1RM values in measurements yet.'**
   String get customerMaximalsMeasurementEmpty;
 
+  /// No description provided for @customerMaximalsMainLiftsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Main lifts'**
+  String get customerMaximalsMainLiftsSection;
+
+  /// No description provided for @customerMaximalsFromMeasurementsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'From measurements'**
+  String get customerMaximalsFromMeasurementsBadge;
+
+  /// No description provided for @customerMaximalsCustomSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customerMaximalsCustomSectionTitle;
+
+  /// No description provided for @customerMaximalsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add maximal'**
+  String get customerMaximalsAdd;
+
+  /// No description provided for @customerMaximalsAddCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Add custom exercise'**
+  String get customerMaximalsAddCustom;
+
+  /// No description provided for @customerMaximalsSetFromMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'Set from measurements'**
+  String get customerMaximalsSetFromMeasurements;
+
+  /// No description provided for @customerMaximalsEmptyKg.
+  ///
+  /// In en, this message translates to:
+  /// **'— kg'**
+  String get customerMaximalsEmptyKg;
+
+  /// No description provided for @customerMaximalsNoRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'No record yet'**
+  String get customerMaximalsNoRecord;
+
+  /// No description provided for @customerMaximalsCustomEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom exercises yet'**
+  String get customerMaximalsCustomEmptyTitle;
+
+  /// No description provided for @customerMaximalsCustomEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add accessories and variants to track.'**
+  String get customerMaximalsCustomEmptyHint;
+
+  /// No description provided for @customerMaximalsSourceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Main maximals come from measurements; custom ones are coach-authored.'**
+  String get customerMaximalsSourceHint;
+
+  /// No description provided for @customerMaximalsLastMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Last measurement: {date}'**
+  String customerMaximalsLastMeasurement(String date);
+
+  /// No description provided for @customerMaximalsAddedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {date}'**
+  String customerMaximalsAddedOn(String date);
+
+  /// No description provided for @customerMaximalsFromMeasurementChip.
+  ///
+  /// In en, this message translates to:
+  /// **'From measurement'**
+  String get customerMaximalsFromMeasurementChip;
+
+  /// No description provided for @customerMaximalsDeleteCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete maximal?'**
+  String get customerMaximalsDeleteCustomTitle;
+
+  /// No description provided for @customerMaximalsDeleteCustomMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{label}\" from custom maximals? Measurements are unchanged.'**
+  String customerMaximalsDeleteCustomMessage(String label);
+
+  /// No description provided for @customerMaximalsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximal deleted.'**
+  String get customerMaximalsDeleted;
+
+  /// No description provided for @customerMaximalsDeleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete maximal.'**
+  String get customerMaximalsDeleteError;
+
+  /// No description provided for @maximalCustomFormHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as a coach-authored custom maximal, not in measurements.'**
+  String get maximalCustomFormHint;
+
+  /// No description provided for @maximalTargetLoadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated load'**
+  String get maximalTargetLoadLabel;
+
+  /// No description provided for @maximalTargetLoadWithKg.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg'**
+  String maximalTargetLoadWithKg(String kg);
+
   /// No description provided for @dashboardWorkoutBuilderDraft.
   ///
   /// In en, this message translates to:
@@ -11149,13 +11275,13 @@ abstract class AppLocalizations {
   /// No description provided for @maximalAssociateMeasurementSection.
   ///
   /// In en, this message translates to:
-  /// **'From measurements (1RM)'**
+  /// **'From measurements'**
   String get maximalAssociateMeasurementSection;
 
   /// No description provided for @maximalAssociateCustomSection.
   ///
   /// In en, this message translates to:
-  /// **'Custom maximals'**
+  /// **'Custom'**
   String get maximalAssociateCustomSection;
 
   /// No description provided for @maximalAssociateCreateCustom.
@@ -11187,6 +11313,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit 1RM'**
   String get maximalAssociateEditMeasurement;
+
+  /// No description provided for @maximalAssociatePickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an existing maximal. To create or edit one, use the client Maximals tab.'**
+  String get maximalAssociatePickHint;
 
   /// No description provided for @maximalAssociateLiftWithKg.
   ///
@@ -11263,7 +11395,7 @@ abstract class AppLocalizations {
   /// No description provided for @maximalMeasurement1rmHint.
   ///
   /// In en, this message translates to:
-  /// **'Updates the latest measurement 1RM (or creates one if missing).'**
+  /// **'Updates the official SBD measurement, not a custom maximal.'**
   String get maximalMeasurement1rmHint;
 
   /// No description provided for @maximalMeasurement1rmSaved.

@@ -1542,6 +1542,55 @@
   "customerTabMaximals": "Massimali",
   "customerMaximalsEmpty": "Nessun massimale registrato.",
   "customerMaximalsMeasurementEmpty": "Nessun 1RM nelle misure ancora.",
+  "customerMaximalsMainLiftsSection": "Alzi principali",
+  "customerMaximalsFromMeasurementsBadge": "Da misure",
+  "customerMaximalsCustomSectionTitle": "Personalizzati",
+  "customerMaximalsAdd": "Aggiungi massimale",
+  "customerMaximalsAddCustom": "Aggiungi esercizio personalizzato",
+  "customerMaximalsSetFromMeasurements": "Imposta da misure",
+  "customerMaximalsEmptyKg": "— kg",
+  "customerMaximalsNoRecord": "Nessun record registrato",
+  "customerMaximalsCustomEmptyTitle": "Nessun esercizio personalizzato",
+  "customerMaximalsCustomEmptyHint": "Aggiungi accessori e varianti da monitorare.",
+  "customerMaximalsSourceHint": "I massimali principali vengono dalle misure; i personalizzati sono del coach.",
+  "customerMaximalsLastMeasurement": "Ultima misura: {date}",
+  "@customerMaximalsLastMeasurement": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "customerMaximalsAddedOn": "Inserito il {date}",
+  "@customerMaximalsAddedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "customerMaximalsFromMeasurementChip": "Da misura",
+  "customerMaximalsDeleteCustomTitle": "Elimina massimale?",
+  "customerMaximalsDeleteCustomMessage": "Rimuovere \"{label}\" dai personalizzati? Non modifica le misure.",
+  "@customerMaximalsDeleteCustomMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "customerMaximalsDeleted": "Massimale eliminato.",
+  "customerMaximalsDeleteError": "Impossibile eliminare il massimale.",
+  "maximalCustomFormHint": "Salvato come massimale personalizzato del coach, non nelle misure.",
+  "maximalTargetLoadLabel": "Carico calcolato",
+  "maximalTargetLoadWithKg": "{kg} kg",
+  "@maximalTargetLoadWithKg": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardWorkoutBuilderDraft": "Builder bozza",
   "workoutBuilderSandboxTitle": "Builder bozza",
   "workoutBuilderSandboxBanner": "Bozza locale su questo dispositivo — non è sul cliente",
@@ -3225,7 +3274,7 @@
     }
   },
   "maximalSetCta": "Collega massimale",
-  "maximalSetCtaChange": "Modifica",
+  "maximalSetCtaChange": "Cambia",
   "maximalToggleLatest": "Ultimo",
   "maximalToggleHistoricMax": "Max storico",
   "maximalPercentReadout": "{percent}% → {kg} kg",
@@ -3252,13 +3301,14 @@
     }
   },
   "maximalAssociateTitle": "Collega massimale",
-  "maximalAssociateMeasurementSection": "Da misure (1RM)",
-  "maximalAssociateCustomSection": "Massimali personalizzati",
+  "maximalAssociateMeasurementSection": "Da misure",
+  "maximalAssociateCustomSection": "Personalizzati",
   "maximalAssociateCreateCustom": "Crea massimale personalizzato",
   "maximalAssociateCustomEmpty": "Nessun massimale personalizzato",
   "maximalAssociateClear": "Rimuovi collegamento",
   "maximalAssociateEditCustom": "Modifica",
   "maximalAssociateEditMeasurement": "Modifica 1RM",
+  "maximalAssociatePickHint": "Scegli un massimale già registrato. Per crearne o modificarne uno, usa la scheda Massimali del cliente.",
   "maximalAssociateLiftWithKg": "{lift}: {kg} kg",
   "@maximalAssociateLiftWithKg": {
     "placeholders": {
@@ -3295,7 +3345,7 @@
       }
     }
   },
-  "maximalMeasurement1rmHint": "Aggiorna il 1RM più recente (o ne crea uno nuovo se manca).",
+  "maximalMeasurement1rmHint": "Aggiorna la misura ufficiale SBD, non un personalizzato.",
   "maximalMeasurement1rmSaved": "1RM aggiornato.",
   "maximalMeasurement1rmSaveError": "Impossibile aggiornare il 1RM.",
   "settingsBackupModuleTitle": "Backup & Sincronizzazione",

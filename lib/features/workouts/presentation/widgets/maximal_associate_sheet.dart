@@ -9,8 +9,6 @@ import '../../../customers/data/models/customer_measurement.dart';
 import '../../domain/maximal_kg_resolver.dart';
 import '../../domain/maximal_load_math.dart';
 import '../../domain/maximal_ref.dart';
-import 'maximal_custom_form_sheet.dart';
-import 'maximal_measurement_1rm_sheet.dart';
 
 /// Outcome of the associate / Imposta massimale sheet.
 class MaximalAssociateResult {
@@ -24,8 +22,9 @@ class MaximalAssociateResult {
   final bool cleared;
 }
 
-/// Opens the associate sheet: pick measurement lift, existing/new custom, or clear.
+/// Opens the associate sheet: pick an existing maximal or clear the link.
 ///
+/// Create/edit lives on the customer Massimali hub — this sheet is pick-only.
 /// Returns null when dismissed without a choice.
 Future<MaximalAssociateResult?> showMaximalAssociateSheet(
   BuildContext context, {
@@ -130,50 +129,30 @@ class _MaximalAssociateBodyState extends State<_MaximalAssociateBody> {
     );
   }
 
-  Future<void> _editMeasurement(MaximalLift lift) async {
-    final l10n = AppLocalizations.of(context);
-    final kg = await showMaximalMeasurement1RmSheet(
-      context,
-      customerId: widget.customerId,
-      lift: lift,
-      liftLabel: _liftLabel(l10n, lift),
-      initialKg: _liftKg(lift),
-      repository: widget.measurementRepository,
-      useRootNavigator: true,
-    );
-    if (!mounted || kg == null) return;
-    await _load();
-    if (!mounted) return;
-    widget.onResult(
-      MaximalAssociateResult.set(MaximalRef.measurement(lift: lift)),
-    );
-  }
-
-  Future<void> _createOrEditCustom({CustomerMaximal? existing}) async {
-    final saved = await showMaximalCustomFormSheet(
-      context,
-      customerId: widget.customerId,
-      existing: existing,
-      repository: widget.maximalRepository,
-      useRootNavigator: true,
-    );
-    if (!mounted || saved == null) return;
-    await _load();
-    if (!mounted) return;
-    widget.onResult(
-      MaximalAssociateResult.set(MaximalRef.custom(maximalId: saved.id)),
-    );
-  }
-
-  void _selectMeasurement(MaximalLift lift) {
+  Widget _buildLiftRow({
+    required AppLocalizations l10n,
+    required MaximalLift lift,
+    required MaximalRef? current,
+  }) {
     final kg = _liftKg(lift);
-    if (kg == null || kg <= 0) {
-      // Fewer taps: empty lift opens the 1RM editor instead of linking — kg.
-      _editMeasurement(lift);
-      return;
-    }
-    widget.onResult(
-      MaximalAssociateResult.set(MaximalRef.measurement(lift: lift)),
+    final label = _liftLabel(l10n, lift);
+    final selectable = kg != null && kg > 0;
+    return _AssociateRow(
+      selected: current?.isMeasurement == true && current?.lift == lift,
+      enabled: selectable,
+      title: selectable
+          ? l10n.maximalAssociateLiftWithKg(
+              label,
+              formatMaximalDisplayKg(kg),
+            )
+          : l10n.maximalAssociateLiftEmpty(label),
+      onTap: selectable
+          ? () => widget.onResult(
+                MaximalAssociateResult.set(
+                  MaximalRef.measurement(lift: lift),
+                ),
+              )
+          : null,
     );
   }
 
@@ -226,6 +205,13 @@ class _MaximalAssociateBodyState extends State<_MaximalAssociateBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
+          l10n.maximalAssociatePickHint,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
           l10n.maximalAssociateMeasurementSection,
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
@@ -233,30 +219,8 @@ class _MaximalAssociateBodyState extends State<_MaximalAssociateBody> {
         ),
         const SizedBox(height: 4),
         for (final lift in MaximalLift.values)
-          _AssociateRow(
-            selected: current?.isMeasurement == true && current?.lift == lift,
-            title: () {
-              final kg = _liftKg(lift);
-              final label = _liftLabel(l10n, lift);
-              if (kg == null || kg <= 0) {
-                return l10n.maximalAssociateLiftEmpty(label);
-              }
-              return l10n.maximalAssociateLiftWithKg(
-                label,
-                formatMaximalDisplayKg(kg),
-              );
-            }(),
-            trailing: IconButton(
-              tooltip: l10n.maximalAssociateEditMeasurement,
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              visualDensity: VisualDensity.compact,
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              padding: EdgeInsets.zero,
-              onPressed: () => _editMeasurement(lift),
-            ),
-            onTap: () => _selectMeasurement(lift),
-          ),
-        const SizedBox(height: 4),
+          _buildLiftRow(l10n: l10n, lift: lift, current: current),
+        const SizedBox(height: 8),
         Text(
           l10n.maximalAssociateCustomSection,
           style: theme.textTheme.labelLarge?.copyWith(
@@ -279,17 +243,10 @@ class _MaximalAssociateBodyState extends State<_MaximalAssociateBody> {
             _AssociateRow(
               selected: current?.isCustom == true &&
                   current?.maximalId == custom.id,
+              enabled: true,
               title: l10n.maximalAssociateLiftWithKg(
                 custom.label,
                 formatMaximalDisplayKg(custom.weightKg),
-              ),
-              trailing: IconButton(
-                tooltip: l10n.maximalAssociateEditCustom,
-                icon: const Icon(Icons.edit_outlined, size: 18),
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                padding: EdgeInsets.zero,
-                onPressed: () => _createOrEditCustom(existing: custom),
               ),
               onTap: () => widget.onResult(
                 MaximalAssociateResult.set(
@@ -297,18 +254,6 @@ class _MaximalAssociateBodyState extends State<_MaximalAssociateBody> {
                 ),
               ),
             ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: () => _createOrEditCustom(),
-            style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
-            icon: const Icon(Icons.add, size: 18),
-            label: Text(l10n.maximalAssociateCreateCustom),
-          ),
-        ),
         if (current != null) ...[
           const Divider(height: 12),
           TextButton(
@@ -330,15 +275,15 @@ class _MaximalAssociateBodyState extends State<_MaximalAssociateBody> {
 class _AssociateRow extends StatelessWidget {
   const _AssociateRow({
     required this.title,
-    required this.onTap,
     required this.selected,
-    this.trailing,
+    required this.enabled,
+    this.onTap,
   });
 
   final String title;
-  final VoidCallback onTap;
   final bool selected;
-  final Widget? trailing;
+  final bool enabled;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -350,22 +295,16 @@ class _AssociateRow extends StatelessWidget {
           : Colors.transparent,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 6, 2, 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
-              ),
-              if (trailing != null) trailing!,
-            ],
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+          child: Text(
+            title,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: enabled ? null : cs.onSurfaceVariant,
+            ),
           ),
         ),
       ),

@@ -128,7 +128,7 @@ void main() {
     await allowDriftWork(tester);
     await _pumpUntilFound(
       tester,
-      find.text('From measurements (1RM)'),
+      find.text('From measurements'),
     );
 
     expect(find.textContaining('Bench press: 100 kg'), findsOneWidget);
@@ -172,7 +172,7 @@ void main() {
     await allowDriftWork(tester);
     await _pumpUntilFound(
       tester,
-      find.text('From measurements (1RM)'),
+      find.text('From measurements'),
     );
     await tester.pumpAndSettle();
 
@@ -204,12 +204,17 @@ void main() {
     await allowDriftWork(tester);
     await _pumpUntilFound(
       tester,
-      find.text('From measurements (1RM)'),
+      find.text('From measurements'),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('No custom maximals yet'), findsOneWidget);
-    expect(find.text('Create custom maximal'), findsOneWidget);
+    // Pick-only: create/edit lives on the Massimali hub.
+    expect(find.text('Create custom maximal'), findsNothing);
+    expect(
+      find.textContaining('Pick an existing maximal'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('clear removes association', (tester) async {
@@ -233,7 +238,7 @@ void main() {
     await allowDriftWork(tester);
     await _pumpUntilFound(
       tester,
-      find.text('From measurements (1RM)'),
+      find.text('From measurements'),
     );
     await tester.pumpAndSettle();
 

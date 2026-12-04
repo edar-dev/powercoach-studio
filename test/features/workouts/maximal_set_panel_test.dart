@@ -111,7 +111,8 @@ void main() {
     expect(cta.onPressed, isNull);
   });
 
-  testWidgets('chip and slider fill load with same rounded kg', (tester) async {
+  testWidgets('chips fill load and show dominant target kg without slider',
+      (tester) async {
     final applied = <String>[];
     var percent = 80;
 
@@ -136,7 +137,10 @@ void main() {
     expect(find.text('Change'), findsOneWidget);
     expect(find.text('Latest'), findsOneWidget);
     expect(find.text('Historic max'), findsOneWidget);
+    expect(find.text('Calculated load'), findsOneWidget);
+    expect(find.text('80 kg'), findsOneWidget);
     expect(find.textContaining('Rounding: 2.5 kg'), findsOneWidget);
+    expect(find.byType(Slider), findsNothing);
 
     await tester.tap(find.text('80%'));
     await tester.pumpAndSettle();
