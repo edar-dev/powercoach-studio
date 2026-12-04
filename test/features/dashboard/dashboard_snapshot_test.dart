@@ -185,7 +185,9 @@ void main() {
       expect(find.text('Clients without a program'), findsOneWidget);
       expect(find.text('Plans to refresh'), findsOneWidget);
       expect(find.text('Open data health'), findsNothing);
-      expect(find.text('Management shortcuts'), findsNothing);
+      // Tablet/desktop (slimHub): shortcuts remain so Exercise library is reachable.
+      expect(find.text('Management shortcuts'), findsOneWidget);
+      expect(find.text('Exercise library'), findsOneWidget);
     });
 
     testWidgets('surfaces actionable data-health findings in Attention',
