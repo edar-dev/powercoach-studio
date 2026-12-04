@@ -160,6 +160,18 @@ class AddExerciseDialogContentState extends State<AddExerciseDialogContent> {
     });
   }
 
+  void _onMuscleFilterSelected(ExerciseLibraryMuscleGroup group) {
+    setState(() {
+      _muscleFilter = group;
+      final selected = _selectedExercise;
+      if (selected != null &&
+          !exerciseMatchesMuscleFilter(selected, group)) {
+        _selectedExercise = null;
+        _librarySelectionError = null;
+      }
+    });
+  }
+
   void _addSetRow() {
     setState(
       () => _setControllers.add(
@@ -279,8 +291,7 @@ class AddExerciseDialogContentState extends State<AddExerciseDialogContent> {
                   isMounted: () => mounted,
                   onExerciseSelected: _onExerciseSelected,
                   muscleFilter: _muscleFilter,
-                  onMuscleFilterSelected: (group) =>
-                      setState(() => _muscleFilter = group),
+                  onMuscleFilterSelected: _onMuscleFilterSelected,
                   onSearchTextChanged: _onLibrarySearchTextChanged,
                   selectionErrorText: _librarySelectionError,
                 )
