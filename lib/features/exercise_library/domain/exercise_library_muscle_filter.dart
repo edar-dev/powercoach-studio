@@ -1,7 +1,7 @@
 import '../data/custom_exercise_item.dart';
 import 'exercise_library_tree_helpers.dart';
 
-/// Muscle-group filter chips for the exercise library (no schema field — name heuristics).
+/// Muscle-group filter chips for the exercise library.
 enum ExerciseLibraryMuscleGroup {
   all,
   chest,
@@ -10,6 +10,30 @@ enum ExerciseLibraryMuscleGroup {
   shoulders,
   arms,
   core,
+}
+
+/// Muscle groups that can be persisted on an exercise (excludes [all]).
+const selectableExerciseMuscleGroups = <ExerciseLibraryMuscleGroup>[
+  ExerciseLibraryMuscleGroup.chest,
+  ExerciseLibraryMuscleGroup.back,
+  ExerciseLibraryMuscleGroup.legs,
+  ExerciseLibraryMuscleGroup.shoulders,
+  ExerciseLibraryMuscleGroup.arms,
+  ExerciseLibraryMuscleGroup.core,
+];
+
+/// Parses a persisted muscle-group id into an enum value.
+///
+/// Returns `null` for empty/`all`/unknown values.
+ExerciseLibraryMuscleGroup? parseExerciseMuscleGroup(String? raw) {
+  final n = raw?.trim().toLowerCase();
+  if (n == null || n.isEmpty || n == ExerciseLibraryMuscleGroup.all.name) {
+    return null;
+  }
+  for (final group in selectableExerciseMuscleGroups) {
+    if (group.name == n) return group;
+  }
+  return null;
 }
 
 /// Guesses a muscle group from an exercise [name] using IT/EN keywords.
@@ -27,7 +51,29 @@ ExerciseLibraryMuscleGroup? guessMuscleGroupFromName(String name) {
   return null;
 }
 
-/// Keeps root families whose name (or any descendant name) matches [filter].
+/// Whether [item] matches [filter] using persisted fields first, then name
+/// heuristics when primary/secondary are unset.
+bool exerciseMatchesMuscleFilter(
+  CustomExerciseItem item,
+  ExerciseLibraryMuscleGroup filter,
+) {
+  if (filter == ExerciseLibraryMuscleGroup.all) return true;
+
+  final primary = parseExerciseMuscleGroup(item.primaryMuscleGroup);
+  if (primary == filter) return true;
+
+  for (final raw in item.secondaryMuscleGroups) {
+    if (parseExerciseMuscleGroup(raw) == filter) return true;
+  }
+
+  // Persisted fields take precedence: if primary is set but neither primary
+  // nor secondary matched, do not fall back to name heuristics.
+  if (primary != null) return false;
+
+  return guessMuscleGroupFromName(item.name) == filter;
+}
+
+/// Keeps root families whose name (or any descendant) matches [filter].
 ///
 /// Prefer showing **root families** as cards; this does not flatten leaves.
 List<CustomExerciseItem> filterExerciseRootsByMuscle(
@@ -37,9 +83,9 @@ List<CustomExerciseItem> filterExerciseRootsByMuscle(
   if (filter == ExerciseLibraryMuscleGroup.all) return roots;
 
   return roots.where((root) {
-    if (guessMuscleGroupFromName(root.name) == filter) return true;
+    if (exerciseMatchesMuscleFilter(root, filter)) return true;
     for (final node in flattenExerciseTree(root.children)) {
-      if (guessMuscleGroupFromName(node.name) == filter) return true;
+      if (exerciseMatchesMuscleFilter(node, filter)) return true;
     }
     return false;
   }).toList();

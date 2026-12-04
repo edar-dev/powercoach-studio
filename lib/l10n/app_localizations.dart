@@ -2834,6 +2834,30 @@ abstract class AppLocalizations {
   /// **'Core'**
   String get exerciseLibraryMuscleCore;
 
+  /// No description provided for @exerciseLibraryPrimaryMuscleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary muscle group'**
+  String get exerciseLibraryPrimaryMuscleLabel;
+
+  /// No description provided for @exerciseLibraryPrimaryMuscleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get exerciseLibraryPrimaryMuscleHint;
+
+  /// No description provided for @exerciseLibraryPrimaryMuscleNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get exerciseLibraryPrimaryMuscleNone;
+
+  /// No description provided for @exerciseLibrarySecondaryMusclesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary muscle groups'**
+  String get exerciseLibrarySecondaryMusclesLabel;
+
   /// No description provided for @exerciseLibraryPaginationRange.
   ///
   /// In en, this message translates to:

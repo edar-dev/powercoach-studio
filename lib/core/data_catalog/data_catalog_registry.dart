@@ -151,6 +151,8 @@ abstract final class DataCatalogRegistry {
         'sortOrder',
         'isMobility',
         'catalogSource',
+        'primaryMuscleGroup',
+        'secondaryMuscleGroups',
         'createdAt',
         'updatedAt',
         'rowVersion',

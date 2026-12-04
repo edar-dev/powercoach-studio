@@ -631,6 +631,10 @@
   "exerciseLibraryMuscleShoulders": "Spalle",
   "exerciseLibraryMuscleArms": "Braccia",
   "exerciseLibraryMuscleCore": "Core",
+  "exerciseLibraryPrimaryMuscleLabel": "Gruppo muscolare primario",
+  "exerciseLibraryPrimaryMuscleHint": "Opzionale",
+  "exerciseLibraryPrimaryMuscleNone": "Non impostato",
+  "exerciseLibrarySecondaryMusclesLabel": "Gruppi muscolari secondari",
   "exerciseLibraryPaginationRange": "Mostrando {from}–{to} di {total} esercizi",
   "@exerciseLibraryPaginationRange": {
     "placeholders": {

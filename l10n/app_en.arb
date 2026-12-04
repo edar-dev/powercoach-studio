@@ -631,6 +631,10 @@
   "exerciseLibraryMuscleShoulders": "Shoulders",
   "exerciseLibraryMuscleArms": "Arms",
   "exerciseLibraryMuscleCore": "Core",
+  "exerciseLibraryPrimaryMuscleLabel": "Primary muscle group",
+  "exerciseLibraryPrimaryMuscleHint": "Optional",
+  "exerciseLibraryPrimaryMuscleNone": "Not set",
+  "exerciseLibrarySecondaryMusclesLabel": "Secondary muscle groups",
   "exerciseLibraryPaginationRange": "Showing {from}–{to} of {total} exercises",
   "@exerciseLibraryPaginationRange": {
     "placeholders": {

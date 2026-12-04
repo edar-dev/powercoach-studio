@@ -30,6 +30,8 @@ class ExerciseLibraryExportHandler {
               'parentId': e.parentId,
               'sortOrder': e.sortOrder,
               'isMobility': e.isMobility,
+              'primaryMuscleGroup': e.primaryMuscleGroup,
+              'secondaryMuscleGroups': e.secondaryMuscleGroups,
             },
           )
           .toList();
