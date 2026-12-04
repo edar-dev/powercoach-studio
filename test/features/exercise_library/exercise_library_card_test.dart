@@ -5,12 +5,19 @@ import 'package:powercoach_studio/features/exercise_library/data/custom_exercise
 import 'package:powercoach_studio/features/exercise_library/presentation/widgets/exercise_library_card.dart';
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
-CustomExerciseItem _leaf({required String id, required String name}) {
+CustomExerciseItem _leaf({
+  required String id,
+  required String name,
+  String? primaryMuscleGroup,
+  List<String> secondaryMuscleGroups = const [],
+}) {
   final now = DateTime(2026, 1, 1);
   return CustomExerciseItem(
     id: id,
     name: name,
     description: 'A solid compound lift.',
+    primaryMuscleGroup: primaryMuscleGroup,
+    secondaryMuscleGroups: secondaryMuscleGroups,
     createdAt: now,
     updatedAt: now,
   );
@@ -110,5 +117,78 @@ void main() {
     expect(find.text('Squat'), findsOneWidget);
     expect(find.text('2 variants'), findsOneWidget);
     expect(find.byIcon(Icons.folder_outlined), findsOneWidget);
+  });
+
+  testWidgets('card shows primary and secondary muscle chips when set', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            height: 360,
+            child: ExerciseLibraryCard(
+              item: _leaf(
+                id: '1',
+                name: 'Bench Press',
+                primaryMuscleGroup: 'chest',
+                secondaryMuscleGroups: const ['shoulders', 'arms'],
+              ),
+              isPinned: false,
+              onDetails: () {},
+              onAdd: () {},
+              onDelete: () {},
+              onTogglePin: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('muscle-chip-primary-chest')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('muscle-chip-secondary-shoulders')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('muscle-chip-secondary-arms')), findsOneWidget);
+    expect(find.text('Chest'), findsOneWidget);
+    expect(find.text('Shoulders'), findsOneWidget);
+    expect(find.text('Arms'), findsOneWidget);
+  });
+
+  testWidgets('card omits muscle chips when primary is unset', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            height: 360,
+            child: ExerciseLibraryCard(
+              item: _leaf(id: '1', name: 'Custom Move'),
+              isPinned: false,
+              onDetails: () {},
+              onAdd: () {},
+              onDelete: () {},
+              onTogglePin: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('muscle-chip-primary-chest')), findsNothing);
+    expect(find.text('Chest'), findsNothing);
+    expect(find.text('Not set'), findsNothing);
   });
 }

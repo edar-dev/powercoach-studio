@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../data/custom_exercise_item.dart';
+import '../../domain/exercise_library_muscle_filter.dart';
+import 'exercise_muscle_chips_row.dart';
 
 class ExerciseLibraryListTile extends StatelessWidget {
   const ExerciseLibraryListTile({
@@ -34,14 +36,7 @@ class ExerciseLibraryListTile extends StatelessWidget {
           color: Theme.of(context).colorScheme.primary,
         ),
         title: Text(item.name),
-        subtitle: item.description != null && item.description!.isNotEmpty
-            ? Text(
-                item.description!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
-              )
-            : null,
+        subtitle: _buildSubtitle(context),
         trailing: PopupMenuButton<String>(
           itemBuilder: (context) => [
             PopupMenuItem(
@@ -86,6 +81,37 @@ class ExerciseLibraryListTile extends StatelessWidget {
             )
             .toList(),
       ),
+    );
+  }
+
+  Widget? _buildSubtitle(BuildContext context) {
+    final description = item.description?.trim();
+    final hasDescription = description != null && description.isNotEmpty;
+    final hasMuscle =
+        parseExerciseMuscleGroup(item.primaryMuscleGroup) != null;
+
+    if (!hasDescription && !hasMuscle) return null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (hasDescription)
+          Text(
+            description,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        if (hasMuscle) ...[
+          if (hasDescription) const SizedBox(height: 4),
+          ExerciseMuscleChipsRow(
+            primaryMuscleGroup: item.primaryMuscleGroup,
+            secondaryMuscleGroups: item.secondaryMuscleGroups,
+            maxSecondaryChips: 3,
+          ),
+        ],
+      ],
     );
   }
 }

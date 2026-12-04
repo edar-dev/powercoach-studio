@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/marketing_dark_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/custom_exercise_item.dart';
+import '../../domain/exercise_library_muscle_filter.dart';
+import 'exercise_muscle_chips_row.dart';
 
 /// Grid card for a root exercise family (placeholder media + actions).
 class ExerciseLibraryCard extends StatelessWidget {
@@ -150,6 +152,15 @@ class ExerciseLibraryCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (parseExerciseMuscleGroup(item.primaryMuscleGroup) !=
+                        null) ...[
+                      const SizedBox(height: 6),
+                      ExerciseMuscleChipsRow(
+                        primaryMuscleGroup: item.primaryMuscleGroup,
+                        secondaryMuscleGroups: item.secondaryMuscleGroups,
+                        maxSecondaryChips: 2,
+                      ),
+                    ],
                     const Spacer(),
                     Row(
                       children: [
