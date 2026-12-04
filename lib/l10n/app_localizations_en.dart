@@ -7265,4 +7265,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachToolsPointsLiftFieldsHint =>
       'Optional lifts — total syncs from their sum when entered. Per-lift points are scored independently (not additive parts of the meet total score).';
+
+  @override
+  String get muscleVolumeTitle => 'Volume by muscle';
+
+  @override
+  String get muscleVolumeAnalysisSubtitle =>
+      'Workload monitoring and tonnage distribution by muscle group.';
+
+  @override
+  String get muscleVolumeScopeDay => 'Day';
+
+  @override
+  String get muscleVolumeScopeWeek => 'Week';
+
+  @override
+  String get muscleVolumeScopeBlock => 'Block';
+
+  @override
+  String get muscleVolumeScopePlan => 'Plan';
+
+  @override
+  String get muscleVolumeIncludeSecondary => 'Include secondary';
+
+  @override
+  String get muscleVolumePrimaryOnly => 'Primary only';
+
+  @override
+  String get muscleVolumeSecondaryWeightHelper => 'Primary 1.0 · Secondary 0.5';
+
+  @override
+  String get muscleVolumeTotalTonnage => 'Total tonnage';
+
+  @override
+  String get muscleVolumeWorkingSets => 'Working sets';
+
+  @override
+  String get muscleVolumeDistributionHeader => 'Distribution by group';
+
+  @override
+  String get muscleVolumeDetailHeader => 'Detail by muscle group';
+
+  @override
+  String get muscleVolumePartialParseHint => 'Sets without load → sets only';
+
+  @override
+  String get muscleVolumeOther => 'Other / unassigned';
+
+  @override
+  String get muscleVolumeEmpty =>
+      'No prescribed volume to show for this scope.';
+
+  @override
+  String muscleVolumeSetsCount(String count) {
+    return '$count sets';
+  }
+
+  @override
+  String get muscleVolumeChartCenterLabel => '100% Total load';
+
+  @override
+  String muscleVolumePercentAndSets(String percent, String sets) {
+    return '$percent% · $sets sets';
+  }
+
+  @override
+  String muscleVolumeKgValue(String kg) {
+    return '$kg kg';
+  }
 }

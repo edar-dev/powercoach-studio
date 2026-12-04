@@ -14,11 +14,13 @@ import '../../../exercise_library/data/custom_exercise_repository.dart';
 import '../../data/workout_routine_model.dart';
 import '../../domain/exercise_prescription_scope.dart';
 import '../../domain/exercise_summary_sync.dart';
-import '../../domain/maximal_ref.dart';
 import '../../domain/library_exercise_name_enrichment.dart';
+import '../../domain/maximal_ref.dart';
+import '../../domain/muscle_volume_stats.dart';
 import '../../domain/workout_exercise_mutations.dart';
 import '../workout_builder_session_controller.dart';
 import 'exercise_library_pick_panel.dart';
+import 'muscle_volume_stats_panel.dart';
 import 'workout_day_exercise_list.dart';
 
 /// Stitch dark tokens for the session edit modal (screen 08fb2bda…).
@@ -621,6 +623,17 @@ class _TrainingSessionEditBodyState extends State<TrainingSessionEditBody> {
                           theme: theme,
                           l10n: l10n,
                           metrics: metrics,
+                        ),
+                      if (!phoneLandscape)
+                        MuscleVolumeStatsPanel(
+                          routine: session.routine,
+                          globalWeekIndex: globalWeekIndex,
+                          dayIndex: dayIndex,
+                          phaseIndex: session.selectedPhaseIndex,
+                          initialScope: MuscleVolumeScope.day,
+                          collapsible: true,
+                          initiallyExpanded: false,
+                          compact: true,
                         ),
                       Expanded(
                         child: WorkoutDayExerciseList(
