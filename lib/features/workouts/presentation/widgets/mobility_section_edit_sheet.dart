@@ -338,7 +338,6 @@ class MobilitySectionEditBody extends StatelessWidget {
                             String? reps,
                             String? rpe,
                             String? note,
-                            String? customExerciseId,
                             String? shortName,
                             ExercisePrescriptionScope? prescriptionScope,
                             List<ExerciseSet>? setDetails,
@@ -355,8 +354,6 @@ class MobilitySectionEditBody extends StatelessWidget {
                               reps: reps ?? original.reps,
                               rpe: rpe ?? original.rpe,
                               note: note ?? original.subtitle,
-                              customExerciseId:
-                                  customExerciseId ?? original.customExerciseId,
                               shortName: shortName ?? original.shortTitle,
                               prescriptionScope:
                                   prescriptionScope ?? original.prescriptionScope,
@@ -399,6 +396,22 @@ class MobilitySectionEditBody extends StatelessWidget {
                           onAssignToSuperset: noopAssign,
                           onRemoveFromSuperset: noopRemoveSs,
                           onAddExerciseToSuperset: noopAddToSs,
+                          onRepairLibraryLinkForExercise: (
+                            _,
+                            _,
+                            exerciseId,
+                            customExerciseId,
+                            displayName,
+                          ) {
+                            final original = itemById[exerciseId];
+                            if (original == null) return;
+                            onUpdateItem(
+                              original.copyWith(
+                                title: displayName,
+                                customExerciseId: customExerciseId,
+                              ),
+                            );
+                          },
                         ),
                       ),
                       _MobilitySectionEditFooter(

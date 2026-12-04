@@ -68,7 +68,6 @@ Future<void> showTrainingSessionEditSheet({
     String? reps,
     String? rpe,
     String? note,
-    String? customExerciseId,
     String? shortName,
     ExercisePrescriptionScope? prescriptionScope,
     List<ExerciseSet>? setDetails,
@@ -339,7 +338,6 @@ class TrainingSessionEditBody extends StatefulWidget {
     String? reps,
     String? rpe,
     String? note,
-    String? customExerciseId,
     String? shortName,
     ExercisePrescriptionScope? prescriptionScope,
     List<ExerciseSet>? setDetails,
@@ -667,6 +665,21 @@ class _TrainingSessionEditBodyState extends State<TrainingSessionEditBody> {
                           onAssignToSuperset: onAssignToSuperset,
                           onRemoveFromSuperset: onRemoveFromSuperset,
                           onAddExerciseToSuperset: onAddExerciseToSuperset,
+                          onRepairLibraryLinkForExercise: (
+                            weekIndex,
+                            dayIndex,
+                            exerciseId,
+                            customExerciseId,
+                            displayName,
+                          ) {
+                            session.updateExercise(
+                              weekIndex: weekIndex,
+                              dayIndex: dayIndex,
+                              exerciseId: exerciseId,
+                              name: displayName,
+                              customExerciseId: customExerciseId,
+                            );
+                          },
                         ),
                       ),
                       _SessionEditFooter(

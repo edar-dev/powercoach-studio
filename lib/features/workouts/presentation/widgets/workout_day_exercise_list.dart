@@ -7,6 +7,7 @@ import '../../domain/exercise_prescription_scope.dart';
 import '../../domain/maximal_ref.dart';
 import '../../data/workout_routine_model.dart';
 import '../workout_builder_session_controller.dart';
+import 'exercise_library_pick_panel.dart';
 import 'session_exercise_editor_card.dart';
 import 'workout_exercise_card.dart';
 import 'workout_superset_block.dart';
@@ -52,6 +53,7 @@ class WorkoutDayExerciseList extends StatefulWidget {
     required this.onAssignToSuperset,
     required this.onRemoveFromSuperset,
     required this.onAddExerciseToSuperset,
+    this.onRepairLibraryLinkForExercise,
   }) : assert(
           variant == SessionListVariant.mobility || session != null,
           'session is required for SessionListVariant.training',
@@ -99,7 +101,6 @@ class WorkoutDayExerciseList extends StatefulWidget {
     String? reps,
     String? rpe,
     String? note,
-    String? customExerciseId,
     String? shortName,
     ExercisePrescriptionScope? prescriptionScope,
     List<ExerciseSet>? setDetails,
@@ -124,6 +125,14 @@ class WorkoutDayExerciseList extends StatefulWidget {
   final void Function(int, int, String, String) onAssignToSuperset;
   final void Function(int, int, String) onRemoveFromSuperset;
   final void Function(int, int, String) onAddExerciseToSuperset;
+  final void Function(
+    int weekIndex,
+    int dayIndex,
+    String exerciseId,
+    String customExerciseId,
+    String displayName,
+  )?
+  onRepairLibraryLinkForExercise;
 
   @override
   State<WorkoutDayExerciseList> createState() => _WorkoutDayExerciseListState();
@@ -418,13 +427,21 @@ class _WorkoutDayExerciseListState extends State<WorkoutDayExerciseList> {
       theme: widget.theme,
       cs: widget.colorScheme,
       onPicked: (item, displayName) {
-        widget.onUpdateExercise(
-          weekIndex,
-          dayIndex,
-          exercise.id,
-          name: displayName,
-          customExerciseId: item.id,
-        );
+        final repair = widget.onRepairLibraryLinkForExercise;
+        if (repair != null) {
+          repair(weekIndex, dayIndex, exercise.id, item.id, displayName);
+          return;
+        }
+        final session = widget.session;
+        if (session != null) {
+          session.updateExercise(
+            weekIndex: weekIndex,
+            dayIndex: dayIndex,
+            exerciseId: exercise.id,
+            name: displayName,
+            customExerciseId: item.id,
+          );
+        }
       },
     );
   }
