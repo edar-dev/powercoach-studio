@@ -478,14 +478,14 @@ class _CoachDashboardScreenState extends State<CoachDashboardScreen> {
                     ),
                   ),
                   SizedBox(height: sectionGap),
-                  if (!slimHub) ...[
-                    DashboardShortcutsSection(
-                      theme: theme,
-                      colorScheme: cs,
-                      l10n: l10n,
-                    ),
-                    SizedBox(height: sectionGap),
-                  ],
+                  // Keep management shortcuts on slimHub (tablet/desktop rail) so
+                  // Exercise library stays discoverable — Schede only opens builder.
+                  DashboardShortcutsSection(
+                    theme: theme,
+                    colorScheme: cs,
+                    l10n: l10n,
+                  ),
+                  SizedBox(height: sectionGap),
                 ],
                 if (!slimHub) ...[
                   DashboardSummaryFooter(
