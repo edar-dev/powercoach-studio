@@ -18,6 +18,7 @@ class CustomExerciseEditDialog extends StatefulWidget {
     this.excludeParentIds = const {},
     this.primaryMuscleGroup,
     this.secondaryMuscleGroups = const [],
+    this.requirePrimaryMuscle = false,
     required this.onSave,
     required this.onCancel,
   });
@@ -36,6 +37,11 @@ class CustomExerciseEditDialog extends StatefulWidget {
 
   final String? primaryMuscleGroup;
   final List<String> secondaryMuscleGroups;
+
+  /// When true, save is blocked until a primary muscle is selected.
+  ///
+  /// Used for coach-created (manual) customs — not for PowerCoach catalog rows.
+  final bool requirePrimaryMuscle;
 
   final void Function(
     String name,
@@ -167,19 +173,27 @@ class _CustomExerciseEditDialogState extends State<CustomExerciseEditDialog> {
           DropdownButtonFormField<ExerciseLibraryMuscleGroup?>(
             initialValue: _primaryMuscle,
             decoration: InputDecoration(
-              hintText: l10n.exerciseLibraryPrimaryMuscleHint,
+              hintText: widget.requirePrimaryMuscle
+                  ? l10n.exerciseLibraryPrimaryMuscleHintRequired
+                  : l10n.exerciseLibraryPrimaryMuscleHint,
             ),
             items: [
-              DropdownMenuItem<ExerciseLibraryMuscleGroup?>(
-                value: null,
-                child: Text(l10n.exerciseLibraryPrimaryMuscleNone),
-              ),
+              if (!widget.requirePrimaryMuscle)
+                DropdownMenuItem<ExerciseLibraryMuscleGroup?>(
+                  value: null,
+                  child: Text(l10n.exerciseLibraryPrimaryMuscleNone),
+                ),
               for (final group in selectableExerciseMuscleGroups)
                 DropdownMenuItem<ExerciseLibraryMuscleGroup?>(
                   value: group,
                   child: Text(_muscleLabel(l10n, group)),
                 ),
             ],
+            validator: (value) {
+              if (!widget.requirePrimaryMuscle) return null;
+              if (value != null) return null;
+              return l10n.exerciseLibraryPrimaryMuscleRequired;
+            },
             onChanged: (value) {
               setState(() {
                 _primaryMuscle = value;

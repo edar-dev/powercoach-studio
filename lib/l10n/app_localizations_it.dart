@@ -1565,11 +1565,57 @@ class AppLocalizationsIt extends AppLocalizations {
   String get exerciseLibraryPrimaryMuscleHint => 'Opzionale';
 
   @override
+  String get exerciseLibraryPrimaryMuscleHintRequired => 'Obbligatorio';
+
+  @override
   String get exerciseLibraryPrimaryMuscleNone => 'Non impostato';
+
+  @override
+  String get exerciseLibraryPrimaryMuscleRequired =>
+      'Seleziona il gruppo muscolare primario.';
 
   @override
   String get exerciseLibrarySecondaryMusclesLabel =>
       'Gruppi muscolari secondari';
+
+  @override
+  String get exerciseLibraryTagUntagged => 'Tagga esercizi senza muscolo';
+
+  @override
+  String get exerciseLibraryTagUntaggedTitle => 'Assegna gruppi muscolari';
+
+  @override
+  String get exerciseLibraryTagUntaggedSubtitle =>
+      'Solo esercizi creati da te senza gruppo primario. Il catalogo PowerCoach non è incluso.';
+
+  @override
+  String get exerciseLibraryTagUntaggedEmpty =>
+      'Tutti gli esercizi custom hanno già un muscolo primario.';
+
+  @override
+  String get exerciseLibraryTagUntaggedSuggest => 'Suggerisci';
+
+  @override
+  String exerciseLibraryTagUntaggedSuggestConfirm(String muscle, String name) {
+    return 'Applicare il suggerimento \"$muscle\" a \"$name\"?';
+  }
+
+  @override
+  String get exerciseLibraryTagUntaggedApply => 'Salva tag';
+
+  @override
+  String exerciseLibraryTagUntaggedApplyCount(int count) {
+    return 'Salva $count tag';
+  }
+
+  @override
+  String get exerciseLibraryTagUntaggedNoneSelected =>
+      'Seleziona almeno un muscolo primario.';
+
+  @override
+  String exerciseLibraryTagUntaggedSuccessCount(int count) {
+    return 'Aggiornati $count esercizi.';
+  }
 
   @override
   String exerciseLibraryPaginationRange(int from, int to, int total) {

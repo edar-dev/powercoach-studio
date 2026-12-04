@@ -233,4 +233,66 @@ void main() {
     expect(savedPrimary, 'chest');
     expect(savedSecondary, ['shoulders']);
   });
+
+  testWidgets('blocks save when requirePrimaryMuscle and primary is empty', (
+    tester,
+  ) async {
+    var saved = false;
+    await tester.pumpWidget(
+      _wrap(
+        CustomExerciseEditDialog(
+          title: 'Add',
+          name: 'Custom press',
+          description: null,
+          isMobility: false,
+          parentId: null,
+          parentTreeRoots: const [],
+          requirePrimaryMuscle: true,
+          onSave: (name, description, parentId, isMobility, primary, secondary) {
+            saved = true;
+          },
+          onCancel: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Required'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pump();
+
+    expect(saved, isFalse);
+    expect(find.text('Select the primary muscle group.'), findsOneWidget);
+  });
+
+  testWidgets('saves when requirePrimaryMuscle and primary is set', (
+    tester,
+  ) async {
+    String? savedPrimary;
+    await tester.pumpWidget(
+      _wrap(
+        CustomExerciseEditDialog(
+          title: 'Add',
+          name: 'Custom press',
+          description: null,
+          isMobility: false,
+          parentId: null,
+          parentTreeRoots: const [],
+          requirePrimaryMuscle: true,
+          primaryMuscleGroup: 'chest',
+          onSave: (name, description, parentId, isMobility, primary, secondary) {
+            savedPrimary = primary;
+          },
+          onCancel: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pump();
+
+    expect(savedPrimary, 'chest');
+  });
 }

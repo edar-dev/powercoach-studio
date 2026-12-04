@@ -633,8 +633,44 @@
   "exerciseLibraryMuscleCore": "Core",
   "exerciseLibraryPrimaryMuscleLabel": "Primary muscle group",
   "exerciseLibraryPrimaryMuscleHint": "Optional",
+  "exerciseLibraryPrimaryMuscleHintRequired": "Required",
   "exerciseLibraryPrimaryMuscleNone": "Not set",
+  "exerciseLibraryPrimaryMuscleRequired": "Select the primary muscle group.",
   "exerciseLibrarySecondaryMusclesLabel": "Secondary muscle groups",
+  "exerciseLibraryTagUntagged": "Tag untagged exercises",
+  "exerciseLibraryTagUntaggedTitle": "Assign muscle groups",
+  "exerciseLibraryTagUntaggedSubtitle": "Only custom exercises you created that lack a primary muscle. The PowerCoach catalog is not included.",
+  "exerciseLibraryTagUntaggedEmpty": "All custom exercises already have a primary muscle.",
+  "exerciseLibraryTagUntaggedSuggest": "Suggest",
+  "exerciseLibraryTagUntaggedSuggestConfirm": "Apply suggestion \"{muscle}\" to \"{name}\"?",
+  "@exerciseLibraryTagUntaggedSuggestConfirm": {
+    "placeholders": {
+      "muscle": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseLibraryTagUntaggedApply": "Save tags",
+  "exerciseLibraryTagUntaggedApplyCount": "Save {count} tags",
+  "@exerciseLibraryTagUntaggedApplyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exerciseLibraryTagUntaggedNoneSelected": "Select at least one primary muscle.",
+  "exerciseLibraryTagUntaggedSuccessCount": "Updated {count} exercises.",
+  "@exerciseLibraryTagUntaggedSuccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exerciseLibraryPaginationRange": "Showing {from}–{to} of {total} exercises",
   "@exerciseLibraryPaginationRange": {
     "placeholders": {

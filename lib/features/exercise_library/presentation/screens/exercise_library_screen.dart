@@ -18,6 +18,7 @@ import '../../domain/default_exercise_catalog_seeder.dart';
 import '../../domain/exercise_library_muscle_filter.dart';
 import '../../domain/exercise_library_tree_helpers.dart';
 import '../../domain/powercoach_muscle_groups_backfill.dart';
+import '../exercise_library_bulk_tag_handler.dart';
 import '../exercise_library_clear_handler.dart';
 import '../exercise_library_crud_handler.dart';
 import '../exercise_library_export_handler.dart';
@@ -72,6 +73,13 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
         context: context,
         exerciseRepo: _exerciseRepo,
         pinnedStore: _pinnedStore,
+        onReload: _load,
+      );
+
+  ExerciseLibraryBulkTagHandler get _bulkTagHandler =>
+      ExerciseLibraryBulkTagHandler(
+        context: context,
+        exerciseRepo: _exerciseRepo,
         onReload: _load,
       );
 
@@ -214,6 +222,8 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
                 _import();
               } else if (value == 'export') {
                 _export();
+              } else if (value == 'tag_untagged') {
+                _bulkTagHandler.showTagUntagged();
               } else if (value == 'clear') {
                 _clearHandler.confirmAndClear();
               }
@@ -232,6 +242,13 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
                   _tabController.index == 1
                       ? l10n.exerciseLibraryExportMobility
                       : l10n.exerciseLibraryExportStandard,
+                  style: const TextStyle(color: MarketingDarkColors.text),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'tag_untagged',
+                child: Text(
+                  l10n.exerciseLibraryTagUntagged,
                   style: const TextStyle(color: MarketingDarkColors.text),
                 ),
               ),

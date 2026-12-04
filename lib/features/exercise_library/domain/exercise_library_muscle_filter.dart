@@ -1,4 +1,5 @@
 import '../data/custom_exercise_item.dart';
+import 'exercise_catalog_source.dart';
 import 'exercise_library_tree_helpers.dart';
 
 /// Muscle-group filter chips for the exercise library.
@@ -112,6 +113,29 @@ List<CustomExerciseItem> filterExercisePickerRootsByQueryAndMuscle(
       ? roots
       : filterExerciseTreeByQuery(roots, query);
   return filterExerciseRootsByMuscle(queried, muscleFilter);
+}
+
+/// Whether [item] has no usable persisted primary muscle group.
+bool isExercisePrimaryMuscleUnset(CustomExerciseItem item) =>
+    parseExerciseMuscleGroup(item.primaryMuscleGroup) == null;
+
+/// Manual (coach-created) exercises whose primary muscle is unset.
+///
+/// PowerCoach catalog rows are excluded — they are seeded/backfilled separately.
+/// Results are sorted A–Z by name (case-insensitive).
+List<CustomExerciseItem> filterUntaggedManualExercises(
+  Iterable<CustomExerciseItem> items, {
+  bool? mobility,
+}) {
+  final out = items
+      .where((item) => item.catalogSource == ExerciseCatalogSource.manual)
+      .where(isExercisePrimaryMuscleUnset)
+      .where((item) => mobility == null || item.isMobility == mobility)
+      .toList();
+  out.sort(
+    (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+  );
+  return out;
 }
 
 /// Ordered (keyword, group) rules — first match wins.
