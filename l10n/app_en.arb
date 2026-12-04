@@ -3782,5 +3782,49 @@
       }
     }
   },
-  "coachToolsPointsLiftFieldsHint": "Optional lifts — total syncs from their sum when entered. Per-lift points are scored independently (not additive parts of the meet total score)."
+  "coachToolsPointsLiftFieldsHint": "Optional lifts — total syncs from their sum when entered. Per-lift points are scored independently (not additive parts of the meet total score).",
+  "muscleVolumeTitle": "Volume by muscle",
+  "muscleVolumeAnalysisSubtitle": "Workload monitoring and tonnage distribution by muscle group.",
+  "muscleVolumeScopeDay": "Day",
+  "muscleVolumeScopeWeek": "Week",
+  "muscleVolumeScopeBlock": "Block",
+  "muscleVolumeScopePlan": "Plan",
+  "muscleVolumeIncludeSecondary": "Include secondary",
+  "muscleVolumePrimaryOnly": "Primary only",
+  "muscleVolumeSecondaryWeightHelper": "Primary 1.0 · Secondary 0.5",
+  "muscleVolumeTotalTonnage": "Total tonnage",
+  "muscleVolumeWorkingSets": "Working sets",
+  "muscleVolumeDistributionHeader": "Distribution by group",
+  "muscleVolumeDetailHeader": "Detail by muscle group",
+  "muscleVolumePartialParseHint": "Sets without load → sets only",
+  "muscleVolumeOther": "Other / unassigned",
+  "muscleVolumeEmpty": "No prescribed volume to show for this scope.",
+  "muscleVolumeSetsCount": "{count} sets",
+  "@muscleVolumeSetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "muscleVolumeChartCenterLabel": "100% Total load",
+  "muscleVolumePercentAndSets": "{percent}% · {sets} sets",
+  "@muscleVolumePercentAndSets": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "muscleVolumeKgValue": "{kg} kg",
+  "@muscleVolumeKgValue": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -7335,4 +7335,73 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get coachToolsPointsLiftFieldsHint =>
       'Alzate opzionali — il totale si sincronizza dalla loro somma se inserite. I punti per alzata sono calcolati separatamente (non sono parti additive del punteggio sul totale gara).';
+
+  @override
+  String get muscleVolumeTitle => 'Volume per muscolo';
+
+  @override
+  String get muscleVolumeAnalysisSubtitle =>
+      'Monitoraggio del carico di lavoro e distribuzione del tonnellaggio per gruppo muscolare.';
+
+  @override
+  String get muscleVolumeScopeDay => 'Giorno';
+
+  @override
+  String get muscleVolumeScopeWeek => 'Settimana';
+
+  @override
+  String get muscleVolumeScopeBlock => 'Blocco';
+
+  @override
+  String get muscleVolumeScopePlan => 'Scheda';
+
+  @override
+  String get muscleVolumeIncludeSecondary => 'Includi secondari';
+
+  @override
+  String get muscleVolumePrimaryOnly => 'Solo primari';
+
+  @override
+  String get muscleVolumeSecondaryWeightHelper =>
+      'Primario 1.0 · Secondario 0.5';
+
+  @override
+  String get muscleVolumeTotalTonnage => 'Tonnellaggio totale';
+
+  @override
+  String get muscleVolumeWorkingSets => 'Serie lavorative';
+
+  @override
+  String get muscleVolumeDistributionHeader => 'Distribuzione per gruppo';
+
+  @override
+  String get muscleVolumeDetailHeader => 'Dettaglio per gruppo muscolare';
+
+  @override
+  String get muscleVolumePartialParseHint => 'Set senza carico → solo serie';
+
+  @override
+  String get muscleVolumeOther => 'Altro / non assegnato';
+
+  @override
+  String get muscleVolumeEmpty =>
+      'Nessun volume prescritto da mostrare per questo ambito.';
+
+  @override
+  String muscleVolumeSetsCount(String count) {
+    return '$count serie';
+  }
+
+  @override
+  String get muscleVolumeChartCenterLabel => '100% Totale carico';
+
+  @override
+  String muscleVolumePercentAndSets(String percent, String sets) {
+    return '$percent% · $sets serie';
+  }
+
+  @override
+  String muscleVolumeKgValue(String kg) {
+    return '$kg kg';
+  }
 }

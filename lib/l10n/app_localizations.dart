@@ -12691,6 +12691,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional lifts — total syncs from their sum when entered. Per-lift points are scored independently (not additive parts of the meet total score).'**
   String get coachToolsPointsLiftFieldsHint;
+
+  /// No description provided for @muscleVolumeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume by muscle'**
+  String get muscleVolumeTitle;
+
+  /// No description provided for @muscleVolumeAnalysisSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workload monitoring and tonnage distribution by muscle group.'**
+  String get muscleVolumeAnalysisSubtitle;
+
+  /// No description provided for @muscleVolumeScopeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get muscleVolumeScopeDay;
+
+  /// No description provided for @muscleVolumeScopeWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get muscleVolumeScopeWeek;
+
+  /// No description provided for @muscleVolumeScopeBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get muscleVolumeScopeBlock;
+
+  /// No description provided for @muscleVolumeScopePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get muscleVolumeScopePlan;
+
+  /// No description provided for @muscleVolumeIncludeSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'Include secondary'**
+  String get muscleVolumeIncludeSecondary;
+
+  /// No description provided for @muscleVolumePrimaryOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary only'**
+  String get muscleVolumePrimaryOnly;
+
+  /// No description provided for @muscleVolumeSecondaryWeightHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary 1.0 · Secondary 0.5'**
+  String get muscleVolumeSecondaryWeightHelper;
+
+  /// No description provided for @muscleVolumeTotalTonnage.
+  ///
+  /// In en, this message translates to:
+  /// **'Total tonnage'**
+  String get muscleVolumeTotalTonnage;
+
+  /// No description provided for @muscleVolumeWorkingSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Working sets'**
+  String get muscleVolumeWorkingSets;
+
+  /// No description provided for @muscleVolumeDistributionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribution by group'**
+  String get muscleVolumeDistributionHeader;
+
+  /// No description provided for @muscleVolumeDetailHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Detail by muscle group'**
+  String get muscleVolumeDetailHeader;
+
+  /// No description provided for @muscleVolumePartialParseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets without load → sets only'**
+  String get muscleVolumePartialParseHint;
+
+  /// No description provided for @muscleVolumeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other / unassigned'**
+  String get muscleVolumeOther;
+
+  /// No description provided for @muscleVolumeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No prescribed volume to show for this scope.'**
+  String get muscleVolumeEmpty;
+
+  /// No description provided for @muscleVolumeSetsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sets'**
+  String muscleVolumeSetsCount(String count);
+
+  /// No description provided for @muscleVolumeChartCenterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'100% Total load'**
+  String get muscleVolumeChartCenterLabel;
+
+  /// No description provided for @muscleVolumePercentAndSets.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% · {sets} sets'**
+  String muscleVolumePercentAndSets(String percent, String sets);
+
+  /// No description provided for @muscleVolumeKgValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg'**
+  String muscleVolumeKgValue(String kg);
 }
 
 class _AppLocalizationsDelegate

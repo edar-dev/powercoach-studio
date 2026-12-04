@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:powercoach_studio/core/theme/stitch_m3_theme.dart';
 import '../../data/workout_routine_model.dart';
+import '../../domain/muscle_volume_stats.dart';
+import 'muscle_volume_stats_panel.dart';
 
 class WorkoutPlanDetailsTab extends StatelessWidget {
   const WorkoutPlanDetailsTab({
@@ -97,9 +99,24 @@ class WorkoutPlanDetailsTab extends StatelessWidget {
         planArchived;
     final displayCurrentWeek = _displayCurrentWeek();
 
+    final currentWeek = displayCurrentWeek;
+    final phaseIndex = currentWeek == null
+        ? null
+        : routine.locateWeek(currentWeek)?.phaseIndex;
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
+        MuscleVolumeStatsPanel(
+          routine: routine,
+          globalWeekIndex: currentWeek,
+          dayIndex: 0,
+          phaseIndex: phaseIndex,
+          initialScope: MuscleVolumeScope.plan,
+          collapsible: false,
+          initiallyExpanded: true,
+        ),
+        const SizedBox(height: 20),
         if (showOptions) ...[
           _sectionTitle(theme, cs, l10n.workoutBuilderDetailsOptionsSection),
           if (onIncludesMobilityTabChanged != null) ...[

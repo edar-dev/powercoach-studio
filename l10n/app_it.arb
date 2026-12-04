@@ -3741,5 +3741,49 @@
       }
     }
   },
-  "coachToolsPointsLiftFieldsHint": "Alzate opzionali — il totale si sincronizza dalla loro somma se inserite. I punti per alzata sono calcolati separatamente (non sono parti additive del punteggio sul totale gara)."
+  "coachToolsPointsLiftFieldsHint": "Alzate opzionali — il totale si sincronizza dalla loro somma se inserite. I punti per alzata sono calcolati separatamente (non sono parti additive del punteggio sul totale gara).",
+  "muscleVolumeTitle": "Volume per muscolo",
+  "muscleVolumeAnalysisSubtitle": "Monitoraggio del carico di lavoro e distribuzione del tonnellaggio per gruppo muscolare.",
+  "muscleVolumeScopeDay": "Giorno",
+  "muscleVolumeScopeWeek": "Settimana",
+  "muscleVolumeScopeBlock": "Blocco",
+  "muscleVolumeScopePlan": "Scheda",
+  "muscleVolumeIncludeSecondary": "Includi secondari",
+  "muscleVolumePrimaryOnly": "Solo primari",
+  "muscleVolumeSecondaryWeightHelper": "Primario 1.0 · Secondario 0.5",
+  "muscleVolumeTotalTonnage": "Tonnellaggio totale",
+  "muscleVolumeWorkingSets": "Serie lavorative",
+  "muscleVolumeDistributionHeader": "Distribuzione per gruppo",
+  "muscleVolumeDetailHeader": "Dettaglio per gruppo muscolare",
+  "muscleVolumePartialParseHint": "Set senza carico → solo serie",
+  "muscleVolumeOther": "Altro / non assegnato",
+  "muscleVolumeEmpty": "Nessun volume prescritto da mostrare per questo ambito.",
+  "muscleVolumeSetsCount": "{count} serie",
+  "@muscleVolumeSetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "muscleVolumeChartCenterLabel": "100% Totale carico",
+  "muscleVolumePercentAndSets": "{percent}% · {sets} serie",
+  "@muscleVolumePercentAndSets": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "muscleVolumeKgValue": "{kg} kg",
+  "@muscleVolumeKgValue": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  }
 }
