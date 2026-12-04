@@ -58,6 +58,7 @@ class ExerciseLibraryCrudHandler {
         parentTreeRoots: items(),
         primaryMuscleGroup: primaryMuscleGroup,
         secondaryMuscleGroups: secondaryMuscleGroups,
+        requirePrimaryMuscle: true,
         onSave: (
           name,
           description,
@@ -119,6 +120,9 @@ class ExerciseLibraryCrudHandler {
         excludeParentIds: excludeIds,
         primaryMuscleGroup: item.primaryMuscleGroup,
         secondaryMuscleGroups: item.secondaryMuscleGroups,
+        // PowerCoach catalog rows stay optional; coach customs must keep a primary.
+        requirePrimaryMuscle:
+            item.catalogSource == ExerciseCatalogSource.manual,
         onSave: (
           name,
           description,

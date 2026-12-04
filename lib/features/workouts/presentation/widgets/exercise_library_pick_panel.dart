@@ -150,6 +150,7 @@ class _ExerciseLibraryPickPanelState extends State<ExerciseLibraryPickPanel> {
         isMobility: false,
         parentId: null,
         parentTreeRoots: _treeRoots,
+        requirePrimaryMuscle: true,
         onSave: (
           name,
           description,

@@ -2846,17 +2846,89 @@ abstract class AppLocalizations {
   /// **'Optional'**
   String get exerciseLibraryPrimaryMuscleHint;
 
+  /// No description provided for @exerciseLibraryPrimaryMuscleHintRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get exerciseLibraryPrimaryMuscleHintRequired;
+
   /// No description provided for @exerciseLibraryPrimaryMuscleNone.
   ///
   /// In en, this message translates to:
   /// **'Not set'**
   String get exerciseLibraryPrimaryMuscleNone;
 
+  /// No description provided for @exerciseLibraryPrimaryMuscleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the primary muscle group.'**
+  String get exerciseLibraryPrimaryMuscleRequired;
+
   /// No description provided for @exerciseLibrarySecondaryMusclesLabel.
   ///
   /// In en, this message translates to:
   /// **'Secondary muscle groups'**
   String get exerciseLibrarySecondaryMusclesLabel;
+
+  /// No description provided for @exerciseLibraryTagUntagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag untagged exercises'**
+  String get exerciseLibraryTagUntagged;
+
+  /// No description provided for @exerciseLibraryTagUntaggedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign muscle groups'**
+  String get exerciseLibraryTagUntaggedTitle;
+
+  /// No description provided for @exerciseLibraryTagUntaggedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only custom exercises you created that lack a primary muscle. The PowerCoach catalog is not included.'**
+  String get exerciseLibraryTagUntaggedSubtitle;
+
+  /// No description provided for @exerciseLibraryTagUntaggedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'All custom exercises already have a primary muscle.'**
+  String get exerciseLibraryTagUntaggedEmpty;
+
+  /// No description provided for @exerciseLibraryTagUntaggedSuggest.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest'**
+  String get exerciseLibraryTagUntaggedSuggest;
+
+  /// No description provided for @exerciseLibraryTagUntaggedSuggestConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply suggestion \"{muscle}\" to \"{name}\"?'**
+  String exerciseLibraryTagUntaggedSuggestConfirm(String muscle, String name);
+
+  /// No description provided for @exerciseLibraryTagUntaggedApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Save tags'**
+  String get exerciseLibraryTagUntaggedApply;
+
+  /// No description provided for @exerciseLibraryTagUntaggedApplyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {count} tags'**
+  String exerciseLibraryTagUntaggedApplyCount(int count);
+
+  /// No description provided for @exerciseLibraryTagUntaggedNoneSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one primary muscle.'**
+  String get exerciseLibraryTagUntaggedNoneSelected;
+
+  /// No description provided for @exerciseLibraryTagUntaggedSuccessCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {count} exercises.'**
+  String exerciseLibraryTagUntaggedSuccessCount(int count);
 
   /// No description provided for @exerciseLibraryPaginationRange.
   ///

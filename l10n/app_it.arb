@@ -633,8 +633,44 @@
   "exerciseLibraryMuscleCore": "Core",
   "exerciseLibraryPrimaryMuscleLabel": "Gruppo muscolare primario",
   "exerciseLibraryPrimaryMuscleHint": "Opzionale",
+  "exerciseLibraryPrimaryMuscleHintRequired": "Obbligatorio",
   "exerciseLibraryPrimaryMuscleNone": "Non impostato",
+  "exerciseLibraryPrimaryMuscleRequired": "Seleziona il gruppo muscolare primario.",
   "exerciseLibrarySecondaryMusclesLabel": "Gruppi muscolari secondari",
+  "exerciseLibraryTagUntagged": "Tagga esercizi senza muscolo",
+  "exerciseLibraryTagUntaggedTitle": "Assegna gruppi muscolari",
+  "exerciseLibraryTagUntaggedSubtitle": "Solo esercizi creati da te senza gruppo primario. Il catalogo PowerCoach non è incluso.",
+  "exerciseLibraryTagUntaggedEmpty": "Tutti gli esercizi custom hanno già un muscolo primario.",
+  "exerciseLibraryTagUntaggedSuggest": "Suggerisci",
+  "exerciseLibraryTagUntaggedSuggestConfirm": "Applicare il suggerimento \"{muscle}\" a \"{name}\"?",
+  "@exerciseLibraryTagUntaggedSuggestConfirm": {
+    "placeholders": {
+      "muscle": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseLibraryTagUntaggedApply": "Salva tag",
+  "exerciseLibraryTagUntaggedApplyCount": "Salva {count} tag",
+  "@exerciseLibraryTagUntaggedApplyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exerciseLibraryTagUntaggedNoneSelected": "Seleziona almeno un muscolo primario.",
+  "exerciseLibraryTagUntaggedSuccessCount": "Aggiornati {count} esercizi.",
+  "@exerciseLibraryTagUntaggedSuccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exerciseLibraryPaginationRange": "Mostrando {from}–{to} di {total} esercizi",
   "@exerciseLibraryPaginationRange": {
     "placeholders": {

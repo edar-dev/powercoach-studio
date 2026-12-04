@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:powercoach_studio/features/exercise_library/data/custom_exercise_item.dart';
+import 'package:powercoach_studio/features/exercise_library/domain/exercise_catalog_source.dart';
 import 'package:powercoach_studio/features/exercise_library/domain/exercise_library_muscle_filter.dart';
 
 CustomExerciseItem _item({
@@ -7,6 +8,8 @@ CustomExerciseItem _item({
   required String name,
   String? primaryMuscleGroup,
   List<String> secondaryMuscleGroups = const [],
+  String catalogSource = ExerciseCatalogSource.manual,
+  bool isMobility = false,
   List<CustomExerciseItem> children = const [],
 }) {
   final now = DateTime(2026, 1, 1);
@@ -15,6 +18,8 @@ CustomExerciseItem _item({
     name: name,
     primaryMuscleGroup: primaryMuscleGroup,
     secondaryMuscleGroups: secondaryMuscleGroups,
+    catalogSource: catalogSource,
+    isMobility: isMobility,
     createdAt: now,
     updatedAt: now,
     children: children,
@@ -254,6 +259,50 @@ void main() {
       expect(parseExerciseMuscleGroup('all'), isNull);
       expect(parseExerciseMuscleGroup(''), isNull);
       expect(parseExerciseMuscleGroup('unknown'), isNull);
+    });
+  });
+
+  group('filterUntaggedManualExercises', () {
+    test('keeps only manual rows without usable primary', () {
+      final items = [
+        _item(id: 'a', name: 'Zebra press'),
+        _item(id: 'b', name: 'Alpha curl', primaryMuscleGroup: 'arms'),
+        _item(
+          id: 'c',
+          name: 'PowerCoach squat',
+          catalogSource: ExerciseCatalogSource.powercoach,
+        ),
+        _item(id: 'd', name: 'Beta fly', primaryMuscleGroup: 'all'),
+        _item(id: 'e', name: 'Mobility hip', isMobility: true),
+      ];
+
+      final untagged = filterUntaggedManualExercises(items);
+      expect(untagged.map((e) => e.id), ['d', 'e', 'a']);
+
+      final strengthOnly = filterUntaggedManualExercises(items, mobility: false);
+      expect(strengthOnly.map((e) => e.id), ['d', 'a']);
+
+      final mobilityOnly = filterUntaggedManualExercises(items, mobility: true);
+      expect(mobilityOnly.map((e) => e.id), ['e']);
+    });
+
+    test('isExercisePrimaryMuscleUnset treats blank/all as unset', () {
+      expect(
+        isExercisePrimaryMuscleUnset(_item(id: '1', name: 'x')),
+        isTrue,
+      );
+      expect(
+        isExercisePrimaryMuscleUnset(
+          _item(id: '2', name: 'x', primaryMuscleGroup: 'chest'),
+        ),
+        isFalse,
+      );
+      expect(
+        isExercisePrimaryMuscleUnset(
+          _item(id: '3', name: 'x', primaryMuscleGroup: 'all'),
+        ),
+        isTrue,
+      );
     });
   });
 }
