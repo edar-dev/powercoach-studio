@@ -211,9 +211,12 @@ abstract final class MuscleVolumeAggregator {
         return _dedupeAllWeeksAcrossWeeks(routine.phases[pi].weeks);
 
       case MuscleVolumeScope.plan:
-        return _dedupeAllWeeksAcrossWeeks([
-          for (final phase in routine.phases) ...phase.weeks,
-        ]);
+        // Dedupe allWeeks within each phase; re-count across phases
+        // (separate mesocycles may re-prescribe the same library exercise).
+        return [
+          for (final phase in routine.phases)
+            ..._dedupeAllWeeksAcrossWeeks(phase.weeks),
+        ];
     }
   }
 

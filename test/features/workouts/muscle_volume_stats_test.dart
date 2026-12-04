@@ -611,6 +611,56 @@ void main() {
       expect(stats.totalSetCount, 0.0);
     });
 
+    test('recounts allWeeks prescriptions once per phase at plan scope', () {
+      final library = {
+        'cex_squat': _libraryItem(
+          id: 'cex_squat',
+          primaryMuscleGroup: 'legs',
+        ),
+      };
+
+      final allWeeksSquat = _loadedExercise(
+        id: 'e_squat',
+        name: 'Back Squat',
+        customExerciseId: 'cex_squat',
+        sets: 3,
+        reps: 5,
+        loadKg: 100,
+        prescriptionScope: ExercisePrescriptionScope.allWeeks,
+      );
+
+      Week week(String id) => Week(
+            id: id,
+            name: id,
+            days: [
+              Day(id: 'd_$id', name: 'Day', exercises: [allWeeksSquat]),
+            ],
+          );
+
+      final routine = _routineWithPhases([
+        Phase(
+          id: 'p1',
+          name: 'Block A',
+          weeks: [week('w1a'), week('w1b')],
+        ),
+        Phase(
+          id: 'p2',
+          name: 'Block B',
+          weeks: [week('w2a'), week('w2b')],
+        ),
+      ]);
+
+      final plan = MuscleVolumeAggregator.aggregate(
+        routine: routine,
+        libraryById: library,
+        scope: MuscleVolumeScope.plan,
+        includeSecondary: false,
+      );
+
+      // Once per phase (not once for the whole plan across 4 weeks).
+      expect(plan.totalTonnageKg, 2 * 3 * 5 * 100.0);
+    });
+
     test('places unknown muscle into unassigned (null group) bucket', () {
       final routine = _routineWithPhases([
         Phase(
