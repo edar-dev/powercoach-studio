@@ -1559,6 +1559,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get exerciseLibraryMuscleCore => 'Core';
 
   @override
+  String get exerciseLibraryPrimaryMuscleLabel => 'Gruppo muscolare primario';
+
+  @override
+  String get exerciseLibraryPrimaryMuscleHint => 'Opzionale';
+
+  @override
+  String get exerciseLibraryPrimaryMuscleNone => 'Non impostato';
+
+  @override
+  String get exerciseLibrarySecondaryMusclesLabel =>
+      'Gruppi muscolari secondari';
+
+  @override
   String exerciseLibraryPaginationRange(int from, int to, int total) {
     return 'Mostrando $from–$to di $total esercizi';
   }

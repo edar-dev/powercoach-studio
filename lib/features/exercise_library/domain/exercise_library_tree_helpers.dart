@@ -39,6 +39,8 @@ CustomExerciseItem copyExerciseNode(
     sortOrder: node.sortOrder,
     isMobility: node.isMobility,
     catalogSource: node.catalogSource,
+    primaryMuscleGroup: node.primaryMuscleGroup,
+    secondaryMuscleGroups: node.secondaryMuscleGroups,
     createdAt: node.createdAt,
     updatedAt: node.updatedAt,
     rowVersion: node.rowVersion,

@@ -10,6 +10,8 @@ class CustomExerciseItem {
     this.sortOrder,
     this.isMobility = false,
     this.catalogSource = ExerciseCatalogSource.manual,
+    this.primaryMuscleGroup,
+    this.secondaryMuscleGroups = const [],
     required this.createdAt,
     required this.updatedAt,
     this.rowVersion = 1,
@@ -23,6 +25,13 @@ class CustomExerciseItem {
   final int? sortOrder;
   final bool isMobility;
   final String catalogSource;
+
+  /// Persisted primary muscle group id (`chest`, `back`, …) — never `all`.
+  final String? primaryMuscleGroup;
+
+  /// Persisted secondary muscle group ids (same vocabulary as primary).
+  final List<String> secondaryMuscleGroups;
+
   final DateTime createdAt;
   final DateTime updatedAt;
   final int rowVersion;
@@ -30,6 +39,14 @@ class CustomExerciseItem {
 
   factory CustomExerciseItem.fromJson(Map<String, dynamic> json) {
     final childrenJson = json['children'] as List<dynamic>?;
+    final secondaryRaw = json['secondaryMuscleGroups'];
+    final secondary = <String>[];
+    if (secondaryRaw is List) {
+      for (final e in secondaryRaw) {
+        final s = e?.toString().trim() ?? '';
+        if (s.isNotEmpty) secondary.add(s);
+      }
+    }
     return CustomExerciseItem(
       id: json['id']?.toString() ?? '',
       name: json['name'] as String? ?? '',
@@ -39,6 +56,8 @@ class CustomExerciseItem {
       isMobility: json['isMobility'] as bool? ?? false,
       catalogSource:
           json['catalogSource'] as String? ?? ExerciseCatalogSource.manual,
+      primaryMuscleGroup: _nullableTrimmedString(json['primaryMuscleGroup']),
+      secondaryMuscleGroups: secondary,
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
@@ -62,6 +81,8 @@ class CustomExerciseItem {
         'sortOrder': sortOrder,
         'isMobility': isMobility,
         'catalogSource': catalogSource,
+        'primaryMuscleGroup': primaryMuscleGroup,
+        'secondaryMuscleGroups': secondaryMuscleGroups,
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
         'rowVersion': rowVersion,
@@ -80,4 +101,10 @@ class CustomExerciseItem {
     visit(this);
     return out;
   }
+}
+
+String? _nullableTrimmedString(Object? value) {
+  final s = value?.toString().trim();
+  if (s == null || s.isEmpty) return null;
+  return s;
 }

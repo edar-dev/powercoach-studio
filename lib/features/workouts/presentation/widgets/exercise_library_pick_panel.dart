@@ -148,7 +148,14 @@ class _ExerciseLibraryPickPanelState extends State<ExerciseLibraryPickPanel> {
         isMobility: false,
         parentId: null,
         parentTreeRoots: _treeRoots,
-        onSave: (name, description, selectedParentId, isMobility) async {
+        onSave: (
+          name,
+          description,
+          selectedParentId,
+          isMobility,
+          primaryMuscleGroup,
+          secondaryMuscleGroups,
+        ) async {
           try {
             final created = await _customExerciseRepo.create({
               'name': name,
@@ -157,6 +164,8 @@ class _ExerciseLibraryPickPanelState extends State<ExerciseLibraryPickPanel> {
               if (selectedParentId != null && selectedParentId.isNotEmpty)
                 'parentId': selectedParentId,
               'isMobility': isMobility,
+              'primaryMuscleGroup': primaryMuscleGroup,
+              'secondaryMuscleGroups': secondaryMuscleGroups,
             });
             ProductAnalytics.customExerciseCreated(
               catalogSource: ExerciseCatalogSource.manual,

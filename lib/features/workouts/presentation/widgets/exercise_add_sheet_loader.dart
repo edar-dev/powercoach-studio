@@ -5,6 +5,7 @@ import '../../../exercise_library/data/custom_exercise_repository.dart';
 import '../../../exercise_library/data/pinned_exercises_store.dart';
 import '../../../exercise_library/data/recent_exercises_store.dart';
 import '../../../exercise_library/domain/default_exercise_catalog_seeder.dart';
+import '../../../exercise_library/domain/powercoach_muscle_groups_backfill.dart';
 import '../../domain/exercise_picker_index_helpers.dart';
 import '../../domain/orphan_parent_id_repair.dart';
 import '../../domain/powercoach_catalog_dedupe_cleanup.dart';
@@ -57,9 +58,12 @@ class ExerciseAddSheetLoader {
       ensurePowercoachCatalogDedupeCleanup(
         exerciseRepo: _customExerciseRepo,
         rawRoots: items,
-      ).then(
-        (_) => ensureOrphanParentIdRepair(exerciseRepo: _customExerciseRepo),
-      ),
+      ).then((_) async {
+        await ensureOrphanParentIdRepair(exerciseRepo: _customExerciseRepo);
+        await ensurePowercoachMuscleGroupsBackfill(
+          exerciseRepo: _customExerciseRepo,
+        );
+      }),
     );
     final index = buildExercisePickerIndex(items);
     final recentIds = await _recentStore.getRecentIds();

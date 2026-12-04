@@ -29,6 +29,11 @@ abstract final class SettingsPrefsKeys {
   static const exerciseLibraryOrphanParentIdRepairV1 =
       'exercise_library_orphan_parent_id_repair_v1';
 
+  /// One-shot backfill of primary/secondary muscle groups on PowerCoach
+  /// catalog rows seeded before those JSON fields existed.
+  static const exerciseLibraryPowercoachMuscleGroupsV1 =
+      'exercise_library_powercoach_muscle_groups_v1';
+
   /// When true, schedule reminders before planned calendar sessions.
   static const calendarRemindersEnabled = 'settings_calendar_reminders_enabled';
 

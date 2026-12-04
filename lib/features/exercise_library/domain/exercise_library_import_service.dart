@@ -53,6 +53,8 @@ class ExerciseLibraryImportService {
           'sortOrder': item['sortOrder'],
           'isMobility': itemIsMobility,
           'catalogSource': catalogSource,
+          'primaryMuscleGroup': item['primaryMuscleGroup'],
+          'secondaryMuscleGroups': item['secondaryMuscleGroups'] ?? const [],
         });
         final legacyId = item['id']?.toString();
         if (legacyId != null && legacyId.isNotEmpty) {
@@ -76,6 +78,8 @@ class ExerciseLibraryImportService {
             'sortOrder': item['sortOrder'],
             'isMobility': itemIsMobility,
             'catalogSource': catalogSource,
+            'primaryMuscleGroup': item['primaryMuscleGroup'],
+            'secondaryMuscleGroups': item['secondaryMuscleGroups'] ?? const [],
           });
           final legacyId = item['id']?.toString();
           if (legacyId != null && legacyId.isNotEmpty) {

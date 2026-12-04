@@ -1545,6 +1545,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exerciseLibraryMuscleCore => 'Core';
 
   @override
+  String get exerciseLibraryPrimaryMuscleLabel => 'Primary muscle group';
+
+  @override
+  String get exerciseLibraryPrimaryMuscleHint => 'Optional';
+
+  @override
+  String get exerciseLibraryPrimaryMuscleNone => 'Not set';
+
+  @override
+  String get exerciseLibrarySecondaryMusclesLabel => 'Secondary muscle groups';
+
+  @override
   String exerciseLibraryPaginationRange(int from, int to, int total) {
     return 'Showing $from–$to of $total exercises';
   }

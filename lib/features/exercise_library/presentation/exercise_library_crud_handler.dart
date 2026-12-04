@@ -32,6 +32,8 @@ class ExerciseLibraryCrudHandler {
       parent.id,
       sortOrder: parent.children.length,
       isMobility: parent.isMobility,
+      primaryMuscleGroup: parent.primaryMuscleGroup,
+      secondaryMuscleGroups: parent.secondaryMuscleGroups,
     );
   }
 
@@ -39,6 +41,8 @@ class ExerciseLibraryCrudHandler {
     String? parentId, {
     int? sortOrder,
     required bool isMobility,
+    String? primaryMuscleGroup,
+    List<String> secondaryMuscleGroups = const [],
   }) {
     final l10n = AppLocalizations.of(context);
     showAppBottomSheet<void>(
@@ -52,7 +56,16 @@ class ExerciseLibraryCrudHandler {
         isMobility: isMobility,
         parentId: parentId,
         parentTreeRoots: items(),
-        onSave: (name, description, selectedParentId, isMobility) async {
+        primaryMuscleGroup: primaryMuscleGroup,
+        secondaryMuscleGroups: secondaryMuscleGroups,
+        onSave: (
+          name,
+          description,
+          selectedParentId,
+          isMobility,
+          primaryMuscleGroup,
+          secondaryMuscleGroups,
+        ) async {
           try {
             await exerciseRepo.create({
               'name': name,
@@ -62,6 +75,8 @@ class ExerciseLibraryCrudHandler {
                 'parentId': selectedParentId,
               'sortOrder': ?sortOrder,
               'isMobility': isMobility,
+              'primaryMuscleGroup': primaryMuscleGroup,
+              'secondaryMuscleGroups': secondaryMuscleGroups,
             });
             ProductAnalytics.customExerciseCreated(
               catalogSource: ExerciseCatalogSource.manual,
@@ -102,13 +117,24 @@ class ExerciseLibraryCrudHandler {
         parentId: item.parentId,
         parentTreeRoots: items(),
         excludeParentIds: excludeIds,
-        onSave: (name, description, parentId, isMobility) async {
+        primaryMuscleGroup: item.primaryMuscleGroup,
+        secondaryMuscleGroups: item.secondaryMuscleGroups,
+        onSave: (
+          name,
+          description,
+          parentId,
+          isMobility,
+          primaryMuscleGroup,
+          secondaryMuscleGroups,
+        ) async {
           try {
             await exerciseRepo.update(item.id, {
               'name': name,
               'description': description?.isEmpty == true ? null : description,
               'parentId': parentId?.isEmpty == true ? null : parentId,
               'isMobility': isMobility,
+              'primaryMuscleGroup': primaryMuscleGroup,
+              'secondaryMuscleGroups': secondaryMuscleGroups,
               'expectedRowVersion': item.rowVersion,
             });
             if (sheetContext.mounted) {

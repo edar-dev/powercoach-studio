@@ -91,6 +91,8 @@ class CustomExerciseRepository {
           sortOrder: item.sortOrder,
           isMobility: item.isMobility,
           catalogSource: item.catalogSource,
+          primaryMuscleGroup: item.primaryMuscleGroup,
+          secondaryMuscleGroups: item.secondaryMuscleGroups,
           createdAt: item.createdAt,
           updatedAt: item.updatedAt,
           rowVersion: item.rowVersion,
@@ -122,6 +124,8 @@ class CustomExerciseRepository {
         sortOrder: item.sortOrder,
         isMobility: item.isMobility,
         catalogSource: item.catalogSource,
+        primaryMuscleGroup: item.primaryMuscleGroup,
+        secondaryMuscleGroups: item.secondaryMuscleGroups,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
         rowVersion: item.rowVersion,
@@ -143,6 +147,15 @@ class CustomExerciseRepository {
   Future<Map<String, dynamic>> create(Map<String, dynamic> body) async {
     final tempId = _offline.newTempId('cex');
     final now = DateTime.now().toIso8601String();
+    final secondaryRaw = body['secondaryMuscleGroups'];
+    final secondary = <String>[];
+    if (secondaryRaw is List) {
+      for (final e in secondaryRaw) {
+        final s = e?.toString().trim() ?? '';
+        if (s.isNotEmpty) secondary.add(s);
+      }
+    }
+    final primaryRaw = body['primaryMuscleGroup']?.toString().trim();
     final local = <String, dynamic>{
       'id': tempId,
       'userId': '',
@@ -152,6 +165,9 @@ class CustomExerciseRepository {
       'sortOrder': body['sortOrder'],
       'isMobility': body['isMobility'] ?? false,
       'catalogSource': body['catalogSource'] ?? ExerciseCatalogSource.manual,
+      'primaryMuscleGroup':
+          (primaryRaw == null || primaryRaw.isEmpty) ? null : primaryRaw,
+      'secondaryMuscleGroups': secondary,
       'createdAt': now,
       'updatedAt': now,
       'rowVersion': 1,
@@ -174,6 +190,22 @@ class CustomExerciseRepository {
     );
     final localPatch = Map<String, dynamic>.from(body)
       ..remove('expectedRowVersion');
+    if (localPatch.containsKey('primaryMuscleGroup')) {
+      final primaryRaw = localPatch['primaryMuscleGroup']?.toString().trim();
+      localPatch['primaryMuscleGroup'] =
+          (primaryRaw == null || primaryRaw.isEmpty) ? null : primaryRaw;
+    }
+    if (localPatch.containsKey('secondaryMuscleGroups')) {
+      final secondaryRaw = localPatch['secondaryMuscleGroups'];
+      final secondary = <String>[];
+      if (secondaryRaw is List) {
+        for (final e in secondaryRaw) {
+          final s = e?.toString().trim() ?? '';
+          if (s.isNotEmpty) secondary.add(s);
+        }
+      }
+      localPatch['secondaryMuscleGroups'] = secondary;
+    }
     final merged = <String, dynamic>{
       ...?current,
       ...localPatch,

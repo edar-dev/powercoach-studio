@@ -5,12 +5,16 @@ import 'package:powercoach_studio/features/exercise_library/domain/exercise_libr
 CustomExerciseItem _item({
   required String id,
   required String name,
+  String? primaryMuscleGroup,
+  List<String> secondaryMuscleGroups = const [],
   List<CustomExerciseItem> children = const [],
 }) {
   final now = DateTime(2026, 1, 1);
   return CustomExerciseItem(
     id: id,
     name: name,
+    primaryMuscleGroup: primaryMuscleGroup,
+    secondaryMuscleGroups: secondaryMuscleGroups,
     createdAt: now,
     updatedAt: now,
     children: children,
@@ -116,6 +120,74 @@ void main() {
         ExerciseLibraryMuscleGroup.back,
       );
       expect(filtered.map((e) => e.id), ['1']);
+    });
+
+    test('prefers persisted primary over name heuristics', () {
+      final roots = [
+        // Name says chest (panca) but primary is back.
+        _item(
+          id: '1',
+          name: 'Panca piana',
+          primaryMuscleGroup: 'back',
+        ),
+        _item(id: '2', name: 'Squat'),
+      ];
+      final back = filterExerciseRootsByMuscle(
+        roots,
+        ExerciseLibraryMuscleGroup.back,
+      );
+      expect(back.map((e) => e.id), ['1']);
+
+      final chest = filterExerciseRootsByMuscle(
+        roots,
+        ExerciseLibraryMuscleGroup.chest,
+      );
+      expect(chest, isEmpty);
+    });
+
+    test('matches secondary muscle groups', () {
+      final roots = [
+        _item(
+          id: '1',
+          name: 'Movimento generico',
+          primaryMuscleGroup: 'chest',
+          secondaryMuscleGroups: const ['shoulders', 'arms'],
+        ),
+      ];
+      expect(
+        filterExerciseRootsByMuscle(roots, ExerciseLibraryMuscleGroup.shoulders)
+            .single
+            .id,
+        '1',
+      );
+      expect(
+        filterExerciseRootsByMuscle(roots, ExerciseLibraryMuscleGroup.arms)
+            .single
+            .id,
+        '1',
+      );
+    });
+
+    test('falls back to name heuristics when primary unset', () {
+      final roots = [
+        _item(id: '1', name: 'Panca piana'),
+      ];
+      expect(
+        filterExerciseRootsByMuscle(roots, ExerciseLibraryMuscleGroup.chest)
+            .single
+            .id,
+        '1',
+      );
+    });
+  });
+
+  group('parseExerciseMuscleGroup', () {
+    test('parses known groups and rejects all/unknown', () {
+      expect(parseExerciseMuscleGroup('chest'), ExerciseLibraryMuscleGroup.chest);
+      expect(parseExerciseMuscleGroup('BACK'), ExerciseLibraryMuscleGroup.back);
+      expect(parseExerciseMuscleGroup('all'), isNull);
+      expect(parseExerciseMuscleGroup(''), isNull);
+      expect(parseExerciseMuscleGroup('unknown'), isNull);
     });
   });
 }

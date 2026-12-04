@@ -43,4 +43,25 @@ void main() {
         .toSet();
     expect(gmVariants, contains('Bilanciere in piedi'));
   });
+
+  test('default catalog seeds primary and secondary muscle groups', () {
+    final items = buildDefaultExerciseCatalogJson();
+    final bench = items.firstWhere((e) => e['name'] == 'Panca piana');
+    expect(bench['primaryMuscleGroup'], 'chest');
+    expect(bench['secondaryMuscleGroups'], containsAll(['shoulders', 'arms']));
+
+    final squat = items.firstWhere((e) => e['name'] == 'Squat con bilanciere');
+    expect(squat['primaryMuscleGroup'], 'legs');
+
+    final facePull = items.firstWhere((e) => e['name'] == 'Face pull');
+    expect(facePull['primaryMuscleGroup'], 'back');
+    expect(facePull['secondaryMuscleGroups'], contains('shoulders'));
+
+    // Variants inherit family muscle metadata.
+    final benchRootId = bench['id'];
+    final variant = items.firstWhere(
+      (e) => e['parentId'] == benchRootId && e['name'] == 'Spoto press',
+    );
+    expect(variant['primaryMuscleGroup'], 'chest');
+  });
 }

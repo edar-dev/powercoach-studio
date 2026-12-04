@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -12,8 +14,10 @@ import '../../../../l10n/app_localizations.dart';
 import '../../data/custom_exercise_item.dart';
 import '../../data/pinned_exercises_store.dart';
 import '../../data/custom_exercise_repository.dart';
+import '../../domain/default_exercise_catalog_seeder.dart';
 import '../../domain/exercise_library_muscle_filter.dart';
 import '../../domain/exercise_library_tree_helpers.dart';
+import '../../domain/powercoach_muscle_groups_backfill.dart';
 import '../exercise_library_clear_handler.dart';
 import '../exercise_library_crud_handler.dart';
 import '../exercise_library_export_handler.dart';
@@ -107,6 +111,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
       _error = null;
     });
     try {
+      await DefaultExerciseCatalogSeeder(
+        exerciseRepo: _exerciseRepo,
+      ).ensureSeeded();
       final items = await _exerciseRepo.getTree();
       final pinned = await _pinnedStore.getPinnedIds();
       if (mounted) {
@@ -117,6 +124,15 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen>
           _error = null;
         });
       }
+      unawaited(
+        ensurePowercoachMuscleGroupsBackfill(exerciseRepo: _exerciseRepo).then((
+          updated,
+        ) {
+          if (updated > 0 && mounted) {
+            unawaited(_load());
+          }
+        }),
+      );
     } catch (e) {
       if (mounted) {
         setState(() {

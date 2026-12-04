@@ -53,7 +53,7 @@ void main() {
           isMobility: false,
           parentId: null,
           parentTreeRoots: roots,
-          onSave: (a, b, c, d) {},
+          onSave: (a, b, c, d, e, f) {},
           onCancel: () {},
         ),
       ),
@@ -78,7 +78,7 @@ void main() {
           parentId: 'squat',
           parentTreeRoots: roots,
           excludeParentIds: const {'box'},
-          onSave: (name, description, parentId, isMobility) {
+          onSave: (name, description, parentId, isMobility, primary, secondary) {
             savedParent = parentId;
           },
           onCancel: () {},
@@ -133,7 +133,7 @@ void main() {
           isMobility: false,
           parentId: null,
           parentTreeRoots: const [],
-          onSave: (a, b, c, d) {},
+          onSave: (a, b, c, d, e, f) {},
           onCancel: () {},
         ),
       ),
@@ -156,7 +156,7 @@ void main() {
           parentId: 'bench',
           parentTreeRoots: roots,
           excludeParentIds: const {'squat', 'box'},
-          onSave: (a, b, c, d) {},
+          onSave: (a, b, c, d, e, f) {},
           onCancel: () {},
         ),
       ),
@@ -198,5 +198,39 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('saves primary and secondary muscle groups', (tester) async {
+    String? savedPrimary;
+    List<String>? savedSecondary;
+    await tester.pumpWidget(
+      _wrap(
+        CustomExerciseEditDialog(
+          title: 'Add',
+          name: 'My press',
+          description: null,
+          isMobility: false,
+          parentId: null,
+          parentTreeRoots: const [],
+          primaryMuscleGroup: 'chest',
+          secondaryMuscleGroups: const ['shoulders'],
+          onSave: (name, description, parentId, isMobility, primary, secondary) {
+            savedPrimary = primary;
+            savedSecondary = secondary;
+          },
+          onCancel: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Primary muscle group'), findsOneWidget);
+    expect(find.text('Secondary muscle groups'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pump();
+
+    expect(savedPrimary, 'chest');
+    expect(savedSecondary, ['shoulders']);
   });
 }
