@@ -1626,6 +1626,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exerciseLibraryImport => 'Import';
 
   @override
+  String get exerciseLibraryRestorePowercoachCatalog =>
+      'Restore PowerCoach catalog';
+
+  @override
   String get exerciseLibraryExport => 'Export';
 
   @override

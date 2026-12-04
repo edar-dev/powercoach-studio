@@ -8,42 +8,46 @@ import 'package:powercoach_studio/features/exercise_library/presentation/widgets
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('empty library shows Import default catalog CTA', (tester) async {
-    var imported = false;
+  testWidgets(
+    'empty library shows one-tap Restore PowerCoach catalog CTA',
+    (tester) async {
+      var restored = false;
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: StitchM3Theme.dark,
-        locale: const Locale('it'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: ExerciseLibraryTabView(
-            isMobility: false,
-            loading: false,
-            error: null,
-            allItemsEmpty: true,
-            onRefresh: () async {},
-            onImport: () => imported = true,
-            buildList: () => const [],
-            searchQuery: '',
-            muscleFilter: ExerciseLibraryMuscleGroup.all,
-            sortMode: ExerciseLibrarySortMode.alphabetical,
-            viewMode: ExerciseLibraryViewMode.grid,
-            onEdit: (_) {},
-            onDelete: (_) {},
-            onAddVariant: (_) {},
-            onTogglePin: (_) {},
-            isPinned: (_) => false,
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: StitchM3Theme.dark,
+          locale: const Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ExerciseLibraryTabView(
+              isMobility: false,
+              loading: false,
+              error: null,
+              allItemsEmpty: true,
+              onRefresh: () async {},
+              onRestoreDefaultCatalog: () => restored = true,
+              buildList: () => const [],
+              searchQuery: '',
+              muscleFilter: ExerciseLibraryMuscleGroup.all,
+              sortMode: ExerciseLibrarySortMode.alphabetical,
+              viewMode: ExerciseLibraryViewMode.grid,
+              onEdit: (_) {},
+              onDelete: (_) {},
+              onAddVariant: (_) {},
+              onTogglePin: (_) {},
+              isPinned: (_) => false,
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Importa'), findsOneWidget);
-    await tester.tap(find.text('Importa'));
-    await tester.pump();
-    expect(imported, isTrue);
-  });
+      expect(find.text('Ripristina catalogo PowerCoach'), findsOneWidget);
+      expect(find.text('Importa'), findsNothing);
+      await tester.tap(find.text('Ripristina catalogo PowerCoach'));
+      await tester.pump();
+      expect(restored, isTrue);
+    },
+  );
 }

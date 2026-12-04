@@ -41,7 +41,7 @@ Widget _harness({
           error: null,
           allItemsEmpty: false,
           onRefresh: () async {},
-          onImport: () {},
+          onRestoreDefaultCatalog: () {},
           buildList: () => items,
           searchQuery: searchQuery,
           muscleFilter: ExerciseLibraryMuscleGroup.all,

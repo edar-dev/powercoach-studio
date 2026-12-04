@@ -24,7 +24,7 @@ class ExerciseLibraryTabView extends StatefulWidget {
     required this.error,
     required this.allItemsEmpty,
     required this.onRefresh,
-    required this.onImport,
+    required this.onRestoreDefaultCatalog,
     required this.buildList,
     required this.searchQuery,
     required this.muscleFilter,
@@ -43,7 +43,7 @@ class ExerciseLibraryTabView extends StatefulWidget {
   final bool allItemsEmpty;
 
   final Future<void> Function() onRefresh;
-  final VoidCallback onImport;
+  final VoidCallback onRestoreDefaultCatalog;
   final List<CustomExerciseItem> Function() buildList;
 
   final String searchQuery;
@@ -212,12 +212,14 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
                             const SizedBox(height: 20),
                             Center(
                               child: FilledButton.icon(
-                                onPressed: widget.onImport,
+                                onPressed: widget.onRestoreDefaultCatalog,
                                 icon: const Icon(
-                                  Icons.upload_file_outlined,
+                                  Icons.restart_alt,
                                   size: 18,
                                 ),
-                                label: Text(l10n.exerciseLibraryImport),
+                                label: Text(
+                                  l10n.exerciseLibraryRestorePowercoachCatalog,
+                                ),
                               ),
                             ),
                           ],
