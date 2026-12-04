@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:powercoach_studio/core/theme/stitch_m3_theme.dart';
 import 'package:powercoach_studio/features/exercise_library/data/custom_exercise_item.dart';
 import 'package:powercoach_studio/features/exercise_library/domain/exercise_autocomplete_filter.dart';
+import 'package:powercoach_studio/features/exercise_library/domain/exercise_library_muscle_filter.dart';
 import 'package:powercoach_studio/features/workouts/presentation/widgets/exercise_add_library_picker.dart';
 import 'package:powercoach_studio/features/workouts/presentation/widgets/exercise_add_set_rows_editor.dart';
 import 'package:powercoach_studio/features/workouts/presentation/widgets/exercise_add_sheet_save_handler.dart';
@@ -133,6 +134,8 @@ void main() {
           exerciseFilter: DebouncedExerciseAutocompleteFilter(),
           isMounted: () => true,
           onExerciseSelected: (_) {},
+          muscleFilter: ExerciseLibraryMuscleGroup.all,
+          onMuscleFilterSelected: (_) {},
         ),
       ),
     );
@@ -140,6 +143,60 @@ void main() {
 
     expect(find.text('Exercise'), findsNothing);
     expect(find.byType(TextFormField), findsOneWidget);
+  });
+
+  testWidgets('library picker muscle chip filters recent exercises', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 1, 1);
+    final chest = CustomExerciseItem(
+      id: 'chest',
+      name: 'Bench Press',
+      primaryMuscleGroup: 'chest',
+      createdAt: now,
+      updatedAt: now,
+    );
+    final legs = CustomExerciseItem(
+      id: 'legs',
+      name: 'Squat',
+      primaryMuscleGroup: 'legs',
+      createdAt: now,
+      updatedAt: now,
+    );
+    var muscleFilter = ExerciseLibraryMuscleGroup.all;
+
+    await tester.pumpWidget(
+      _wrap(
+        StatefulBuilder(
+          builder: (context, setState) {
+            return ExerciseAddLibraryPicker(
+              exerciseOptions: [chest, legs],
+              recentExercises: [chest, legs],
+              pinnedExerciseIds: const {},
+              depthById: const {},
+              parentNameById: const {},
+              selectedExercise: null,
+              exerciseFilter: DebouncedExerciseAutocompleteFilter(),
+              isMounted: () => true,
+              onExerciseSelected: (_) {},
+              muscleFilter: muscleFilter,
+              onMuscleFilterSelected: (group) =>
+                  setState(() => muscleFilter = group),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(ActionChip, 'Bench Press'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Squat'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('muscle-filter-chip-chest')));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(ActionChip, 'Bench Press'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Squat'), findsNothing);
   });
 
   testWidgets('set rows hide trash when only one row remains', (tester) async {

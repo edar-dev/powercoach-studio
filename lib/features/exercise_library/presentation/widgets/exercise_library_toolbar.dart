@@ -5,6 +5,7 @@ import '../../../../core/ui/widgets/app_search_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/exercise_library_muscle_filter.dart';
 import '../../domain/exercise_library_tree_helpers.dart';
+import 'exercise_muscle_filter_chips.dart';
 
 enum ExerciseLibraryViewMode { grid, list }
 
@@ -65,7 +66,6 @@ class _ExerciseLibraryToolbarState extends State<ExerciseLibraryToolbar> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
 
     return Container(
       width: double.infinity,
@@ -185,39 +185,13 @@ class _ExerciseLibraryToolbarState extends State<ExerciseLibraryToolbar> {
             ],
           ),
           const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final group in ExerciseLibraryMuscleGroup.values) ...[
-                  if (group != ExerciseLibraryMuscleGroup.all)
-                    const SizedBox(width: 8),
-                  _MuscleChip(
-                    label: _muscleLabel(l10n, group),
-                    selected: widget.muscleFilter == group,
-                    onSelected: () => widget.onMuscleFilterSelected(group),
-                    theme: theme,
-                  ),
-                ],
-              ],
-            ),
+          ExerciseMuscleFilterChips(
+            selected: widget.muscleFilter,
+            onSelected: widget.onMuscleFilterSelected,
           ),
         ],
       ),
     );
-  }
-
-  String _muscleLabel(AppLocalizations l10n, ExerciseLibraryMuscleGroup g) {
-    return switch (g) {
-      ExerciseLibraryMuscleGroup.all => l10n.exerciseLibraryMuscleAll,
-      ExerciseLibraryMuscleGroup.chest => l10n.exerciseLibraryMuscleChest,
-      ExerciseLibraryMuscleGroup.back => l10n.exerciseLibraryMuscleBack,
-      ExerciseLibraryMuscleGroup.legs => l10n.exerciseLibraryMuscleLegs,
-      ExerciseLibraryMuscleGroup.shoulders =>
-        l10n.exerciseLibraryMuscleShoulders,
-      ExerciseLibraryMuscleGroup.arms => l10n.exerciseLibraryMuscleArms,
-      ExerciseLibraryMuscleGroup.core => l10n.exerciseLibraryMuscleCore,
-    };
   }
 }
 
@@ -300,44 +274,6 @@ class _ToggleIcon extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _MuscleChip extends StatelessWidget {
-  const _MuscleChip({
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-    required this.theme,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-  final ThemeData theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return FilterChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onSelected(),
-      showCheckmark: false,
-      visualDensity: VisualDensity.compact,
-      labelStyle: theme.textTheme.labelMedium?.copyWith(
-        color: selected ? Colors.white : MarketingDarkColors.slate300,
-        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-      ),
-      selectedColor: MarketingDarkColors.brand,
-      backgroundColor: MarketingDarkColors.surface800,
-      side: BorderSide(
-        color: selected
-            ? MarketingDarkColors.brand
-            : MarketingDarkColors.border,
-      ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
     );
   }
 }

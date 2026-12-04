@@ -181,6 +181,72 @@ void main() {
     });
   });
 
+  group('filterExercisesByMuscle', () {
+    test('filters flat lists including recents', () {
+      final items = [
+        _item(id: '1', name: 'Panca', primaryMuscleGroup: 'chest'),
+        _item(id: '2', name: 'Squat', primaryMuscleGroup: 'legs'),
+        _item(id: '3', name: 'Curl'),
+      ];
+      final chest = filterExercisesByMuscle(
+        items,
+        ExerciseLibraryMuscleGroup.chest,
+      );
+      expect(chest.map((e) => e.id), ['1']);
+
+      final all = filterExercisesByMuscle(items, ExerciseLibraryMuscleGroup.all);
+      expect(all, hasLength(3));
+    });
+  });
+
+  group('filterExercisePickerRootsByQueryAndMuscle', () {
+    test('composes search then muscle filter', () {
+      final roots = [
+        _item(
+          id: 'chest-family',
+          name: 'Petto',
+          primaryMuscleGroup: 'chest',
+          children: [
+            _item(
+              id: 'bench',
+              name: 'Panca piana',
+              primaryMuscleGroup: 'chest',
+            ),
+          ],
+        ),
+        _item(
+          id: 'leg-family',
+          name: 'Gambe',
+          primaryMuscleGroup: 'legs',
+          children: [
+            _item(id: 'squat', name: 'Squat', primaryMuscleGroup: 'legs'),
+          ],
+        ),
+      ];
+
+      final chestOnly = filterExercisePickerRootsByQueryAndMuscle(
+        roots,
+        '',
+        ExerciseLibraryMuscleGroup.chest,
+      );
+      expect(chestOnly.map((e) => e.id), ['chest-family']);
+
+      final searchedSquat = filterExercisePickerRootsByQueryAndMuscle(
+        roots,
+        'squat',
+        ExerciseLibraryMuscleGroup.legs,
+      );
+      expect(searchedSquat.map((e) => e.id), ['leg-family']);
+
+      final searchedWrongMuscle = filterExercisePickerRootsByQueryAndMuscle(
+        roots,
+        'squat',
+        ExerciseLibraryMuscleGroup.chest,
+      );
+      expect(searchedWrongMuscle, isEmpty);
+    });
+  });
+
   group('parseExerciseMuscleGroup', () {
     test('parses known groups and rejects all/unknown', () {
       expect(parseExerciseMuscleGroup('chest'), ExerciseLibraryMuscleGroup.chest);

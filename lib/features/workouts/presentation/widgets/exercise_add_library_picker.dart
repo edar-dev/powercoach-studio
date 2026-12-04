@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../exercise_library/data/custom_exercise_item.dart';
 import '../../../exercise_library/domain/exercise_autocomplete_filter.dart';
+import '../../../exercise_library/domain/exercise_library_muscle_filter.dart';
+import '../../../exercise_library/presentation/widgets/exercise_muscle_filter_chips.dart';
 import '../../domain/exercise_picker_index_helpers.dart';
 
 class ExerciseAddLibraryPicker extends StatelessWidget {
@@ -17,6 +19,8 @@ class ExerciseAddLibraryPicker extends StatelessWidget {
     required this.exerciseFilter,
     required this.isMounted,
     required this.onExerciseSelected,
+    required this.muscleFilter,
+    required this.onMuscleFilterSelected,
     this.onSearchTextChanged,
     this.selectionErrorText,
   });
@@ -30,6 +34,8 @@ class ExerciseAddLibraryPicker extends StatelessWidget {
   final DebouncedExerciseAutocompleteFilter exerciseFilter;
   final bool Function() isMounted;
   final ValueChanged<CustomExerciseItem> onExerciseSelected;
+  final ExerciseLibraryMuscleGroup muscleFilter;
+  final ValueChanged<ExerciseLibraryMuscleGroup> onMuscleFilterSelected;
   final ValueChanged<String>? onSearchTextChanged;
   final String? selectionErrorText;
 
@@ -41,15 +47,28 @@ class ExerciseAddLibraryPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final filteredOptions = filterExercisesByMuscle(
+      exerciseOptions,
+      muscleFilter,
+    );
+    final filteredRecent = filterExercisesByMuscle(
+      recentExercises,
+      muscleFilter,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (recentExercises.isNotEmpty) ...[
+        ExerciseMuscleFilterChips(
+          selected: muscleFilter,
+          onSelected: onMuscleFilterSelected,
+        ),
+        const SizedBox(height: 8),
+        if (filteredRecent.isNotEmpty) ...[
           Wrap(
             spacing: 6,
             runSpacing: 6,
-            children: recentExercises
+            children: filteredRecent
                 .map(
                   (e) => ActionChip(
                     label: Text(e.name),
@@ -70,7 +89,7 @@ class ExerciseAddLibraryPicker extends StatelessWidget {
           optionsBuilder: (TextEditingValue value) {
             return exerciseFilter.optionsFor<CustomExerciseItem>(
               query: value.text,
-              options: exerciseOptions,
+              options: filteredOptions,
               displayName: _displayName,
               isActive: isMounted,
             );
