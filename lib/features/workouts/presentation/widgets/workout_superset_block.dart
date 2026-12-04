@@ -54,6 +54,7 @@ class WorkoutSupersetBlock extends StatelessWidget {
     String? reps,
     String? rpe,
     String? note,
+    String? customExerciseId,
     String? shortName,
     ExercisePrescriptionScope? prescriptionScope,
     List<ExerciseSet>? setDetails,

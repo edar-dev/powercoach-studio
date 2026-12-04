@@ -338,6 +338,7 @@ class MobilitySectionEditBody extends StatelessWidget {
                             String? reps,
                             String? rpe,
                             String? note,
+                            String? customExerciseId,
                             String? shortName,
                             ExercisePrescriptionScope? prescriptionScope,
                             List<ExerciseSet>? setDetails,
@@ -354,6 +355,8 @@ class MobilitySectionEditBody extends StatelessWidget {
                               reps: reps ?? original.reps,
                               rpe: rpe ?? original.rpe,
                               note: note ?? original.subtitle,
+                              customExerciseId:
+                                  customExerciseId ?? original.customExerciseId,
                               shortName: shortName ?? original.shortTitle,
                               prescriptionScope:
                                   prescriptionScope ?? original.prescriptionScope,

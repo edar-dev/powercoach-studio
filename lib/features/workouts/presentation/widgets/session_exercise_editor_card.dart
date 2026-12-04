@@ -55,6 +55,8 @@ class SessionExerciseEditorCard extends StatefulWidget {
     this.customerId,
     this.onMaximalRefChanged,
     this.resolvedMaximalKg,
+    this.hasBrokenLibraryLink = false,
+    this.onRepairLibraryLink,
   });
 
   final ThemeData theme;
@@ -72,6 +74,8 @@ class SessionExerciseEditorCard extends StatefulWidget {
       onMaximalRefChanged;
   /// Optional already-resolved maximal kg for TARGET % display (no per-row async).
   final double? resolvedMaximalKg;
+  final bool hasBrokenLibraryLink;
+  final VoidCallback? onRepairLibraryLink;
   final VoidCallback? onDuplicate;
   final VoidCallback? onRemove;
   final VoidCallback? onMoveUp;
@@ -284,7 +288,8 @@ class _SessionExerciseEditorCardState extends State<SessionExerciseEditorCard> {
         widget.onMoveDown != null ||
         (!_isMobility &&
             (widget.onAssignToSuperset != null ||
-                widget.onRemoveFromSuperset != null));
+                widget.onRemoveFromSuperset != null)) ||
+        widget.onRepairLibraryLink != null;
     final athlete = (widget.athleteName ?? '').trim();
     final notesLabel = athlete.isEmpty
         ? l10n.workoutSessionTechnicalNotes
@@ -344,6 +349,19 @@ class _SessionExerciseEditorCardState extends State<SessionExerciseEditorCard> {
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: cs.onSurfaceVariant,
                                     fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            if (widget.hasBrokenLibraryLink)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  l10n.workoutBuilderBrokenLibraryLinkBadge,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: cs.error,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -604,6 +622,8 @@ class _SessionExerciseEditorCardState extends State<SessionExerciseEditorCard> {
           widget.onAssignToSuperset!(value.substring(6));
         } else if (value == 'remove_ss') {
           widget.onRemoveFromSuperset?.call();
+        } else if (value == 'repair_library_link') {
+          widget.onRepairLibraryLink?.call();
         }
       },
       itemBuilder: (ctx) {
@@ -613,6 +633,11 @@ class _SessionExerciseEditorCardState extends State<SessionExerciseEditorCard> {
             PopupMenuItem(
               value: 'edit',
               child: Text(menuL10n.workoutBuilderEditExercise),
+            ),
+          if (widget.onRepairLibraryLink != null)
+            PopupMenuItem(
+              value: 'repair_library_link',
+              child: Text(menuL10n.workoutBuilderRepairLibraryLinkAction),
             ),
           if (widget.onMoveUp != null)
             PopupMenuItem(

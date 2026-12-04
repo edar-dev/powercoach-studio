@@ -3143,6 +3143,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutBuilderEditExercise => 'Edit exercise';
 
   @override
+  String get workoutBuilderRepairLibraryLinkAction => 'Repair library link';
+
+  @override
   String get workoutBuilderDeleteExercise => 'Delete exercise';
 
   @override
@@ -3159,6 +3162,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workoutBuilderSupersetUnlinked => 'Removed from superset';
+
+  @override
+  String get workoutBuilderBrokenLibraryLinkBadge => 'Library link missing';
 
   @override
   String get workoutBuilderMobilityItemRemoved => 'Mobility item removed';

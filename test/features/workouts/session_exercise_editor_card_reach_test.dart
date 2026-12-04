@@ -106,4 +106,54 @@ void main() {
       expect(collapseWidget.constraints!.minHeight, greaterThanOrEqualTo(44));
     },
   );
+
+  testWidgets(
+    'shows broken library link badge and repair menu action',
+    (tester) async {
+      var repaired = false;
+      const exercise = Exercise(
+        id: 'e1',
+        name: 'Squat',
+        sets: '3',
+        reps: '5',
+        rpe: '100kg',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: StitchM3Theme.light,
+          darkTheme: StitchM3Theme.dark,
+          themeMode: ThemeMode.dark,
+          locale: const Locale('it'),
+          supportedLocales: const [Locale('it'), Locale('en')],
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) {
+                final theme = Theme.of(context);
+                return SessionExerciseEditorCard(
+                  theme: theme,
+                  colorScheme: theme.colorScheme,
+                  exercise: exercise,
+                  index: 1,
+                  expanded: false,
+                  onExpandedChanged: (_) {},
+                  hasBrokenLibraryLink: true,
+                  onRepairLibraryLink: () => repaired = true,
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Collegamento libreria mancante'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ripara collegamento libreria'));
+      await tester.pumpAndSettle();
+      expect(repaired, isTrue);
+    },
+  );
 }

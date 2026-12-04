@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../exercise_library/data/custom_exercise_repository.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:powercoach_studio/core/theme/stitch_m3_theme.dart';
 import '../../domain/exercise_prescription_scope.dart';
@@ -98,6 +99,7 @@ class WorkoutDayExerciseList extends StatefulWidget {
     String? reps,
     String? rpe,
     String? note,
+    String? customExerciseId,
     String? shortName,
     ExercisePrescriptionScope? prescriptionScope,
     List<ExerciseSet>? setDetails,
@@ -128,12 +130,20 @@ class WorkoutDayExerciseList extends StatefulWidget {
 }
 
 class _WorkoutDayExerciseListState extends State<WorkoutDayExerciseList> {
+  final CustomExerciseRepository _exerciseRepo = CustomExerciseRepository();
   String? _expandedExerciseId;
   String? _expandedSupersetId;
+  Set<String> _liveCustomExerciseIds = const <String>{};
+  bool _didLoadLiveIds = false;
+  String _customIdSignature(List<Exercise> exercises) => exercises
+      .map((e) => e.customExerciseId?.trim() ?? '')
+      .where((id) => id.isNotEmpty)
+      .join('|');
 
   @override
   void initState() {
     super.initState();
+    _refreshLiveLibraryIds();
     if (widget.sessionEditStyle && widget.day.exercises.isNotEmpty) {
       final first = widget.day.exercises.first;
       // Expand first standalone exercise; supersets stay collapsed.
@@ -146,6 +156,10 @@ class _WorkoutDayExerciseListState extends State<WorkoutDayExerciseList> {
   @override
   void didUpdateWidget(covariant WorkoutDayExerciseList oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (_customIdSignature(oldWidget.day.exercises) !=
+        _customIdSignature(widget.day.exercises)) {
+      _refreshLiveLibraryIds();
+    }
     final oldIds = {
       for (final e in oldWidget.day.exercises) e.id,
     };
@@ -371,6 +385,50 @@ class _WorkoutDayExerciseListState extends State<WorkoutDayExerciseList> {
     );
   }
 
+  Future<void> _refreshLiveLibraryIds() async {
+    try {
+      final flat = await _exerciseRepo.listFlat();
+      if (!mounted) return;
+      setState(() {
+        _liveCustomExerciseIds = {for (final item in flat) item.id};
+        _didLoadLiveIds = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _didLoadLiveIds = true;
+      });
+    }
+  }
+
+  bool _hasBrokenLibraryRef(Exercise exercise) {
+    if (!_didLoadLiveIds) return false;
+    final id = exercise.customExerciseId?.trim() ?? '';
+    if (id.isEmpty) return false;
+    return !_liveCustomExerciseIds.contains(id);
+  }
+
+  void _repairExerciseLibraryLink({
+    required Exercise exercise,
+    required int weekIndex,
+    required int dayIndex,
+  }) {
+    showExerciseLibraryPickPanel(
+      context: context,
+      theme: widget.theme,
+      cs: widget.colorScheme,
+      onPicked: (item, displayName) {
+        widget.onUpdateExercise(
+          weekIndex,
+          dayIndex,
+          exercise.id,
+          name: displayName,
+          customExerciseId: item.id,
+        );
+      },
+    );
+  }
+
   Widget _buildExerciseCard(
     BuildContext context, {
     required Exercise exercise,
@@ -465,6 +523,7 @@ class _WorkoutDayExerciseListState extends State<WorkoutDayExerciseList> {
     if (widget.sessionEditStyle) {
       final canEdit = !widget.readOnly;
       final mobility = _isMobility;
+      final orphanLibraryLink = _hasBrokenLibraryRef(ex);
       return SessionExerciseEditorCard(
         key: ValueKey(ex.id),
         theme: widget.theme,
@@ -515,9 +574,18 @@ class _WorkoutDayExerciseListState extends State<WorkoutDayExerciseList> {
             canEdit && !mobility && ex.supersetGroupId != null
                 ? () => widget.onRemoveFromSuperset(weekIndex, dayIndex, ex.id)
                 : null,
+        hasBrokenLibraryLink: orphanLibraryLink,
+        onRepairLibraryLink: canEdit && orphanLibraryLink
+            ? () => _repairExerciseLibraryLink(
+                  exercise: ex,
+                  weekIndex: weekIndex,
+                  dayIndex: dayIndex,
+                )
+            : null,
       );
     }
 
+    final orphanLibraryLink = _hasBrokenLibraryRef(ex);
     return WorkoutExerciseCard(
       key: ValueKey(ex.id),
       theme: widget.theme,
@@ -551,6 +619,14 @@ class _WorkoutDayExerciseListState extends State<WorkoutDayExerciseList> {
           ),
       onRemoveFromSuperset: ex.supersetGroupId != null
           ? () => widget.onRemoveFromSuperset(weekIndex, dayIndex, ex.id)
+          : null,
+      hasBrokenLibraryLink: orphanLibraryLink,
+      onRepairLibraryLink: orphanLibraryLink
+          ? () => _repairExerciseLibraryLink(
+                exercise: ex,
+                weekIndex: weekIndex,
+                dayIndex: dayIndex,
+              )
           : null,
     );
   }

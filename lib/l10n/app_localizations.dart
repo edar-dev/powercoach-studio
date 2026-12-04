@@ -5656,6 +5656,12 @@ abstract class AppLocalizations {
   /// **'Edit exercise'**
   String get workoutBuilderEditExercise;
 
+  /// No description provided for @workoutBuilderRepairLibraryLinkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair library link'**
+  String get workoutBuilderRepairLibraryLinkAction;
+
   /// No description provided for @workoutBuilderDeleteExercise.
   ///
   /// In en, this message translates to:
@@ -5691,6 +5697,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed from superset'**
   String get workoutBuilderSupersetUnlinked;
+
+  /// No description provided for @workoutBuilderBrokenLibraryLinkBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Library link missing'**
+  String get workoutBuilderBrokenLibraryLinkBadge;
 
   /// No description provided for @workoutBuilderMobilityItemRemoved.
   ///
