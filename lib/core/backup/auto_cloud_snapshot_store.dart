@@ -1,16 +1,16 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../settings/settings_prefs_keys.dart';
 
 /// Persists auto cloud-snapshot preferences and last status for Settings UX.
 class AutoCloudSnapshotStore extends ChangeNotifier {
-  AutoCloudSnapshotStore({bool? defaultEnabledOnWeb})
-    : _defaultEnabledOnWeb = defaultEnabledOnWeb ?? kIsWeb;
+  AutoCloudSnapshotStore({bool? defaultEnabled})
+    : _defaultEnabled = defaultEnabled ?? true;
 
   static final AutoCloudSnapshotStore instance = AutoCloudSnapshotStore();
 
-  final bool _defaultEnabledOnWeb;
+  final bool _defaultEnabled;
 
   String _enabledKey() => SettingsPrefsKeys.autoCloudSnapshotEnabled;
 
@@ -26,12 +26,13 @@ class AutoCloudSnapshotStore extends ChangeNotifier {
   String _lastCloudSyncKey(String userId) =>
       '${SettingsPrefsKeys.lastCloudSyncAt}_$userId';
 
-  /// Default **true on web** when the preference has never been set; false
-  /// on non-web unless the user explicitly enables it.
+  /// Default **true** on all platforms when the preference has never been set
+  /// (needed so pin/recent writes upload for multi-device continuity).
+  /// Explicit opt-out via [setAutoEnabled] is still honored.
   Future<bool> isAutoEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     if (!prefs.containsKey(_enabledKey())) {
-      return _defaultEnabledOnWeb;
+      return _defaultEnabled;
     }
     return prefs.getBool(_enabledKey()) ?? false;
   }

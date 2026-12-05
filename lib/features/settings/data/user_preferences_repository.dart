@@ -196,14 +196,11 @@ class UserPreferencesRepository {
     }
 
     final pinned = await PinnedExercisesStore.instance.getPinnedIds();
-    if (pinned.isNotEmpty) {
-      // Native JSON arrays in the backup envelope (not double-encoded strings).
-      map[SettingsPrefsKeys.pinnedExerciseIdsJson] = pinned.toList();
-    }
+    // Always emit arrays (including empty) so clears propagate on replace
+    // restore and multi-device merge can see an intentional empty set.
+    map[SettingsPrefsKeys.pinnedExerciseIdsJson] = pinned.toList();
     final recent = await RecentExercisesStore.instance.getRecentIds();
-    if (recent.isNotEmpty) {
-      map[SettingsPrefsKeys.recentExerciseIdsJson] = recent;
-    }
+    map[SettingsPrefsKeys.recentExerciseIdsJson] = recent;
     return map;
   }
 
@@ -266,6 +263,47 @@ class UserPreferencesRepository {
         await RecentExercisesStore.instance.replaceAll(ids);
       }
     }
+  }
+
+  /// Multi-device merge for pins/recents (cloud snapshot sync-on-open).
+  ///
+  /// - Pins: set union of local + cloud (never drop a pin from either device).
+  /// - Recents: cloud-first, then local-only ids, deduped, capped at
+  ///   [RecentExercisesStore.maxEntries].
+  ///
+  /// Missing keys leave local values unchanged. Full replace restore still
+  /// uses [applyFromBackupMap].
+  Future<void> mergeExerciseUsageFromBackupMap(Map<String, dynamic> prefs) async {
+    if (prefs.containsKey(SettingsPrefsKeys.pinnedExerciseIdsJson)) {
+      final cloud = _parseIdList(prefs[SettingsPrefsKeys.pinnedExerciseIdsJson]);
+      if (cloud != null) {
+        final local = await PinnedExercisesStore.instance.getPinnedIds();
+        await PinnedExercisesStore.instance.replaceAll({...local, ...cloud});
+      }
+    }
+
+    if (prefs.containsKey(SettingsPrefsKeys.recentExerciseIdsJson)) {
+      final cloud = _parseIdList(prefs[SettingsPrefsKeys.recentExerciseIdsJson]);
+      if (cloud != null) {
+        final local = await RecentExercisesStore.instance.getRecentIds();
+        final merged = <String>[];
+        final seen = <String>{};
+        for (final id in [...cloud, ...local]) {
+          if (id.isEmpty || !seen.add(id)) continue;
+          merged.add(id);
+          if (merged.length >= RecentExercisesStore.maxEntries) break;
+        }
+        await RecentExercisesStore.instance.replaceAll(merged);
+      }
+    }
+  }
+
+  /// Last local pin/recent write time (sync watermark). Null when never set.
+  Future<DateTime?> getExerciseUsageUpdatedAt() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(SettingsPrefsKeys.exerciseUsageUpdatedAt);
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw)?.toUtc();
   }
 
   List<String>? _parseIdList(Object? raw) {

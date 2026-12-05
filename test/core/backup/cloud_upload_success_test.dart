@@ -13,7 +13,7 @@ void main() {
 
   test('markCloudSnapshotUploadSuccess updates activity and auto stores',
       () async {
-    final autoStore = AutoCloudSnapshotStore(defaultEnabledOnWeb: true);
+    final autoStore = AutoCloudSnapshotStore(defaultEnabled: true);
     final at = DateTime.utc(2026, 5, 10, 15, 30);
 
     await autoStore.markError('coach-1', 'previous failure');
@@ -35,7 +35,7 @@ void main() {
   });
 
   test('markCloudSnapshotUploadSuccess no-ops for empty userId', () async {
-    final autoStore = AutoCloudSnapshotStore(defaultEnabledOnWeb: true);
+    final autoStore = AutoCloudSnapshotStore(defaultEnabled: true);
     await markCloudSnapshotUploadSuccess(
       '',
       at: DateTime.utc(2026, 1, 1),

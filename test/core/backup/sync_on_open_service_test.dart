@@ -112,7 +112,7 @@ void main() {
     await OfflineLocalStore.instance.clear();
     storage = _FakeCloudBackupStorage();
     repo = CloudBackupRepository(storage: storage);
-    autoStore = AutoCloudSnapshotStore(defaultEnabledOnWeb: true);
+    autoStore = AutoCloudSnapshotStore(defaultEnabled: true);
     scheduler = CloudSnapshotScheduler(
       cloudBackupRepository: repo,
       autoStore: autoStore,
@@ -176,6 +176,9 @@ void main() {
         updatedAt: DateTime.utc(2026, 8, 1),
       ),
     );
+    // Watermark is backup/sync time (not entity updatedAt), so a recent
+    // local cloud sync must be newer than the snapshot to skip.
+    await autoStore.markCloudSyncSuccess(uid, at: DateTime.utc(2026, 8, 1));
 
     final cloudPath = '$uid/backups/cloud.json';
     storage.files[cloudPath] = backupJson(
@@ -194,6 +197,46 @@ void main() {
 
     final customers = await store.readEntities(OfflineEntityType.customer);
     expect(customers.map((e) => e.id), ['local-c']);
+  });
+
+  test('merges pin-only snapshot even when local entities are newer', () async {
+    final store = OfflineLocalStore.instance;
+    await store.upsertEntityForUser(
+      uid,
+      customerEntity(
+        id: 'local-c',
+        name: 'Local',
+        updatedAt: DateTime.utc(2026, 9, 1),
+      ),
+    );
+
+    final cloudPath = '$uid/backups/cloud.json';
+    storage.files[cloudPath] = jsonEncode(<String, dynamic>{
+      'schemaVersion': kUserBackupSchemaVersion,
+      'exportFormat': kUserBackupExportFormat,
+      'accountUserId': uid,
+      'entities': [
+        customerEntity(
+          id: 'local-c',
+          name: 'Local',
+          updatedAt: DateTime.utc(2026, 1, 1),
+        ),
+      ],
+      'preferences': <String, dynamic>{
+        'pinned_exercise_ids_json_v1': <String>['pin-from-cloud'],
+        'recent_exercise_ids_json_v1': <String>['recent-from-cloud'],
+      },
+    });
+    storage.createdAtByPath[cloudPath] = DateTime.utc(2026, 9, 2);
+
+    final merged = await syncService.syncIfNeeded(userId: uid);
+    expect(merged, isTrue);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getString('pinned_exercise_ids_json_v1'),
+      contains('pin-from-cloud'),
+    );
   });
 
   test('empty local does not merge (recovery path)', () async {

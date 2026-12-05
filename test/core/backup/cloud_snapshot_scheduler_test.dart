@@ -60,7 +60,7 @@ void main() {
     pendingCallback = null;
     pendingTimer = null;
     storage = _FakeCloudBackupStorage();
-    autoStore = AutoCloudSnapshotStore(defaultEnabledOnWeb: true);
+    autoStore = AutoCloudSnapshotStore(defaultEnabled: true);
     userId = 'user-1';
     autoEnabled = true;
     online = true;

@@ -54,6 +54,10 @@ class PinnedExercisesStore {
       SettingsPrefsKeys.pinnedExerciseIdsJson,
       jsonEncode(ids.toList()),
     );
+    await prefs.setString(
+      SettingsPrefsKeys.exerciseUsageUpdatedAt,
+      DateTime.now().toUtc().toIso8601String(),
+    );
     MaterialWriteNotifier.notify();
   }
 }

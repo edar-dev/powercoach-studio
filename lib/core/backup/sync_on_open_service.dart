@@ -11,8 +11,10 @@ import 'local_data_probe.dart';
 import 'user_data_backup_codec.dart';
 import 'user_data_backup_service.dart';
 
-/// Pulls a newer cloud snapshot on open and merges by `updatedAt`.
+/// Pulls a newer cloud snapshot on open/resume and merges by `updatedAt`.
 ///
+/// Coach entities also live-sync via `CoachEntitiesSyncCoordinator`; this path
+/// is the multi-device carrier for prefs (pins/recents, settings, PDF brand).
 /// Empty local + cloud available is handled by recovery (replace-all), not here.
 class SyncOnOpenService {
   SyncOnOpenService({
@@ -112,7 +114,9 @@ class SyncOnOpenService {
       if (max == null || value.isAfter(max!)) max = value;
     }
 
-    consider(await _localDataProbe.maxEntityUpdatedAt(userId));
+    // Prefer backup/sync timestamps over entity `updatedAt`: coach entities
+    // already pull via CoachEntitiesSyncCoordinator, and an entity-only
+    // watermark blocked pin/recent snapshots from other devices.
     consider(await _activityStore.lastSuccessfulBackupAt(userId));
     consider(await _autoStore.lastCloudSyncAt(userId));
     return max;

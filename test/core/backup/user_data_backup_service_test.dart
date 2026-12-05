@@ -384,6 +384,66 @@ void main() {
     expect(await RecentExercisesStore.instance.getRecentIds(), ['ex-b', 'ex-c']);
   });
 
+  test('mergeRestore unions pins and cloud-first merges recents', () async {
+    registerFakeMacOSNotificationsPlatform();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await PinnedExercisesStore.instance.replaceAll({'local-only', 'both'});
+    await RecentExercisesStore.instance.replaceAll(['local-r', 'both-r']);
+
+    final parsed = ParsedUserBackup(
+      entities: const [],
+      pendingOperations: const [],
+      syncMeta: const [],
+      profileJson: null,
+      preferences: BackupPreferences(
+        notificationsEnabled: true,
+        raw: {
+          SettingsPrefsKeys.pinnedExerciseIdsJson: <String>['cloud-only', 'both'],
+          SettingsPrefsKeys.recentExerciseIdsJson: <String>['cloud-r', 'both-r'],
+        },
+      ),
+      reminders: const [],
+    );
+
+    await backup.mergeRestore(parsed, uid);
+
+    expect(
+      await PinnedExercisesStore.instance.getPinnedIds(),
+      {'local-only', 'both', 'cloud-only'},
+    );
+    expect(
+      await RecentExercisesStore.instance.getRecentIds(),
+      ['cloud-r', 'both-r', 'local-r'],
+    );
+  });
+
+  test('restoreParsed replaces pins/recents (no union)', () async {
+    registerFakeMacOSNotificationsPlatform();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await PinnedExercisesStore.instance.replaceAll({'local-only'});
+    await RecentExercisesStore.instance.replaceAll(['local-r']);
+
+    final parsed = ParsedUserBackup(
+      entities: const [],
+      pendingOperations: const [],
+      syncMeta: const [],
+      profileJson: null,
+      preferences: BackupPreferences(
+        notificationsEnabled: true,
+        raw: {
+          SettingsPrefsKeys.pinnedExerciseIdsJson: <String>['cloud-only'],
+          SettingsPrefsKeys.recentExerciseIdsJson: <String>['cloud-r'],
+        },
+      ),
+      reminders: const [],
+    );
+
+    await backup.restoreParsed(parsed, uid);
+
+    expect(await PinnedExercisesStore.instance.getPinnedIds(), {'cloud-only'});
+    expect(await RecentExercisesStore.instance.getRecentIds(), ['cloud-r']);
+  });
+
   test('export/import round-trips pdfBrand metadata and logo', () async {
     registerFakeMacOSNotificationsPlatform();
     SharedPreferences.setMockInitialValues(<String, Object>{});

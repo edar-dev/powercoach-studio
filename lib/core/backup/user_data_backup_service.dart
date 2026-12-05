@@ -9,6 +9,7 @@ import '../../features/auth/data/local_coach_profile_repository.dart';
 import '../platform/web_online_status.dart';
 import '../remote/coach_entities_exceptions.dart';
 import '../remote/coach_entities_remote.dart';
+import '../settings/settings_prefs_keys.dart';
 import '../storage/offline_local_store.dart';
 import '../sync/offline_models.dart';
 import '../sync/offline_repository_support.dart';
@@ -258,13 +259,34 @@ class UserDataBackupService {
         profile,
       );
     }
-    await _applyPreferences(parsed);
+    await _applyPreferences(parsed, mergeExerciseUsage: true);
     await _applyPdfBrand(parsed, accountUserId);
   }
 
-  Future<void> _applyPreferences(ParsedUserBackup parsed) async {
-    await UserPreferencesRepository.instance
-        .applyFromBackupMap(parsed.preferences.raw);
+  Future<void> _applyPreferences(
+    ParsedUserBackup parsed, {
+    bool mergeExerciseUsage = false,
+  }) async {
+    final raw = Map<String, dynamic>.from(parsed.preferences.raw);
+    Map<String, dynamic>? exerciseUsage;
+    if (mergeExerciseUsage) {
+      exerciseUsage = <String, dynamic>{};
+      for (final key in [
+        SettingsPrefsKeys.pinnedExerciseIdsJson,
+        SettingsPrefsKeys.recentExerciseIdsJson,
+      ]) {
+        if (raw.containsKey(key)) {
+          exerciseUsage[key] = raw.remove(key);
+        }
+      }
+    }
+
+    await UserPreferencesRepository.instance.applyFromBackupMap(raw);
+    if (exerciseUsage != null && exerciseUsage.isNotEmpty) {
+      await UserPreferencesRepository.instance
+          .mergeExerciseUsageFromBackupMap(exerciseUsage);
+    }
+
     if (parsed.preferences.raw.isEmpty) {
       await UserPreferencesRepository.instance.setNotificationsEnabled(
         parsed.notificationsEnabled,
