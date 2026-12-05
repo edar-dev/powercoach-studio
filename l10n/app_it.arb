@@ -3787,11 +3787,30 @@
   },
   "coachToolsPointsLiftFieldsHint": "Alzate opzionali — il totale si sincronizza dalla loro somma se inserite. I punti per alzata sono calcolati separatamente (non sono parti additive del punteggio sul totale gara).",
   "muscleVolumeTitle": "Volume per muscolo",
-  "muscleVolumeAnalysisSubtitle": "Monitoraggio del carico di lavoro e distribuzione del tonnellaggio per gruppo muscolare.",
+  "muscleVolumeAnalysisSubtitle": "Volume prescritto per gruppo muscolare (non il volume eseguito in sessione).",
+  "muscleVolumeCalcHelp": "Calcolo: serie × rip × kg; senza kg → serie. Muscoli da libreria (primario 1,0 · secondario 0,5). Esclusa mobilità.",
   "muscleVolumeScopeDay": "Giorno",
   "muscleVolumeScopeWeek": "Settimana",
   "muscleVolumeScopeBlock": "Blocco",
   "muscleVolumeScopePlan": "Scheda",
+  "muscleVolumeScopeHintDay": "Giorno {day} · settimana {week} della scheda",
+  "@muscleVolumeScopeHintDay": {
+    "placeholders": {
+      "day": { "type": "String" },
+      "week": { "type": "String" }
+    }
+  },
+  "muscleVolumeScopeHintDayNeedsWeek": "Per Giorno serve la settimana corrente (impostala sotto in Dettagli).",
+  "muscleVolumeScopeHintWeek": "Tutti i giorni della settimana {week}",
+  "@muscleVolumeScopeHintWeek": {
+    "placeholders": {
+      "week": { "type": "String" }
+    }
+  },
+  "muscleVolumeScopeHintWeekNeedsWeek": "Per Settimana serve la settimana corrente (impostala sotto in Dettagli).",
+  "muscleVolumeScopeHintBlock": "Blocco = fase/mesociclo corrente (tutte le sue settimane)",
+  "muscleVolumeScopeHintBlockNeedsPhase": "Nessuna fase selezionabile: imposta la settimana corrente o apri una sessione.",
+  "muscleVolumeScopeHintPlan": "Scheda = tutta la routine, tutte le fasi",
   "muscleVolumeIncludeSecondary": "Includi secondari",
   "muscleVolumePrimaryOnly": "Solo primari",
   "muscleVolumeSecondaryWeightHelper": "Primario 1.0 · Secondario 0.5",
@@ -3800,8 +3819,20 @@
   "muscleVolumeDistributionHeader": "Distribuzione per gruppo",
   "muscleVolumeDetailHeader": "Dettaglio per gruppo muscolare",
   "muscleVolumePartialParseHint": "Set senza carico → solo serie",
+  "muscleVolumeSetsOnlyHint": "Nessun carico in kg in questo ambito: mostriamo le serie lavorative.",
   "muscleVolumeOther": "Altro / non assegnato",
   "muscleVolumeEmpty": "Nessun volume prescritto da mostrare per questo ambito.",
+  "muscleVolumeEmptyMissingWeek": "Imposta la settimana corrente in Dettagli per vedere Giorno e Settimana. Oppure passa a Blocco o Scheda.",
+  "muscleVolumeEmptyMissingDay": "Giorno non valido per la settimana selezionata. Prova Settimana, Blocco o Scheda.",
+  "muscleVolumeEmptyMissingPhase": "Nessun blocco (fase) risolvibile. Imposta la settimana corrente o passa a Scheda.",
+  "muscleVolumeEmptyNoExercises": "Nessun esercizio di forza in questo ambito. Aggiungi esercizi (non solo mobilità) oppure cambia Giorno/Settimana/Blocco/Scheda.",
+  "muscleVolumeEmptyDayNoExercises": "Il giorno {day} non ha esercizi di forza. Apri la sessione di quel giorno, oppure prova Settimana / Blocco / Scheda.",
+  "@muscleVolumeEmptyDayNoExercises": {
+    "placeholders": {
+      "day": { "type": "String" }
+    }
+  },
+  "muscleVolumeLibraryUnavailable": "Libreria esercizi non disponibile: i muscoli sono stimati dal nome. Riprova più tardi per i tag precisi.",
   "muscleVolumeSetsCount": "{count} serie",
   "@muscleVolumeSetsCount": {
     "placeholders": {
@@ -3811,6 +3842,7 @@
     }
   },
   "muscleVolumeChartCenterLabel": "100% Totale carico",
+  "muscleVolumeChartCenterSetsLabel": "100% Serie",
   "muscleVolumePercentAndSets": "{percent}% · {sets} serie",
   "@muscleVolumePercentAndSets": {
     "placeholders": {

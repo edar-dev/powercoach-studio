@@ -100,17 +100,22 @@ class WorkoutPlanDetailsTab extends StatelessWidget {
     final displayCurrentWeek = _displayCurrentWeek();
 
     final currentWeek = displayCurrentWeek;
-    final phaseIndex = currentWeek == null
+    // routine.currentWeek is coach-facing 1-based; aggregator indices are 0-based.
+    final globalWeekIndex =
+        currentWeek == null ? null : currentWeek - 1;
+    final phaseIndex = globalWeekIndex == null
         ? null
-        : routine.locateWeek(currentWeek)?.phaseIndex;
+        : routine.locateWeek(globalWeekIndex)?.phaseIndex;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
+        // Day scope uses day 0 (first day of the selected current week).
+        // Empty/hint copy in the panel explains this when week is unset or day 1 is empty.
         MuscleVolumeStatsPanel(
           routine: routine,
-          globalWeekIndex: currentWeek,
-          dayIndex: 0,
+          globalWeekIndex: globalWeekIndex,
+          dayIndex: globalWeekIndex == null ? null : 0,
           phaseIndex: phaseIndex,
           initialScope: MuscleVolumeScope.plan,
           collapsible: false,

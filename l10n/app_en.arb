@@ -3828,11 +3828,30 @@
   },
   "coachToolsPointsLiftFieldsHint": "Optional lifts — total syncs from their sum when entered. Per-lift points are scored independently (not additive parts of the meet total score).",
   "muscleVolumeTitle": "Volume by muscle",
-  "muscleVolumeAnalysisSubtitle": "Workload monitoring and tonnage distribution by muscle group.",
+  "muscleVolumeAnalysisSubtitle": "Prescribed volume by muscle group (not performed session volume).",
+  "muscleVolumeCalcHelp": "Math: sets × reps × kg; without kg → sets. Muscles from library (primary 1.0 · secondary 0.5). Mobility excluded.",
   "muscleVolumeScopeDay": "Day",
   "muscleVolumeScopeWeek": "Week",
   "muscleVolumeScopeBlock": "Block",
   "muscleVolumeScopePlan": "Plan",
+  "muscleVolumeScopeHintDay": "Day {day} · week {week} of the plan",
+  "@muscleVolumeScopeHintDay": {
+    "placeholders": {
+      "day": { "type": "String" },
+      "week": { "type": "String" }
+    }
+  },
+  "muscleVolumeScopeHintDayNeedsWeek": "Day needs the current week (set it below in Details).",
+  "muscleVolumeScopeHintWeek": "All days in week {week}",
+  "@muscleVolumeScopeHintWeek": {
+    "placeholders": {
+      "week": { "type": "String" }
+    }
+  },
+  "muscleVolumeScopeHintWeekNeedsWeek": "Week needs the current week (set it below in Details).",
+  "muscleVolumeScopeHintBlock": "Block = current phase/mesocycle (all its weeks)",
+  "muscleVolumeScopeHintBlockNeedsPhase": "No resolvable phase: set the current week or open a session.",
+  "muscleVolumeScopeHintPlan": "Plan = entire routine, all phases",
   "muscleVolumeIncludeSecondary": "Include secondary",
   "muscleVolumePrimaryOnly": "Primary only",
   "muscleVolumeSecondaryWeightHelper": "Primary 1.0 · Secondary 0.5",
@@ -3841,8 +3860,20 @@
   "muscleVolumeDistributionHeader": "Distribution by group",
   "muscleVolumeDetailHeader": "Detail by muscle group",
   "muscleVolumePartialParseHint": "Sets without load → sets only",
+  "muscleVolumeSetsOnlyHint": "No kg load in this scope: showing working sets.",
   "muscleVolumeOther": "Other / unassigned",
   "muscleVolumeEmpty": "No prescribed volume to show for this scope.",
+  "muscleVolumeEmptyMissingWeek": "Set the current week in Details to see Day and Week. Or switch to Block or Plan.",
+  "muscleVolumeEmptyMissingDay": "Day is invalid for the selected week. Try Week, Block, or Plan.",
+  "muscleVolumeEmptyMissingPhase": "No resolvable block (phase). Set the current week or switch to Plan.",
+  "muscleVolumeEmptyNoExercises": "No strength exercises in this scope. Add exercises (not mobility only) or change Day/Week/Block/Plan.",
+  "muscleVolumeEmptyDayNoExercises": "Day {day} has no strength exercises. Open that day's session, or try Week / Block / Plan.",
+  "@muscleVolumeEmptyDayNoExercises": {
+    "placeholders": {
+      "day": { "type": "String" }
+    }
+  },
+  "muscleVolumeLibraryUnavailable": "Exercise library unavailable: muscles are guessed from names. Retry later for precise tags.",
   "muscleVolumeSetsCount": "{count} sets",
   "@muscleVolumeSetsCount": {
     "placeholders": {
@@ -3852,6 +3883,7 @@
     }
   },
   "muscleVolumeChartCenterLabel": "100% Total load",
+  "muscleVolumeChartCenterSetsLabel": "100% Sets",
   "muscleVolumePercentAndSets": "{percent}% · {sets} sets",
   "@muscleVolumePercentAndSets": {
     "placeholders": {

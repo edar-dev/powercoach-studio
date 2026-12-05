@@ -150,4 +150,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Giorno'), findsOneWidget);
   });
+
+  testWidgets('empty day without current week explains what to do', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        MuscleVolumeStatsPanel(
+          routine: WorkoutRoutine.empty(),
+          libraryById: const {},
+          initialScope: MuscleVolumeScope.day,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('settimana corrente'),
+      findsWidgets,
+    );
+    expect(find.textContaining('Calcolo:'), findsOneWidget);
+    expect(
+      find.text('Nessun volume prescritto da mostrare per questo ambito.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('switching to Scheda shows plan scope hint', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        MuscleVolumeStatsPanel(
+          routine: _sampleRoutine(),
+          libraryById: _sampleLibrary(),
+          globalWeekIndex: 0,
+          dayIndex: 0,
+          phaseIndex: 0,
+          initialScope: MuscleVolumeScope.day,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Giorno 1'), findsOneWidget);
+    await tester.tap(find.text('Scheda'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('tutta la routine'), findsOneWidget);
+  });
 }

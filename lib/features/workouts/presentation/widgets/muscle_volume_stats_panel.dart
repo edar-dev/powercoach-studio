@@ -149,6 +149,9 @@ class _MuscleVolumeStatsPanelState extends State<MuscleVolumeStatsPanel> {
             includeSecondary: _includeSecondary,
             compact: widget.compact,
             libraryError: _libraryError,
+            globalWeekIndex: widget.globalWeekIndex,
+            dayIndex: widget.dayIndex,
+            phaseIndex: widget.phaseIndex,
             onScopeChanged: (scope) {
               AppHaptics.selection();
               setState(() => _scope = scope);
@@ -224,6 +227,9 @@ class _PanelBody extends StatelessWidget {
     required this.compact,
     required this.onScopeChanged,
     required this.onIncludeSecondaryChanged,
+    required this.globalWeekIndex,
+    required this.dayIndex,
+    required this.phaseIndex,
     this.libraryError,
   });
 
@@ -236,6 +242,9 @@ class _PanelBody extends StatelessWidget {
   final bool compact;
   final ValueChanged<MuscleVolumeScope> onScopeChanged;
   final ValueChanged<bool> onIncludeSecondaryChanged;
+  final int? globalWeekIndex;
+  final int? dayIndex;
+  final int? phaseIndex;
   final Object? libraryError;
 
   @override
@@ -277,7 +286,21 @@ class _PanelBody extends StatelessWidget {
               selected: scope,
               onChanged: onScopeChanged,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            Text(
+              _scopeHint(
+                l10n: l10n,
+                scope: scope,
+                globalWeekIndex: globalWeekIndex,
+                dayIndex: dayIndex,
+                phaseIndex: phaseIndex,
+              ),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 10),
             _SecondaryToggle(
               theme: theme,
               cs: cs,
@@ -285,10 +308,17 @@ class _PanelBody extends StatelessWidget {
               includeSecondary: includeSecondary,
               onChanged: onIncludeSecondaryChanged,
             ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.muscleVolumeCalcHelp,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant.withValues(alpha: 0.9),
+              ),
+            ),
             if (libraryError != null) ...[
               const SizedBox(height: 8),
               Text(
-                l10n.muscleVolumeEmpty,
+                l10n.muscleVolumeLibraryUnavailable,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: cs.onSurfaceVariant,
                 ),
@@ -298,7 +328,13 @@ class _PanelBody extends StatelessWidget {
             if (stats == null)
               const SizedBox.shrink()
             else if (stats!.isEmpty)
-              _EmptyState(theme: theme, cs: cs, l10n: l10n)
+              _EmptyState(
+                theme: theme,
+                cs: cs,
+                l10n: l10n,
+                stats: stats!,
+                dayIndex: dayIndex,
+              )
             else ...[
               _HeroKpi(
                 theme: theme,
@@ -570,6 +606,14 @@ class _HeroKpi extends StatelessWidget {
                   color: cs.onSurfaceVariant,
                 ),
               ),
+            ] else if (!useTonnage) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.muscleVolumeSetsOnlyHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
             ],
           ],
         ),
@@ -612,6 +656,10 @@ class _DistributionCard extends StatelessWidget {
       );
     }
 
+    final centerLabel = stats.hasParsableTonnage
+        ? l10n.muscleVolumeChartCenterLabel
+        : l10n.muscleVolumeChartCenterSetsLabel;
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.65),
@@ -646,7 +694,7 @@ class _DistributionCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 28),
                     child: Text(
-                      l10n.muscleVolumeChartCenterLabel,
+                      centerLabel,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: cs.onSurfaceVariant,
@@ -878,24 +926,92 @@ class _EmptyState extends StatelessWidget {
     required this.theme,
     required this.cs,
     required this.l10n,
+    required this.stats,
+    required this.dayIndex,
   });
 
   final ThemeData theme;
   final ColorScheme cs;
   final AppLocalizations l10n;
+  final MuscleVolumeStats stats;
+  final int? dayIndex;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Text(
-        l10n.muscleVolumeEmpty,
-        textAlign: TextAlign.center,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: cs.onSurfaceVariant,
-        ),
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Icon(
+            Icons.insights_outlined,
+            size: 28,
+            color: cs.onSurfaceVariant.withValues(alpha: 0.85),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _emptyMessage(l10n, stats, dayIndex),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.35,
+            ),
+          ),
+        ],
       ),
     );
+  }
+}
+
+String _emptyMessage(
+  AppLocalizations l10n,
+  MuscleVolumeStats stats,
+  int? dayIndex,
+) {
+  switch (stats.emptyReason) {
+    case MuscleVolumeEmptyReason.missingWeek:
+      return l10n.muscleVolumeEmptyMissingWeek;
+    case MuscleVolumeEmptyReason.missingDay:
+      return l10n.muscleVolumeEmptyMissingDay;
+    case MuscleVolumeEmptyReason.missingPhase:
+      return l10n.muscleVolumeEmptyMissingPhase;
+    case MuscleVolumeEmptyReason.noTrainingExercises:
+      if (stats.scope == MuscleVolumeScope.day && dayIndex != null) {
+        return l10n.muscleVolumeEmptyDayNoExercises('${dayIndex + 1}');
+      }
+      return l10n.muscleVolumeEmptyNoExercises;
+    case MuscleVolumeEmptyReason.none:
+      return l10n.muscleVolumeEmpty;
+  }
+}
+
+String _scopeHint({
+  required AppLocalizations l10n,
+  required MuscleVolumeScope scope,
+  required int? globalWeekIndex,
+  required int? dayIndex,
+  required int? phaseIndex,
+}) {
+  final weekLabel =
+      globalWeekIndex == null ? null : '${globalWeekIndex + 1}';
+  final dayLabel = dayIndex == null ? null : '${dayIndex + 1}';
+
+  switch (scope) {
+    case MuscleVolumeScope.day:
+      if (weekLabel == null || dayLabel == null) {
+        return l10n.muscleVolumeScopeHintDayNeedsWeek;
+      }
+      return l10n.muscleVolumeScopeHintDay(dayLabel, weekLabel);
+    case MuscleVolumeScope.week:
+      if (weekLabel == null) return l10n.muscleVolumeScopeHintWeekNeedsWeek;
+      return l10n.muscleVolumeScopeHintWeek(weekLabel);
+    case MuscleVolumeScope.block:
+      if (phaseIndex == null && globalWeekIndex == null) {
+        return l10n.muscleVolumeScopeHintBlockNeedsPhase;
+      }
+      return l10n.muscleVolumeScopeHintBlock;
+    case MuscleVolumeScope.plan:
+      return l10n.muscleVolumeScopeHintPlan;
   }
 }
 
