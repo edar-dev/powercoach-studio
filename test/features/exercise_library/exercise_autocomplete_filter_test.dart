@@ -55,6 +55,20 @@ void main() {
 
       expect(result, ['Panca piana › Presa stretta']);
     });
+
+    test('fuzzy typo matches picker display names', () {
+      final result = filterExercisesByQuery<String>(
+        query: 'sqaut',
+        options: const [
+          'Squat › Low bar',
+          'Bench Press',
+          'Deadlift',
+        ],
+        displayName: (v) => v,
+      ).toList();
+
+      expect(result, ['Squat › Low bar']);
+    });
   });
 
   group('DebouncedExerciseAutocompleteFilter', () {

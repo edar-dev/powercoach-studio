@@ -157,6 +157,25 @@ void main() {
       final filtered = filterExerciseTreeByQuery(withDesc, 'panca stretta');
       expect(filtered.map((e) => e.id), ['a']);
     });
+
+    test('fuzzy typo matches library tree names', () {
+      final roots = [
+        _item(
+          id: 'squat',
+          name: 'Squat',
+          children: [
+            _item(id: 'low', name: 'Low bar'),
+            _item(id: 'high', name: 'High bar'),
+          ],
+        ),
+        _item(id: 'bench', name: 'Bench press'),
+      ];
+
+      final filtered = filterExerciseTreeByQuery(roots, 'sqaut');
+      expect(filtered, hasLength(1));
+      expect(filtered.single.id, 'squat');
+      expect(filtered.single.children.map((e) => e.id), ['low', 'high']);
+    });
   });
 
   group('sortExerciseTree', () {

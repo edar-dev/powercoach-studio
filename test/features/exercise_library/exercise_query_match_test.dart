@@ -44,6 +44,54 @@ void main() {
       expect(exerciseTextMatchesQuery('Déadlìft rumeno', 'deadlift'), isTrue);
       expect(exerciseTextMatchesQuery('Panca piana', 'pànca'), isTrue);
     });
+
+    test('fuzzy: adjacent transposition (sqaut → squat)', () {
+      expect(exerciseTextMatchesQuery('Back squat', 'sqaut'), isTrue);
+      expect(exerciseTextMatchesQuery('Squat bilanciere', 'sqaut'), isTrue);
+    });
+
+    test('fuzzy: single insert/delete (sterta → stretta)', () {
+      expect(
+        exerciseTextMatchesQuery('Panca piana presa stretta', 'sterta'),
+        isTrue,
+      );
+      expect(
+        exerciseTextMatchesQuery('Panca piana presa stretta', 'panca sterta'),
+        isTrue,
+      );
+    });
+
+    test('fuzzy: single substitution', () {
+      expect(exerciseTextMatchesQuery('Bench press', 'benvh'), isTrue);
+      expect(exerciseTextMatchesQuery('Deadlift', 'deadluft'), isTrue);
+    });
+
+    test('fuzzy: prefix typo on longer word', () {
+      expect(exerciseTextMatchesQuery('Squatting box', 'sqaut'), isTrue);
+    });
+
+    test('fuzzy: ignores short tokens (no false positives)', () {
+      expect(exerciseTextMatchesQuery('Squat', 'xyz'), isFalse);
+      // Length 3 — exact/synonym only; "row" must not fuzzy-match "raw".
+      expect(exerciseTextMatchesQuery('Raw press', 'row'), isFalse);
+      // Length-4 budget is 1 edit; two substitutions must fail.
+      expect(exerciseTextMatchesQuery('Curl', 'card'), isFalse);
+    });
+
+    test('fuzzy: length-5 stays at one edit; length-6 allows two', () {
+      // "bench" (5) vs "beach" is 1 edit → match; vs "beaah" is 2 → no.
+      expect(exerciseTextMatchesQuery('Bench press', 'beach'), isTrue);
+      expect(exerciseTextMatchesQuery('Bench press', 'beaah'), isFalse);
+      // "sterta" (6) ↔ "stretta" is 2 edits → allowed.
+      expect(
+        exerciseTextMatchesQuery('Presa stretta', 'sterta'),
+        isTrue,
+      );
+    });
+
+    test('fuzzy + accents still fold before edit distance', () {
+      expect(exerciseTextMatchesQuery('Pànca piana', 'pancaa'), isTrue);
+    });
   });
 
   group('scoreExerciseQueryMatch / filterAndRankByExerciseQuery', () {
@@ -63,6 +111,28 @@ void main() {
         'Panca piana presa stretta',
         'Curl presa stretta panca invertita',
       ]);
+    });
+
+    test('prefers exact over fuzzy typo matches', () {
+      final ranked = filterAndRankByExerciseQuery<String>(
+        query: 'squat',
+        options: const [
+          'Squat box',
+          'Something else',
+        ],
+        searchableText: (v) => v,
+      ).toList();
+      expect(ranked.first, 'Squat box');
+
+      final fuzzyOnly = filterAndRankByExerciseQuery<String>(
+        query: 'sqaut',
+        options: const [
+          'Curl manubri',
+          'Back squat',
+        ],
+        searchableText: (v) => v,
+      ).toList();
+      expect(fuzzyOnly, ['Back squat']);
     });
 
     test('returns empty when nothing matches', () {
