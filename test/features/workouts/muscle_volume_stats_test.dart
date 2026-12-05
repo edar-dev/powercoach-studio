@@ -702,5 +702,56 @@ void main() {
       expect(other.group, isNull);
       expect(other.setCount, 2.0);
     });
+
+    test('emptyReason missingWeek when day/week lacks globalWeekIndex', () {
+      final routine = WorkoutRoutine.empty();
+      final day = MuscleVolumeAggregator.aggregate(
+        routine: routine,
+        libraryById: const {},
+        scope: MuscleVolumeScope.day,
+        includeSecondary: true,
+        dayIndex: 0,
+      );
+      expect(day.isEmpty, isTrue);
+      expect(day.emptyReason, MuscleVolumeEmptyReason.missingWeek);
+
+      final week = MuscleVolumeAggregator.aggregate(
+        routine: routine,
+        libraryById: const {},
+        scope: MuscleVolumeScope.week,
+        includeSecondary: true,
+      );
+      expect(week.emptyReason, MuscleVolumeEmptyReason.missingWeek);
+    });
+
+    test('emptyReason noTrainingExercises for empty day with week set', () {
+      final routine = _routineWithPhases([
+        const Phase(
+          id: 'p1',
+          name: 'Block',
+          weeks: [
+            Week(
+              id: 'w1',
+              name: 'W1',
+              days: [
+                Day(id: 'd1', name: 'D1', exercises: []),
+              ],
+            ),
+          ],
+        ),
+      ]);
+
+      final stats = MuscleVolumeAggregator.aggregate(
+        routine: routine,
+        libraryById: const {},
+        scope: MuscleVolumeScope.day,
+        includeSecondary: true,
+        globalWeekIndex: 0,
+        dayIndex: 0,
+      );
+      expect(stats.isEmpty, isTrue);
+      expect(stats.emptyReason, MuscleVolumeEmptyReason.noTrainingExercises);
+      expect(stats.collectedExerciseCount, 0);
+    });
   });
 }

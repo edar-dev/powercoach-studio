@@ -12815,8 +12815,14 @@ abstract class AppLocalizations {
   /// No description provided for @muscleVolumeAnalysisSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Workload monitoring and tonnage distribution by muscle group.'**
+  /// **'Prescribed volume by muscle group (not performed session volume).'**
   String get muscleVolumeAnalysisSubtitle;
+
+  /// No description provided for @muscleVolumeCalcHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Math: sets × reps × kg; without kg → sets. Muscles from library (primary 1.0 · secondary 0.5). Mobility excluded.'**
+  String get muscleVolumeCalcHelp;
 
   /// No description provided for @muscleVolumeScopeDay.
   ///
@@ -12841,6 +12847,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plan'**
   String get muscleVolumeScopePlan;
+
+  /// No description provided for @muscleVolumeScopeHintDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} · week {week} of the plan'**
+  String muscleVolumeScopeHintDay(String day, String week);
+
+  /// No description provided for @muscleVolumeScopeHintDayNeedsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Day needs the current week (set it below in Details).'**
+  String get muscleVolumeScopeHintDayNeedsWeek;
+
+  /// No description provided for @muscleVolumeScopeHintWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'All days in week {week}'**
+  String muscleVolumeScopeHintWeek(String week);
+
+  /// No description provided for @muscleVolumeScopeHintWeekNeedsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week needs the current week (set it below in Details).'**
+  String get muscleVolumeScopeHintWeekNeedsWeek;
+
+  /// No description provided for @muscleVolumeScopeHintBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block = current phase/mesocycle (all its weeks)'**
+  String get muscleVolumeScopeHintBlock;
+
+  /// No description provided for @muscleVolumeScopeHintBlockNeedsPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'No resolvable phase: set the current week or open a session.'**
+  String get muscleVolumeScopeHintBlockNeedsPhase;
+
+  /// No description provided for @muscleVolumeScopeHintPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan = entire routine, all phases'**
+  String get muscleVolumeScopeHintPlan;
 
   /// No description provided for @muscleVolumeIncludeSecondary.
   ///
@@ -12890,6 +12938,12 @@ abstract class AppLocalizations {
   /// **'Sets without load → sets only'**
   String get muscleVolumePartialParseHint;
 
+  /// No description provided for @muscleVolumeSetsOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No kg load in this scope: showing working sets.'**
+  String get muscleVolumeSetsOnlyHint;
+
   /// No description provided for @muscleVolumeOther.
   ///
   /// In en, this message translates to:
@@ -12902,6 +12956,42 @@ abstract class AppLocalizations {
   /// **'No prescribed volume to show for this scope.'**
   String get muscleVolumeEmpty;
 
+  /// No description provided for @muscleVolumeEmptyMissingWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the current week in Details to see Day and Week. Or switch to Block or Plan.'**
+  String get muscleVolumeEmptyMissingWeek;
+
+  /// No description provided for @muscleVolumeEmptyMissingDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day is invalid for the selected week. Try Week, Block, or Plan.'**
+  String get muscleVolumeEmptyMissingDay;
+
+  /// No description provided for @muscleVolumeEmptyMissingPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'No resolvable block (phase). Set the current week or switch to Plan.'**
+  String get muscleVolumeEmptyMissingPhase;
+
+  /// No description provided for @muscleVolumeEmptyNoExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'No strength exercises in this scope. Add exercises (not mobility only) or change Day/Week/Block/Plan.'**
+  String get muscleVolumeEmptyNoExercises;
+
+  /// No description provided for @muscleVolumeEmptyDayNoExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} has no strength exercises. Open that day\'s session, or try Week / Block / Plan.'**
+  String muscleVolumeEmptyDayNoExercises(String day);
+
+  /// No description provided for @muscleVolumeLibraryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise library unavailable: muscles are guessed from names. Retry later for precise tags.'**
+  String get muscleVolumeLibraryUnavailable;
+
   /// No description provided for @muscleVolumeSetsCount.
   ///
   /// In en, this message translates to:
@@ -12913,6 +13003,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'100% Total load'**
   String get muscleVolumeChartCenterLabel;
+
+  /// No description provided for @muscleVolumeChartCenterSetsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'100% Sets'**
+  String get muscleVolumeChartCenterSetsLabel;
 
   /// No description provided for @muscleVolumePercentAndSets.
   ///

@@ -12,6 +12,24 @@ enum MuscleVolumeScope {
   plan,
 }
 
+/// Why [MuscleVolumeStats.isEmpty] — used for honest empty-state copy.
+enum MuscleVolumeEmptyReason {
+  /// Day/week scope needs [globalWeekIndex] (e.g. unset "settimana corrente").
+  missingWeek,
+
+  /// Day scope needs a valid [dayIndex] inside the selected week.
+  missingDay,
+
+  /// Block scope needs a resolvable phase index.
+  missingPhase,
+
+  /// Scope walk found training slots but no force exercises (or only mobility).
+  noTrainingExercises,
+
+  /// Generic fallback when empty for another reason.
+  none,
+}
+
 /// One muscle (or unassigned) bucket in a [MuscleVolumeStats] result.
 class MuscleVolumeBucket {
   const MuscleVolumeBucket({
@@ -44,6 +62,8 @@ class MuscleVolumeStats {
     required this.totalSetCount,
     required this.hasParsableTonnage,
     required this.hasPartialParse,
+    this.emptyReason = MuscleVolumeEmptyReason.none,
+    this.collectedExerciseCount = 0,
   });
 
   final MuscleVolumeScope scope;
@@ -60,6 +80,12 @@ class MuscleVolumeStats {
 
   /// True when some set rows lacked parseable load/reps and fell back to sets.
   final bool hasPartialParse;
+
+  /// Populated when [isEmpty]; otherwise [MuscleVolumeEmptyReason.none].
+  final MuscleVolumeEmptyReason emptyReason;
+
+  /// Training-track exercises walked before muscle attribution (0 if scope OOB).
+  final int collectedExerciseCount;
 
   /// Prefer tonnage when any load parsed; otherwise working-set count.
   double get primaryTotal =>
@@ -86,13 +112,14 @@ abstract final class MuscleVolumeAggregator {
     int? phaseIndex,
     double secondaryWeight = defaultSecondaryWeight,
   }) {
-    final exercises = _collectExercises(
+    final collection = _collectExercises(
       routine: routine,
       scope: scope,
       globalWeekIndex: globalWeekIndex,
       dayIndex: dayIndex,
       phaseIndex: phaseIndex,
     );
+    final exercises = collection.exercises;
 
     final tonnageByKey = <String, double>{};
     final setsByKey = <String, double>{};
@@ -100,6 +127,7 @@ abstract final class MuscleVolumeAggregator {
     var totalSets = 0.0;
     var hasTonnage = false;
     var hasPartial = false;
+    var contributingExercises = 0;
 
     for (final exercise in exercises) {
       final attributions = _muscleAttributions(
@@ -108,6 +136,8 @@ abstract final class MuscleVolumeAggregator {
         includeSecondary: includeSecondary,
         secondaryWeight: secondaryWeight,
       );
+      if (attributions.isEmpty) continue;
+      contributingExercises++;
 
       for (final set in exercise.effectiveSetDetails) {
         final nSets = int.tryParse(set.sets.trim()) ?? 1;
@@ -168,6 +198,13 @@ abstract final class MuscleVolumeAggregator {
           .compareTo(b.group?.name ?? _otherKey);
     });
 
+    final emptyReason = buckets.isEmpty
+        ? _resolveEmptyReason(
+            collection: collection,
+            contributingExercises: contributingExercises,
+          )
+        : MuscleVolumeEmptyReason.none;
+
     return MuscleVolumeStats(
       scope: scope,
       includeSecondary: includeSecondary,
@@ -176,12 +213,25 @@ abstract final class MuscleVolumeAggregator {
       totalSetCount: totalSets,
       hasParsableTonnage: hasTonnage,
       hasPartialParse: hasPartial && hasTonnage,
+      emptyReason: emptyReason,
+      collectedExerciseCount: exercises.length,
     );
   }
 
   static const _otherKey = '__other__';
 
-  static List<Exercise> _collectExercises({
+  static MuscleVolumeEmptyReason _resolveEmptyReason({
+    required _ExerciseCollection collection,
+    required int contributingExercises,
+  }) {
+    if (collection.contextReason != null) return collection.contextReason!;
+    if (collection.exercises.isEmpty || contributingExercises == 0) {
+      return MuscleVolumeEmptyReason.noTrainingExercises;
+    }
+    return MuscleVolumeEmptyReason.none;
+  }
+
+  static _ExerciseCollection _collectExercises({
     required WorkoutRoutine routine,
     required MuscleVolumeScope scope,
     int? globalWeekIndex,
@@ -190,33 +240,73 @@ abstract final class MuscleVolumeAggregator {
   }) {
     switch (scope) {
       case MuscleVolumeScope.day:
+        if (globalWeekIndex == null) {
+          return const _ExerciseCollection(
+            exercises: [],
+            contextReason: MuscleVolumeEmptyReason.missingWeek,
+          );
+        }
         final week = _weekAt(routine, globalWeekIndex);
-        if (week == null || dayIndex == null) return const [];
-        if (dayIndex < 0 || dayIndex >= week.days.length) return const [];
-        return List<Exercise>.from(week.days[dayIndex].exercises);
+        if (week == null) {
+          return const _ExerciseCollection(
+            exercises: [],
+            contextReason: MuscleVolumeEmptyReason.missingWeek,
+          );
+        }
+        if (dayIndex == null ||
+            dayIndex < 0 ||
+            dayIndex >= week.days.length) {
+          return const _ExerciseCollection(
+            exercises: [],
+            contextReason: MuscleVolumeEmptyReason.missingDay,
+          );
+        }
+        return _ExerciseCollection(
+          exercises: List<Exercise>.from(week.days[dayIndex].exercises),
+        );
 
       case MuscleVolumeScope.week:
+        if (globalWeekIndex == null) {
+          return const _ExerciseCollection(
+            exercises: [],
+            contextReason: MuscleVolumeEmptyReason.missingWeek,
+          );
+        }
         final week = _weekAt(routine, globalWeekIndex);
-        if (week == null) return const [];
-        return [
-          for (final day in week.days) ...day.exercises,
-        ];
+        if (week == null) {
+          return const _ExerciseCollection(
+            exercises: [],
+            contextReason: MuscleVolumeEmptyReason.missingWeek,
+          );
+        }
+        return _ExerciseCollection(
+          exercises: [
+            for (final day in week.days) ...day.exercises,
+          ],
+        );
 
       case MuscleVolumeScope.block:
         final pi = phaseIndex ??
             routine.locateWeek(globalWeekIndex ?? -1)?.phaseIndex;
         if (pi == null || pi < 0 || pi >= routine.phases.length) {
-          return const [];
+          return const _ExerciseCollection(
+            exercises: [],
+            contextReason: MuscleVolumeEmptyReason.missingPhase,
+          );
         }
-        return _dedupeAllWeeksAcrossWeeks(routine.phases[pi].weeks);
+        return _ExerciseCollection(
+          exercises: _dedupeAllWeeksAcrossWeeks(routine.phases[pi].weeks),
+        );
 
       case MuscleVolumeScope.plan:
         // Dedupe allWeeks within each phase; re-count across phases
         // (separate mesocycles may re-prescribe the same library exercise).
-        return [
-          for (final phase in routine.phases)
-            ..._dedupeAllWeeksAcrossWeeks(phase.weeks),
-        ];
+        return _ExerciseCollection(
+          exercises: [
+            for (final phase in routine.phases)
+              ..._dedupeAllWeeksAcrossWeeks(phase.weeks),
+          ],
+        );
     }
   }
 
@@ -313,4 +403,14 @@ class _MuscleAttribution {
 
   final ExerciseLibraryMuscleGroup? group;
   final double weight;
+}
+
+class _ExerciseCollection {
+  const _ExerciseCollection({
+    required this.exercises,
+    this.contextReason,
+  });
+
+  final List<Exercise> exercises;
+  final MuscleVolumeEmptyReason? contextReason;
 }

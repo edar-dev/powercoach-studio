@@ -7411,7 +7411,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get muscleVolumeAnalysisSubtitle =>
-      'Monitoraggio del carico di lavoro e distribuzione del tonnellaggio per gruppo muscolare.';
+      'Volume prescritto per gruppo muscolare (non il volume eseguito in sessione).';
+
+  @override
+  String get muscleVolumeCalcHelp =>
+      'Calcolo: serie × rip × kg; senza kg → serie. Muscoli da libreria (primario 1,0 · secondario 0,5). Esclusa mobilità.';
 
   @override
   String get muscleVolumeScopeDay => 'Giorno';
@@ -7424,6 +7428,36 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get muscleVolumeScopePlan => 'Scheda';
+
+  @override
+  String muscleVolumeScopeHintDay(String day, String week) {
+    return 'Giorno $day · settimana $week della scheda';
+  }
+
+  @override
+  String get muscleVolumeScopeHintDayNeedsWeek =>
+      'Per Giorno serve la settimana corrente (impostala sotto in Dettagli).';
+
+  @override
+  String muscleVolumeScopeHintWeek(String week) {
+    return 'Tutti i giorni della settimana $week';
+  }
+
+  @override
+  String get muscleVolumeScopeHintWeekNeedsWeek =>
+      'Per Settimana serve la settimana corrente (impostala sotto in Dettagli).';
+
+  @override
+  String get muscleVolumeScopeHintBlock =>
+      'Blocco = fase/mesociclo corrente (tutte le sue settimane)';
+
+  @override
+  String get muscleVolumeScopeHintBlockNeedsPhase =>
+      'Nessuna fase selezionabile: imposta la settimana corrente o apri una sessione.';
+
+  @override
+  String get muscleVolumeScopeHintPlan =>
+      'Scheda = tutta la routine, tutte le fasi';
 
   @override
   String get muscleVolumeIncludeSecondary => 'Includi secondari';
@@ -7451,11 +7485,40 @@ class AppLocalizationsIt extends AppLocalizations {
   String get muscleVolumePartialParseHint => 'Set senza carico → solo serie';
 
   @override
+  String get muscleVolumeSetsOnlyHint =>
+      'Nessun carico in kg in questo ambito: mostriamo le serie lavorative.';
+
+  @override
   String get muscleVolumeOther => 'Altro / non assegnato';
 
   @override
   String get muscleVolumeEmpty =>
       'Nessun volume prescritto da mostrare per questo ambito.';
+
+  @override
+  String get muscleVolumeEmptyMissingWeek =>
+      'Imposta la settimana corrente in Dettagli per vedere Giorno e Settimana. Oppure passa a Blocco o Scheda.';
+
+  @override
+  String get muscleVolumeEmptyMissingDay =>
+      'Giorno non valido per la settimana selezionata. Prova Settimana, Blocco o Scheda.';
+
+  @override
+  String get muscleVolumeEmptyMissingPhase =>
+      'Nessun blocco (fase) risolvibile. Imposta la settimana corrente o passa a Scheda.';
+
+  @override
+  String get muscleVolumeEmptyNoExercises =>
+      'Nessun esercizio di forza in questo ambito. Aggiungi esercizi (non solo mobilità) oppure cambia Giorno/Settimana/Blocco/Scheda.';
+
+  @override
+  String muscleVolumeEmptyDayNoExercises(String day) {
+    return 'Il giorno $day non ha esercizi di forza. Apri la sessione di quel giorno, oppure prova Settimana / Blocco / Scheda.';
+  }
+
+  @override
+  String get muscleVolumeLibraryUnavailable =>
+      'Libreria esercizi non disponibile: i muscoli sono stimati dal nome. Riprova più tardi per i tag precisi.';
 
   @override
   String muscleVolumeSetsCount(String count) {
@@ -7464,6 +7527,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get muscleVolumeChartCenterLabel => '100% Totale carico';
+
+  @override
+  String get muscleVolumeChartCenterSetsLabel => '100% Serie';
 
   @override
   String muscleVolumePercentAndSets(String percent, String sets) {
