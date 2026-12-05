@@ -1,7 +1,12 @@
-/// Shared exercise search: normalize → whitespace token AND → light ranking.
+/// Shared exercise search: normalize → whitespace token AND → light fuzzy →
+/// ranking.
 ///
 /// Used by autocomplete (`filterExercisesByQuery`) and the library tree
 /// (`filterExerciseTreeByQuery`) so both surfaces stay in sync.
+///
+/// Typo tolerance: tokens of length ≥ [_minFuzzyTokenLength] may match a
+/// haystack word (or same-length prefix) within a small Damerau–Levenshtein
+/// budget (1 edit for short tokens, 2 for length ≥ 6 — e.g. `sterta`↔`stretta`).
 library;
 
 /// Latin letters with common diacritics → ASCII fold (IT/EN gym names).
@@ -55,6 +60,19 @@ const Map<String, List<String>> _tokenSynonyms = {
 final RegExp _nonAlnum = RegExp(r'[^a-z0-9]+');
 final RegExp _whitespace = RegExp(r'\s+');
 
+/// Skip fuzzy on very short tokens (`bp`, `cg`, `row`) to limit false hits.
+const int _minFuzzyTokenLength = 4;
+
+/// Longer gym tokens (`stretta`, `deadlift`) get a slightly larger typo budget.
+const int _longFuzzyTokenLength = 6;
+
+/// Rank penalty per fuzzy (non-exact) token so exact matches stay on top.
+const int _fuzzyScorePenalty = 80;
+
+int _maxEditDistanceForToken(String token) {
+  return token.length >= _longFuzzyTokenLength ? 2 : 1;
+}
+
 /// Lowercases, folds diacritics, and turns punctuation into spaces.
 String normalizeExerciseSearchText(String input) {
   final lower = input.trim().toLowerCase();
@@ -86,17 +104,119 @@ List<String> _alternativesForToken(String token) {
   return [token, ...syns];
 }
 
-bool _haystackHasToken(String normalizedHaystack, String token) {
+bool _haystackHasExactToken(String normalizedHaystack, String token) {
   for (final alt in _alternativesForToken(token)) {
     if (normalizedHaystack.contains(alt)) return true;
   }
   return false;
 }
 
+/// Damerau–Levenshtein with early exit when distance exceeds [maxDistance].
+int _damerauLevenshtein(String a, String b, {required int maxDistance}) {
+  if (a == b) return 0;
+  final aLen = a.length;
+  final bLen = b.length;
+  if ((aLen - bLen).abs() > maxDistance) return maxDistance + 1;
+  if (aLen == 0) return bLen;
+  if (bLen == 0) return aLen;
+
+  // Two-row DP is enough for Levenshtein; keep previous-previous for
+  // adjacent transposition (Damerau).
+  var prevPrev = List<int>.filled(bLen + 1, 0);
+  var prev = List<int>.generate(bLen + 1, (i) => i);
+  var curr = List<int>.filled(bLen + 1, 0);
+
+  for (var i = 1; i <= aLen; i++) {
+    curr[0] = i;
+    var rowMin = curr[0];
+    for (var j = 1; j <= bLen; j++) {
+      final cost = a.codeUnitAt(i - 1) == b.codeUnitAt(j - 1) ? 0 : 1;
+      var dist = prev[j - 1] + cost; // substitution / equal
+      final del = prev[j] + 1;
+      final ins = curr[j - 1] + 1;
+      if (del < dist) dist = del;
+      if (ins < dist) dist = ins;
+
+      // Adjacent transposition.
+      if (i > 1 &&
+          j > 1 &&
+          a.codeUnitAt(i - 1) == b.codeUnitAt(j - 2) &&
+          a.codeUnitAt(i - 2) == b.codeUnitAt(j - 1)) {
+        final transp = prevPrev[j - 2] + 1;
+        if (transp < dist) dist = transp;
+      }
+      curr[j] = dist;
+      if (dist < rowMin) rowMin = dist;
+    }
+    if (rowMin > maxDistance) return maxDistance + 1;
+    final tmp = prevPrev;
+    prevPrev = prev;
+    prev = curr;
+    curr = tmp;
+  }
+  return prev[bLen];
+}
+
+bool _withinEditDistance(String a, String b, int maxDistance) {
+  return _damerauLevenshtein(a, b, maxDistance: maxDistance) <= maxDistance;
+}
+
+/// True when [token] is within edit distance of [word] or a same-length prefix.
+bool _tokenFuzzyMatchesWord(String token, String word) {
+  if (word.length < _minFuzzyTokenLength) return false;
+  final maxDistance = _maxEditDistanceForToken(token);
+  if (_withinEditDistance(token, word, maxDistance)) return true;
+  // Prefix typo: `sqaut` against `squatting` → compare to `squat`.
+  if (word.length > token.length) {
+    final prefix = word.substring(0, token.length);
+    if (_withinEditDistance(token, prefix, maxDistance)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool _fuzzyTokenInHaystack(String normalizedHaystack, String token) {
+  if (token.length < _minFuzzyTokenLength) return false;
+
+  final words = normalizedHaystack.split(' ');
+  for (final alt in _alternativesForToken(token)) {
+    if (alt.length < _minFuzzyTokenLength) continue;
+    for (final word in words) {
+      if (_tokenFuzzyMatchesWord(alt, word)) return true;
+    }
+  }
+  return false;
+}
+
+bool _haystackHasToken(String normalizedHaystack, String token) {
+  return _haystackHasExactToken(normalizedHaystack, token) ||
+      _fuzzyTokenInHaystack(normalizedHaystack, token);
+}
+
+/// Start index of the earliest haystack word that fuzzy-matches [token].
+int? _bestFuzzyWordStart(String normalizedHaystack, String token) {
+  if (token.length < _minFuzzyTokenLength) return null;
+
+  var searchFrom = 0;
+  for (final word in normalizedHaystack.split(' ')) {
+    final idx = normalizedHaystack.indexOf(word, searchFrom);
+    if (idx < 0) continue;
+    for (final alt in _alternativesForToken(token)) {
+      if (alt.length < _minFuzzyTokenLength) continue;
+      if (_tokenFuzzyMatchesWord(alt, word)) return idx;
+    }
+    searchFrom = idx + word.length;
+  }
+  return null;
+}
+
 /// Whether every query token appears somewhere in [haystack] (token AND).
 ///
 /// Matching is case/diacritic/punctuation-insensitive. A token matches if it
-/// or a cheap synonym is a substring of the normalized haystack.
+/// or a cheap synonym is a substring of the normalized haystack, or (for
+/// tokens ≥ 4 chars) a haystack word is within a small Damerau–Levenshtein
+/// edit budget (1, or 2 when the token is ≥ 6 chars).
 bool exerciseTextMatchesQuery(String haystack, String query) {
   final tokens = tokenizeExerciseSearchQuery(query);
   if (tokens.isEmpty) return true;
@@ -138,43 +258,59 @@ int scoreExerciseQueryMatch(String haystack, String query) {
   final words = normalizedHaystack.split(' ');
   var prefixHits = 0;
   var orderedHits = 0;
+  var fuzzyTokens = 0;
   var searchFrom = 0;
   var firstHit = normalizedHaystack.length;
 
   for (final token in tokens) {
     final alts = _alternativesForToken(token);
-    if (!_haystackHasToken(normalizedHaystack, token)) return -1;
+    final exact = _haystackHasExactToken(normalizedHaystack, token);
+    if (!exact && !_fuzzyTokenInHaystack(normalizedHaystack, token)) {
+      return -1;
+    }
 
-    final isPrefix = words.any(
-      (w) => alts.any(w.startsWith),
-    );
-    if (isPrefix) prefixHits++;
+    if (exact) {
+      final isPrefix = words.any(
+        (w) => alts.any(w.startsWith),
+      );
+      if (isPrefix) prefixHits++;
 
-    final orderedIndex = _bestIndexOfAlts(
-      normalizedHaystack,
-      alts,
-      start: searchFrom,
-    );
-    if (orderedIndex != null) {
-      orderedHits++;
-      // Advance past the matched alternative that starts earliest.
-      var matchedLen = 0;
-      for (final alt in alts) {
-        if (normalizedHaystack.startsWith(alt, orderedIndex) &&
-            alt.length > matchedLen) {
-          matchedLen = alt.length;
+      final orderedIndex = _bestIndexOfAlts(
+        normalizedHaystack,
+        alts,
+        start: searchFrom,
+      );
+      if (orderedIndex != null) {
+        orderedHits++;
+        // Advance past the matched alternative that starts earliest.
+        var matchedLen = 0;
+        for (final alt in alts) {
+          if (normalizedHaystack.startsWith(alt, orderedIndex) &&
+              alt.length > matchedLen) {
+            matchedLen = alt.length;
+          }
         }
+        searchFrom = orderedIndex + matchedLen;
+        if (orderedIndex < firstHit) firstHit = orderedIndex;
+      } else {
+        final anyIndex = _bestIndexOfAlts(normalizedHaystack, alts) ?? 0;
+        if (anyIndex < firstHit) firstHit = anyIndex;
       }
-      searchFrom = orderedIndex + matchedLen;
-      if (orderedIndex < firstHit) firstHit = orderedIndex;
     } else {
-      final anyIndex = _bestIndexOfAlts(normalizedHaystack, alts) ?? 0;
-      if (anyIndex < firstHit) firstHit = anyIndex;
+      fuzzyTokens++;
+      final fuzzyIndex = _bestFuzzyWordStart(normalizedHaystack, token);
+      if (fuzzyIndex != null) {
+        if (fuzzyIndex < firstHit) firstHit = fuzzyIndex;
+        searchFrom = fuzzyIndex + 1;
+      }
     }
   }
 
   final positionBonus = 1000 - firstHit.clamp(0, 999);
-  return prefixHits * 100 + orderedHits * 10 + positionBonus;
+  return prefixHits * 100 +
+      orderedHits * 10 +
+      positionBonus -
+      fuzzyTokens * _fuzzyScorePenalty;
 }
 
 /// Filters [options] with token AND and sorts matches by [scoreExerciseQueryMatch]
