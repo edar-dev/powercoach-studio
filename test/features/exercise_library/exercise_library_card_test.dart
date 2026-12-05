@@ -8,6 +8,7 @@ import 'package:powercoach_studio/l10n/app_localizations.dart';
 CustomExerciseItem _leaf({
   required String id,
   required String name,
+  String? description,
   String? primaryMuscleGroup,
   List<String> secondaryMuscleGroups = const [],
 }) {
@@ -15,7 +16,7 @@ CustomExerciseItem _leaf({
   return CustomExerciseItem(
     id: id,
     name: name,
-    description: 'A solid compound lift.',
+    description: description ?? 'A solid compound lift.',
     primaryMuscleGroup: primaryMuscleGroup,
     secondaryMuscleGroups: secondaryMuscleGroups,
     createdAt: now,
@@ -54,7 +55,7 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 320,
-            height: 200,
+            height: 280,
             child: ExerciseLibraryCard(
               item: _leaf(id: '1', name: 'Bench Press'),
               isPinned: false,
@@ -82,7 +83,11 @@ void main() {
     expect(added, isTrue);
   });
 
-  testWidgets('folder card shows variant count and folder icon', (tester) async {
+  testWidgets('parent card shows variant CTA and expands children in place', (
+    tester,
+  ) async {
+    CustomExerciseItem? openedChild;
+
     await tester.pumpWidget(
       MaterialApp(
         theme: StitchM3Theme.dark,
@@ -90,23 +95,25 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SizedBox(
-            width: 320,
-            height: 200,
-            child: ExerciseLibraryCard(
-              item: _folder(
-                id: 'squat',
-                name: 'Squat',
-                children: [
-                  _leaf(id: 'low', name: 'Low bar'),
-                  _leaf(id: 'high', name: 'High bar'),
-                ],
+          body: SingleChildScrollView(
+            child: SizedBox(
+              width: 360,
+              child: ExerciseLibraryCard(
+                item: _folder(
+                  id: 'squat',
+                  name: 'Squat',
+                  children: [
+                    _leaf(id: 'low', name: 'Low bar'),
+                    _leaf(id: 'high', name: 'High bar'),
+                  ],
+                ),
+                isPinned: false,
+                onDetails: () {},
+                onAdd: () {},
+                onDelete: () {},
+                onTogglePin: () {},
+                onChildDetails: (child) => openedChild = child,
               ),
-              isPinned: false,
-              onDetails: () {},
-              onAdd: () {},
-              onDelete: () {},
-              onTogglePin: () {},
             ),
           ),
         ),
@@ -116,7 +123,58 @@ void main() {
 
     expect(find.text('Squat'), findsOneWidget);
     expect(find.text('2 variants'), findsOneWidget);
-    expect(find.byIcon(Icons.folder_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.folder_outlined), findsNothing);
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(find.text('Low bar'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('exercise-card-variants-squat')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Low bar'), findsOneWidget);
+    expect(find.text('High bar'), findsOneWidget);
+    expect(find.byIcon(Icons.expand_more), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('exercise-card-child-low')));
+    await tester.pump();
+    expect(openedChild?.id, 'low');
+  });
+
+  testWidgets('parent card primary CTA is Add variant', (tester) async {
+    var added = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: StitchM3Theme.dark,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SizedBox(
+              width: 360,
+              child: ExerciseLibraryCard(
+                item: _folder(
+                  id: 'squat',
+                  name: 'Squat',
+                  children: [_leaf(id: 'low', name: 'Low bar')],
+                ),
+                isPinned: false,
+                onDetails: () {},
+                onAdd: () => added = true,
+                onDelete: () {},
+                onTogglePin: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add variant'), findsWidgets);
+    await tester.tap(find.text('Add variant').last);
+    await tester.pump();
+    expect(added, isTrue);
   });
 
   testWidgets('card shows primary and secondary muscle chips when set', (
@@ -131,7 +189,7 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 320,
-            height: 200,
+            height: 280,
             child: ExerciseLibraryCard(
               item: _leaf(
                 id: '1',
@@ -172,7 +230,7 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 320,
-            height: 200,
+            height: 280,
             child: ExerciseLibraryCard(
               item: _leaf(id: '1', name: 'Custom Move'),
               isPinned: false,

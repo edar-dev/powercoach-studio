@@ -305,6 +305,9 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
                     }
 
                     final columns = _gridColumns(context);
+                    // Variable-height rows so parent cards can expand in place
+                    // (fixed childAspectRatio SliverGrid cannot grow).
+                    final rowCount = (visible.length / columns).ceil();
                     return NotificationListener<ScrollNotification>(
                       onNotification: (n) =>
                           _onScrollNotification(n, list.length),
@@ -320,19 +323,14 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
                             ),
                           SliverPadding(
                             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                            sliver: SliverGrid(
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: columns,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                // Denser after removing the decorative hero.
-                                childAspectRatio: columns == 1 ? 2.15 : 1.35,
-                              ),
+                            sliver: SliverList(
                               delegate: SliverChildBuilderDelegate(
-                                (context, index) {
-                                  final it = visible[index];
-                                  if (index == visible.length - 1) {
+                                (context, rowIndex) {
+                                  final start = rowIndex * columns;
+                                  final end = (start + columns)
+                                      .clamp(0, visible.length);
+                                  final chunk = visible.sublist(start, end);
+                                  if (end >= visible.length) {
                                     WidgetsBinding.instance
                                         .addPostFrameCallback((_) {
                                       if (mounted) {
@@ -340,17 +338,53 @@ class _ExerciseLibraryTabViewState extends State<ExerciseLibraryTabView> {
                                       }
                                     });
                                   }
-                                  return ExerciseLibraryCard(
-                                    item: it,
-                                    isPinned: widget.isPinned(it),
-                                    onDetails: () => widget.onEdit(it),
-                                    onAdd: () => _onCardAdd(it),
-                                    onDelete: () => widget.onDelete(it),
-                                    onTogglePin: () => widget.onTogglePin(it),
-                                    onEdit: () => widget.onEdit(it),
+                                  final searching =
+                                      widget.searchQuery.trim().isNotEmpty;
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                      bottom: rowIndex == rowCount - 1 ? 0 : 12,
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        for (var c = 0; c < columns; c++) ...[
+                                          if (c > 0) const SizedBox(width: 12),
+                                          Expanded(
+                                            child: c < chunk.length
+                                                ? ExerciseLibraryCard(
+                                                    key: ValueKey(
+                                                      'exercise-grid-${chunk[c].id}',
+                                                    ),
+                                                    item: chunk[c],
+                                                    isPinned: widget
+                                                        .isPinned(chunk[c]),
+                                                    initiallyExpanded:
+                                                        searching &&
+                                                        chunk[c]
+                                                            .children
+                                                            .isNotEmpty,
+                                                    onDetails: () => widget
+                                                        .onEdit(chunk[c]),
+                                                    onAdd: () =>
+                                                        _onCardAdd(chunk[c]),
+                                                    onDelete: () => widget
+                                                        .onDelete(chunk[c]),
+                                                    onTogglePin: () => widget
+                                                        .onTogglePin(chunk[c]),
+                                                    onEdit: () => widget
+                                                        .onEdit(chunk[c]),
+                                                    onChildDetails:
+                                                        widget.onEdit,
+                                                  )
+                                                : const SizedBox.shrink(),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
                                   );
                                 },
-                                childCount: visible.length,
+                                childCount: rowCount,
                               ),
                             ),
                           ),
