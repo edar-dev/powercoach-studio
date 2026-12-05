@@ -395,11 +395,17 @@ void main() {
       pendingOperations: const [],
       syncMeta: const [],
       profileJson: null,
-      preferences: BackupPreferences(
+      preferences: const BackupPreferences(
         notificationsEnabled: true,
         raw: {
-          SettingsPrefsKeys.pinnedExerciseIdsJson: <String>['cloud-only', 'both'],
-          SettingsPrefsKeys.recentExerciseIdsJson: <String>['cloud-r', 'both-r'],
+          SettingsPrefsKeys.pinnedExerciseIdsJson: <String>[
+            'cloud-only',
+            'both',
+          ],
+          SettingsPrefsKeys.recentExerciseIdsJson: <String>[
+            'cloud-r',
+            'both-r',
+          ],
         },
       ),
       reminders: const [],
@@ -428,7 +434,7 @@ void main() {
       pendingOperations: const [],
       syncMeta: const [],
       profileJson: null,
-      preferences: BackupPreferences(
+      preferences: const BackupPreferences(
         notificationsEnabled: true,
         raw: {
           SettingsPrefsKeys.pinnedExerciseIdsJson: <String>['cloud-only'],
