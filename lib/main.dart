@@ -191,6 +191,9 @@ class _BootstrapAppState extends State<_BootstrapApp> with WidgetsBindingObserve
       unawaited(CalendarReminderScheduler.instance.rescheduleUpcoming());
       EntitlementRefreshCoordinator.instance.onAppResumed();
       CoachEntitiesSyncCoordinator.instance.onAppResumed();
+      // Pull newer cloud snapshots so pins/recents from other devices land
+      // without requiring a fresh sign-in (watermark-gated).
+      unawaited(WebPersistenceCoordinator.instance.pullCloudSync());
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive ||
         state == AppLifecycleState.detached) {

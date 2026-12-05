@@ -73,6 +73,11 @@ JSON uploads to the private `user-backups` bucket remain available as an extra
 safety net (manual + automatic scheduler). They are **not** a substitute for
 `coach_entities` live CRUD.
 
+**Pins / recents (v1 multi-device):** still SharedPreferences locally, but they
+ride in the backup envelope `preferences` and sync via automatic cloud
+snapshots (default on all platforms) + sync-on-open/resume merge. Merge unions
+pinned ids and cloud-first-merges recent ids (no Postgres prefs table).
+
 ### Security
 
 - RLS policies: SELECT/INSERT/UPDATE/DELETE only when `user_id = auth.uid()`.

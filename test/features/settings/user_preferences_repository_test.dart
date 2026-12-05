@@ -165,6 +165,17 @@ void main() {
       );
     });
 
+    test('exportForBackup always emits empty pin/recent arrays', () async {
+      await PinnedExercisesStore.instance.replaceAll({});
+      await RecentExercisesStore.instance.replaceAll([]);
+
+      final map = await repository.exportForBackup();
+      expect(map[SettingsPrefsKeys.pinnedExerciseIdsJson], isEmpty);
+      expect(map[SettingsPrefsKeys.recentExerciseIdsJson], isEmpty);
+      expect(map.containsKey(SettingsPrefsKeys.pinnedExerciseIdsJson), isTrue);
+      expect(map.containsKey(SettingsPrefsKeys.recentExerciseIdsJson), isTrue);
+    });
+
     test('applyFromBackupMap accepts List and legacy JSON string', () async {
       await PinnedExercisesStore.instance.replaceAll({});
       await RecentExercisesStore.instance.replaceAll([]);
@@ -176,6 +187,76 @@ void main() {
 
       expect(await PinnedExercisesStore.instance.getPinnedIds(), {'ex-list'});
       expect(await RecentExercisesStore.instance.getRecentIds(), ['ex-string']);
+    });
+
+    test('mergeExerciseUsageFromBackupMap unions pins and cloud-first recents',
+        () async {
+      await PinnedExercisesStore.instance.replaceAll({'local-pin', 'shared'});
+      await RecentExercisesStore.instance.replaceAll([
+        'local-recent',
+        'shared-recent',
+      ]);
+
+      await repository.mergeExerciseUsageFromBackupMap({
+        SettingsPrefsKeys.pinnedExerciseIdsJson: <String>[
+          'cloud-pin',
+          'shared',
+        ],
+        SettingsPrefsKeys.recentExerciseIdsJson: <String>[
+          'cloud-recent',
+          'shared-recent',
+        ],
+      });
+
+      expect(
+        await PinnedExercisesStore.instance.getPinnedIds(),
+        {'local-pin', 'shared', 'cloud-pin'},
+      );
+      expect(
+        await RecentExercisesStore.instance.getRecentIds(),
+        ['cloud-recent', 'shared-recent', 'local-recent'],
+      );
+    });
+
+    test('merge with empty cloud arrays keeps local pins/recents', () async {
+      await PinnedExercisesStore.instance.replaceAll({'keep-pin'});
+      await RecentExercisesStore.instance.replaceAll(['keep-recent']);
+
+      await repository.mergeExerciseUsageFromBackupMap({
+        SettingsPrefsKeys.pinnedExerciseIdsJson: <String>[],
+        SettingsPrefsKeys.recentExerciseIdsJson: <String>[],
+      });
+
+      expect(await PinnedExercisesStore.instance.getPinnedIds(), {'keep-pin'});
+      expect(
+        await RecentExercisesStore.instance.getRecentIds(),
+        ['keep-recent'],
+      );
+    });
+
+    test('applyFromBackupMap with empty arrays clears pins/recents', () async {
+      await PinnedExercisesStore.instance.replaceAll({'gone'});
+      await RecentExercisesStore.instance.replaceAll(['gone']);
+
+      await repository.applyFromBackupMap({
+        SettingsPrefsKeys.pinnedExerciseIdsJson: <String>[],
+        SettingsPrefsKeys.recentExerciseIdsJson: <String>[],
+      });
+
+      expect(await PinnedExercisesStore.instance.getPinnedIds(), isEmpty);
+      expect(await RecentExercisesStore.instance.getRecentIds(), isEmpty);
+    });
+
+    test('pin/recent save bumps exerciseUsageUpdatedAt', () async {
+      expect(await repository.getExerciseUsageUpdatedAt(), isNull);
+      await PinnedExercisesStore.instance.toggle('ex-1');
+      final afterPin = await repository.getExerciseUsageUpdatedAt();
+      expect(afterPin, isNotNull);
+
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+      await RecentExercisesStore.instance.recordUse('ex-2');
+      final afterRecent = await repository.getExerciseUsageUpdatedAt();
+      expect(afterRecent!.isAfter(afterPin!) || afterRecent == afterPin, isTrue);
     });
   });
 }

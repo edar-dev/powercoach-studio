@@ -61,6 +61,10 @@ class RecentExercisesStore {
       SettingsPrefsKeys.recentExerciseIdsJson,
       jsonEncode(ids),
     );
+    await prefs.setString(
+      SettingsPrefsKeys.exerciseUsageUpdatedAt,
+      DateTime.now().toUtc().toIso8601String(),
+    );
     MaterialWriteNotifier.notify();
   }
 }

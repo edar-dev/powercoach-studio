@@ -10,13 +10,13 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  test('isAutoEnabled defaults true when web default and unset', () async {
-    final store = AutoCloudSnapshotStore(defaultEnabledOnWeb: true);
+  test('isAutoEnabled defaults true when unset', () async {
+    final store = AutoCloudSnapshotStore();
     expect(await store.isAutoEnabled(), isTrue);
   });
 
-  test('isAutoEnabled defaults false when non-web default and unset', () async {
-    final store = AutoCloudSnapshotStore(defaultEnabledOnWeb: false);
+  test('isAutoEnabled respects explicit defaultEnabled false', () async {
+    final store = AutoCloudSnapshotStore(defaultEnabled: false);
     expect(await store.isAutoEnabled(), isFalse);
   });
 
@@ -24,7 +24,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{
       SettingsPrefsKeys.autoCloudSnapshotEnabled: false,
     });
-    final store = AutoCloudSnapshotStore(defaultEnabledOnWeb: true);
+    final store = AutoCloudSnapshotStore(defaultEnabled: true);
     expect(await store.isAutoEnabled(), isFalse);
 
     await store.setAutoEnabled(true);
@@ -32,7 +32,7 @@ void main() {
   });
 
   test('markSuccess clears error and stores timestamp', () async {
-    final store = AutoCloudSnapshotStore(defaultEnabledOnWeb: true);
+    final store = AutoCloudSnapshotStore(defaultEnabled: true);
     await store.markError('u1', 'boom');
     expect(await store.lastError('u1'), 'boom');
 
@@ -43,7 +43,7 @@ void main() {
   });
 
   test('markCloudSyncSuccess stores lastCloudSyncAt', () async {
-    final store = AutoCloudSnapshotStore(defaultEnabledOnWeb: true);
+    final store = AutoCloudSnapshotStore(defaultEnabled: true);
     final at = DateTime.utc(2026, 4, 1);
     await store.markCloudSyncSuccess('u1', at: at);
     expect(await store.lastCloudSyncAt('u1'), at);
@@ -51,7 +51,7 @@ void main() {
 
   test('dismissStoragePersistHint round-trips and clearForUser clears it',
       () async {
-    final store = AutoCloudSnapshotStore(defaultEnabledOnWeb: true);
+    final store = AutoCloudSnapshotStore(defaultEnabled: true);
     expect(await store.isStoragePersistHintDismissed('u1'), isFalse);
 
     await store.dismissStoragePersistHint('u1');

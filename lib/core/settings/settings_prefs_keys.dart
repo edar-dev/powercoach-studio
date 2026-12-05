@@ -14,6 +14,10 @@ abstract final class SettingsPrefsKeys {
   /// JSON list of pinned custom exercise IDs.
   static const pinnedExerciseIdsJson = 'pinned_exercise_ids_json_v1';
 
+  /// ISO8601 timestamp of the last local pin/recent write (sync watermark).
+  /// Device-local only — not part of the backup envelope preferences object.
+  static const exerciseUsageUpdatedAt = 'exercise_usage_updated_at_v1';
+
   /// When true, skip auto-seeding the default PowerCoach catalog after an
   /// intentional library clear (until the user imports the default catalog).
   static const exerciseLibrarySkipAutoSeed =
