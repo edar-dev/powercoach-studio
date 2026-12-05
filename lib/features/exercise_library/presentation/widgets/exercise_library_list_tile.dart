@@ -28,14 +28,37 @@ class ExerciseLibraryListTile extends StatelessWidget {
     final hasChildren = item.children.isNotEmpty;
     final pinned = isPinned(item);
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 4),
       child: ExpansionTile(
-        leading: Icon(
-          hasChildren ? Icons.folder_outlined : Icons.fitness_center_outlined,
-          color: Theme.of(context).colorScheme.primary,
+        // Keep ⋮ as trailing without stealing the expand chevron.
+        controlAffinity: ListTileControlAffinity.leading,
+        title: Row(
+          children: [
+            Icon(
+              hasChildren
+                  ? Icons.account_tree_outlined
+                  : Icons.fitness_center_outlined,
+              size: 20,
+              color: cs.primary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: Text(item.name)),
+            if (hasChildren) ...[
+              const SizedBox(width: 8),
+              Text(
+                l10n.exerciseLibraryVariantCount(item.children.length),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
         ),
-        title: Text(item.name),
         subtitle: _buildSubtitle(context),
         trailing: PopupMenuButton<String>(
           itemBuilder: (context) => [

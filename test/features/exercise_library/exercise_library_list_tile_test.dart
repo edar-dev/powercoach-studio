@@ -70,7 +70,9 @@ void main() {
     expect(edited, isTrue);
   });
 
-  testWidgets('folder tile shows name and folder icon', (tester) async {
+  testWidgets('parent tile shows chevron, variant count, and expands children', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('en'),
@@ -98,9 +100,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Squat'), findsOneWidget);
-    expect(find.byIcon(Icons.folder_outlined), findsOneWidget);
-    // Variant-count subtitle was removed; children appear when expanded.
-    expect(find.text('2 variants'), findsNothing);
+    expect(find.text('2 variants'), findsOneWidget);
+    expect(find.byIcon(Icons.folder_outlined), findsNothing);
+    expect(find.byIcon(Icons.account_tree_outlined), findsOneWidget);
+    // Leading expand control remains visible alongside the menu.
+    expect(find.byType(ExpansionTile), findsOneWidget);
+    expect(find.text('Low bar'), findsNothing);
+
+    await tester.tap(find.text('Squat'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Low bar'), findsOneWidget);
+    expect(find.text('High bar'), findsOneWidget);
   });
 
   testWidgets('list tile shows muscle chips when primary is set', (tester) async {
