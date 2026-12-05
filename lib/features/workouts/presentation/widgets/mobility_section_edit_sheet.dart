@@ -396,6 +396,22 @@ class MobilitySectionEditBody extends StatelessWidget {
                           onAssignToSuperset: noopAssign,
                           onRemoveFromSuperset: noopRemoveSs,
                           onAddExerciseToSuperset: noopAddToSs,
+                          onRepairLibraryLinkForExercise: (
+                            _,
+                            _,
+                            exerciseId,
+                            customExerciseId,
+                            displayName,
+                          ) {
+                            final original = itemById[exerciseId];
+                            if (original == null) return;
+                            onUpdateItem(
+                              original.copyWith(
+                                title: displayName,
+                                customExerciseId: customExerciseId,
+                              ),
+                            );
+                          },
                         ),
                       ),
                       _MobilitySectionEditFooter(

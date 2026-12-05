@@ -32,6 +32,8 @@ class WorkoutExerciseCard extends StatelessWidget {
     this.onRemoveFromSuperset,
     this.customerId,
     this.onMaximalRefChanged,
+    this.hasBrokenLibraryLink = false,
+    this.onRepairLibraryLink,
   });
 
   final ThemeData theme;
@@ -46,6 +48,8 @@ class WorkoutExerciseCard extends StatelessWidget {
   /// Persists [Exercise.maximalRef] when the set editor associate sheet changes it.
   final void Function(MaximalRef? ref, {required bool clear})?
       onMaximalRefChanged;
+  final bool hasBrokenLibraryLink;
+  final VoidCallback? onRepairLibraryLink;
   final VoidCallback? onDuplicate;
   final VoidCallback? onRemove;
   final VoidCallback? onMoveUp;
@@ -137,7 +141,8 @@ class WorkoutExerciseCard extends StatelessWidget {
         onMoveUp != null ||
         onMoveDown != null ||
         onAssignToSuperset != null ||
-        onRemoveFromSuperset != null;
+        onRemoveFromSuperset != null ||
+        onRepairLibraryLink != null;
     final secondaryColor = colorScheme.onSurface.withValues(alpha: 0.72);
 
     return Column(
@@ -175,6 +180,14 @@ class WorkoutExerciseCard extends StatelessWidget {
                               Icons.link,
                               size: 16,
                               color: StitchM3Theme.accent,
+                            ),
+                          ],
+                          if (hasBrokenLibraryLink) ...[
+                            const SizedBox(width: 6),
+                            Icon(
+                              Icons.link_off_outlined,
+                              size: 16,
+                              color: colorScheme.error,
                             ),
                           ],
                           if (!expanded) ...[
@@ -248,6 +261,8 @@ class WorkoutExerciseCard extends StatelessWidget {
                       onAssignToSuperset!(value.substring(6));
                     } else if (value == 'remove_ss') {
                       onRemoveFromSuperset?.call();
+                    } else if (value == 'repair_library_link') {
+                      onRepairLibraryLink?.call();
                     }
                   },
                   itemBuilder: (ctx) {
@@ -257,6 +272,13 @@ class WorkoutExerciseCard extends StatelessWidget {
                         PopupMenuItem(
                           value: 'edit',
                           child: Text(menuL10n.workoutBuilderEditExercise),
+                        ),
+                      if (onRepairLibraryLink != null)
+                        PopupMenuItem(
+                          value: 'repair_library_link',
+                          child: Text(
+                            menuL10n.workoutBuilderRepairLibraryLinkAction,
+                          ),
                         ),
                       if (onMoveUp != null)
                         PopupMenuItem(

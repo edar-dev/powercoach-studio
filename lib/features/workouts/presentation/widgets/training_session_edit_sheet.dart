@@ -665,6 +665,21 @@ class _TrainingSessionEditBodyState extends State<TrainingSessionEditBody> {
                           onAssignToSuperset: onAssignToSuperset,
                           onRemoveFromSuperset: onRemoveFromSuperset,
                           onAddExerciseToSuperset: onAddExerciseToSuperset,
+                          onRepairLibraryLinkForExercise: (
+                            weekIndex,
+                            dayIndex,
+                            exerciseId,
+                            customExerciseId,
+                            displayName,
+                          ) {
+                            session.updateExercise(
+                              weekIndex: weekIndex,
+                              dayIndex: dayIndex,
+                              exerciseId: exerciseId,
+                              name: displayName,
+                              customExerciseId: customExerciseId,
+                            );
+                          },
                         ),
                       ),
                       _SessionEditFooter(

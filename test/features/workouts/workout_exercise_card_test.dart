@@ -145,4 +145,45 @@ void main() {
       expect(find.text('Aggiungi nota…'), findsNothing);
     },
   );
+
+  testWidgets(
+    'shows broken-link affordances and triggers repair action',
+    (tester) async {
+      var repaired = false;
+      final exercise = const Exercise(
+        id: 'ex1',
+        name: 'Bench Press',
+        sets: '3',
+        reps: '5',
+        rpe: '@8',
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) {
+              final theme = Theme.of(context);
+              return WorkoutExerciseCard(
+                theme: theme,
+                colorScheme: theme.colorScheme,
+                exercise: exercise,
+                expanded: false,
+                onExpandedChanged: (_) {},
+                hasBrokenLibraryLink: true,
+                onRepairLibraryLink: () => repaired = true,
+              );
+            },
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.link_off_outlined), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.text('Ripara collegamento libreria'), findsOneWidget);
+      await tester.tap(find.text('Ripara collegamento libreria'));
+      await tester.pumpAndSettle();
+      expect(repaired, isTrue);
+    },
+  );
 }
