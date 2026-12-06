@@ -32,6 +32,7 @@ class FakeCoachEntitiesRemote extends CoachEntitiesRemote {
     String? customerId,
     DateTime? updatedSince,
     bool includeDeleted = true,
+    int? pageSize,
   }) async {
     Iterable<OfflineEntity> rows = _byKey.values;
     if (type != null) {

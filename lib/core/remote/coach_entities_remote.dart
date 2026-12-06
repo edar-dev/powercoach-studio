@@ -21,6 +21,20 @@ class CoachEntitiesRemote {
   static const tableName = 'coach_entities';
   static const upsertChunkSize = 100;
 
+  /// PostgREST/Supabase default `max_rows` is 1000; page at that size so pulls
+  /// beyond one page are not silently truncated.
+  @visibleForTesting
+  static const defaultListPageSize = 1000;
+
+  /// Whether another `.range` page should be fetched after a response of
+  /// [pageLength] rows when paging with [pageSize].
+  @visibleForTesting
+  static bool shouldFetchNextPage({
+    required int pageSize,
+    required int pageLength,
+  }) =>
+      pageLength >= pageSize;
+
   final SupabaseClient? _clientOverride;
   final bool _allowMissingClient;
 
@@ -94,27 +108,48 @@ class CoachEntitiesRemote {
     String? customerId,
     DateTime? updatedSince,
     bool includeDeleted = true,
+    int? pageSize,
   }) async {
     _requireUserId();
+    final size = pageSize ?? defaultListPageSize;
+    if (size <= 0) {
+      throw ArgumentError.value(pageSize, 'pageSize', 'must be > 0');
+    }
     try {
-      var query = _client.from(tableName).select();
-      if (type != null) {
-        query = query.eq('type', type.name);
+      final out = <OfflineEntity>[];
+      var from = 0;
+      while (true) {
+        final to = from + size - 1;
+        var query = _client.from(tableName).select();
+        if (type != null) {
+          query = query.eq('type', type.name);
+        }
+        if (customerId != null && customerId.isNotEmpty) {
+          query = query.eq('payload->>customerId', customerId);
+        }
+        if (updatedSince != null) {
+          query = query.gte(
+            'updated_at',
+            updatedSince.toUtc().toIso8601String(),
+          );
+        }
+        if (!includeDeleted) {
+          query = query.eq('deleted', false);
+        }
+        // Stable order for pagination: updated_at desc, type asc, id asc.
+        final rows = await query
+            .order('updated_at', ascending: false)
+            .order('type')
+            .order('id')
+            .range(from, to);
+        final raw = _asList(rows);
+        out.addAll(_mapRows(raw));
+        if (!shouldFetchNextPage(pageSize: size, pageLength: raw.length)) {
+          break;
+        }
+        from += size;
       }
-      if (customerId != null && customerId.isNotEmpty) {
-        query = query.eq('payload->>customerId', customerId);
-      }
-      if (updatedSince != null) {
-        query = query.gte(
-          'updated_at',
-          updatedSince.toUtc().toIso8601String(),
-        );
-      }
-      if (!includeDeleted) {
-        query = query.eq('deleted', false);
-      }
-      final rows = await query.order('updated_at', ascending: false);
-      return _mapRows(rows);
+      return out;
     } catch (e) {
       if (e is CoachEntitiesRemoteException || e is FormatException) rethrow;
       throw CoachEntitiesRemoteException('list failed', e);

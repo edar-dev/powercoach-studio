@@ -17,6 +17,33 @@ import '../../support/fake_path_provider_platform.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  group('CoachEntitiesRemote list pagination', () {
+    test('defaultListPageSize matches PostgREST max_rows default', () {
+      // Regression: a single unpaged select() is silently capped at 1000 rows.
+      // list() must page at this size so pulls beyond one page are complete.
+      expect(CoachEntitiesRemote.defaultListPageSize, 1000);
+    });
+
+    test('shouldFetchNextPage continues while page is full', () {
+      expect(
+        CoachEntitiesRemote.shouldFetchNextPage(pageSize: 1000, pageLength: 1000),
+        isTrue,
+      );
+      expect(
+        CoachEntitiesRemote.shouldFetchNextPage(pageSize: 1000, pageLength: 999),
+        isFalse,
+      );
+      expect(
+        CoachEntitiesRemote.shouldFetchNextPage(pageSize: 50, pageLength: 50),
+        isTrue,
+      );
+      expect(
+        CoachEntitiesRemote.shouldFetchNextPage(pageSize: 50, pageLength: 0),
+        isFalse,
+      );
+    });
+  });
+
   group('CoachEntitiesRemote row mapping', () {
     test('entityFromRow / rowFromEntity round-trip', () {
       final entity = OfflineEntity(
@@ -211,6 +238,85 @@ void main() {
       expect(customers.map((e) => e['id']), isNot(contains('stale-c')));
       expect(customers.map((e) => e['id']), isNot(contains('stale-p')));
     });
+
+    // Documents the production failure mode: when remote returns more entities
+    // than PostgREST's default page (1000), pullAndReplaceCache must still
+    // retain customers/plans. FakeCoachEntitiesRemote returns the full set
+    // (production list() now pages); truncated remotes wipe these types.
+    test(
+      'pullAndReplaceCache keeps customers when remote exceeds default page',
+      () async {
+        final fake = FakeCoachEntitiesRemote();
+        final repo = support(fake);
+        final page = CoachEntitiesRemote.defaultListPageSize;
+
+        fake.seed(
+          OfflineEntity(
+            id: 'keep-customer',
+            type: OfflineEntityType.customer,
+            scopeId: userId,
+            payload: <String, dynamic>{
+              'id': 'keep-customer',
+              'userId': userId,
+            },
+            // Older than custom exercises so an updated_at-desc truncation
+            // would drop this row first (mirrors the production bug).
+            updatedAt: DateTime.utc(2020, 1, 1),
+          ),
+        );
+        fake.seed(
+          OfflineEntity(
+            id: 'keep-plan',
+            type: OfflineEntityType.workoutPlan,
+            scopeId: 'keep-customer',
+            payload: <String, dynamic>{
+              'id': 'keep-plan',
+              'customerId': 'keep-customer',
+            },
+            updatedAt: DateTime.utc(2020, 1, 2),
+          ),
+        );
+        for (var i = 0; i < page + 50; i++) {
+          fake.seed(
+            OfflineEntity(
+              id: 'ex-$i',
+              type: OfflineEntityType.customExercise,
+              scopeId: userId,
+              payload: <String, dynamic>{'id': 'ex-$i'},
+              updatedAt: DateTime.utc(2026, 1, 1).add(Duration(seconds: i)),
+              deleted: i.isOdd,
+            ),
+          );
+        }
+
+        expect(fake.stored.length, greaterThan(page));
+
+        await repo.pullAndReplaceCache();
+
+        final cached =
+            await OfflineLocalStore.instance.listEntitiesJsonForBackup(userId);
+        expect(
+          cached.where((e) => e['type'] == OfflineEntityType.customer.name).map(
+                (e) => e['id'],
+              ),
+          ['keep-customer'],
+        );
+        expect(
+          cached
+              .where((e) => e['type'] == OfflineEntityType.workoutPlan.name)
+              .map((e) => e['id']),
+          ['keep-plan'],
+        );
+        expect(
+          cached
+              .where(
+                (e) => e['type'] == OfflineEntityType.customExercise.name,
+              )
+              .length,
+          page + 50,
+        );
+      },
+    );
 
     test('throws when offline and remote is configured', () async {
       final fake = FakeCoachEntitiesRemote();
