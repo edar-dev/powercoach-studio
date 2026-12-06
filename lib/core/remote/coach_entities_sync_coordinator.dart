@@ -49,7 +49,7 @@ class CoachEntitiesSyncCoordinator {
   final CoachEntitiesMigrationService _migration;
   StreamSubscription<AuthState>? _authSubscription;
   bool _started = false;
-  bool _pullInFlight = false;
+  Future<void>? _pullInFlight;
 
   void start() {
     if (_started) return;
@@ -90,25 +90,37 @@ class CoachEntitiesSyncCoordinator {
     return _migration.isMigrationStarted(userId);
   }
 
+  /// Pulls cloud entities into Drift. Concurrent callers await the same
+  /// in-flight pull instead of no-op returning early (needed so screens that
+  /// refresh after bootstrap do not re-read an empty cache mid-pull).
   Future<void> pullIfSignedIn() async {
     if (!SupabaseBootstrap.isInitialized) return;
     final user = SupabaseBootstrap.currentUser;
     if (user == null) return;
-    if (_pullInFlight) return;
-    _pullInFlight = true;
-    try {
-      if (await shouldDeferPullForMigration(user.id)) {
-        debugPrint(
-          'CoachEntitiesSyncCoordinator: skip pull — awaiting migration '
-          '(remote empty or partial upload in progress)',
-        );
-        return;
+    final existing = _pullInFlight;
+    if (existing != null) return existing;
+
+    final pull = () async {
+      try {
+        if (await shouldDeferPullForMigration(user.id)) {
+          debugPrint(
+            'CoachEntitiesSyncCoordinator: skip pull — awaiting migration '
+            '(remote empty or partial upload in progress)',
+          );
+          return;
+        }
+        await _support.pullAndReplaceCache();
+      } catch (e, stack) {
+        debugPrint('CoachEntitiesSyncCoordinator.pull failed: $e\n$stack');
       }
-      await _support.pullAndReplaceCache();
-    } catch (e, stack) {
-      debugPrint('CoachEntitiesSyncCoordinator.pull failed: $e\n$stack');
+    }();
+    _pullInFlight = pull;
+    try {
+      await pull;
     } finally {
-      _pullInFlight = false;
+      if (identical(_pullInFlight, pull)) {
+        _pullInFlight = null;
+      }
     }
   }
 

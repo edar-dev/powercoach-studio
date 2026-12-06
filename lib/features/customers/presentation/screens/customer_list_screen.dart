@@ -5,6 +5,7 @@ import 'package:powercoach_studio/core/routing/auth_route_loading.dart';
 import 'package:powercoach_studio/core/theme/marketing_dark_colors.dart';
 import 'package:powercoach_studio/l10n/app_localizations.dart';
 
+import '../../../../core/remote/coach_entities_sync_coordinator.dart';
 import '../../../../core/routing/app_navigation.dart';
 import '../../../../core/routing/app_paths.dart';
 import '../../../../core/routing/hub_chrome.dart';
@@ -42,13 +43,22 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
   String? _lastRouteSearchQ;
   CustomerListStatusFilter _statusFilter = CustomerListStatusFilter.all;
   CustomerListSort _sort = CustomerListSort.recent;
+  bool _didAutoCloudRefresh = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      _load();
+      await _load();
+      if (!mounted) return;
+      // Empty Drift cache after a truncated wipe: pull once from cloud SoT.
+      if (!_didAutoCloudRefresh &&
+          _customers.isEmpty &&
+          _error == null) {
+        _didAutoCloudRefresh = true;
+        await _refreshFromCloud();
+      }
     });
   }
 
@@ -62,6 +72,12 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     if (q != _searchQuery) {
       _searchQuery = q;
     }
+  }
+
+  Future<void> _refreshFromCloud() async {
+    await CoachEntitiesSyncCoordinator.instance.pullIfSignedIn();
+    if (!mounted) return;
+    await _load();
   }
 
   Future<void> _load() async {
@@ -150,7 +166,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
             ),
           Expanded(
             child: RefreshIndicator(
-              onRefresh: _load,
+              onRefresh: _refreshFromCloud,
               color: Theme.of(context).colorScheme.primary,
               backgroundColor: MarketingDarkColors.surface,
               child: showSkeleton
@@ -159,7 +175,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
                       ? CustomerListErrorBody(
                           l10n: l10n,
                           error: _error,
-                          onRetry: _load,
+                          onRetry: _refreshFromCloud,
                         )
                       : _customers.isEmpty
                           ? CustomerListEmptyBody(
