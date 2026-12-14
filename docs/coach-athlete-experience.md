@@ -883,3 +883,60 @@ No technical choice may silently change an approved product rule.
 - This document is the baseline; changes to approved behavior require explicit decision/change control.
 - This document does not claim that any listed functionality has already been implemented.
 
+## 24. Authorization architecture baseline
+
+This section records the architecture direction adopted for the Coach–Athlete authorization boundary. It is a technical-design baseline, not a claim that the architecture has already been implemented.
+
+### 24.1 Hybrid authorization model
+
+Use a hybrid model combining PostgreSQL Row Level Security (RLS) with backend-orchestrated critical operations.
+
+- **RLS is the permanent data-access boundary.** Every new shared-domain table must have RLS enabled and policies that authorize access using the authenticated identity, resource ownership/recipient, and the applicable relationship state.
+- **Direct Supabase access is permitted for ordinary reads** when the table's RLS policies fully express the required authorization. The client must not be able to bypass those policies.
+- **Backend operations are required for critical state transitions** that need atomicity, concurrency control, multi-record consistency, or privileged orchestration. These include invitation acceptance, relationship revocation, publication, execution lifecycle transitions, and append-only corrections where applicable.
+- **The Flutter client is untrusted.** UI visibility, route guards, client-side validation, cached data, and client-supplied identifiers are not authorization controls.
+- **Supabase Auth establishes identity, not resource permission.** A valid authenticated account or Coach/Athlete capability alone does not grant access to another account's data.
+- **The service-role credential must never be shipped to or used by the Flutter client.** Any privileged server-side use must be narrowly scoped and separately controlled.
+
+### 24.2 Private and shared data boundaries
+
+- Existing public.coach_entities remains private to its owning Coach under its current owner-based RLS model.
+- Athlete access must not be implemented by broadening coach_entities policies or exposing the original Customer record or source workout plan.
+- Coach-authored source data remains in the private Coach domain.
+- Data intentionally shared with an Athlete is represented by dedicated resources, including the relationship/invitation, publication snapshot, execution, and revision domains.
+- A publication is the Athlete-facing immutable representation of a prescription; it is not permission to read the source plan.
+- Coach access to Athlete execution data is relationship-dependent and ends when the relationship is revoked. The Athlete retains access to their own historical data as specified by the product requirements.
+
+### 24.3 Authorization invariants
+
+1. Every protected read and write is authorized at the data/backend boundary; UI checks are supplementary only.
+2. Resource identifiers are references, not proof of permission. Knowing or guessing an ID must never grant access.
+3. Coach access to Athlete operational data requires the specific relationship to be Active.
+4. An invitation in Pending state grants no access to profiles, source plans, publications, or execution data.
+5. Revocation removes relationship-derived Coach access and must be serialized against operations that require an active relationship.
+6. Athlete access is limited to the Athlete's own profile, invitations, relationships, addressed publications, executions, and revisions, subject to the approved lifecycle rules.
+7. Other Coaches and unrelated accounts receive no access, even if they can obtain a resource identifier or URL.
+8. Cache, notifications, exports, downloads, and media delivery must not become alternate authorization paths; authorization is re-evaluated at the point of access.
+9. Audit metadata is separate from business data and does not provide an alternate channel for reading Athlete personal or execution data.
+
+### 24.4 Allocation of responsibilities
+
+| Component | Responsibility | Must not be trusted to |
+|---|---|---|
+| Flutter client | Presentation, navigation, local input feedback, controlled cache, request initiation and recovery | Authorize resources, assert ownership, enforce relationship state, perform privileged transitions |
+| Supabase Auth | Authenticate the account and provide verified identity claims | Decide access to a specific Customer, publication, execution, or relationship |
+| PostgreSQL RLS | Enforce row-level access for ordinary client/database access | Replace transactional orchestration for multi-step critical operations |
+| Database constraints and transactions | Preserve uniqueness, referential integrity, and atomic state transitions | Accept caller-supplied ownership or identity as authoritative without validation |
+| RPC / Edge Functions / backend services | Orchestrate critical operations, validate business preconditions, serialize concurrent changes, emit business events | Expose unrestricted privileged access or bypass domain authorization |
+| Service-role operations | Perform narrowly scoped server-only tasks that cannot safely use the caller's ordinary privileges | Run in the client or serve as a general-purpose authorization bypass |
+
+The exact allocation between PostgreSQL functions/RPC, Edge Functions, and other backend services remains part of the detailed technical design (see D-08).
+
+### 24.5 Consequences and constraints
+
+- New shared-domain tables require explicit RLS policies and automated isolation tests.
+- Complex policies must avoid recursive policy evaluation and must be reviewed for privilege escalation. Any helper function or privileged function requires a narrowly defined contract, safe execution context, and explicit identity checks.
+- Critical operations must be atomic and retry-safe; revocation must take effect consistently against concurrent writes.
+- Private media must use an access-controlled delivery mechanism. A permanent public URL is not sufficient. The concrete immutable media-version and retention strategy remains open under D-04.
+- This architecture does not yet define the final SQL schema, exact policies, function signatures, or deployment topology. Those are subsequent technical-design outputs.
+
