@@ -365,8 +365,75 @@ A proposed migration sequence is:
 4. Implement immutable, athlete-specific publications.
 5. Implement separate execution and revision records.
 6. Add the Athlete experience and coach monitoring.
+7. Release capabilities progressively through server-side feature flags.
+8. Migrate eligible legacy data through explicit, idempotent jobs with per-run reporting.
 
 The sequence is a planning recommendation; implementation details and release gates require technical review.
+
+
+### 10.1 Progressive rollout and migration decisions (R-60–R-65)
+
+#### R-60 — Progressive feature activation
+
+New Coach/Athlete capabilities must be enabled progressively rather than exposed to every account at once.
+
+- Activation is controlled by server-side feature flags.
+- Flags can be configured by environment and account.
+- Disabled capabilities must not be accessible through navigation, deep links, or API calls.
+- Enabling a feature must not automatically migrate or mutate legacy data.
+- A feature can be disabled without deleting data already created through it.
+- Capability availability (Coach/Athlete) is distinct from feature-flag activation for individual workflows.
+
+#### R-61 — Incremental, backward-compatible database migration
+
+- Prefer additive schema changes.
+- Do not remove or rename legacy tables or columns during the initial transition.
+- Preserve the meaning and integrity of existing records.
+- Introduce the new Coach/Athlete resources separately from the private `coach_entities` model.
+- Keep schema migration independent from immediate migration of all existing records.
+- Existing application flows must remain operational during the transition.
+
+#### R-62 — Read/write strategy during transition
+
+Do not introduce generalized dual writes between the legacy and new models.
+
+- Existing legacy records continue to be managed through their current flows.
+- New Coach/Athlete resources are written only to the new model.
+- New features may read legacy data only through explicit mappings or adapters.
+- A record must not become independently writable in both models.
+- Mappings preserve original identifiers and traceability.
+- Any synchronization between models must be explicit, idempotent, and limited to a defined use case.
+
+#### R-63 — Migration failure handling
+
+- Migration operations must be idempotent and safe to retry.
+- Retrying must not create duplicates.
+- Where feasible, failures must be isolated per record.
+- Records that cannot be migrated must be reported and left intact.
+- Each migration run must report processed, migrated, skipped, and failed records.
+- Diagnostics must avoid unnecessary exposure of personal data.
+- A migration must not be reported as complete while required records remain unprocessed.
+
+#### R-64 — Athlete onboarding and access activation
+
+- An account may authenticate without having an active Coach/Athlete relationship.
+- A valid invitation acceptance creates the relationship and enables access to the publications assigned through it.
+- One account may hold Coach and Athlete capabilities concurrently.
+- Lack of an active relationship is not an authentication failure.
+- The interface must distinguish authenticated account, available capabilities, and active relationships.
+- An athlete must never access another account's Athlete resources.
+
+#### R-65 — Verification, rollback, and compatibility
+
+- Migration tests must cover both empty databases and databases containing legacy data.
+- Tests must verify mappings, referential integrity, uniqueness, and RLS isolation.
+- Retry, interruption, and partial-migration scenarios must be tested.
+- Application feature rollout must be separable from structural database migrations.
+- Application rollback must not require deleting data created by the new model.
+- Destructive or irreversible migrations are excluded from the initial rollout.
+- Rollback must not broaden permissions or bypass security controls.
+
+These decisions define product rollout and migration requirements. Implementation choices such as feature-flag names, configuration services, migration versioning, and release-pipeline mechanics remain technical-design work.
 
 ## 11. User stories
 
@@ -439,6 +506,10 @@ The following criteria summarize the approved behavior and must be expanded into
 | NFR-07 | Migration preserves legacy identifiers and data. |
 | NFR-08 | Cross-account data access is prevented and tested. |
 | NFR-09 | The feature integrates with the existing Flutter application and coach data model. |
+| NFR-10 | New capabilities can be enabled or disabled progressively without relying on UI-only gating. |
+| NFR-11 | Schema changes remain backward-compatible during the initial transition. |
+| NFR-12 | Migration jobs are idempotent, retry-safe, and produce an auditable outcome summary. |
+| NFR-13 | Application rollback does not require deleting data created by the new model. |
 
 Quantitative performance, availability, retention, and media-size targets have not yet been approved.
 
@@ -505,4 +576,4 @@ A feature is complete only when:
 
 ---
 
-**Decision status:** the product decisions in Sections 2–9 and the invitation/publication/execution rules above reflect the decisions approved during Product Discovery. The remaining items in Section 16 are implementation/design work, not unresolved product approvals.
+**Decision status:** the product decisions in Sections 2–10, including rollout and migration decisions R-60–R-65, reflect the decisions approved during Product Discovery. The remaining items in Section 16 are implementation/design work, not unresolved product approvals.
