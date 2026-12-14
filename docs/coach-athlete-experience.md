@@ -574,6 +574,312 @@ A feature is complete only when:
 - Error and boundary cases are covered.
 - Relevant functional and technical documentation is updated.
 
----
+## 18. Additional approved product decisions (R-66–R-233)
 
-**Decision status:** the product decisions in Sections 2–10, including rollout and migration decisions R-60–R-65, reflect the decisions approved during Product Discovery. The remaining items in Section 16 are implementation/design work, not unresolved product approvals.
+This section extends the approved baseline without replacing Sections 1–17. Requirement IDs are stable references for implementation, testing, and change control. Numeric thresholds and implementation mechanisms not explicitly approved remain technical-design work.
+
+### 18.1 Operational lifecycle and consistency (R-66–R-69)
+
+- **R-66 — Atomic operations and uncertain outcomes:** Critical operations return explicit outcomes. The client distinguishes validation, authentication, authorization, conflict, network, temporary, and unexpected errors. An uncertain server outcome is not treated as a confirmed failure. Reconcile server state before retrying; use idempotency keys or equivalent mechanisms. Show success only after backend confirmation.
+- **R-67 — Server-confirmed recovery:** Confirmed state is recoverable after app restart. In-progress executions resume from server-confirmed data. Closing the app does not abandon an execution. Local state cannot overwrite newer server state. Unconfirmed writes are never presented as saved. No offline write outbox in v1.
+- **R-68 — Concurrency control:** Backend owns state transitions. Incompatible concurrent operations cannot both succeed. Concurrent execution edits must not silently overwrite each other; use versioning, optimistic concurrency, or equivalent. Conflicts return authoritative server state and require explicit resolution, not ambiguous automatic merging.
+- **R-69 — State and authorization presentation:** UI distinguishes confirmed, submitting, failed, and outcome-unknown states. After revocation, withdrawal, or expiry, resources leave operational views as applicable. Historical read-only access follows explicit rules. Cache never grants authorization; server access is revalidated.
+
+### 18.2 Notifications and communications (R-70–R-75)
+
+- **R-70:** MVP channels are persistent in-app notifications and email for invitations. Push is excluded. Email failure does not roll back invitation creation; delivery status and resend capability are visible.
+- **R-71:** Event routing: invitation created → athlete by email and in-app when an account can be associated; invitation accepted/rejected/expired → coach in-app; invitation revoked → athlete in-app when account-associated; publication/version created → athlete in-app; execution completed/corrected → active coach in-app; relationship revoked → counterparty in-app when account-associated; publication withdrawn → athlete in-app. No post-revocation notification to an ex-coach and no retroactive notifications.
+- **R-72:** Notifications and email minimize personal data. No actual sets, reps, loads, RPE, or personal notes in email or push. Details are retrieved only after authentication and fresh authorization. A link does not grant access.
+- **R-73:** In-app notification state is Unread/Read. Reading does not change the business event. Retry deduplication is required. Historical notifications may remain after access changes, but opening them revalidates access. Archiving/deleting a notification does not alter its business resource.
+- **R-74:** No granular notification preferences in MVP. Mandatory in-app notifications and invitation email remain enabled; resend rate limiting is required. No push or digest.
+- **R-75:** A notification event is created only after the business operation succeeds. Business state and event creation are atomic or use an equivalently reliable mechanism. Email delivery is asynchronous and retryable. Delivery failure does not repeat the business operation. Stable event IDs support deduplication and tracing; event creation, delivery attempt, and delivery failure are distinct states.
+
+### 18.3 Privacy, data ownership, export, and deletion (R-76–R-82)
+
+- **R-76:** Athlete global profile is athlete-managed; Customer records are private and coach-managed; prescriptions are coach-authored; publications are associated with coach, athlete, and version; executions and revisions belong to the athlete; technical audit is separate. Personal profile changes do not propagate into coach-owned Customer records or historical snapshots.
+- **R-77:** Athletes access and edit their own global profile. A coach sees only data required for an active relationship and authorized features. Coach-private records are never visible to athletes or other coaches. Revocation removes access to personal execution data and derived aggregates; athlete history remains available to the athlete.
+- **R-78:** Athlete edits global profile; coach edits their own Customer record. No cross-editing or automatic propagation. Profile changes do not rewrite publication snapshots. Email changes use the authentication provider's verification flow.
+- **R-79:** Athlete can export their own profile, publications, executions, revisions, and relationship history. Export excludes coach-private Customer records and other athletes' data. Prescription, execution, and corrections remain distinguishable, with dates and references preserved. A former coach cannot export ex-athlete data after revocation.
+- **R-80:** An athlete deletion request starts an explicit workflow, not indiscriminate immediate deletion. The workflow classifies data and dependencies, retains only data with an applicable retention basis, deletes or anonymizes data no longer required, and considers database, media, cache, exports, and backups. Workflow states: Requested, UnderReview, Completed, Rejected.
+- **R-81:** Deletion must not leave accessible references. Anonymization must be effective, not merely removal of a display name. Media must be deleted or made inaccessible. Deleting an Auth account alone does not constitute complete data deletion.
+- **R-82:** Audit records modification, export, and deletion operations with actor, operation type, timestamp, and outcome. Avoid duplicating personal values in audit. Audit access and retention are separate; audit must not restore a former coach's access to athlete data.
+
+### 18.4 Progress and statistics (R-83–R-90)
+
+- **R-83:** Statistics are derived views, not sources of truth. Executions plus revisions provide actual performance data; publication snapshots provide prescribed data. Results must be reproducible. Corrected current values are reflected and logically voided data excluded.
+- **R-84:** MVP descriptive indicators: completed/abandoned/in-progress session counts; completed-session frequency by period; actual sets/reps volume; actual loads by exercise; RPE; Completed/Skipped adherence; exercise history. Missing values are not zero; missing load/RPE are not calculated as values; abandoned, in-progress, and frozen sessions are not completed sessions.
+- **R-85:** Volume uses actual reps multiplied by actual load where both exist. Sets without load do not contribute to load-volume. Bodyweight and non-quantifiable exercises remain separate; no invented equivalences. Units are explicit. Comparisons require the same exercise/variant and unit. Voided sets are excluded. e1RM, normalization, and variant conversion are out of MVP.
+- **R-86:** Statistics use the effective current value after revisions. A revision is not a new performance. Voided data is excluded; calculations remain deterministic and reconstructible.
+- **R-87:** Athletes see their own statistics; coaches see them only during an active relationship. Revocation removes coach access, including aggregates derived from protected personal data.
+- **R-88:** Prescription-versus-execution comparison uses the exact publication snapshot. Republishing does not rewrite prior comparisons. Skipped and extra exercises remain distinct. Missing prescription is not inferred; no automatic quality assessment.
+- **R-89:** Statistics support time filters with explicit inclusive/exclusive boundaries. Use the appropriate event timestamp (for example completion or measurement time); store system timestamps in UTC and display in local time. Empty periods are not zero values.
+- **R-90:** MVP statistics are descriptive only. No diagnosis, clinical advice, automatic load recommendation, inferred missing RPE, or comparison of non-comparable exercises. Data completeness limitations must be visible.
+
+### 18.5 Navigation and experience (R-91–R-98)
+
+- **R-91:** Coach and Athlete are distinct functional areas in one app. A dual-capability account can switch contexts without changing identity or relationships.
+- **R-92:** Post-auth landing depends on available capabilities. Single-capability accounts open that context; dual-capability accounts reopen the last available context. Accounts with no operational capability receive onboarding/waiting state. Relationship state is not authentication state.
+- **R-93:** Coach dashboard covers active/archived customers, invitations, relationships, plans, publications, active-athlete progress, and notifications. Athlete data is visible only with an active relationship; revoked relationship history is administrative only.
+- **R-94:** Athlete dashboard covers publications, resumable in-progress sessions, recent completions, history, statistics, invitations, and relationship status. Superseded/withdrawn versions are clearly distinguished. No other athlete's data is shown.
+- **R-95:** Search is context-specific: Coach searches own customers, plans, invitations, and publications; Athlete searches own programs, sessions, and history. No cross-context search in MVP; search must not enumerate unauthorized resources.
+- **R-96:** Operational lists prioritize active items and required actions; history is separate. Ordering is deterministic and stable; dates use local timezone. No user-defined layouts in MVP.
+- **R-97:** Deep links revalidate authorization. Inaccessible resources return controlled outcomes. Historical notifications may remain visible, but opening them rechecks access. Athletes retain their own resources; former coaches cannot access execution data through URLs, cache, or navigation history.
+- **R-98:** Accessibility requires non-color-only status communication, labels, assistive-technology support, loading/empty/error/denied states, confirmation for irreversible actions, and no essential dependence on animation.
+
+### 18.6 Exercise catalog (R-99–R-106)
+
+- **R-99:** Support global standard exercises and coach-owned custom exercises as distinct ownership/visibility classes.
+- **R-100:** Exercise identity is stable and unique; renaming preserves identity. References use IDs. Duplicate consolidation is explicit.
+- **R-101:** Custom exercises are owned by their coach. Only the owner edits them. Athletes see exercise details included in their publication snapshot. Ownership is not transferred.
+- **R-102:** Catalog edits do not change existing publications. Substantive changes requiring a different meaning use a new identity.
+- **R-103:** Archiving removes an exercise from new selection while preserving historical references. Hard deletion is prohibited where it would damage history.
+- **R-104:** Exercise snapshot includes identity, name, description, instructions, category, prescription-relevant information, and historically stable media references.
+- **R-105:** Execution uses the publication snapshot. Extra exercises are distinguishable and do not mutate the catalog or source plan; statistics separate extras.
+- **R-106:** Search supports name and metadata with category filters. Standard and custom exercises are distinguishable; archived exercises are excluded from new selection. No automatic duplicate merge.
+
+### 18.7 Workout prescription (R-107–R-117)
+
+- **R-107:** Prescription and execution are separate data structures and concepts.
+- **R-108:** Prescription hierarchy supports program, sessions, sections/groups, exercises, and sets, with stable IDs and explicit ordering.
+- **R-109:** Sets may specify repetitions or ranges, load and unit, intensity target, rest, and notes. Optional fields remain optional; missing values are not invented.
+- **R-110:** Repetitions support exact integers or ranges; values are positive integers and minimum cannot exceed maximum. Missing is distinct from an open-ended range.
+- **R-111:** Load is optional and requires an explicit unit when present. No default kg/lb and no automatic conversion in MVP. Bodyweight/non-quantifiable prescriptions are represented distinctly.
+- **R-112:** Intensity supports RPE target, RIR target, or text. RPE and RIR remain distinct; no automatic conversion.
+- **R-113:** Rest duration, when present, is positive and can apply between sets or groups. Actual rest tracking is not required in MVP.
+- **R-114:** Coach notes can be attached to program, session, exercise, or set and are included in publication snapshots. Athlete notes belong to execution.
+- **R-115:** Groups/supersets support identity, ordering, rounds, and rest. Execution data remains separately attributable to each exercise.
+- **R-116:** Legacy compatibility is additive and idempotent; missing legacy values are not invented.
+- **R-117:** Publication validates the complete prescription structure, IDs, ordering, ranges, units, durations, and groups. Partial publication is prohibited; optional fields are not made mandatory.
+
+### 18.8 Planning and calendar (R-118–R-127)
+
+- **R-118:** Program structure is independent from calendar dates. A program can exist without scheduling; planning does not create an execution.
+- **R-119:** Coach schedules session dates on the working version. Published dates are snapshots; subsequent changes require republishing. In-progress and completed executions remain historical.
+- **R-120:** Athlete calendar distinguishes planned, in-progress, and completed sessions. It contains only the athlete's publications. Unscheduled sessions remain accessible from the program; obsolete sessions are distinguishable; no automatic state transitions.
+- **R-121:** Schedule changes require a new publication. Executions remain bound to their original version and preserve the original planned date.
+- **R-122:** A past planned date does not automatically create a skipped or abandoned session. Overdue is a calendar indication only.
+- **R-123:** Athlete may maintain a separate personal schedule. It does not modify the coach schedule, is not automatically visible to the coach, and does not create executions.
+- **R-124:** Publication validity start/end is separate from planned session dates. The server blocks new starts outside validity. An already in-progress execution may continue after the end date. Superseded and withdrawn publication rules remain separately applicable.
+- **R-125:** Date-only values are not UTC timestamps. Zoned date-times retain timezone; system timestamps use UTC; display uses local time with deterministic DST handling.
+- **R-126:** Coach calendar contains the coach's own publications. Athlete personal data is visible to the coach only during an active relationship. Appointment booking is out of MVP.
+- **R-127:** Automatic session reminders are out of MVP. Publication notifications remain in scope; no push notifications.
+
+### 18.9 Goals, measurements, and progress (R-128–R-140)
+
+- **R-128:** Goals and measurements are separate domain concepts.
+- **R-129:** Goals belong to the coach-athlete relationship. Coach creates/manages goals while active; athlete reads and proposes changes but does not directly edit agreed goals. History is preserved; former coach access ends on revocation.
+- **R-130:** Goal fields include title, description, category, optional initial/target values, unit, dates, status, and agreed notes. Goals may be quantitative or descriptive.
+- **R-131:** Goal statuses are Active, Achieved, Cancelled, and OnHold. Achievement is not automatic. Achieved is immutable; reactivation from OnHold is explicit.
+- **R-132:** Athlete can propose goals or changes; coach accepts or rejects. Proposals remain historical.
+- **R-133:** Measurements are independent events with ID, type, value, unit, measured_at, recorded_at, author, and notes. Missing is not zero; no silent overwrite; manual/import provenance is retained.
+- **R-134:** Measurement categories include weight, circumference, supported body-composition measures, and custom types. Units are explicit; no inference.
+- **R-135:** Coach records measurements for active athletes; athlete can consult them and may record personal measurements where supported. Author is always identifiable; coach cannot write after revocation.
+- **R-136:** Measurement corrections are append-only and trace old/new value, author, timestamp, and optional reason. Logical voiding is supported; statistics use corrected current values and exclude voided records.
+- **R-137:** Trends are grouped by measurement type, unit, and time. Missing dates are shown as missing; no interpolation or causal suggestions.
+- **R-138:** Comparisons require compatible measurement types and units, or an explicit valid conversion. Differences are descriptive, not clinical thresholds.
+- **R-139:** Athlete sees own measurements; coach sees them only while relationship is active. Revocation removes access to records and derived aggregates.
+- **R-140:** Export includes measurements and revisions, units, dates, author, and void status, subject to privacy deletion rules.
+
+### 18.10 Profiles, settings, and preferences (R-141–R-150)
+
+- **R-141:** Account identity, AthleteProfile, CoachProfile, and user preferences are distinct concepts.
+- **R-142:** Athlete edits own global profile; email changes use authentication-provider verification. Athlete cannot edit internal ID or account linkage. Changes do not propagate to Customer records or snapshots.
+- **R-143:** Coach edits own professional profile; ownership is enforced and profile fields are not automatically exposed to athletes.
+- **R-144:** Customer remains private and coach-owned.
+- **R-145:** MVP preferences include theme, relevant units, and supported display preferences. Preferences do not rewrite historical data; original units are preserved.
+- **R-146:** Navigation preferences are context-specific; theme may be shared. Last context can be remembered. Preferences never grant authorization.
+- **R-147:** UI language follows user preference with system fallback; user-authored content is not automatically translated; locale formatting is respected.
+- **R-148:** Supabase Auth manages account operations. Credentials are not stored in application profiles. Logout does not delete data; account deletion follows R-80.
+- **R-149:** No granular notification preferences in MVP; mandatory in-app notifications and invitation email remain enabled; no push/digest.
+- **R-150:** Account preferences sync across devices where appropriate; local-only preferences remain local. Preferences are not stored in coach_entities unless they belong to the coach business domain. Conflicts are resolved deterministically.
+
+### 18.11 Error handling and support (R-151–R-162)
+
+- **R-151:** Typed error categories: Validation, Auth, Authz, NotFound, Conflict, Network, Temporary, Unexpected.
+- **R-152:** User-facing errors are contextual and must not expose raw backend errors, SQL, RLS details, or stack traces.
+- **R-153:** UI operation states are Idle, Submitting, Confirmed, Failed, and OutcomeUnknown. Success requires backend confirmation.
+- **R-154:** Interrupted critical operations reconcile server state before retry; idempotency prevents duplicates.
+- **R-155:** Optimistic concurrency/versioning rejects stale updates; no ambiguous automatic merge.
+- **R-156:** Authentication and authorization errors are distinct. Missing relationship does not log the user out. Capability is separate from relationship; server state is reloaded after authentication changes.
+- **R-157:** Network failures are explicit. Cached data is usable only after permission validation. No offline write outbox and no blind retry on uncertain outcomes.
+- **R-158:** In-progress sessions recover after app closure. Confirmed data is restored; unconfirmed data is not marked saved; revocation freezes the execution; no automatic abandonment.
+- **R-159:** Users can report issues with category, description, time, app version, and request ID. Reports do not include credentials or automatic screenshots. Confirmation follows backend success.
+- **R-160:** Correlation IDs support tracing. Logs are safe and minimized; audit is separate; diagnostics cannot bypass data access controls.
+- **R-161:** UI distinguishes empty, loading, error, and denied states without resource enumeration.
+- **R-162:** Notification delivery errors are separate from business errors. Delivery retries are deduplicated; opening a notification rechecks authorization.
+
+### 18.12 Quality, testing, and release (R-163–R-178)
+
+- **R-163:** Test strategy includes unit, integration, persistence, API, RLS, UI, end-to-end, and regression testing.
+- **R-164:** Requirements are traceable to test cases.
+- **R-165:** Coach/Athlete isolation tests use separate accounts and direct API, URL, download, export, and notification access attempts.
+- **R-166:** RLS tests cover CRUD, roles/capabilities, cross-user identifiers, and privileged paths. Existing coach_entities RLS remains unchanged.
+- **R-167:** Allowed and forbidden transitions are tested for invitations, relationships, publications, executions, goals, notifications, and deletion workflows.
+- **R-168:** Concurrency/atomicity tests cover invitation acceptance, execution start, revoke-vs-complete, concurrent edits, publication, and retries.
+- **R-169:** Immutability tests cover snapshots, exercise edits, republishing, corrections, withdrawal, and revocation.
+- **R-170:** Migration tests cover empty and legacy databases, valid/incomplete/unmigratable records, duplicate references, interruption, retry, and repeat execution. Legacy data is not deleted.
+- **R-171:** Existing legacy flows and identifier preservation are regression-tested.
+- **R-172:** Recovery tests cover app closure, network loss, expired authentication, uncertain outcomes, retries, execution resume, and email delivery.
+- **R-173:** Privacy export/deletion tests include cache, media, audit, and backup behavior.
+- **R-174:** Notification tests cover event, recipient, deduplication, and authorization.
+- **R-175:** Statistics tests cover missing values, voids, revisions, extra exercises, units, non-comparable exercises, and publication versions.
+- **R-176:** Release gate requires no unaccepted critical security failures or critical regressions; repeatable migrations; passing RLS/auth, concurrency/idempotency, data-integrity, and acceptance tests. Exceptions require explicit approval.
+- **R-177:** Tests run in isolated environments with controlled synthetic data; real PII is not used without an appropriate basis and authorization.
+- **R-178:** CI/CD includes static analysis, formatting, unit/integration tests, database/RLS tests, migrations, and platform builds. Critical failures block the pipeline; manual tests are documented.
+
+### 18.13 Performance, scalability, and observability (R-179–R-190)
+
+- **R-179:** Core operations—authentication, dashboards, customer/athlete lists, plans, publications, execution start/resume/save, statistics, and measurements—must be responsive. Loading states are prompt; unnecessary requests are avoided; backend confirmation and authorization guarantees are preserved.
+- **R-180:** Queries retrieve only required fields, support pagination, use appropriate indexes, avoid repetitive loading, respect RLS, and maintain stable pagination under concurrent inserts.
+- **R-181:** Extended history remains usable without loading all records at once. Revision history is paginated; statistics support time ranges; operational dashboards do not load full history.
+- **R-182:** Statistics do not block execution writes. Precomputed results are permitted only if invalidatable/rebuildable and consistent with revisions and voiding.
+- **R-183:** Media delivery uses appropriate formats/sizes, does not block text rendering, exposes loading/error states, respects authorization, and preserves historical versions. Protected media must not rely on permanent public URLs.
+- **R-184:** Cache is an optimization, not a source of truth or authorization. It is isolated by account/context, invalidated or isolated on logout/account switch, and cannot expose data after revocation.
+- **R-185:** Operational observability covers application/API/database errors, latency, critical operation failures, authentication, sync, migration, notification, and media failures. Correlation is supported without logging secrets or full personal payloads.
+- **R-186:** Aggregate metrics cover success rates, latency distributions, errors, timeouts, critical operations, migration duration, notification delivery, concurrency conflicts, and infrastructure usage. Metrics are filterable by environment and app version.
+- **R-187:** Alerting detects measurable persistent failures, security incidents, migration failures, and repeated critical-operation errors while controlling alert noise. Operational ownership is defined.
+- **R-188:** Capacity planning monitors active users, data volume, operation frequency, database growth, storage use, and bottlenecks. Scaling decisions are based on observed/expected load, not arbitrary assumptions.
+- **R-189:** Asynchronous processes (email, notifications, retries, migrations, exports, and asynchronous statistics) have stable IDs, observable states, traceable retries, and recoverable failures. Their failure does not reverse confirmed business operations.
+- **R-190:** Quantitative service objectives, latency targets, availability, and acceptable degradation are explicitly defined and measured after infrastructure capacity and workload are understood. No unsupported numeric targets are assumed.
+
+### 18.14 Availability, backup, and disaster recovery (R-191–R-201)
+
+- **R-191:** Core capabilities remain independent of secondary services. Email failure does not cancel invitations; statistics failure does not block execution writes; export failure does not mutate source data.
+- **R-192:** Controlled degradation is required. Backend-dependent writes stop when correctness cannot be guaranteed. Cached reads require valid authorization. Unconfirmed writes are never presented as saved.
+- **R-193:** Backup strategy covers profiles, relationships, invitations, plans, publications/snapshots, executions, revisions, measurements, goals, notifications, media references/versions, and legacy mappings. Database and media storage are considered separately.
+- **R-194:** Restore procedures are documented and periodically tested in isolated environments. Restore preserves referential integrity, snapshots, revisions, and media references. A backup is not considered verified until restore has been tested.
+- **R-195:** Disaster recovery documents critical components, dependencies, restoration sequence, operational responsibilities, and periodic exercises. Security boundaries remain enforced after recovery.
+- **R-196:** RPO and RTO are defined for critical components, aligned with infrastructure capabilities, and verified through recovery tests. Numeric values remain open until validated.
+- **R-197:** Post-restore checks verify references, uniqueness, relationship/invitation consistency, publication/execution linkage, append-only revisions, media references, and authorization policies. Anomalies are reported; no undocumented automatic repair.
+- **R-198:** Backups are access-restricted, protected in transit and at rest, separated by environment, traceable, protected against accidental deletion/modification, and never exposed through public URLs.
+- **R-199:** Valid deletion/anonymization requests must remain effective after restore. A mechanism reapplies deletion decisions; backup retention is documented and cannot be used to bypass deletion.
+- **R-200:** Asynchronous work survives interruption. Confirmed business state remains identifiable; pending delivery is recoverable; retry does not duplicate completed effects; uncertain outcomes are reconciled.
+- **R-201:** Incident management classifies severity and impact, assigns ownership and containment, separates security incidents from ordinary failures, records recovery actions and root causes, and handles user/regulatory communications under applicable policies.
+
+### 18.15 Application architecture and integrations (R-202–R-220)
+
+- **R-202:** Domains have explicit responsibilities and boundaries: identity/authentication, profiles, private Customer records, relationships/invitations, exercise catalog, prescriptions, publications, executions/revisions, goals/measurements, notifications, statistics, preferences, audit/diagnostics.
+- **R-203:** Private Coach data remains separate from Athlete-shared data. coach_entities remains coach-private. New shared resources use dedicated models and explicit relationships.
+- **R-204:** Authentication identifies the account; authorization governs resources and operations. Capabilities are not exclusive global roles. Active relationships govern shared access; backend/database remain authoritative.
+- **R-205:** Component contracts have explicit inputs, outputs, errors, and compatibility behavior. They do not expose database internals. Critical transitions and authorization are validated server-side.
+- **R-206:** Domain, persistence, and presentation models may differ. Mapping is explicit and testable; sensitive persistence fields are not exposed unnecessarily; business rules are not duplicated in UI.
+- **R-207:** Backend owns critical operations: invitation acceptance, relationship creation/revocation, publication, execution lifecycle, revisions, withdrawal, notifications, export/deletion, and privileged migrations. Operations are validated, atomic where required, and retry-safe.
+- **R-208:** Flutter owns presentation, navigation, immediate input validation, UI state, controlled cache, and server-state recovery. Backend owns authorization, definitive validation, integrity, transitions, atomicity, business events, privileged access, and audit. Exact division among PostgreSQL, RLS, RPC, Edge Functions, and services remains technical design.
+- **R-209:** Coach/Athlete navigation is context-specific. Routes and deep links are not authorization boundaries; protected resources are revalidated and inaccessible outcomes are controlled.
+- **R-210:** Legacy repositories and flows continue during migration. New domains use dedicated repositories. Customer mapping is explicit; plan IDs are preserved; adapters isolate legacy compatibility.
+- **R-211:** External integrations are isolated behind defined responsibilities and replaceable interfaces. Errors are translated into application categories; credentials are protected; retries/timeouts are explicit.
+- **R-212:** Client/backend contracts evolve compatibly where possible. Breaking changes require a transition/versioning strategy and tests against supported clients.
+- **R-213:** Files have stable identifiers and domain-owned references. Access is authorized server-side. Historical media remains version-stable; uploads handle interruption; publication verifies referenced assets.
+- **R-214:** Email delivery is isolated from business operations, asynchronous, observable, retryable, template-versioned, and does not expose provider credentials to Flutter.
+- **R-215:** Notifications originate from verified business events. Recipient and content are determined server-side; delivery and opening follow authorization and deduplication rules.
+- **R-216:** Business events and audit logs have distinct purposes. Events can trigger notifications/processes; audit is not an alternate business data source or access channel.
+- **R-217:** Product analytics and technical monitoring are distinct. Analytics minimizes personal data, excludes personal workout-note content and unnecessary sensitive data, and never controls authorization.
+- **R-218:** Development, test, and production have separate resources and credentials. Feature flags are environment-aware; test data cannot be confused with production; no silent environment fallback.
+- **R-219:** Dependencies are version-controlled, security-reviewed, and updated with automated regression tests. Unmaintained or vulnerable dependencies are identified and mitigated.
+- **R-220:** Architecture documentation covers domains, components, authorization, data model, contracts, critical flows, integrations, dependencies, legacy migration, and ADRs with alternatives and consequences.
+
+### 18.16 Commercial model and billing (R-221–R-223)
+
+Billing is deliberately excluded from the MVP. These requirements preserve future extensibility without approving a commercial model.
+
+- **R-221:** Core Coach/Athlete flows operate independently of billing. Authentication, capabilities, relationships, publications, and executions do not require payment in MVP. Absence of subscription is not an authorization failure; commercial restrictions never delete history.
+- **R-222:** If commercial plans are introduced later, entitlements remain separate from resource authorization. An entitlement does not grant access to another user's data and cannot override relationship revocation.
+- **R-223:** Future plans, subscriptions, trials, recurring payments, invoices, renewals, upgrades/downgrades, failed-payment handling, coupons, and plan limits are possible extensions only; none is approved for MVP.
+
+### 18.17 MVP scope and release readiness (R-224–R-233)
+
+- **R-224:** MVP delivers the end-to-end flow: existing Customer → invitation → verified acceptance → active relationship → coach-authored plan → explicit athlete-specific publication → athlete execution → coach review while authorized.
+- **R-225:** Coach MVP includes profile, Customer management/mapping, invitations and relationships, plan builder/prescriptions, publication/versioning, authorized execution review, descriptive progress, and basic goals/measurements.
+- **R-226:** Athlete MVP includes account/profile, invitations/relationships, own publications and versions, calendar, execution start/resume/complete/abandon, actual performance capture, extra exercises, append-only corrections, history, descriptive statistics, goals, and measurements.
+- **R-227:** Security and integrity are release-blocking MVP requirements: RLS/backend authorization, private coach_entities, immutable snapshots, prescription/execution separation, atomic transitions, idempotency, revocation behavior, append-only revisions, audit, protected media/downloads, and isolation tests.
+- **R-228:** Defer advanced analytics, custom reports, push/digest/reminders, appointment booking, cross-athlete comparisons, automatic load recommendations, clinical features, e1RM/normalization, external fitness imports, billing, social features, and multiple active coaches. Clinical/diagnostic and cross-athlete ranking features are excluded rather than merely deferred.
+- **R-229:** Recommended implementation increments: (1) identity/security foundation; (2) relationships/invitations; (3) prescriptions/publications/snapshots; (4) execution/revisions; (5) Coach monitoring; (6) Athlete calendar/history/statistics; (7) operational readiness. Each increment has testable acceptance criteria and controlled feature activation.
+- **R-230:** Respect dependencies: identity → profiles/capabilities → Customer mapping → invitations/relationships → authorization → publications → executions → revisions/statistics. Notifications derive from successful business events; dashboards aggregate authorized domains.
+- **R-231:** MVP acceptance requires verified invitation linking to existing Customer, single active coach, revocation, immutable publication, athlete-only access, resumable execution, valid completion/abandonment, append-only corrections, authorized coach review, legacy integrity, concurrency safety, and passing API/RLS tests.
+- **R-232:** Release gate requires critical tests, security isolation, migrations, concurrency/idempotency, legacy regression, data integrity, error handling, backup/restore, monitoring, documentation, and increment acceptance criteria. Exceptions require explicit approval.
+- **R-233:** Every requirement must trace to priority, user story, acceptance criteria, test case, affected components, dependencies, implementation status, and relevant ADR.
+
+## 19. Consolidated MVP scope
+
+### Included
+
+**Coach**
+- Customer records and explicit Athlete mapping.
+- Invitations, relationship lifecycle, and revocation.
+- Existing workout-plan builder and complete prescription model.
+- Explicit athlete-specific publications and version history.
+- Authorized review of executions and descriptive progress.
+
+**Athlete**
+- Account and personal profile.
+- Invitation acceptance and relationship management.
+- Assigned publications and calendar.
+- Execution start, save, resume, complete, and abandon.
+- Actual sets/reps/load/RPE/notes and extra exercises.
+- Append-only corrections and personal history.
+- Descriptive statistics, goals, and measurements.
+
+**Mandatory foundations**
+- RLS and backend authorization.
+- Immutable snapshots and historical media strategy.
+- Legacy compatibility and idempotent migration.
+- In-app notifications and invitation email.
+- Error handling, observability, backup/restore, and security testing.
+
+### Excluded from MVP
+
+Billing/subscriptions; push notifications; multi-coach relationships; social features; cross-athlete rankings; automatic training/clinical recommendations; advanced e1RM/normalization; appointment booking; external fitness-device integrations.
+
+## 20. Open design decisions and constraints
+
+The following points remain explicitly unresolved or require technical validation. Approved requirements above must not be weakened by implementation convenience.
+
+| ID | Open point | Impact / required resolution |
+|---|---|---|
+| D-01 | Behavior of InProgress executions when a publication is withdrawn (R-30) | Product decision required: continue, freeze, or another explicit rule. Do not infer from relationship revocation. |
+| D-02 | Completion validation for extra exercises (R-38) | Define whether every extra exercise also requires Completed or Skipped and how its sets are validated. |
+| D-03 | Pending invitations when athlete already has an active relationship | Define acceptance response and terminal-state handling consistently with R-10, R-13, and R-14. |
+| D-04 | Stable media versioning and retention | Select immutable object/version strategy and lifecycle rules. |
+| D-05 | Personal-data retention/deletion policy | Requires privacy/legal review; do not invent retention periods or legal bases. |
+| D-06 | Exact set schema, partial performance, units, and volume calculation | Complete domain schema and validation without inventing missing values. |
+| D-07 | Numeric performance, availability, RPO, and RTO targets | Set after workload and infrastructure validation. |
+| D-08 | Backend implementation boundaries | Decide RPC, Edge Functions, database constraints, and service responsibilities through technical design/ADRs. |
+| D-09 | Email provider and delivery configuration | Select provider, secrets management, templates, retries, and rate limits. |
+| D-10 | Expected user/data volumes and infrastructure sizing | Obtain workload assumptions and validate capacity. |
+
+## 21. Recommended implementation sequence
+
+1. **Foundation and authorization:** inspect existing Flutter architecture, Supabase schema, auth lifecycle, repositories, RLS, and test infrastructure. Produce domain boundaries and ADRs.
+2. **Identity and relationships:** profiles, legacy mapping, invitation lifecycle, verified acceptance, single-active relationship, revocation, and isolation tests.
+3. **Prescription and publication:** stable exercise identities, complete prescription schema, immutable snapshots, media versioning, publication lifecycle and validity.
+4. **Execution:** logical-session identity, uniqueness constraints, start/resume/save/abandon/complete, extra exercises, append-only revisions, concurrency and revocation handling.
+5. **Coach/Athlete experiences:** context navigation, dashboards, calendar, notifications, history, goals, measurements, and descriptive statistics.
+6. **Operational readiness:** migration rehearsals, backup/restore, monitoring, performance/load tests, privacy workflows, regression and release gates.
+
+Do not start execution workflow implementation before publication identity, authorization boundaries, and snapshot semantics are finalized.
+
+## 22. Product decisions versus technical decisions
+
+Requirements R-01–R-233 record approved product behavior and constraints. They do not prescribe every implementation detail.
+
+Technical design must separately decide and document:
+- Final SQL schema, constraints, indexes, and transaction boundaries.
+- Exact RLS policies and privileged-operation boundaries.
+- Flutter repository/service architecture and model mappings.
+- RPC/Edge Function/service allocation.
+- Media storage/versioning implementation.
+- Email and monitoring providers.
+- Quantitative SLO, RPO, and RTO targets.
+- ADRs for material architecture choices.
+
+No technical choice may silently change an approved product rule.
+
+## 23. Decision status
+
+- Product Discovery requirements R-01–R-233 have been consolidated in this document.
+- Billing is excluded from MVP; future commercial extensibility is not approval to implement subscriptions.
+- D-01–D-10 remain open as described in Section 20.
+- Product requirements are sufficiently consolidated to begin technical design and implementation planning.
+- This document is the baseline; changes to approved behavior require explicit decision/change control.
+- This document does not claim that any listed functionality has already been implemented.
+
