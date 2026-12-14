@@ -940,3 +940,150 @@ The exact allocation between PostgreSQL functions/RPC, Edge Functions, and other
 - Private media must use an access-controlled delivery mechanism. A permanent public URL is not sufficient. The concrete immutable media-version and retention strategy remains open under D-04.
 - This architecture does not yet define the final SQL schema, exact policies, function signatures, or deployment topology. Those are subsequent technical-design outputs.
 
+## 25. Authorization permission matrix
+
+This section refines the product access matrix into an actor-by-resource baseline for RLS policies and backend authorization tests. It does not replace the lifecycle rules in earlier sections.
+
+### 25.1 Actor contexts
+
+| Actor context | Definition |
+|---|---|
+| Coach owner | Coach who owns a private Customer record or source plan. |
+| Active Coach | Coach participating in the specific Active relationship with the Athlete. |
+| Former Coach | Coach whose relationship with the Athlete is Revoked. |
+| Intended Athlete | Authenticated account linked to the AthleteProfile addressed by an invitation or publication. |
+| Pending invitee | Intended Athlete with an invitation that is still Pending. |
+| Revoked Athlete | Athlete whose relationship with the Coach is Revoked. |
+| Other Coach | Coach with no ownership or Active relationship for the resource. |
+| Unrelated authenticated account | Authenticated account with no applicable ownership, recipient, or relationship context. |
+
+An account may hold Coach and Athlete capabilities simultaneously. Authorization is evaluated for the specific resource, actor, operation, and relationship state; a global capability alone grants no cross-account access.
+
+### 25.2 Resource permission matrix
+
+Legend: Create, Read, Update, Archive, Revoke/Cancel are abbreviated as C, R, U, A, and V. A dash means no access. “Scoped R” means access only to fields and records explicitly permitted by the relevant domain rules.
+
+| Resource / operation | Coach owner | Active Coach | Former Coach | Intended Athlete | Other Coach / unrelated account |
+|---|---|---|---|---|---|
+| Private Customer record | C/R/U/A own record | Scoped R only where explicitly required | — | — | — |
+| Global AthleteProfile | — | — | — | R/U permitted personal fields | — |
+| Own invitation | C/R/V own invitation | C/R/V own invitation | R own invitation history | R own invitation; reject or block as allowed | — |
+| Relationship | R own relationship; revoke if Active | R; revoke if Active | R own administrative history | R own relationship; revoke if Active | — |
+| Source workout plan | C/R/U/A own plan | C/R/U/A only when also its owner | R/U/A own plan subject to plan lifecycle | — | — |
+| Publication | C/R/U/A own publication subject to lifecycle | C/R/U/A only when also its owner | R own publication history | R addressed snapshot subject to lifecycle | — |
+| Athlete execution | — | R while relationship is Active | — | C/R/U own execution subject to lifecycle | — |
+| Execution revision | — | R while relationship is Active | — | C/R own revisions | — |
+| Athlete notification | — | — | — | R own notifications; update read state | — |
+| Technical audit | Separately authorized administrative access only | — | — | — | — |
+
+The Coach owner and Active Coach columns are intentionally distinct. Ownership of a Customer record does not itself grant access to Athlete execution data. The same account may satisfy both contexts, but each permission must be independently justified.
+
+### 25.3 Relationship-state authorization
+
+| Relationship state | Coach access | Athlete access | Authorization consequence |
+|---|---|---|---|
+| Pending invitation | Read/manage own invitation; no shared-data access | Read own invitation; accept, reject, or block as permitted | No access to Customer, source plan, publication, or execution data through the pending relationship |
+| Active | Access explicitly permitted relationship resources | Access own profile, publications, and executions | Shared operations allowed subject to resource lifecycle and ownership |
+| Revoked | Own administrative history and own source plans/publications only; no former Athlete personal/execution data | Own data and frozen execution history; frozen executions read-only | Relationship-derived Coach access ends |
+| Archived relationship | Same permissions as Revoked | Same permissions as Revoked | Archival is administrative metadata and does not change authorization |
+
+Archived is not an authorization state and must not restore or further broaden access.
+
+### 25.4 Critical-operation authorization
+
+| Operation | Required authorization and validation |
+|---|---|
+| Accept invitation | Authenticated caller; verified email matches recipient case-insensitively; invitation Pending and unexpired; no conflicting Active relationship; atomic consumption, profile linking, and relationship activation |
+| Revoke relationship | Caller is one of the two parties to the specific Active relationship; atomic transition and serialization against operations requiring Active |
+| Publish plan | Caller owns source plan; target relationship is Active; target Athlete is explicit; publication validation succeeds; immutable snapshot is created |
+| Withdraw publication | Caller owns publication; valid lifecycle transition; InProgress handling remains open under D-01 |
+| Start execution | Caller is intended Athlete; relationship and publication lifecycle permit start; logical session is startable; uniqueness enforced in database |
+| Save execution | Caller owns execution; execution is InProgress; relationship remains Active; version and lifecycle constraints pass |
+| Complete execution | Caller owns execution; execution is InProgress; completion validation passes; transition is atomic |
+| Abandon execution | Caller owns execution; execution is InProgress; transition is atomic and terminal |
+| Correct completed execution | Caller owns execution; execution is Completed; correction is appended with original/new value, author, timestamp, and optional reason |
+| Read execution | Intended Athlete, or Coach with the specific Active relationship; no former-Coach access |
+| Read revision | Intended Athlete, or Coach with the specific Active relationship; no former-Coach access |
+
+All critical operations must derive caller identity from the validated authentication context. Client-supplied user, owner, coach, athlete, or recipient IDs are selectors to validate, never authoritative proof of permission.
+
+### 25.5 Cross-cutting authorization invariants
+
+1. Deny by default: access not explicitly granted is denied.
+2. Ownership is verified against persisted resource ownership, not caller-supplied identifiers.
+3. Coach access to Athlete operational data requires the specific relationship to be Active.
+4. Pending invitations grant no access to shared profile, publication, or execution data.
+5. Athlete access to publications requires explicit recipient matching.
+6. Source plans and private Customer records are not exposed through publication access.
+7. Authorization is re-evaluated at operation time, including after cache retrieval or deep-link navigation.
+8. Downloads, media, signed URLs, exports, notifications, and API responses follow the same authorization boundary.
+9. Historical retention does not imply access permission.
+10. Audit metadata is not an alternate channel for reading Athlete personal or execution data.
+11. Revocation is serialized against all writes and transitions that require an Active relationship.
+12. Knowing or modifying an identifier must never grant access to another account's resource.
+
+### 25.6 Minimum authorization test matrix
+
+| Test ID | Scenario | Expected result |
+|---|---|---|
+| AUTH-01 | Unauthenticated caller reads a protected resource | Denied |
+| AUTH-02 | Coach reads and updates own Customer | Allowed |
+| AUTH-03 | Other Coach reads Customer | Denied |
+| AUTH-04 | Active Coach reads linked Athlete execution | Allowed |
+| AUTH-05 | Coach without relationship reads that execution | Denied |
+| AUTH-06 | Former Coach reads execution after revocation | Denied |
+| AUTH-07 | Former Coach reads own publication record | Allowed, subject to publication retention policy |
+| AUTH-08 | Athlete reads publication addressed to another Athlete | Denied |
+| AUTH-09 | Athlete attempts to modify publication prescription | Denied |
+| AUTH-10 | Athlete updates own InProgress execution while relationship is Active | Allowed |
+| AUTH-11 | Athlete directly updates Completed execution | Denied |
+| AUTH-12 | Athlete appends a valid correction to own Completed execution | Allowed |
+| AUTH-13 | Active Coach reads linked Athlete revision | Allowed |
+| AUTH-14 | Former Coach reads the same revision | Denied |
+| AUTH-15 | Caller changes a resource ID to another user's ID | Denied |
+| AUTH-16 | Relationship is revoked concurrently with execution save | No write may commit without satisfying the serialized Active-relationship check |
+| AUTH-17 | Client invokes a privileged RPC directly | RPC independently validates caller and all preconditions |
+| AUTH-18 | Caller retrieves media without current authorization | Denied |
+
+Tests must exercise database/RLS and backend entry points directly, not only Flutter UI behavior. The test fixture must include at least two Coaches, two Athletes, and an account holding both capabilities.
+
+### 25.7 Open decisions surfaced by the matrix
+
+| ID | Open decision | Constraint |
+|---|---|---|
+| D-01 | Treatment of InProgress execution when publication is withdrawn | Do not infer the rule from relationship revocation |
+| D-04 | Immutable media versioning and retention implementation | Must preserve historical media meaning and enforce access control |
+| D-08 | Exact allocation among PostgreSQL/RPC, Edge Functions, and backend services | Must preserve RLS as the data-access boundary |
+| D-05 | Personal-data retention/deletion policy | Requires separate privacy/legal review |
+
+The matrix does not grant blanket administrator access to personal or execution data. Any exceptional administrative access requires a separately approved policy and auditable authorization model.
+
+## 26. Entity and data classification — next technical-design baseline
+
+The next technical-design artifact is an entity catalogue. It must identify, for every domain entity, its owner, lifecycle, sensitivity, relationships, and access boundary before final SQL tables and RLS policies are designed.
+
+At minimum, classify the following conceptual entities:
+
+| Domain | Conceptual entity | Ownership / authority | Sensitivity and access boundary |
+|---|---|---|---|
+| Identity | Auth account | Supabase Auth | Authentication identifiers and verified claims; never a substitute for resource authorization |
+| Identity | AthleteProfile | Athlete identity domain; account link may be absent until acceptance | Global identity linkage; Athlete-managed personal fields only |
+| Coach records | Customer | Owning Coach | Private Coach data; existing coach_entities boundary remains unchanged |
+| Coach records | Customer–Athlete mapping | Explicit mapping between Customer and AthleteProfile | Visible only to owning Coach and authorized identity/linking operations |
+| Relationship | Invitation | Issuing Coach; addressed Athlete is recipient | Token hash and invitation metadata; no shared-data access while Pending |
+| Relationship | Coach–Athlete relationship | Two parties, governed by relationship lifecycle | Access context for shared resources; state transitions are server-authoritative |
+| Prescription | Exercise definition | Standard catalogue or owning Coach for custom exercise | Stable identity; custom definitions remain owner-scoped |
+| Prescription | Source workout plan | Owning Coach | Private, mutable Coach prescription |
+| Publication | Publication snapshot | Publishing Coach; addressed Athlete recipient | Immutable Athlete-facing snapshot; does not expose source plan |
+| Publication | Publication media reference | Domain-owned stable media identity | Private/versioned media; authorization checked at delivery |
+| Execution | Workout execution | Athlete | Athlete-owned actual performance; Coach read-only while relationship Active |
+| Execution | Executed exercise / set | Parent execution and Athlete | Actual performance data; same access boundary as parent execution |
+| Execution | Execution revision | Athlete author, linked to execution | Append-only correction history; Coach read-only only while Active |
+| Planning | Athlete calendar/planned session | Athlete for personal planning; publication supplies assigned session context | Personal planning is private; assignment context follows publication access |
+| Goals/measurements | Goal and measurement records | Must be classified by origin and owner | Athlete personal data and Coach operational proposals must remain distinguishable |
+| Notifications | In-app notification | Recipient account | Recipient-only; payload minimized and resource access rechecked on open |
+| Audit | Business audit event | System-generated, scoped to operation and actor | Separate from execution/business content; no indirect personal-data access |
+| Diagnostics | Technical log/metric | System operations | Minimized metadata; exclude tokens, credentials, personal notes, and unnecessary PII |
+
+This catalogue is conceptual. It does not approve table names, column layouts, foreign-key structure, or a specific normalization strategy. Those are subsequent technical decisions and must be documented with their trade-offs.
+
