@@ -104,21 +104,24 @@ create table if not exists public.workout_publications (
   athlete_profile_id uuid not null references public.athlete_profiles(id) on delete restrict,
   source_plan_id text not null check (length(btrim(source_plan_id)) > 0),
   version integer not null check (version > 0),
-  status text not null default 'published' check (status in ('published','withdrawn')),
+  status text not null default 'published' check (status in ('published','superseded','withdrawn')),
   snapshot jsonb not null check (jsonb_typeof(snapshot) = 'object'),
   snapshot_schema_version integer not null default 1 check (snapshot_schema_version > 0),
   published_at timestamptz not null default now(),
   starts_on date,
   ends_on date,
   withdrawn_at timestamptz,
+  superseded_at timestamptz,
+  superseded_by_publication_id uuid references public.workout_publications(id) on delete restrict,
   created_at timestamptz not null default now(),
   foreign key (relationship_id, coach_user_id, athlete_profile_id)
     references public.coach_athlete_relationships(id, coach_user_id, athlete_profile_id),
   unique (id, relationship_id, athlete_profile_id),
   unique (relationship_id, source_plan_id, version),
   check (ends_on is null or starts_on is null or ends_on >= starts_on),
-  check ((status = 'published' and withdrawn_at is null) or
-         (status = 'withdrawn' and withdrawn_at is not null))
+  check ((status = 'published' and withdrawn_at is null and superseded_at is null and superseded_by_publication_id is null) or
+         (status = 'withdrawn' and withdrawn_at is not null and superseded_at is null and superseded_by_publication_id is null) or
+         (status = 'superseded' and withdrawn_at is null and superseded_at is not null and superseded_by_publication_id is not null))
 );
 create index if not exists ix_publication_athlete_timeline
   on public.workout_publications(athlete_profile_id, published_at desc);
@@ -142,7 +145,7 @@ create table if not exists public.workout_executions (
   athlete_profile_id uuid not null,
   session_key text not null check (length(btrim(session_key)) > 0),
   status text not null default 'in_progress'
-    check (status in ('in_progress','completed','abandoned','frozen')),
+    check (status in ('in_progress','completed','abandoned')),
   started_at timestamptz not null default now(),
   completed_at timestamptz,
   abandoned_at timestamptz,
@@ -155,11 +158,11 @@ create table if not exists public.workout_executions (
   unique (id, relationship_id, athlete_profile_id),
   check (status <> 'completed' or completed_at is not null),
   check (status <> 'abandoned' or abandoned_at is not null),
-  check (status <> 'frozen' or frozen_at is not null)
+  check (status = 'in_progress' or frozen_at is null)
 );
 create unique index if not exists ux_execution_one_in_progress
   on public.workout_executions(athlete_profile_id, publication_id, session_key)
-  where status = 'in_progress';
+  where status = 'in_progress' and frozen_at is null;
 create index if not exists ix_execution_athlete_history
   on public.workout_executions(athlete_profile_id, started_at desc);
 
@@ -184,7 +187,7 @@ create table if not exists public.workout_execution_sets (
   reps integer not null check (reps > 0),
   load_value numeric(12,3) check (load_value is null or load_value >= 0),
   load_unit text,
-  rpe numeric(3,1) check (rpe is null or (rpe >= 0 and rpe <= 10)),
+  rpe numeric(3,1) check (rpe is null or (rpe >= 0 and rpe <= 10 and rpe * 2 = trunc(rpe * 2))),
   notes text,
   performed_at timestamptz,
   created_at timestamptz not null default now(),
@@ -289,6 +292,20 @@ commit;
 -- F. RPC acceptance locks athlete/profile and invitation, validates verified Auth email,
 --    activates one relationship atomically and invalidates competing pending invites.
 -- G. Revocation freezes in-progress executions in the same transaction.
--- H. Withdrawn-publication behavior for existing InProgress execution remains open.
--- I. Confirm whether RIR is MVP; approved baseline explicitly requires actual RPE.
+-- H. Withdrawal blocks new starts; an existing InProgress execution may continue while the relationship remains Active. Relationship revocation freezes it.
+-- I. RIR is excluded; actual RPE is optional and constrained to 0..10 in half-point increments.
 -- J. Add cross-table child ownership checks through RPC/RLS; do not grant direct writes.
+
+-- REFINEMENT ALIGNMENT:
+-- Publication lifecycle: Published -> Superseded when a newer version is published,
+-- or Published -> Withdrawn by Coach action. Both terminal states block new execution
+-- starts. Existing InProgress executions remain bound to their snapshot and may continue
+-- after withdrawal/supersession while the relationship is Active.
+-- Execution lifecycle remains InProgress/Completed/Abandoned. Revocation is represented
+-- by frozen_at on an InProgress execution, not by a fourth lifecycle status. The unique
+-- active-execution index excludes frozen InProgress rows so a new execution can be started
+-- only where the product's relationship/publication rules permit it.
+-- D-03 acceptance RPC invalidates all other Pending invitations atomically; creation is
+-- rejected if an Active relationship already exists for the AthleteProfile.
+-- D-06: performed-set rows only; reps > 0; optional load requires kg/lb; optional RPE 0..10
+-- in 0.5 increments. No rows/defaults for unperformed sets.
