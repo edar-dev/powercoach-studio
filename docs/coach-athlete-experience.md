@@ -1271,3 +1271,187 @@ The authoritative open-decision identifiers remain those in Section 20:
 The earlier chat-level recommendation to let an InProgress execution continue after publication withdrawal is not an approved decision and does not close D-01. The implementation must preserve the current explicit open status until a product decision is recorded.
 
 The proposed schema and contracts are design artifacts, not deployed implementation. No migration, RPC, RLS policy, Edge Function, Flutter screen, or automated test is implied to exist by this document.
+
+## 30. Repository compatibility review — verified against current main
+
+This review is based on current repository files and migrations, not on a local Flutter/Supabase test run. It identifies compatibility constraints for the proposed relational design.
+
+### 30.1 Existing Customer and plan persistence
+
+Verified implementation:
+- Customer is a Coach-owned entity with a string ID and userId; its payload includes contact and operational fields such as name, email, phone, date of birth, height, weight, notes and goals.
+- CustomerRepository reads/writes OfflineEntityType.customer through OfflineRepositorySupport.
+- WorkoutPlanApiModel has string id, customerId, userId, name, nested planData, schedule/lifecycle fields and rowVersion.
+- WorkoutPlanRepository persists plans as coach_entities JSON payloads, with customerId used as scope and payload field. Plan IDs are strings, including temporary local IDs.
+- The authoritative remote owner is the coach_entities.user_id column; payload userId is not an adequate authorization source.
+- OfflineRepositorySupport.saveLocalEntity performs remote upsert before updating Drift. It blocks remote writes while unauthenticated/offline and has no outbox replay implementation.
+
+Design consequences:
+1. Keep customer_id and source_plan_id as text in the relational mapping/publication boundary. Do not force UUID conversion of legacy IDs.
+2. Do not create a relational FK to coach_entities: its PK is (user_id, type, id), but the legacy records are JSONB and the new Athlete domain must not become a generic shared view of that table.
+3. At mapping creation and publication time, server-side code must verify the exact coach_entities row has the expected user_id, type, id, deleted = false, and for plans the payload customerId matches the mapped Customer.
+4. The mapping is a stable association, not a live join that grants Athlete access to Customer or source plan payload.
+5. Existing Coach CRUD and sync behavior remains unchanged; Athlete operations must not write new collaboration state into legacy planData.
+
+### 30.2 Existing execution representation
+
+Verified implementation:
+- SessionExecution is stored inside WorkoutRoutine.sessionExecutions, which is serialized into the source plan's planData.
+- The legacy execution model has a sessionKey, weekIndex, dayIndex, sessionDate, status planned/completed/skipped, optional completion timestamp and notes.
+- ExecutedExercise stores string exercise ID/name, optional custom exercise ID, a boolean completed, and nested sets.
+- ExecutedSet stores reps and load as strings and a completed boolean. There is no persisted actual RPE or load unit in this model.
+- The routine structure is Phase → Week → Day → Exercise. Phase, Week, Day and Exercise have string IDs. Exercise prescriptions include free-form strings and optional set detail blocks; RPE/load notation is not reliably a normalized numeric value.
+- The current session key is generated from positional indexes (weekIndex-dayIndex), not stable Week/Day IDs.
+
+Design consequences:
+1. The new execution model must not be a direct SQL serialization of the legacy execution model. Its lifecycle and ownership semantics differ.
+2. Use a stable publication-scoped logical session key derived from immutable snapshot structure IDs (or store a generated session UUID in the snapshot). Do not use mutable positional indexes as the sole identity.
+3. Preserve source Phase/Week/Day/Exercise IDs as snapshot provenance, but use snapshot-owned session/exercise keys for execution foreign references.
+4. Snapshot all presentation and prescription fields needed to render without reading mutable catalog or source-plan rows: phase/week/day names and order, scheduled weekday, exercise ID/name/short name, custom exercise identity, set details, prescription scope, superset grouping, notes, maximal reference display context, mobility sections/items and any other athlete-visible fields in the routine codec.
+5. A MaximalRef or custom-exercise reference in the source is provenance only. Snapshot the descriptive values needed for historical rendering; do not make an Athlete read dependent on a Coach-private measurement or custom-exercise row.
+6. Do not migrate legacy completed/skipped status stubs to the new InProgress/Completed/Abandoned lifecycle by inference. Migration eligibility must be explicit and reportable.
+7. Actual reps/load remain strings in legacy records. A new normalized numeric set schema must not parse ambiguous historical strings or invent units. Keep non-migratable legacy executions read-only under the approved compatibility policy.
+
+### 30.3 Supabase and test baseline
+
+Verified implementation:
+- coach_entities has primary key (user_id, type, id), JSONB payload, soft-delete flag and owner-only RLS.
+- Entity types include customer, workoutPlan, measurement, customExercise, customerNote and customerMaximal.
+- The existing coach_entities_rls.sql is a commented manual test recipe, not an automated assertion suite.
+- Supabase config currently declares billing and waitlist Edge Functions; no Coach–Athlete operation function is present in the inspected config.
+
+Design consequences:
+- New collaboration tables must be separately migrated and independently secured.
+- The existing owner-only coach_entities policies remain unchanged.
+- The new RLS suite must be executable in local Supabase CI and include direct SQL/PostgREST tests, not only manual comments or Flutter tests.
+- No current test evidence proves the proposed schema, RLS or concurrency behavior.
+
+## 31. Relational integrity refinements
+
+The conceptual schema in Section 28 requires the following refinements before migration design.
+
+### 31.1 Composite relationship integrity
+
+Simple foreign keys from publications/executions to a relationship do not prove that the Coach and Athlete columns match the referenced relationship. Add composite unique keys and composite foreign keys so these identities cannot diverge:
+
+- customer_athlete_mappings: unique key on (id, coach_user_id, athlete_profile_id).
+- coach_athlete_relationships: persist customer_mapping_id; enforce FK (customer_mapping_id, coach_user_id, athlete_profile_id) to the mapping composite key.
+- workout_publications: enforce FK (relationship_id, coach_user_id, athlete_profile_id) to the relationship composite key.
+- workout_executions: enforce FK (relationship_id, publication_id, athlete_profile_id) to a matching publication/relationship composite key.
+- Child execution rows reference their parent execution by FK and inherit authorization through it.
+
+These constraints prevent internally inconsistent rows even when a privileged RPC has a programming defect.
+
+### 31.2 Publication version lifecycle
+
+The current plan source is mutable and can be published repeatedly. A new publication must:
+- Allocate a version under a lock scoped to the publishing Coach, source plan ID and AthleteProfile.
+- Supersede the prior current publication for that same scope, without changing its snapshot.
+- Preserve old publication and execution history.
+- Prevent a not-yet-started session from an older superseded publication from starting.
+- Keep an already-started execution bound to its original publication snapshot, subject to the still-open withdrawal policy and relationship lifecycle.
+
+Add a self-reference such as superseded_by_publication_id or equivalent lifecycle metadata if needed for traceability. Enforce unique (coach_user_id, source_plan_id, athlete_profile_id, version_number). The exact treatment of a prior Withdrawn publication when a new version is published must be deterministic and tested.
+
+### 31.3 Stable session identity
+
+The existing key weekIndex-dayIndex is positional and can be remapped when the plan structure changes. The new publication snapshot must create a stable logical_session_key for every session, preferably based on snapshot-owned UUIDs and the immutable source Day ID as provenance. Execution uniqueness is then scoped to (athlete_profile_id, publication_id, logical_session_key).
+
+A publication version naturally scopes execution identity. A new publication has new session keys or a distinct publication scope even when source Day IDs are reused.
+
+### 31.4 Account and invitation integrity
+
+- athlete_profiles.user_id remains nullable and has a partial unique index where non-null.
+- Invitation acceptance must receive the raw single-use invitation token (or an equivalent unguessable secret), not only an invitation UUID. The database stores only a cryptographic hash; the RPC compares the supplied token hash in constant time where supported.
+- The verified email must be read from trusted Auth server state, including verification status, not accepted from request JSON or solely from a potentially stale client field.
+- The token and verified-email checks are both required: the token proves possession of the invitation; the verified email binds it to the intended identity.
+- Pending invitation uniqueness is enforced by a partial unique index on the Coach + Customer mapping for Pending state. Different Coaches may have Pending invitations for the same AthleteProfile.
+- An expired Pending invitation is unusable even if a background job has not yet materialized its status as Expired.
+- Invitation creation, rejection, cancellation, resend, and block/unblock commands require their own contracts; they are not covered by the nine commands in Section 27.
+
+### 31.5 Source ownership validation
+
+Because Customer and workout plans are JSONB entities, relational constraints cannot verify their legacy ownership. The mapping and publication RPCs must query the exact legacy row using the authenticated Coach ID and verify:
+- Customer: user_id = auth.uid(), type = customer, matching id, deleted = false.
+- Plan: user_id = auth.uid(), type = workoutPlan, matching id, deleted = false, and payload->>'customerId' equals the mapping's customer_id.
+- Mapping and relationship are Active and belong to that same Coach/Athlete pair.
+
+This is an explicit backend validation boundary, not a foreign-key guarantee.
+
+## 32. RLS policy design baseline
+
+This section defines the intended policy shape, not executable SQL. Exact helper functions, grants and policies require migration-level review and automated tests.
+
+### 32.1 General policy structure
+
+- Enable RLS on every new domain table and revoke unnecessary privileges from anon.
+- Grant authenticated only the SQL privileges required by the selected access pattern.
+- Deny direct client writes to lifecycle-controlled tables; route state transitions through narrowly scoped RPCs.
+- Prefer direct RLS-protected reads for simple resources only when the policy can express the full owner/recipient/relationship condition.
+- For child tables, authorize through the parent aggregate and current relationship state; never rely only on a caller-supplied parent ID.
+- Do not use a broad policy such as “authenticated users can read if any relationship exists”.
+- RLS must protect both SELECT and writes. UPDATE policies require both USING and WITH CHECK.
+- A revoked relationship must immediately remove Coach access even if a cached row or previously obtained identifier remains available.
+
+### 32.2 Intended row access
+
+| Table/domain | Coach | Athlete | Direct client write |
+|---|---|---|---|
+| athlete_profiles | No global profile read from Customer ownership | Own linked profile only | Athlete may update allowlisted personal fields; account link is RPC-only |
+| customer_athlete_mappings | Own mapping | No access | Coach creates/archives through backend after legacy ownership validation |
+| coach_athlete_invitations | Issuing Coach reads/manages own history | Linked Athlete reads own history; unlinked invitee gets minimal invitation data only through verified-email/token RPC | No direct insert or lifecycle update |
+| coach_athlete_relationships | Participant reads own relationship; Active Coach can operate permitted resources | Participant reads/revokes own relationship | No direct state transition |
+| athlete_coach_blocks | No read | Own blocks | RPC only |
+| workout_publications and snapshots | Publishing Coach manages own publication; former Coach retains only own publication/admin history | Addressed Athlete reads permitted snapshots, including historical snapshot required by own execution | No direct lifecycle write |
+| publication_media_references | Owner only subject to retention | Addressed Athlete only after current authorization check | No direct mutation after publication |
+| workout_executions | Read only through specific Active relationship | Own execution; write only InProgress, unfrozen and Active | State transitions and writes via RPC |
+| executed_exercises, executed_sets | Read only through parent execution and Active relationship | Own child rows through parent execution | RPC only |
+| execution_revisions | Read only through parent execution and Active relationship | Own revisions; append through RPC | No update/delete; append-only |
+| in_app_notifications | Recipient only | Recipient only | Recipient may update read marker only |
+| business_audit_events | No blanket business-user read | No blanket read | Server-only append |
+| command_idempotency, domain_outbox | No direct access | No direct access | Server-only |
+
+### 32.3 Safe authorization helpers
+
+If RLS policies require reusable cross-table checks, use narrowly scoped helper functions with:
+- Explicit caller identity from auth.uid(); no caller-supplied user ID.
+- Fixed, empty or otherwise safe search_path.
+- Fully schema-qualified object references.
+- Minimal return values (boolean or a narrowly scoped identifier), not raw private rows.
+- Explicit EXECUTE grants only to required roles.
+- No dynamic SQL built from caller input.
+- Documented SECURITY DEFINER ownership and privilege review if SECURITY DEFINER is necessary to avoid recursive RLS checks.
+
+Do not create a generic is_authorized(resource_type, resource_id) function that becomes an unreviewable universal bypass. Prefer domain-specific helpers such as “is active participant in this relationship” or “can read this execution”.
+
+### 32.4 Invitation read boundary
+
+An invitation addressed to an email that has not yet been linked to an AthleteProfile cannot be safely exposed through a normal profile-based RLS predicate. Do not grant table-wide access based on an email claim alone.
+
+Use a narrow server-side lookup/acceptance RPC that:
+1. Requires an authenticated caller.
+2. Reads the current Auth user record server-side and confirms verified email.
+3. Validates the invitation secret/hash and recipient email.
+4. Returns only minimal invitation details or performs acceptance.
+5. Does not expose token hashes, other invitees, or unrelated Coach data.
+
+### 32.5 Minimum new RLS and integrity tests
+
+In addition to AUTH-01..18:
+- Two concurrent invitation acceptances for one AthleteProfile: at most one Active relationship.
+- Token UUID without the secret cannot accept an invitation.
+- Correct token with unverified or mismatched email is denied.
+- Invitation query cannot enumerate invitations by email or UUID.
+- Coach cannot create a mapping for another Coach's Customer JSONB row.
+- Coach cannot publish a plan whose customerId does not match the selected mapping.
+- Publication cannot reference a relationship with a different Coach or Athlete.
+- Execution cannot reference a publication and relationship belonging to different actors.
+- Athlete cannot access a sibling execution child row by guessing its ID.
+- Former Coach loses SELECT access to execution, exercises, sets and revisions immediately after revocation.
+- Former Coach retains only permitted own publication and relationship administrative metadata.
+- A superseded publication cannot start a new session.
+- A stable session key remains the same within one immutable snapshot even if display ordering differs.
+- Direct INSERT/UPDATE/DELETE against lifecycle-controlled tables is denied to authenticated clients.
+- SECURITY DEFINER helpers cannot be used to enumerate arbitrary users, profiles, invitations or executions.
+
+No SQL policy or function should be considered accepted until these tests run against a local Supabase instance with multiple authenticated JWT identities.
