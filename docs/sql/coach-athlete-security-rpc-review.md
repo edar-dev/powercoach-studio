@@ -1,0 +1,199 @@
+# Coach–Athlete SQL security and RPC design
+
+**Status:** Review draft. No SQL from this document has been applied.
+**Parent schema:** [coach-athlete-schema-review.sql](./coach-athlete-schema-review.sql)
+**Scope:** RLS boundary, RPC transaction contracts, immutable records, concurrency and database test plan.
+
+## 1. Security model
+
+The Flutter client uses the Supabase anon key and the signed-in user's JWT. It never receives the service-role key. Authentication establishes the actor; it does not establish access to a Coach/Athlete resource.
+
+All tables introduced by the schema proposal must:
+- have RLS enabled;
+- revoke all privileges from `anon`;
+- revoke direct `INSERT`, `UPDATE`, and `DELETE` from `authenticated` unless a specific read-state update is explicitly approved;
+- grant only the minimum `SELECT` privileges needed by the client;
+- expose mutations through narrowly scoped PostgreSQL functions;
+- use `auth.uid()` as the only actor identity source.
+
+`coach_entities` remains unchanged and owner-only. Customer ownership is checked server-side using the tuple `(user_id = auth.uid(), type = 'customer', id = customer_id, deleted = false)`.
+
+## 2. Authorization helper functions
+
+The implementation should provide small, non-overloaded helpers with fixed `search_path = pg_catalog, public, auth`, explicit owner, and `EXECUTE` granted only to the required roles.
+
+| Helper | Required predicate |
+|---|---|
+| `is_relationship_party(relationship_id)` | `auth.uid()` is the relationship Coach or the linked AthleteProfile.user_id |
+| `is_active_relationship_party(relationship_id)` | Party predicate plus relationship.status = active |
+| `can_read_execution(execution_id)` | Athlete owns profile, or Coach is party and relationship is active |
+| `can_write_execution(execution_id)` | Athlete owns profile, relationship active, execution in_progress |
+| `can_read_publication(publication_id)` | Athlete owns profile and publication belongs to own history, or Coach owns it |
+| `can_manage_invitation(invitation_id)` | auth.uid() = invitation.coach_user_id |
+| `can_accept_invitation(invitation_id)` | Recipient email matches verified Auth email; evaluated inside acceptance RPC, not as broad table SELECT |
+
+Do not create a generic helper that takes arbitrary user IDs and returns authorization for them. Helpers must derive the caller from `auth.uid()`.
+
+## 3. RLS policy baseline
+
+### 3.1 Athlete profiles
+- Athlete: read/update only the profile linked to `auth.uid()`; profile identity linkage is not client-updatable.
+- Coach: no direct profile enumeration. RPC may return the minimal profile reference needed for an invitation or relationship.
+- No direct profile insert or user_id update by authenticated clients.
+
+### 3.2 Customer mappings
+- Coach: read only rows where `coach_user_id = auth.uid()`.
+- Athlete: no access to mappings or Customer IDs.
+- All writes through RPC after verifying the legacy Customer row in `coach_entities`.
+
+### 3.3 Invitations
+- Coach: read/manage invitations where `coach_user_id = auth.uid()`.
+- Athlete: do not grant broad SELECT by email. Provide a narrow RPC that returns only invitations matching the verified Auth email and exposes no token hash.
+- Other accounts: no access.
+- Token hash, recipient email, message, mapping and ownership fields immutable after creation. State transitions only through RPC.
+
+### 3.4 Relationships and blocks
+- Coach: read own relationship history and administrative metadata.
+- Athlete: read own relationship history and manage own blocks.
+- Both parties may request revocation through RPC.
+- Relationship status and revocation metadata are not directly writable.
+- Blocks are private to the athlete; a blocked Coach must not be able to enumerate block records.
+
+### 3.5 Publications
+- Coach: read/manage own publications only while the relationship owner matches.
+- Athlete: read publications assigned to own profile, including historical snapshots retained for their own execution/history.
+- A revoked relationship does not grant the former Coach access to athlete execution data. The Coach's own publication snapshot remains accessible as Coach-owned data.
+- Snapshot, source plan identity, relationship, athlete and version are immutable. Only the status/withdrawn timestamp may change through the withdrawal RPC.
+
+### 3.6 Executions and revisions
+- Athlete: read own executions; write only own InProgress execution through RPC; create revisions for own Completed executions.
+- Active Coach: read execution and revisions while relationship is Active; never write execution content.
+- Revoked Coach: no read access to execution or revision tables, including historical rows.
+- Frozen execution: athlete read-only; former Coach denied.
+- No direct authenticated insert/update/delete.
+
+### 3.7 Notifications, audit, idempotency and outbox
+- Notifications: recipient-only SELECT and read-state update through a narrow RPC.
+- Audit: no general client access. Expose purpose-specific, filtered history queries through RPC if required by product.
+- Idempotency: no direct table access.
+- Outbox: service worker only; never grant authenticated or anon access.
+
+## 4. Critical RPC contracts
+
+All functions below are SECURITY DEFINER only where necessary, owned by a dedicated non-login database role where supported, use a fixed search_path, validate `auth.uid()`, and explicitly revoke PUBLIC execution before granting to authenticated. They must not accept actor_user_id as an argument.
+
+| RPC | Input contract | Transactional behavior | Output |
+|---|---|---|---|
+| `create_coach_athlete_invitation` | mapping_id, recipient_email, optional message, idempotency_key | Verify Customer ownership, mapping Coach, profile, no self relation, no active block, no same-Coach Pending; create random token hash and outbox events | invitation_id and one-time raw token only for delivery workflow; never expose token_hash |
+| `list_my_invitation_inbox` | cursor/limit | Read Auth verified email from server-side Auth context; return matching non-secret invitation fields | Paginated minimal invitation records |
+| `revoke_coach_athlete_invitation` | invitation_id, idempotency_key | Lock invitation; require owner and Pending; set Revoked; invalidate token by terminal state | Updated state |
+| `reject_coach_athlete_invitation` | invitation_id, idempotency_key | Lock invitation; verify recipient against verified Auth email; require Pending and unexpired | Updated state |
+| `accept_coach_athlete_invitation` | invitation_id, raw_token, idempotency_key | Lock profile and invitation; compare token hash; verify Auth email and confirmation; reject self/block/active relation; link profile; create Active relationship; mark invitation Accepted; invalidate other Pending invitations atomically | relationship_id and minimal relationship summary |
+| `revoke_coach_athlete_relationship` | relationship_id, idempotency_key | Lock relationship; require Coach or linked Athlete; set Revoked; freeze all InProgress executions in same transaction | Revoked relationship summary |
+| `set_athlete_coach_block` | coach_user_id, blocked boolean | Require AthleteProfile.user_id = auth.uid(); insert/remove active block; does not revoke current relationship | Current block state |
+| `create_workout_publication` | relationship_id, source_plan_id, date window, idempotency_key | Lock active relationship; verify Coach owns source plan in coach_entities; resolve all snapshot references; allocate next version under lock; insert immutable snapshot and media references; emit event/outbox | publication_id and version |
+| `withdraw_workout_publication` | publication_id, idempotency_key | Lock publication; require owner; mark Withdrawn; do not silently mutate InProgress executions | Updated publication state |
+| `start_workout_execution` | publication_id, session_key, idempotency_key | Lock/validate relationship and publication; check dates/status; insert InProgress; rely on partial unique index for concurrent start | Existing or newly created execution |
+| `save_workout_execution` | execution_id, expected_row_version, execution payload, idempotency_key | Lock execution; require athlete owner, active relationship, InProgress; validate payload; update atomically and increment row_version | New row_version |
+| `complete_workout_execution` | execution_id, expected_row_version, idempotency_key | Lock execution; validate each exercise Completed/Skipped and reps on each performed set; require active relationship; transition to Completed | Completion timestamp and row_version |
+| `abandon_workout_execution` | execution_id, expected_row_version, idempotency_key | Lock execution; require owner and InProgress; transition to Abandoned | Updated state |
+| `revise_completed_execution` | execution_id, target_type, target_id, field_path, new_value, reason, idempotency_key | Lock Completed execution; require athlete owner; verify target belongs to execution; append immutable revision with next sequence | Revision id and sequence |
+| `archive_coach_athlete_relationship` | relationship_id | Require Coach party and Revoked state; set administrative archive metadata only | Archive state |
+
+### 4.1 Invitation acceptance locking order
+
+Use a deterministic lock order to reduce deadlocks:
+1. Lock invitation row.
+2. Lock athlete_profiles row.
+3. Re-read and validate invitation status/expiry/token.
+4. Verify `auth.uid()`, `auth.users.email_confirmed_at`, and case-insensitive email match.
+5. Check self-relation and active block.
+6. Insert relationship. The partial unique index is the final concurrency guard.
+7. Mark accepted invitation and invalidate all other Pending invitations for the same AthleteProfile.
+8. Insert audit and outbox events.
+9. Commit.
+
+If two different Coach invitations are accepted concurrently, the unique active-relationship index allows only one transaction to commit. The losing transaction must return a typed conflict and must not partially link the profile or consume the invitation.
+
+### 4.2 Revocation locking order
+
+1. Lock relationship row.
+2. Verify actor is its Coach or linked Athlete.
+3. Lock all InProgress executions for that relationship in stable ID order.
+4. Set relationship Revoked and executions Frozen.
+5. Insert audit event.
+6. Commit.
+
+Every execution save/completion RPC must lock and re-check the relationship within the same transaction. This serializes revocation against writes: either the write commits before revocation, or it observes the revoked relationship and fails.
+
+### 4.3 Idempotency contract
+
+For every mutating RPC:
+- Key scope is `(auth.uid(), operation_name, idempotency_key)`.
+- Store SHA-256 of canonicalized request arguments.
+- Same key + same hash returns the original completed response.
+- Same key + different hash returns `IDEMPOTENCY_KEY_REUSED`.
+- An incomplete in-flight record is locked; concurrent duplicates wait or return a retryable in-progress result.
+- Idempotency response must contain only data the caller is still authorized to receive. Re-check current authorization before replaying sensitive payloads.
+
+## 5. Immutable data enforcement
+
+Use triggers as defense in depth, alongside RPC-only write grants:
+- Invitation: immutable `coach_user_id`, `mapping_id`, `athlete_profile_id`, recipient email, message, token hash, created_at and expires_at.
+- Publication: immutable relationship/owner/athlete/source plan/version/snapshot/schema version/published_at/date window. Permit only status transition Published -> Withdrawn and set withdrawn_at once.
+- Revision and audit: reject UPDATE and DELETE for all roles used by application operations.
+- Execution: reject mutation after Completed, Abandoned or Frozen; only the Athlete's revision RPC may add corrections to Completed data.
+- Media reference: immutable after publication is finalized.
+
+A trigger cannot replace authorization. It only prevents accidental or unauthorized mutation after a write has already passed the access boundary.
+
+## 6. Database test plan
+
+Use pgTAP or SQL integration tests on a local Supabase stack. Tests must run with at least:
+- Coach A;
+- Coach B;
+- Athlete X;
+- Athlete Y;
+- dual-capability account;
+- anonymous role;
+- privileged worker role.
+
+Required assertions:
+1. Each Coach can read only own mappings, invitations and publications.
+2. Athlete X cannot enumerate Athlete Y's profile, invitations, publications, executions or revisions.
+3. Coach A loses execution and revision SELECT immediately after relationship revocation.
+4. Coach A retains own source plan/publication and relationship administrative history after revocation.
+5. A verified email mismatch and an unverified email both fail invitation acceptance.
+6. A raw token cannot be reused after acceptance, revocation, expiry or invalidation.
+7. Self-relations fail even if a separate profile UUID is used.
+8. A blocked Coach cannot create or complete acceptance of a new invitation.
+9. Two pending invitations from different Coaches may coexist; concurrent acceptances yield exactly one Active relationship.
+10. Same Coach cannot create two Pending invitations for one mapping.
+11. Two concurrent starts for same publication/session produce at most one InProgress execution.
+12. Duplicate idempotency key with same request replays; different request hash fails.
+13. Revocation racing with save/complete never allows a write after revocation commits.
+14. Completed execution direct mutation fails; valid revision append succeeds; old revision cannot be updated/deleted.
+15. Publication snapshot remains byte-for-byte unchanged after source plan/custom exercise changes.
+16. Withdrawn publication blocks new starts. Existing InProgress behavior remains subject to product decision O-08.
+17. Notification delivery retries do not duplicate logical notifications.
+18. Audit and notification payloads contain no actual set/reps/load/RPE/personal notes.
+19. Authenticated client cannot read/write outbox or idempotency tables directly.
+20. All tables have RLS enabled and anon privileges revoked.
+
+## 7. Known design corrections before executable migrations
+
+The schema draft is not yet a production migration. Before applying it:
+- Add a composite unique key to invitations `(id, coach_user_id, athlete_profile_id, mapping_id)` and reference it from relationships, preventing a relationship from pointing to an invitation for a different mapping/owner/profile.
+- Add a no-self constraint trigger or enforce the rule exclusively in RPC; the check must compare Coach Auth UUID to `athlete_profiles.user_id`, not profile UUID.
+- Add `updated_at` triggers where applicable.
+- Add a unique normalized profile identity invariant for linked Auth users (already partly provided by `athlete_profiles.user_id UNIQUE`).
+- Confirm whether `rir` is part of MVP; actual RPE is approved, RIR must not be assumed without confirming the relevant refinement.
+- Define media bucket/version retention and private Storage policies.
+- Add explicit cleanup/retention jobs only after retention policy is approved.
+- Validate all SQL against the exact Supabase/PostgreSQL version and run migration rollback/restore tests.
+
+## 8. Open product/architecture decisions
+
+- **O-08:** behavior of InProgress executions after publication withdrawal remains open. This design does not freeze them automatically.
+- **D-08:** exact RPC versus Edge Function allocation remains open. This document recommends RPC for transactional database state changes and Edge Functions for email delivery/async integrations.
+- Privacy retention/deletion periods and operational RPO/RTO remain separate decisions.
