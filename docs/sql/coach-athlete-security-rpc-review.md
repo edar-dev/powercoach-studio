@@ -91,9 +91,9 @@ All functions below are SECURITY DEFINER only where necessary, owned by a dedica
 | `accept_coach_athlete_invitation` | invitation_id, raw_token, idempotency_key | Lock profile and invitation; compare token hash; verify Auth email and confirmation; reject self/block/active relation; link profile; create Active relationship; mark invitation Accepted; invalidate other Pending invitations atomically | relationship_id and minimal relationship summary |
 | `revoke_coach_athlete_relationship` | relationship_id, idempotency_key | Lock relationship; require Coach or linked Athlete; set Revoked; freeze all InProgress executions in same transaction | Revoked relationship summary |
 | `set_athlete_coach_block` | coach_user_id, blocked boolean | Require AthleteProfile.user_id = auth.uid(); insert/remove active block; does not revoke current relationship | Current block state |
-| `create_workout_publication` | relationship_id, source_plan_id, date window, idempotency_key | Lock active relationship; verify Coach owns source plan in coach_entities; resolve all snapshot references; allocate next version under lock; insert immutable snapshot and media references; emit event/outbox | publication_id and version |
+| `create_workout_publication` | relationship_id, source_plan_id, date window, idempotency_key | Lock active relationship; verify Coach owns source plan in coach_entities; resolve all snapshot references; allocate next version under lock; atomically transition the prior current Published version to Superseded and link it to the new version; insert immutable snapshot/media references; emit event/outbox | publication_id and version |
 | `withdraw_workout_publication` | publication_id, idempotency_key | Lock publication; require owner; mark Withdrawn; do not silently mutate InProgress executions | Updated publication state |
-| `start_workout_execution` | publication_id, session_key, idempotency_key | Lock/validate relationship and publication; check dates/status; insert InProgress; rely on partial unique index for concurrent start | Existing or newly created execution |
+| `start_workout_execution` | publication_id, session_key, idempotency_key | Lock/validate relationship and publication; if an InProgress execution already exists, return it for resume even if the publication was subsequently Withdrawn/Superseded; otherwise require Active relationship, Published status and valid date window before insert; rely on partial unique index for concurrent start | Existing or newly created execution |
 | `save_workout_execution` | execution_id, expected_row_version, execution payload, idempotency_key | Lock execution; require athlete owner, active relationship, InProgress; validate payload; update atomically and increment row_version | New row_version |
 | `complete_workout_execution` | execution_id, expected_row_version, idempotency_key | Lock execution; validate each exercise Completed/Skipped and reps on each performed set; require active relationship; transition to Completed | Completion timestamp and row_version |
 | `abandon_workout_execution` | execution_id, expected_row_version, idempotency_key | Lock execution; require owner and InProgress; transition to Abandoned | Updated state |
@@ -275,3 +275,16 @@ Execution lifecycle states are InProgress, Completed and Abandoned. Freeze is no
 ### 10.4 Invitation acceptance
 
 When one Pending invitation is accepted, the same transaction invalidates every other Pending invitation for that AthleteProfile. Invitation creation is rejected while an Active relationship exists. A stale invitation presented during an Active relationship returns ATHLETE_ALREADY_HAS_ACTIVE_RELATIONSHIP and becomes Invalidated; a new relationship after revocation requires a new invitation.
+
+
+### 10.5 Publication supersession transaction
+
+Publication version allocation and supersession are one database transaction under a lock scoped to the Coach, source plan and AthleteProfile. The transaction creates the new immutable snapshot and changes the previous current Published publication to Superseded, setting superseded_at and superseded_by_publication_id. A Superseded or Withdrawn publication cannot create a new execution. Existing InProgress executions remain bound to their original publication and can be resumed/completed while the relationship remains Active. The supersession FK must prove that both publications belong to the same relationship and AthleteProfile.
+
+### 10.6 Start/resume distinction
+
+The start command has two paths:
+1. If an InProgress, non-frozen execution already exists for the logical session, return that execution for resume. This is allowed after publication withdrawal or supersession because it does not create a new execution.
+2. If no such execution exists, require relationship Active, publication Published, publication date window valid and session not superseded before creating the execution.
+
+A frozen InProgress execution is never returned as resumable. It is returned only through the read/history contract in read-only form.
