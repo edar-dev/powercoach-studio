@@ -836,16 +836,16 @@ The following points remain explicitly unresolved or require technical validatio
 
 | ID | Open point | Impact / required resolution |
 |---|---|---|
-| D-01 | Behavior of InProgress executions when a publication is withdrawn (R-30) | Product decision required: continue, freeze, or another explicit rule. Do not infer from relationship revocation. |
-| D-02 | Completion validation for extra exercises (R-38) | Define whether every extra exercise also requires Completed or Skipped and how its sets are validated. |
-| D-03 | Pending invitations when athlete already has an active relationship | Define acceptance response and terminal-state handling consistently with R-10, R-13, and R-14. |
-| D-04 | Stable media versioning and retention | Select immutable object/version strategy and lifecycle rules. |
-| D-05 | Personal-data retention/deletion policy | Requires privacy/legal review; do not invent retention periods or legal bases. |
-| D-06 | Exact set schema, partial performance, units, and volume calculation | Complete domain schema and validation without inventing missing values. |
-| D-07 | Numeric performance, availability, RPO, and RTO targets | Set after workload and infrastructure validation. |
-| D-08 | Backend implementation boundaries | Decide RPC, Edge Functions, database constraints, and service responsibilities through technical design/ADRs. |
-| D-09 | Email provider and delivery configuration | Select provider, secrets management, templates, retries, and rate limits. |
-| D-10 | Expected user/data volumes and infrastructure sizing | Obtain workload assumptions and validate capacity. |
+| D-01 | InProgress execution after publication withdrawal | Resolved in Section 33.1: existing execution may continue while relationship is Active; no new starts. |
+| D-02 | Completion validation for extra exercises | Resolved in Section 33.2: same classification and performed-set validation as prescribed exercises. |
+| D-03 | Pending invitations when athlete has an Active relationship | Resolved in Section 33.3: acceptance invalidates competing Pending invitations; Active relationship blocks new invitation/acceptance. |
+| D-04 | Stable media versioning and retention | Technical strategy resolved in Section 33.4; retention/deletion lifecycle follows D-05. |
+| D-05 | Personal-data retention/deletion policy | Technical workflow defined; legal/privacy approval of purposes, schedule and exceptions remains a production gate. |
+| D-06 | Exact set schema, partial performance, units, and volume calculation | Resolved in Section 33.6: performed-set rows, positive reps, optional unit-bound load/RPE, unit-aware descriptive volume. |
+| D-07 | Numeric performance, availability, RPO, and RTO targets | Measurement framework defined; numeric targets remain an operational gate pending workload and infrastructure validation. |
+| D-08 | Backend implementation boundaries | Resolved in Section 33.8: RLS + transactional RPC + server-side workers/Edge Functions. |
+| D-09 | Email provider and delivery configuration | Provider-neutral adapter and delivery contract defined; concrete vendor/account provisioning remains open. |
+| D-10 | Expected user/data volumes and infrastructure sizing | Workload model defined; numeric sizing remains pending rollout estimates and pilot telemetry. |
 
 ## 21. Recommended implementation sequence
 
