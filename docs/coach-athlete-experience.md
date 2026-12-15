@@ -1087,3 +1087,187 @@ At minimum, classify the following conceptual entities:
 
 This catalogue is conceptual. It does not approve table names, column layouts, foreign-key structure, or a specific normalization strategy. Those are subsequent technical decisions and must be documented with their trade-offs.
 
+## 27. Critical operation API contracts — technical baseline
+
+This section defines transport-neutral command contracts. It does not imply that endpoints or database functions exist. All commands derive the caller from the validated Supabase Auth context. Client-supplied actor, owner, Coach, Athlete, or recipient identifiers are never authoritative.
+
+### 27.1 Common command envelope
+
+Commands that can cause state changes accept:
+- `idempotency_key`: client-generated UUID, stable across retries of the same logical command.
+- `expected_revision`: required for mutable execution aggregates where optimistic concurrency applies.
+- Resource identifiers and domain input only; no trusted ownership claims.
+
+Successful responses return persisted resource identifiers, resulting lifecycle state, server timestamps, and aggregate revision where applicable.
+
+Domain errors use stable machine-readable codes. Clients must branch on codes, not message text. Unauthorized and nonexistent resources may intentionally share a not-found response to prevent resource enumeration.
+
+The idempotency scope is (authenticated actor, operation name, idempotency key). Reusing a key with a different canonical request hash returns `IDEMPOTENCY_CONFLICT`. Idempotency records and domain mutations commit in the same transaction. Retention and expiry policy remain a technical decision.
+
+### 27.2 Command contracts
+
+| Command | Caller | Required input | Atomic effects / invariants | Principal errors |
+|---|---|---|---|---|
+| `accept_invitation` | Authenticated invitee with verified email | `invitation_id`, `idempotency_key` | Lock invitation and AthleteProfile coordination row; verify normalized verified email, pending state, server-side expiry, no existing account link, no active relationship, no block; link account, accept invitation, create Active relationship, invalidate other Pending invitations atomically | `INVITATION_NOT_FOUND`, `INVITATION_NOT_PENDING`, `INVITATION_EXPIRED`, `EMAIL_NOT_VERIFIED`, `RECIPIENT_EMAIL_MISMATCH`, `ATHLETE_ALREADY_LINKED`, `ATHLETE_ALREADY_HAS_ACTIVE_COACH`, `COACH_BLOCKED` |
+| `revoke_relationship` | Either participant | `relationship_id`, `idempotency_key` | Lock relationship then affected InProgress executions in deterministic order; set relationship Revoked and freeze its InProgress executions atomically; preserve execution lifecycle state and data | `RELATIONSHIP_NOT_FOUND`, `NOT_RELATIONSHIP_PARTICIPANT`, `RELATIONSHIP_NOT_ACTIVE` |
+| `publish_workout` | Coach owning source plan and mapping | `customer_mapping_id`, `source_plan_id`, optional validity dates, `idempotency_key` | Verify Active relationship and source ownership; read one consistent plan version; validate publication; allocate next version; create publication and immutable snapshot plus stable media references atomically | `CUSTOMER_MAPPING_NOT_FOUND`, `RELATIONSHIP_NOT_ACTIVE`, `PLAN_NOT_FOUND`, `PLAN_NOT_OWNED`, `PLAN_INVALID_FOR_PUBLICATION`, `INVALID_PUBLICATION_WINDOW`, `MEDIA_REFERENCE_INVALID` |
+| `withdraw_publication` | Publishing Coach | `publication_id`, `idempotency_key` | Lock publication; transition Published to Withdrawn; prevent new execution starts; do not mutate existing executions automatically | `PUBLICATION_NOT_FOUND`, `NOT_PUBLICATION_OWNER`, `PUBLICATION_NOT_WITHDRAWABLE` |
+| `start_execution` | Intended Athlete | `publication_id`, `logical_session_key`, `idempotency_key` | Verify recipient, Active relationship, publication availability/window and session identity; return existing InProgress execution or create one; unique partial index enforces one InProgress execution per Athlete/publication/session | `NOT_PUBLICATION_RECIPIENT`, `RELATIONSHIP_NOT_ACTIVE`, `PUBLICATION_WITHDRAWN`, `PUBLICATION_NOT_YET_VALID`, `PUBLICATION_EXPIRED`, `SESSION_NOT_FOUND`, `SESSION_ALREADY_COMPLETED`, `SESSION_VERSION_SUPERSEDED` |
+| `save_execution` | Execution-owning Athlete | `execution_id`, `expected_revision`, execution-data patch, `idempotency_key` | Lock execution; verify Active relationship, InProgress and not frozen; validate patch; persist actual data only; increment aggregate revision; reject stale writes | `EXECUTION_NOT_FOUND`, `NOT_EXECUTION_OWNER`, `EXECUTION_NOT_IN_PROGRESS`, `EXECUTION_FROZEN`, `RELATIONSHIP_NOT_ACTIVE`, `EXECUTION_VERSION_CONFLICT`, `INVALID_EXECUTION_PAYLOAD`, `REPS_REQUIRED` |
+| `complete_execution` | Execution-owning Athlete | `execution_id`, `expected_revision`, `idempotency_key` | Lock execution; validate revision, relationship, non-frozen InProgress state, exercise classification and performed-set data; transition to Completed atomically | `EXECUTION_NOT_IN_PROGRESS`, `EXECUTION_FROZEN`, `RELATIONSHIP_NOT_ACTIVE`, `EXECUTION_VERSION_CONFLICT`, `EXERCISES_NOT_CLASSIFIED`, `INVALID_EXECUTED_SET`, `REPS_REQUIRED` |
+| `abandon_execution` | Execution-owning Athlete | `execution_id`, `expected_revision`, `idempotency_key` | Lock execution; validate Active relationship and InProgress/non-frozen state; transition to terminal Abandoned; preserve data | `EXECUTION_NOT_IN_PROGRESS`, `EXECUTION_FROZEN`, `RELATIONSHIP_NOT_ACTIVE`, `EXECUTION_VERSION_CONFLICT` |
+| `create_execution_revision` | Execution-owning Athlete | `execution_id`, target type/id, allowlisted `field_path`, `new_value`, optional reason, `expected_revision`, `idempotency_key` | Lock execution and target; require Completed and Active relationship; read current effective value; validate allowlisted field/value; append revision and update/rebuild effective projection atomically | `EXECUTION_NOT_COMPLETED`, `RELATIONSHIP_NOT_ACTIVE`, `REVISION_TARGET_NOT_FOUND`, `FIELD_NOT_REVISIONABLE`, `INVALID_REVISION_VALUE`, `EXECUTION_VERSION_CONFLICT` |
+
+### 27.3 Shared transaction and concurrency rules
+
+- Every multi-entity state transition runs in one database transaction.
+- Lock order is deterministic: relationship/profile coordination row, publication or invitation, execution aggregate, then child records. Each operation may omit irrelevant levels but must not invert the order.
+- Unique constraints remain the final guard against concurrent duplicate state.
+- Relationship revocation and execution writes serialize on the same relationship/execution lock path. A write either commits before revocation or is rejected after revocation; no write may bypass the ordering.
+- Publication snapshots are created from one consistent source-plan version. A snapshot is canonicalized before its content hash is calculated.
+- External email/media/provider work does not run inside the domain transaction.
+
+### 27.4 Domain event and delivery contract
+
+Domain events are inserted transactionally into an outbox in the same commit as the state change. A separate worker delivers notifications and external effects. Delivery is at-least-once; consumers deduplicate by event ID.
+
+Initial event names:
+- `invitation.accepted`, `invitation.invalidated`
+- `relationship.activated`, `relationship.revoked`
+- `workout_publication.published`, `workout_publication.withdrawn`
+- `workout_execution.started`, `workout_execution.updated`, `workout_execution.completed`, `workout_execution.abandoned`, `workout_execution.revised`
+
+Event payloads contain identifiers and minimal routing metadata only. They must not include execution notes, set values, tokens, credentials, or unnecessary personal data.
+
+## 28. Relational schema — proposed technical baseline
+
+The following is a conceptual relational design to be validated against the repository and Supabase/PostgreSQL behavior before writing migrations. It is additive: existing `coach_entities` remains private and unchanged. Because Customer records are JSONB entities, no relational foreign key can point directly to a Customer row.
+
+### 28.1 Identity and legacy mapping
+
+**`athlete_profiles`**
+- `id uuid primary key`
+- `user_id uuid null references auth.users(id)`
+- `created_at timestamptz not null`, `updated_at timestamptz not null`
+- Partial unique index on `user_id` where not null.
+- One profile may exist before account registration; account linking occurs only during verified invitation acceptance.
+
+**`customer_athlete_mappings`**
+- `id uuid primary key`
+- `coach_user_id uuid not null references auth.users(id)`
+- `customer_id text not null` (legacy JSONB entity ID)
+- `athlete_profile_id uuid not null references athlete_profiles(id)`
+- `created_at timestamptz not null`, `archived_at timestamptz null`
+- Partial unique index for active `(coach_user_id, customer_id)`.
+- Partial unique index for active `(coach_user_id, athlete_profile_id)`.
+- Backend must verify that the referenced legacy Customer exists and is owned by `coach_user_id`; this cannot be expressed as a normal FK to `coach_entities`.
+
+### 28.2 Invitations, relationships and blocks
+
+**`coach_athlete_invitations`**
+- UUID primary key; Coach Auth FK; mapping FK; AthleteProfile FK.
+- Normalized recipient email, unique token hash, status, immutable optional message.
+- `created_at`, `expires_at`, `responded_at`, `revoked_at`, `invalidated_at` timestamps.
+- Status values: `pending`, `accepted`, `rejected`, `revoked`, `expired`, `invalidated`.
+- At most one Pending invitation for the same Coach and Customer mapping; Pending invitations from different Coaches may coexist.
+- Expiration is computed/enforced server-side; status transition to Expired may be materialized lazily or by a job, but expired invitations must never be accepted.
+
+**`coach_athlete_relationships`**
+- UUID primary key; Coach Auth FK; AthleteProfile FK; unique invitation FK.
+- Status `active` or `revoked`; activation/revocation timestamps and revoking actor; optional `archived_at`.
+- Partial unique index on `athlete_profile_id` where status = `active`.
+- Revoked relationships are terminal. Archiving is metadata and does not change authorization.
+
+**`athlete_coach_blocks`**
+- UUID primary key; AthleteProfile FK; Coach Auth FK; `created_at`, nullable `removed_at`.
+- Partial unique index for an active block per Athlete/Coach pair.
+- A block prevents new invitations; it does not revoke an existing relationship.
+
+### 28.3 Publications and immutable snapshots
+
+**`workout_publications`**
+- UUID primary key; Coach Auth FK; AthleteProfile FK; relationship FK.
+- `source_plan_id text not null` preserving legacy ID; `version_number integer not null`.
+- Status `published`, `withdrawn`, or `superseded`; optional `valid_from`, `valid_until`; publication/withdrawal timestamps.
+- Unique version within the agreed publication scope.
+- New publication is created for each explicit publish action; prior snapshot rows are never overwritten.
+
+**`publication_snapshots`**
+- `publication_id uuid primary key references workout_publications(id)`
+- `schema_version integer not null`, `snapshot_data jsonb not null`, `content_hash text not null`, `created_at timestamptz not null`.
+- Snapshot must be complete and self-sufficient for historical rendering and execution; it must not resolve mutable prescription data at read time.
+
+**`publication_media_references`**
+- UUID primary key; publication FK; stable asset ID and immutable asset version; storage bucket/object path; creation timestamp.
+- Never store a temporary signed URL as the durable media identity.
+- Concrete object versioning, retention and deletion behavior remain open under D-04.
+
+### 28.4 Execution aggregate
+
+**`workout_executions`**
+- UUID primary key; AthleteProfile FK; publication FK; relationship FK.
+- `logical_session_key text not null`; status `in_progress`, `completed`, `abandoned`.
+- `started_at`, nullable `completed_at`, `abandoned_at`, nullable `frozen_at`, `created_at`, `updated_at`.
+- Monotonic `revision_number bigint not null default 1`.
+- Partial unique index on `(athlete_profile_id, publication_id, logical_session_key)` where status = `in_progress`.
+- `frozen_at` is an access/editability marker and does not replace the lifecycle status.
+
+**`executed_exercises`**
+- UUID primary key; execution FK; nullable source exercise key; exercise name/description snapshot; `is_extra boolean not null`; status; sort order; creation timestamp.
+- Extra exercises have no source exercise reference. Prescribed exercises retain a stable reference into the publication snapshot.
+
+**`executed_sets`**
+- UUID primary key; executed exercise FK; sort order; nullable reps; nullable numeric load; nullable load unit; nullable actual RPE; nullable notes; timestamps.
+- Server validation distinguishes a performed set from a non-performed set. Reps are required for performed sets. Do not encode unperformed sets as performed rows with zero values.
+- Exact set semantics, units, partial performance and volume calculation remain subject to D-06.
+
+**`execution_revisions`**
+- UUID primary key; execution FK; author Auth FK; target type/ID; field path; original value JSONB; new value JSONB; optional reason; creation timestamp.
+- Append-only business history. A logical void is represented by a compensating revision/event; original revision rows are not updated or deleted.
+- A deterministic projection defines the effective current value. Projection rebuild and schema evolution must be specified before implementation.
+
+### 28.5 Notifications, audit and infrastructure
+
+**`in_app_notifications`**
+- UUID primary key; recipient Auth FK; event type; resource type/ID; minimized payload; creation and read timestamps.
+- Recipient-only access. Opening a notification rechecks authorization to the referenced resource.
+
+**`business_audit_events`**
+- UUID primary key; actor Auth FK where available; event type; resource type/ID; optional relationship/correlation IDs; timestamp; minimized metadata.
+- Must not store invitation tokens, credentials, execution notes, or unnecessary personal data.
+- Audit access is separately authorized and does not grant access to the underlying personal or execution resource.
+
+**`command_idempotency`**
+- UUID primary key; actor Auth FK; operation; idempotency key; canonical request hash; stored result; creation and expiry timestamps.
+- Unique key on actor, operation and idempotency key. Retention policy remains a technical decision.
+
+**`domain_outbox`**
+- UUID primary key; event type; aggregate type/ID; minimized payload; creation/processing timestamps; attempt count and last error.
+- Inserted in the same transaction as the domain mutation; processed asynchronously with consumer deduplication.
+
+### 28.6 Database invariants and referential rules
+
+- All new domain tables enable RLS; child policies must not be more permissive than parent-resource policies.
+- Use restrictive FK delete behavior for historical records. Domain deletion is logical or handled by an explicit retention workflow; cascade deletion must not silently erase execution history or audit records.
+- Add check constraints for lifecycle values, validity windows, positive version numbers, nonnegative ordering, and field-level numeric bounds once D-06 is resolved.
+- Add indexes for every RLS join path and common access path (Coach, Athlete, relationship, publication, execution, status, timestamps); validate with query plans rather than indexing every column.
+- Cross-row invariants (single Active Coach, one InProgress execution, invitation acceptance, revocation serialization) require both database constraints and transactional server operations.
+- Never broaden existing `coach_entities` RLS to implement Athlete sharing.
+
+## 29. Open decisions and corrections to the technical baseline
+
+The authoritative open-decision identifiers remain those in Section 20:
+- D-01: InProgress execution behavior after publication withdrawal.
+- D-02: completion validation for extra exercises.
+- D-03: handling Pending invitations when the Athlete already has an Active relationship.
+- D-04: immutable media versioning and retention.
+- D-05: personal-data retention/deletion policy.
+- D-06: exact set schema, partial performance, units, and volume calculation.
+- D-07: quantitative performance, availability, RPO and RTO targets.
+- D-08: RPC, Edge Function, database constraint and service boundaries.
+- D-09: email provider and delivery configuration.
+- D-10: expected volumes and infrastructure sizing.
+
+The earlier chat-level recommendation to let an InProgress execution continue after publication withdrawal is not an approved decision and does not close D-01. The implementation must preserve the current explicit open status until a product decision is recorded.
+
+The proposed schema and contracts are design artifacts, not deployed implementation. No migration, RPC, RLS policy, Edge Function, Flutter screen, or automated test is implied to exist by this document.
