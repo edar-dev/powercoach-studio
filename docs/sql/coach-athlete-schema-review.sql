@@ -48,7 +48,9 @@ create table if not exists public.coach_athlete_invitations (
     references public.coach_customer_athlete_mappings(id, coach_user_id, athlete_profile_id),
   check (expires_at > created_at),
   check (status <> 'revoked' or revoked_at is not null),
-  check (status <> 'invalidated' or invalidated_at is not null)
+  check (status <> 'invalidated' or invalidated_at is not null),
+  -- Composite target for the relationship FK: prevents cross-coach/profile invitation binding.
+  unique (id, coach_user_id, athlete_profile_id, mapping_id)
 );
 create unique index if not exists ux_invitation_pending_per_mapping
   on public.coach_athlete_invitations(coach_user_id, mapping_id) where status = 'pending';
@@ -60,7 +62,7 @@ create table if not exists public.coach_athlete_relationships (
   coach_user_id uuid not null references auth.users(id) on delete restrict,
   athlete_profile_id uuid not null references public.athlete_profiles(id) on delete restrict,
   mapping_id uuid not null,
-  invitation_id uuid not null unique references public.coach_athlete_invitations(id) on delete restrict,
+  invitation_id uuid not null unique,
   status text not null default 'active' check (status in ('active','revoked')),
   activated_at timestamptz not null default now(),
   revoked_at timestamptz,
@@ -68,6 +70,8 @@ create table if not exists public.coach_athlete_relationships (
   created_at timestamptz not null default now(),
   foreign key (mapping_id, coach_user_id, athlete_profile_id)
     references public.coach_customer_athlete_mappings(id, coach_user_id, athlete_profile_id),
+  foreign key (invitation_id, coach_user_id, athlete_profile_id, mapping_id)
+    references public.coach_athlete_invitations(id, coach_user_id, athlete_profile_id, mapping_id),
   unique (id, coach_user_id, athlete_profile_id),
   check ((status = 'active' and revoked_at is null and revoked_by is null) or
          (status = 'revoked' and revoked_at is not null and revoked_by is not null))
@@ -82,11 +86,12 @@ create index if not exists ix_relationship_athlete_status
 -- profile UUID is not the Auth user UUID.
 
 create table if not exists public.athlete_coach_blocks (
+  id uuid primary key default gen_random_uuid(),
   athlete_profile_id uuid not null references public.athlete_profiles(id) on delete cascade,
   coach_user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
   removed_at timestamptz,
-  primary key (athlete_profile_id, coach_user_id, created_at)
+  check (removed_at is null or removed_at >= created_at)
 );
 create unique index if not exists ux_active_athlete_coach_block
   on public.athlete_coach_blocks(athlete_profile_id, coach_user_id) where removed_at is null;
@@ -180,7 +185,6 @@ create table if not exists public.workout_execution_sets (
   load_value numeric(12,3) check (load_value is null or load_value >= 0),
   load_unit text,
   rpe numeric(3,1) check (rpe is null or (rpe >= 0 and rpe <= 10)),
-  rir numeric(3,1) check (rir is null or (rir >= 0 and rir <= 10)),
   notes text,
   performed_at timestamptz,
   created_at timestamptz not null default now(),
@@ -266,6 +270,15 @@ create index if not exists ix_outbox_dispatch
   where status in ('pending','failed');
 
 commit;
+
+
+-- ADDITIONAL INTEGRITY NOTES:
+-- 1. Relationship invitation FK is composite across invitation, Coach, AthleteProfile and mapping.
+-- 2. RIR is intentionally omitted: approved execution baseline includes actual RPE only.
+-- 3. Block history uses a surrogate ID; the partial unique index allows one active block
+--    per AthleteProfile/Coach pair while retaining multiple block/unblock cycles.
+-- 4. Child execution rows intentionally have no client-writable FK path. All child writes
+--    must go through RPCs that lock the parent execution and verify relationship ownership.
 
 -- REVIEW GATES (not encoded by table DDL alone):
 -- A. No-self relationship: RPC compares coach_user_id to athlete_profiles.user_id.
