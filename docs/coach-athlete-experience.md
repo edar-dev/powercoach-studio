@@ -1455,3 +1455,162 @@ In addition to AUTH-01..18:
 - SECURITY DEFINER helpers cannot be used to enumerate arbitrary users, profiles, invitations or executions.
 
 No SQL policy or function should be considered accepted until these tests run against a local Supabase instance with multiple authenticated JWT identities.
+
+## 33. Refinement decisions — recommended baseline
+
+This section resolves the product/technical questions where a safe and coherent default can be selected from the already approved behavior. These decisions refine, and do not override, Sections 1–19 or the approved R-01–R-233 requirements. Where legal review, workload evidence or provider configuration is required, the recommendation is recorded without fabricating a final external decision.
+
+### 33.1 D-01 — InProgress execution after publication withdrawal
+
+**Decision:** an execution that was already InProgress when its publication is withdrawn may continue to be saved and completed, provided the Coach–Athlete relationship remains Active.
+
+- Withdrawal blocks new execution starts immediately.
+- An existing InProgress execution remains bound to its immutable publication snapshot.
+- The Athlete may save, resume and complete that execution.
+- A Completed or Abandoned execution remains unchanged.
+- Relationship revocation still freezes InProgress executions and takes precedence over this rule.
+- The withdrawn publication remains unavailable for starting any new execution.
+
+Rationale: publication withdrawal prevents future use of a prescription without invalidating work already underway. This is intentionally different from relationship revocation, which terminates the authorization context itself.
+
+### 33.2 D-02 — Completion validation for extra exercises
+
+**Decision:** extra exercises follow the same completion classification rules as prescribed exercises.
+
+- Every prescribed or extra exercise must be explicitly Completed or Skipped before the execution can be completed.
+- An extra exercise marked Completed may contain zero or more performed sets; if a performed set exists, repetitions are required.
+- A skipped exercise must not contain performed sets.
+- Unperformed sets are not persisted as performed-set rows and must not be represented with zero repetitions or zero load.
+- Extra exercise data belongs only to the execution and never changes the publication snapshot.
+
+### 33.3 D-03 — Pending invitations when an Athlete has an Active relationship
+
+**Decision:** an Athlete with an Active relationship cannot accept another invitation. Pending invitations are invalidated atomically when any invitation is accepted and its relationship becomes Active.
+
+- While no relationship is Active, invitations from different Coaches may remain Pending concurrently, as already approved.
+- The first successful acceptance creates the Active relationship and invalidates every other Pending invitation for that AthleteProfile in the same transaction.
+- A stale Pending invitation presented while an Active relationship already exists returns ATHLETE_ALREADY_HAS_ACTIVE_RELATIONSHIP and is transitioned to Invalidated; it cannot become acceptable after the current relationship is later revoked.
+- A new relationship after revocation requires a newly created invitation and token.
+- Invitation creation against an AthleteProfile that already has an Active relationship is rejected with the same typed conflict; it does not create a knowingly unusable Pending invitation.
+- A block remains an independent control: a blocked Coach cannot create or complete acceptance of an invitation.
+
+### 33.4 D-04 — Immutable media versioning and retention
+
+**Decision:** use immutable object identity in private Supabase Storage; do not rely on overwritable object paths or temporary signed URLs.
+
+- Each uploaded media revision receives a new, non-reused object key. The key should include a generated immutable asset/revision identifier; content hash is stored as integrity metadata.
+- Publication snapshots reference the exact immutable asset revision and object key.
+- Replacing media creates a new object revision; it never overwrites an object referenced by an existing publication.
+- Storage buckets remain private. Access is granted only after resource authorization, using short-lived signed URLs or an equivalent authenticated delivery mechanism.
+- Deletion of an object is prohibited while a retained publication references it.
+- Retention, legal hold, deletion timing and orphan cleanup follow the approved data-retention policy; D-05 remains subject to privacy/legal review.
+- A missing or inaccessible historical object must be surfaced as unavailable media, not silently substituted with the latest revision.
+
+### 33.5 D-05 — Personal-data retention and deletion
+
+**Recommendation, not a legal determination:** implement a purpose-specific retention and deletion workflow, but do not hard-code retention periods until privacy/legal review approves the applicable purposes, lawful bases, statutory obligations and data-subject request handling.
+
+The technical baseline is:
+- Support deletion/anonymization workflows by data category rather than cascading deletion across the entire relationship graph.
+- Preserve referential integrity while a deletion request is being assessed or legally restricted.
+- Remove or irreversibly anonymize personal data when the approved policy requires it; retain only the minimum records that have a documented retention basis.
+- Separate operational audit metadata from personal execution content. Audit retention does not authorize access to deleted or restricted business data.
+- Propagate deletion decisions to backups according to a documented backup-expiry/restore-reconciliation procedure.
+- Record request state, scope, decision, execution evidence and exceptions without duplicating the personal data being deleted.
+
+**Open external gate:** legal/privacy review must approve the retention schedule and deletion matrix before production launch. No number of days or years is inferred here.
+
+### 33.6 D-06 — Execution set schema, partial performance and volume
+
+**Decision:** normalize performed sets and do not persist placeholder rows for sets that were not performed.
+
+- A performed set has a positive integer reps value.
+- load_value is optional and non-negative. If supplied, load_unit is mandatory and must be one of the explicitly supported units (kg, lb); a unit without a load value is invalid.
+- Actual RPE is optional and is represented as a numeric value from 0 through 10. RIR is not part of this baseline.
+- Notes and performed timestamp are optional.
+- A set row represents an actually performed set only. No zero/default values are synthesized for missing performance.
+- Partial performance is represented by storing only performed sets and classifying the containing exercise as Completed or Skipped. The product does not require the athlete to account for every prescribed set individually.
+- Completed means the athlete considers the exercise completed, not that every prescribed set/repetition/load target was achieved. Actual performance remains descriptive.
+- Volume is derived only from rows with both reps and load. It is calculated as reps × load_value, grouped by unit. Missing load excludes that set from load-volume calculations; it is not treated as zero.
+- Do not aggregate kg and lb values in one total unless a documented, deterministic conversion is applied. Preserve original values and units.
+- Missing data is distinct from zero. Statistics must expose coverage/availability where relevant and must not infer unrecorded performance.
+
+The database and API schema must enforce these rules consistently. Numeric precision and allowed RPE step increments must be documented in the API contract; use decimal precision sufficient for half-point RPE values.
+
+### 33.7 D-07 — Numeric performance, availability, RPO and RTO
+
+**Decision:** do not invent numeric SLO, availability, RPO or RTO targets before workload and hosting topology are measured. Establish the measurement and release-gate framework now.
+
+- Instrument API/RPC latency, error rate, database saturation, queue age, notification delivery latency, storage failures and critical workflow success rates.
+- Define SLI measurement windows and alert thresholds during deployment design.
+- Establish baseline load tests using expected user, relationship, publication, execution and media volumes.
+- Set availability objectives and p95/p99 latency targets from measured baseline and business impact.
+- Set RPO/RTO only after backup frequency, point-in-time recovery availability, restore duration and operational ownership are verified.
+- A production launch requires approved numeric targets, monitoring, alert routing, backup verification and a successful restore rehearsal.
+
+**Open operational gate:** numeric targets and capacity thresholds remain pending workload assumptions and environment validation.
+
+### 33.8 D-08 — Backend implementation boundaries
+
+**Decision:** adopt the following hybrid allocation as the implementation baseline.
+
+- PostgreSQL constraints and indexes enforce local invariants and concurrency backstops.
+- Narrow PostgreSQL RPC functions own transactional domain operations: invitation acceptance/rejection/revocation, relationship activation/revocation, publication creation/withdrawal, execution start/save/complete/abandon/revision, and other multi-row state transitions.
+- RLS is the permanent data-access boundary for authenticated reads and any explicitly permitted row-level operations.
+- Supabase Edge Functions or an equivalent server-side worker handle external effects and asynchronous orchestration: email delivery, media processing and outbox dispatch.
+- External network calls must not execute inside database transactions.
+- Service-role credentials are server-only and must never be embedded in Flutter. Prefer caller-scoped RPC for user-initiated operations; use service-role access only for narrowly scoped worker duties.
+- Flutter performs presentation, navigation, local validation and non-authoritative caching only.
+- Triggers enforce immutability and defensive invariants; they do not replace RPC authorization or RLS.
+- Every SECURITY DEFINER function requires a dedicated owner/privilege review, fixed safe search_path, fully qualified object references, explicit EXECUTE grants and negative authorization tests.
+
+The exact function signatures and deployment packaging remain technical implementation details, but this responsibility split is the approved direction.
+
+### 33.9 D-09 — Email provider and delivery configuration
+
+**Decision:** keep the domain independent of a specific email vendor. Define a provider adapter and select/configure the concrete provider during environment provisioning.
+
+- Email is sent only by a server-side worker consuming the transactional outbox.
+- Provider credentials are stored in server-side secrets management and are never exposed to Flutter or database-readable client tables.
+- Templates are version-controlled, localized, and receive only the minimum invitation data needed for delivery.
+- Delivery is at-least-once; provider message IDs, attempt count, last error category and retry schedule are recorded without storing credentials or raw invitation tokens in logs.
+- Retry transient failures with bounded exponential backoff and jitter; permanent recipient/configuration failures are terminal and visible to operational monitoring.
+- Apply provider/account rate limits and abuse controls to invitation creation and resend.
+- Invitation state and seven-day validity are independent of email delivery success. Resending a Pending invitation sends the same invitation/token and does not reset expiry.
+- In-app invitation access remains available even if email delivery fails.
+
+**Open procurement/configuration gate:** concrete provider, account, domain verification, sender identity and production rate limits must be selected before production email delivery is enabled. No provider is assumed to be configured in the repository.
+
+### 33.10 D-10 — Expected volumes and infrastructure sizing
+
+**Decision:** use a workload model and measured capacity rather than unsupported user-count assumptions.
+
+The sizing model must separately estimate:
+- Registered Coach and Athlete accounts, including dual-capability accounts.
+- Active relationships and pending invitation creation/resend rates.
+- Publications per relationship, snapshot size and media references.
+- Executions per Athlete per week, sets/exercises per execution and revision growth.
+- Notification/outbox event rate and retry backlog.
+- Concurrent active users and peak write contention.
+- Data retention horizon, storage growth, backup size and restore duration.
+
+Before production, record low/base/high scenarios, run representative database and API load tests, inspect query plans for RLS paths, validate index and storage growth, and verify queue-drain capacity after an outage.
+
+**Open operational gate:** numeric volume assumptions require product rollout estimates and observed pilot telemetry. Do not select infrastructure tiers or capacity limits from guesswork.
+
+### 33.11 Decision status summary
+
+| Decision | Status | Baseline |
+|---|---|---|
+| D-01 | Resolved | Existing InProgress execution continues after publication withdrawal; relationship revocation freezes it |
+| D-02 | Resolved | Extra exercises use the same classification and performed-set validation |
+| D-03 | Resolved | Acceptance invalidates competing Pending invitations; active relationship blocks new acceptance/invitation |
+| D-04 | Resolved technically | Immutable private object revisions; retention governed by D-05 |
+| D-05 | External approval required | Technical deletion workflow defined; legal retention schedule remains open |
+| D-06 | Resolved | Normalized performed sets, optional load/RPE, explicit units, descriptive volume |
+| D-07 | Operational gate | SLI/SLO framework defined; numeric targets await workload and infrastructure validation |
+| D-08 | Resolved direction | RLS + transactional RPC + server-side Edge Functions/workers |
+| D-09 | Partially resolved | Vendor-neutral adapter; concrete provider configuration remains open |
+| D-10 | Operational gate | Workload model defined; numeric sizing awaits estimates and pilot telemetry |
+
+No unresolved item above authorizes bypassing the security, privacy, compatibility or release gates elsewhere in this document.
