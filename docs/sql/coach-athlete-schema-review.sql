@@ -116,6 +116,8 @@ create table if not exists public.workout_publications (
   created_at timestamptz not null default now(),
   foreign key (relationship_id, coach_user_id, athlete_profile_id)
     references public.coach_athlete_relationships(id, coach_user_id, athlete_profile_id),
+  foreign key (superseded_by_publication_id, relationship_id, athlete_profile_id)
+    references public.workout_publications(id, relationship_id, athlete_profile_id),
   unique (id, relationship_id, athlete_profile_id),
   unique (relationship_id, source_plan_id, version),
   check (ends_on is null or starts_on is null or ends_on >= starts_on),
