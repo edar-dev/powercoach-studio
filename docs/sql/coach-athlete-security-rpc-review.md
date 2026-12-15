@@ -217,7 +217,7 @@ The next implementation increment must be split into independently reviewable mi
 
 - Each migration must be additive, transactional where PostgreSQL permits, and safe to re-run only where the migration framework supports that behavior. Do not disguise partial application with broad IF NOT EXISTS clauses that skip incompatible objects.
 - Use explicit constraints and indexes with stable names. Verify catalog definitions in tests rather than assuming an object with the same name has the expected definition.
-- Enable RLS and revoke table privileges in the same migration that introduces each table; never leave an intermediate deployable state with exposed tables.
+- Enable RLS and revoke table privileges in the same migration that introduces each table; never leave an intermediate deployable state with exposed tables. Migrations 1–5 must include deny-by-default RLS/grants for their new tables; migration 6 may add the reviewed purpose-specific policies and RPC surface, but must not be the first point at which RLS is enabled.
 - Do not expose service-role credentials to Flutter. Worker-only access to the outbox must use server-side credentials or a narrowly scoped database role.
 - Use separate local Supabase test identities and JWTs for Coach A, Coach B, Athlete X, Athlete Y, dual-capability user, anonymous role and worker role.
 - Concurrency tests must use independent database sessions. A single SQL transaction cannot prove the acceptance/start/revocation race guarantees.
@@ -228,10 +228,14 @@ The next implementation increment must be split into independently reviewable mi
 
 The business transaction creates one logical event and its channel-specific delivery intents in notification_outbox. The in-app inbox row is created by the dispatcher after successful event processing, with event_id as the deduplication key. The dispatcher must use an atomic claim/lease protocol and idempotent upsert into user_notifications; retries must not create duplicate inbox rows. Email delivery uses the same event identity and a separate channel row. Do not write both the inbox row and an in-app outbox row from independent code paths.
 
-### Explicitly unresolved
+### Remaining external and operational gates
 
-- O-08 remains open: withdrawing a publication blocks new starts; treatment of an already InProgress execution is not inferred here.
-- D-08 remains open: RPC is recommended for transactional database operations and Edge Functions for email delivery/async integrations, but exact allocation is not yet a product/architecture decision.
+- D-05: privacy/legal approval of retention periods, purposes, lawful bases, deletion exceptions and backup propagation.
+- D-07: numeric availability, latency, RPO and RTO targets after workload and infrastructure validation.
+- D-09: concrete email provider/account/domain/sender configuration and production rate limits.
+- D-10: numeric workload assumptions and infrastructure sizing based on rollout estimates and pilot telemetry.
+
+D-01, D-02, D-03 and D-06 are resolved in Section 33 of the product baseline. D-08 is resolved as an architectural direction; exact signatures and deployment packaging remain implementation details. D-04 has an immutable private-object strategy; its retention lifecycle depends on D-05.
 
 
 ## 10. Refinement alignment — lifecycle and execution invariants
