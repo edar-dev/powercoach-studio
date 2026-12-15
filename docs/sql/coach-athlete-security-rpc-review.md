@@ -183,13 +183,15 @@ Required assertions:
 ## 7. Known design corrections before executable migrations
 
 The schema draft is not yet a production migration. Before applying it:
-- Add a composite unique key to invitations `(id, coach_user_id, athlete_profile_id, mapping_id)` and reference it from relationships, preventing a relationship from pointing to an invitation for a different mapping/owner/profile.
+- Composite invitation integrity is now represented in the schema draft: invitations expose `(id, coach_user_id, athlete_profile_id, mapping_id)` as a unique key and relationships reference that tuple. Keep a regression test for cross-owner/profile/mapping mismatch.
 - Add a no-self constraint trigger or enforce the rule exclusively in RPC; the check must compare Coach Auth UUID to `athlete_profiles.user_id`, not profile UUID.
 - Add `updated_at` triggers where applicable.
 - Add a unique normalized profile identity invariant for linked Auth users (already partly provided by `athlete_profiles.user_id UNIQUE`).
-- Confirm whether `rir` is part of MVP; actual RPE is approved, RIR must not be assumed without confirming the relevant refinement.
+- RIR has been removed from the schema draft. The approved execution baseline records actual RPE; do not reintroduce RIR without an explicit product decision.
 - Define media bucket/version retention and private Storage policies.
 - Add explicit cleanup/retention jobs only after retention policy is approved.
+- Keep execution child-row writes behind RPCs that lock and authorize the parent execution; the draft intentionally does not grant clients direct child-table writes.
+- Block/unblock history uses stable row IDs and a partial unique index for one active block per AthleteProfile/Coach pair.
 - Validate all SQL against the exact Supabase/PostgreSQL version and run migration rollback/restore tests.
 
 ## 8. Open product/architecture decisions
@@ -197,3 +199,36 @@ The schema draft is not yet a production migration. Before applying it:
 - **O-08:** behavior of InProgress executions after publication withdrawal remains open. This design does not freeze them automatically.
 - **D-08:** exact RPC versus Edge Function allocation remains open. This document recommends RPC for transactional database state changes and Edge Functions for email delivery/async integrations.
 - Privacy retention/deletion periods and operational RPO/RTO remain separate decisions.
+
+## 9. Implementation sequence and release gates
+
+The next implementation increment must be split into independently reviewable migrations. Do not combine the entire domain into one migration.
+
+| Order | Migration unit | Required contents | Exit gate |
+|---|---|---|---|
+| 1 | Identity and legacy mapping | AthleteProfile, Coach/Customer mapping, owner verification helper | Auth identity uniqueness, no automatic Customer conversion, legacy Customer ownership tests |
+| 2 | Invitations and relationships | Invitation, relationship, block history, composite FKs, partial unique indexes | Email verification, token lifecycle, no-self, one-active-Coach and concurrent acceptance tests |
+| 3 | Publications | Immutable snapshots, versions, media object version references | Snapshot immutability, relationship ownership and date-window tests |
+| 4 | Executions | Execution aggregate, child exercises/sets, revisions, concurrency constraints | Single InProgress, completion validation, revision append-only and revocation race tests |
+| 5 | Notifications and operations | Inbox, audit, idempotency, outbox | Least-privilege grants, deduplication, retry and payload minimization tests |
+| 6 | Authorization and RPC | RLS, helper functions, mutation RPCs, immutable triggers | Full role-matrix pgTAP suite and SECURITY DEFINER review |
+
+### Migration engineering constraints
+
+- Each migration must be additive, transactional where PostgreSQL permits, and safe to re-run only where the migration framework supports that behavior. Do not disguise partial application with broad IF NOT EXISTS clauses that skip incompatible objects.
+- Use explicit constraints and indexes with stable names. Verify catalog definitions in tests rather than assuming an object with the same name has the expected definition.
+- Enable RLS and revoke table privileges in the same migration that introduces each table; never leave an intermediate deployable state with exposed tables.
+- Do not expose service-role credentials to Flutter. Worker-only access to the outbox must use server-side credentials or a narrowly scoped database role.
+- Use separate local Supabase test identities and JWTs for Coach A, Coach B, Athlete X, Athlete Y, dual-capability user, anonymous role and worker role.
+- Concurrency tests must use independent database sessions. A single SQL transaction cannot prove the acceptance/start/revocation race guarantees.
+- Run the full migration chain against an empty local database and against a sanitized legacy-shaped database. Verify upgrade, rollback/restore procedure, and migration replay behavior before production consideration.
+- No production migration, data backfill, or application cutover is authorized by this review document.
+
+### Notification event/outbox ownership
+
+The business transaction creates one logical event and its channel-specific delivery intents in notification_outbox. The in-app inbox row is created by the dispatcher after successful event processing, with event_id as the deduplication key. The dispatcher must use an atomic claim/lease protocol and idempotent upsert into user_notifications; retries must not create duplicate inbox rows. Email delivery uses the same event identity and a separate channel row. Do not write both the inbox row and an in-app outbox row from independent code paths.
+
+### Explicitly unresolved
+
+- O-08 remains open: withdrawing a publication blocks new starts; treatment of an already InProgress execution is not inferred here.
+- D-08 remains open: RPC is recommended for transactional database operations and Edge Functions for email delivery/async integrations, but exact allocation is not yet a product/architecture decision.
