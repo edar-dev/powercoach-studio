@@ -196,8 +196,8 @@ The schema draft is not yet a production migration. Before applying it:
 
 ## 8. Open product/architecture decisions
 
-- **O-08:** behavior of InProgress executions after publication withdrawal remains open. This design does not freeze them automatically.
-- **D-08:** exact RPC versus Edge Function allocation remains open. This document recommends RPC for transactional database state changes and Edge Functions for email delivery/async integrations.
+- **D-01:** resolved in the product refinement baseline. An existing InProgress execution may continue after publication withdrawal/supersession while the relationship remains Active; withdrawal/supersession blocks new starts. Relationship revocation still freezes InProgress executions.
+- **D-08:** resolved as an architectural direction in the product refinement baseline: PostgreSQL constraints/indexes + RLS + narrow transactional RPCs for domain state changes + server-side Edge Functions/workers for email and asynchronous external effects. Exact function signatures and deployment packaging remain implementation details.
 - Privacy retention/deletion periods and operational RPO/RTO remain separate decisions.
 
 ## 9. Implementation sequence and release gates
@@ -232,3 +232,42 @@ The business transaction creates one logical event and its channel-specific deli
 
 - O-08 remains open: withdrawing a publication blocks new starts; treatment of an already InProgress execution is not inferred here.
 - D-08 remains open: RPC is recommended for transactional database operations and Edge Functions for email delivery/async integrations, but exact allocation is not yet a product/architecture decision.
+
+
+## 10. Refinement alignment — lifecycle and execution invariants
+
+The schema and RPC implementation must follow the resolved refinement decisions in docs/coach-athlete-experience.md, Section 33.
+
+### 10.1 Publication lifecycle
+
+- Publication status is Published, Superseded or Withdrawn.
+- Publishing a newer version atomically transitions the prior current Published version to Superseded and links it to the new version.
+- Coach withdrawal transitions a Published version to Withdrawn.
+- Both Superseded and Withdrawn publications reject new execution starts.
+- An execution already InProgress against either publication remains bound to its immutable snapshot and may continue/save/complete while the relationship remains Active.
+- Relationship revocation takes precedence and freezes all InProgress executions in the same transaction.
+- Superseded/Withdrawn publication snapshots remain immutable and available as historical context subject to the applicable relationship/privacy rules.
+
+### 10.2 Execution lifecycle and freeze marker
+
+Execution lifecycle states are InProgress, Completed and Abandoned. Freeze is not a fourth lifecycle state.
+
+- Revocation sets frozen_at on every InProgress execution for the relationship.
+- A frozen execution remains InProgress for historical lifecycle reporting but is read-only and cannot be completed.
+- The one-InProgress uniqueness constraint applies only to rows where status = InProgress and frozen_at IS NULL.
+- The start RPC must independently verify relationship Active and publication status Published; the partial unique index is a concurrency backstop, not a substitute for authorization.
+- A frozen execution cannot be resumed or modified, even if the Athlete later creates a new relationship with another Coach.
+
+### 10.3 Execution set contract
+
+- Persist performed sets only.
+- reps is a positive integer.
+- load is optional; when present it requires an explicit supported unit.
+- Actual RPE is optional, 0–10 in half-point increments. RIR is excluded.
+- Missing load is excluded from load-volume calculations, not treated as zero.
+- Volume is grouped by unit unless an explicit deterministic conversion is applied.
+- Extra exercises use the same Completed/Skipped classification and performed-set validation as prescribed exercises.
+
+### 10.4 Invitation acceptance
+
+When one Pending invitation is accepted, the same transaction invalidates every other Pending invitation for that AthleteProfile. Invitation creation is rejected while an Active relationship exists. A stale invitation presented during an Active relationship returns ATHLETE_ALREADY_HAS_ACTIVE_RELATIONSHIP and becomes Invalidated; a new relationship after revocation requires a new invitation.
