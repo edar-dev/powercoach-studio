@@ -121,10 +121,13 @@ create table if not exists public.workout_publications (
   unique (id, relationship_id, athlete_profile_id),
   unique (relationship_id, source_plan_id, version),
   check (ends_on is null or starts_on is null or ends_on >= starts_on),
+  check (superseded_by_publication_id is null or superseded_by_publication_id <> id),
   check ((status = 'published' and withdrawn_at is null and superseded_at is null and superseded_by_publication_id is null) or
          (status = 'withdrawn' and withdrawn_at is not null and superseded_at is null and superseded_by_publication_id is null) or
          (status = 'superseded' and withdrawn_at is null and superseded_at is not null and superseded_by_publication_id is not null))
 );
+create unique index if not exists ux_current_publication_per_relationship_plan
+  on public.workout_publications(relationship_id, source_plan_id) where status = 'published';
 create index if not exists ix_publication_athlete_timeline
   on public.workout_publications(athlete_profile_id, published_at desc);
 
