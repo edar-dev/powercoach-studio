@@ -1,8 +1,8 @@
 # Coach–Athlete Experience
 
-> **Status:** Product decisions approved; technical design partially open  
+> **Status:** Product baseline and technical design refinement consolidated; implementation validation pending  
 > **Repository:** `edar-dev/powercoach-studio`  
-> **Last updated:** 2026-12-14
+> **Last updated:** 2026-12-16
 
 ## 1. Purpose
 
@@ -529,7 +529,7 @@ The following names are conceptual and are not an approved final SQL schema:
 Technical design must define keys, foreign keys, uniqueness constraints, indexes, deletion semantics, transaction boundaries, and RLS policies. In particular:
 
 - Enforce one active coach per athlete.
-- Prevent conflicting pending invitations.
+- Allow Pending invitations from different Coaches to coexist while no relationship is Active; prevent duplicate Pending invitations for the same Coach/mapping and invalidate competitors atomically on first acceptance.
 - Prevent self-relations.
 - Enforce one in-progress execution per athlete/publication/logical-session key.
 - Ensure invitation tokens are single-use and expiry is checked server-side.
@@ -999,7 +999,7 @@ Archived is not an authorization state and must not restore or further broaden a
 | Accept invitation | Authenticated caller; verified email matches recipient case-insensitively; invitation Pending and unexpired; no conflicting Active relationship; atomic consumption, profile linking, and relationship activation |
 | Revoke relationship | Caller is one of the two parties to the specific Active relationship; atomic transition and serialization against operations requiring Active |
 | Publish plan | Caller owns source plan; target relationship is Active; target Athlete is explicit; publication validation succeeds; immutable snapshot is created |
-| Withdraw publication | Caller owns publication; valid lifecycle transition; InProgress handling remains open under D-01 |
+| Withdraw publication | Caller owns publication; Published → Withdrawn; block new starts while allowing existing InProgress executions to continue as specified in Section 33.1 |
 | Start execution | Caller is intended Athlete; relationship and publication lifecycle permit start; logical session is startable; uniqueness enforced in database |
 | Save execution | Caller owns execution; execution is InProgress; relationship remains Active; version and lifecycle constraints pass |
 | Complete execution | Caller owns execution; execution is InProgress; completion validation passes; transition is atomic |
@@ -1254,7 +1254,7 @@ The following is a conceptual relational design to be validated against the repo
 
 - All new domain tables enable RLS; child policies must not be more permissive than parent-resource policies.
 - Use restrictive FK delete behavior for historical records. Domain deletion is logical or handled by an explicit retention workflow; cascade deletion must not silently erase execution history or audit records.
-- Add check constraints for lifecycle values, validity windows, positive version numbers, nonnegative ordering, and field-level numeric bounds once D-06 is resolved.
+- Add check constraints for lifecycle values, validity windows, positive version numbers, nonnegative ordering and the field-level numeric bounds defined in Section 33.6.
 - Add indexes for every RLS join path and common access path (Coach, Athlete, relationship, publication, execution, status, timestamps); validate with query plans rather than indexing every column.
 - Cross-row invariants (single Active Coach, one InProgress execution, invitation acceptance, revocation serialization) require both database constraints and transactional server operations.
 - Never broaden existing `coach_entities` RLS to implement Athlete sharing.
