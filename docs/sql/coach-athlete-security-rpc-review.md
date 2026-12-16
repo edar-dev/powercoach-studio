@@ -69,14 +69,14 @@ Do not create a generic helper that takes arbitrary user IDs and returns authori
 - Athlete: read own executions; write only own InProgress execution through RPC; create revisions for own Completed executions.
 - Active Coach: read execution and revisions while relationship is Active; never write execution content.
 - Revoked Coach: no read access to execution or revision tables, including historical rows.
-- Frozen execution: athlete read-only; former Coach denied.
+- Execution with `frozen_at`: athlete read-only; former Coach denied.
 - No direct authenticated insert/update/delete.
 
 ### 3.7 Notifications, audit, idempotency and outbox
 - Notifications: recipient-only SELECT and read-state update through a narrow RPC.
 - Audit: no general client access. Expose purpose-specific, filtered history queries through RPC if required by product.
 - Idempotency: no direct table access.
-- Outbox: service worker only; never grant authenticated or anon access.
+- Outbox: service worker only; never grant authenticated or anon access. Processing rows require lease ownership and expiry fields; expired leases must be reclaimable.
 
 ## 4. Critical RPC contracts
 
@@ -84,7 +84,7 @@ All functions below are SECURITY DEFINER only where necessary, owned by a dedica
 
 | RPC | Input contract | Transactional behavior | Output |
 |---|---|---|---|
-| `create_coach_athlete_invitation` | mapping_id, recipient_email, optional message, idempotency_key | Verify Customer ownership, mapping Coach, profile, no self relation, no active block, no same-Coach Pending; create random token hash and outbox events | invitation_id and one-time raw token only for delivery workflow; never expose token_hash |
+| `create_coach_athlete_invitation` | mapping_id, recipient_email, optional message, idempotency_key | Lock AthleteProfile coordination row first; verify Customer ownership, mapping Coach, no self relation, no active relationship, no active block; transition stale Pending invitation(s) for this mapping to Expired before enforcing one-Pending-per-mapping; create random token hash and outbox events | invitation_id and one-time raw token only for delivery workflow; never expose token_hash |
 | `list_my_invitation_inbox` | cursor/limit | Read Auth verified email from server-side Auth context; return matching non-secret invitation fields | Paginated minimal invitation records |
 | `revoke_coach_athlete_invitation` | invitation_id, idempotency_key | Lock invitation; require owner and Pending; set Revoked; invalidate token by terminal state | Updated state |
 | `reject_coach_athlete_invitation` | invitation_id, idempotency_key | Lock invitation; verify recipient against verified Auth email; require Pending and unexpired | Updated state |
@@ -103,13 +103,13 @@ All functions below are SECURITY DEFINER only where necessary, owned by a dedica
 ### 4.1 Invitation acceptance locking order
 
 Use a deterministic lock order to reduce deadlocks:
-1. Lock invitation row.
-2. Lock athlete_profiles row.
-3. Re-read and validate invitation status/expiry/token.
+1. Lock the `athlete_profiles` coordination row.
+2. Lock the invitation row.
+3. Re-read and validate invitation status, expiry and token. If expired, transition it to Expired and return the typed expiry result without linking the profile.
 4. Verify `auth.uid()`, `auth.users.email_confirmed_at`, and case-insensitive email match.
 5. Check self-relation and active block.
 6. Insert relationship. The partial unique index is the final concurrency guard.
-7. Mark accepted invitation and invalidate all other Pending invitations for the same AthleteProfile.
+7. Mark the accepted invitation and invalidate all other Pending invitations for the same AthleteProfile.
 8. Insert audit and outbox events.
 9. Commit.
 
@@ -120,7 +120,7 @@ If two different Coach invitations are accepted concurrently, the unique active-
 1. Lock relationship row.
 2. Verify actor is its Coach or linked Athlete.
 3. Lock all InProgress executions for that relationship in stable ID order.
-4. Set relationship Revoked and executions Frozen.
+4. Set relationship Revoked and set `frozen_at` on every affected InProgress execution. Do not change the execution lifecycle status.
 5. Insert audit event.
 6. Commit.
 
@@ -142,7 +142,7 @@ Use triggers as defense in depth, alongside RPC-only write grants:
 - Invitation: immutable `coach_user_id`, `mapping_id`, `athlete_profile_id`, recipient email, message, token hash, created_at and expires_at.
 - Publication: immutable relationship/owner/athlete/source plan/version/snapshot/schema version/published_at/date window. Permit only status transition Published -> Withdrawn and set withdrawn_at once.
 - Revision and audit: reject UPDATE and DELETE for all roles used by application operations.
-- Execution: reject mutation after Completed, Abandoned or Frozen; only the Athlete's revision RPC may add corrections to Completed data.
+- Execution: reject mutation after Completed, Abandoned or when `frozen_at` is set; only the Athlete's revision RPC may add corrections to Completed data.
 - Media reference: immutable after publication is finalized.
 
 A trigger cannot replace authorization. It only prevents accidental or unauthorized mutation after a write has already passed the access boundary.
@@ -174,7 +174,7 @@ Required assertions:
 13. Revocation racing with save/complete never allows a write after revocation commits.
 14. Completed execution direct mutation fails; valid revision append succeeds; old revision cannot be updated/deleted.
 15. Publication snapshot remains byte-for-byte unchanged after source plan/custom exercise changes.
-16. Withdrawn publication blocks new starts. Existing InProgress behavior remains subject to product decision O-08.
+16. Withdrawn or Superseded publication blocks new starts; an existing InProgress execution can resume/save/complete while the relationship remains Active. Relationship revocation freezes it.
 17. Notification delivery retries do not duplicate logical notifications.
 18. Audit and notification payloads contain no actual set/reps/load/RPE/personal notes.
 19. Authenticated client cannot read/write outbox or idempotency tables directly.
@@ -196,7 +196,7 @@ The schema draft is not yet a production migration. Before applying it:
 
 ## 8. Open product/architecture decisions
 
-- **D-01:** resolved in the product refinement baseline. An existing InProgress execution may continue after publication withdrawal/supersession while the relationship remains Active; withdrawal/supersession blocks new starts. Relationship revocation still freezes InProgress executions.
+- **D-01:** resolved in the product refinement baseline. An existing InProgress execution may continue after publication withdrawal/supersession while the relationship remains Active; withdrawal/supersession blocks new starts. Relationship revocation sets `frozen_at` and blocks further writes.
 - **D-08:** resolved as an architectural direction in the product refinement baseline: PostgreSQL constraints/indexes + RLS + narrow transactional RPCs for domain state changes + server-side Edge Functions/workers for email and asynchronous external effects. Exact function signatures and deployment packaging remain implementation details.
 - Privacy retention/deletion periods and operational RPO/RTO remain separate decisions.
 
@@ -226,7 +226,7 @@ The next implementation increment must be split into independently reviewable mi
 
 ### Notification event/outbox ownership
 
-The business transaction creates one logical event and its channel-specific delivery intents in notification_outbox. The in-app inbox row is created by the dispatcher after successful event processing, with event_id as the deduplication key. The dispatcher must use an atomic claim/lease protocol and idempotent upsert into user_notifications; retries must not create duplicate inbox rows. Email delivery uses the same event identity and a separate channel row. Do not write both the inbox row and an in-app outbox row from independent code paths.
+The business transaction creates one logical event and its channel-specific delivery intents in notification_outbox. The in-app inbox row is created by the dispatcher after successful event processing, with event_id as the deduplication key. The dispatcher atomically claims eligible rows (for example, using `FOR UPDATE SKIP LOCKED`), writes `claimed_by`, a fresh `lease_token` and `lease_expires_at`, and acknowledges/retries only when the supplied lease token still matches. Expired Processing leases are reclaimable after worker crashes. Inbox insertion uses idempotent upsert on `(recipient_user_id, event_id)`; retries must not create duplicate inbox rows. Email delivery uses the same event identity and a separate channel row. Do not write both the inbox row and an in-app outbox row from independent code paths.
 
 ### Remaining external and operational gates
 
@@ -256,7 +256,7 @@ The schema and RPC implementation must follow the resolved refinement decisions 
 
 Execution lifecycle states are InProgress, Completed and Abandoned. Freeze is not a fourth lifecycle state.
 
-- Revocation sets frozen_at on every InProgress execution for the relationship.
+- Revocation sets `frozen_at` on every InProgress execution for the relationship.
 - A frozen execution remains InProgress for historical lifecycle reporting but is read-only and cannot be completed.
 - The one-InProgress uniqueness constraint applies only to rows where status = InProgress and frozen_at IS NULL.
 - The start RPC must independently verify relationship Active and publication status Published; the partial unique index is a concurrency backstop, not a substitute for authorization.
@@ -288,3 +288,14 @@ The start command has two paths:
 2. If no such execution exists, require relationship Active, publication Published, publication date window valid and session not superseded before creating the execution.
 
 A frozen InProgress execution is never returned as resumable. It is returned only through the read/history contract in read-only form.
+
+
+## 11. Cross-document review corrections
+
+- Invitation and relationship lifecycles are separate. Invitation statuses include Pending, Accepted, Rejected, Revoked, Expired and Invalidated; relationship statuses are Active and Revoked.
+- Multiple Pending invitations from different Coaches are allowed while no Active relationship exists. The first successful acceptance invalidates all competitors atomically.
+- Create-invitation and accept-invitation use the same lock order: AthleteProfile coordination row first, invitation row second. Create-invitation expires stale Pending rows for the same mapping before inserting a replacement. Acceptance transitions an expired invitation to Expired before returning the expiry error.
+- The seven-day expiry rule is enforced by server time in create/accept operations. A scheduled expiry worker may keep inbox state fresh but is not a correctness dependency.
+- Revocation is represented by relationship status Revoked plus execution `frozen_at`; Frozen is not an execution status.
+- Outbox Processing requires a claim owner, unique lease token and lease expiry. A worker can acknowledge or reschedule only with its current lease token; expired leases can be reclaimed.
+- Tests must cover replacement invitation after expiry, concurrent invite creation/acceptance, worker crash after claim, lease expiry/reclaim and stale worker acknowledgement rejection.
