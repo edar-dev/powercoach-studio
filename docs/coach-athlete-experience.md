@@ -1623,6 +1623,21 @@ No unresolved item above authorizes bypassing the security, privacy, compatibili
 
 ## 34. Cross-document refinement review — consistency baseline
 
+### 34.4 Regression test additions
+
+The database test suite must additionally prove:
+
+- A Pending invitation older than seven days is transitioned to Expired during a replacement-invitation transaction, allowing a new token without relying on a scheduled worker.
+- Acceptance of an expired invitation persists the Expired state and does not link the AthleteProfile or create a relationship.
+- Concurrent create-invitation calls for the same Coach/mapping produce one Pending invitation; the profile-first lock order is respected.
+- Concurrent acceptance attempts from different Coaches produce exactly one Active relationship, and the losing invitation is Invalidated or returns the typed active-relationship conflict according to the transaction outcome.
+- A worker crash after claiming an outbox row is recovered after lease expiry; the previous worker cannot acknowledge or reschedule the row with a stale lease token.
+- Repeated outbox delivery creates one logical in-app notification per recipient/event and does not duplicate email intent rows.
+- A Pending or Skipped execution exercise cannot contain performed sets; a Completed exercise may contain zero or more performed sets; all performed sets require positive repetitions.
+- A revision cannot target an exercise or set belonging to a different execution, and non-allowlisted field paths are rejected.
+- Publication supersession links only publications for the same relationship and AthleteProfile, and concurrent publish operations allocate unique ordered versions.
+
+
 This section records the integrated review of the product baseline, relational schema draft and SQL security/RPC design. It supersedes stale statements in earlier sections where explicitly noted; it does not authorize implementation or production data changes.
 
 ### 34.1 Resolved consistency corrections
