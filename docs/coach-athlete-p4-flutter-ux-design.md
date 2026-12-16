@@ -215,7 +215,7 @@ This inventory is a planning baseline. It does not authorize implementation of a
 |---|---|---|
 | UX-01 | Exact global AthleteProfile discovery/creation journey | Must follow privacy and identity policy; no public directory assumed |
 | UX-02 | Minimum Coach identity fields shown to an invited Athlete | Needs privacy-minimal product definition if not already specified |
-| UX-03 | Whether publication media is MVP | Verify approved product scope; not assumed |
+| UX-03 | Publication media selection/preview and unavailable-revision behavior | Define UI details consistent with approved private immutable media direction |
 | UX-04 | Date/time display timezone policy | Must be consistent with existing app conventions and backend canonical timestamps |
 | UX-05 | Final screen placement within current navigation | Requires repository routing review during detailed UX mapping |
 | UX-06 | Analytics/telemetry events | No tracking scope assumed without product approval |
