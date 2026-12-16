@@ -64,7 +64,27 @@ These are responsibility boundaries, not a mandate to introduce additional infra
 - No migration is written against assumed table names or JSON shapes that have not been inspected.
 - Existing Coach flows and data ownership boundaries are documented.
 
-**Gate:** Initial M0 reconnaissance is documented in `docs/coach-athlete-m0-technical-baseline.md`. M0 is complete for planning-level architecture mapping, but its migration-readiness sub-gates remain open: full migration/Storage/Edge Function inventory, exact Drift migration history, exhaustive plan JSON/media fixtures, deployed schema parity and local database execution.
+**Gate:** Initial M0 reconnaissance is documented in `docs/coach-athlete-m0-technical-baseline.md`. The repository-side migration/Storage/Edge Function inventory and the custom-exercise, workout codec and execution persistence follow-up are complete in `docs/coach-athlete-m1-preparation.md`. Remote Supabase parity and local database execution remain external validation gates; they are not represented as passed.
+
+
+### M1 Preparation — Repository inventory and migration readiness (completed)
+
+**Goal:** Complete repository-side discovery before the first executable identity/mapping migration.
+
+**Deliverable:** [M1 preparation inventory](coach-athlete-m1-preparation.md).
+
+**Completed evidence**
+- All seven repository SQL migrations reviewed at inventory level, including the billing-detail extension.
+- Storage bucket and owner-folder policy baseline identified.
+- Configured Edge Functions and unconfigured source directories identified as a pre-existing deployment/configuration gap.
+- Custom exercise model/repository boundary verified: Coach-owned soft references in the legacy entity store; no custom-exercise media field/path found in the inspected model.
+- Workout routine codec schema/version and legacy phase/week compatibility behavior inspected.
+- Existing targeted workout/execution regression-test files and legacy execution persistence methods identified.
+- Identity/mapping migration checklist and deny-by-default security checklist documented.
+
+**Exit assessment:** Repository-side preparation is complete. The following gates remain before M1 implementation and must not be inferred from repository inspection: remote Supabase migration/schema/policy parity; a working disposable Supabase/PostgreSQL runtime; execution of migrations, pgTAP/RLS and independent-session concurrency tests. Existing `coach_entities_rls.sql` is commented manual guidance, not an executed automated test.
+
+**Boundary:** M1 Preparation is complete. M1 Database Foundation and Identity Mapping implementation is not complete and remains blocked until its database validation environment and baseline are available. No executable migration has been created or applied.
 
 ### M1 — Database foundation and identity mapping
 
