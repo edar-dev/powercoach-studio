@@ -1,3 +1,5 @@
+> **Phase boundary clarification (2026-12-16):** This is a future implementation-sequencing reference, not the current project activity. The current authorized work is documentation/design preparation only, governed by [coach-athlete-preparation-roadmap.md](coach-athlete-preparation-roadmap.md). Do not execute migrations, write application code, deploy Supabase objects or configure providers as part of P0–P5. The implementation milestones below are future planning material and do not indicate that implementation has started.
+
 # Coach–Athlete Technical Implementation Plan
 
 > **Status:** Planning baseline — proposed execution sequence, not implementation evidence  
