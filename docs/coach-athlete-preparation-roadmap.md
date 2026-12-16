@@ -1,0 +1,202 @@
+# Coach–Athlete — Preparation Roadmap
+
+**Status:** Active preparation plan  
+**Scope:** Product and technical preparation only. No application implementation is authorized by this roadmap.  
+**Repository baseline:** `feature/coach-athlete-schema-draft`  
+**Related PR:** #347 (Draft)  
+**Last updated:** 2026-12-16
+
+## 1. Purpose
+
+This roadmap coordinates the work required to make Coach–Athlete ready for a separate implementation effort. Its output is a reviewed, internally consistent specification package that engineers can use to estimate, plan and implement the capability without making undocumented product decisions.
+
+This is not an implementation plan. Creating executable migrations, changing Flutter/Dart code, deploying Supabase objects, configuring providers, modifying production data, or releasing functionality is outside this preparation scope.
+
+## 2. Phase model and status
+
+| Phase | Name | Status | Exit artifact |
+|---|---|---|---|
+| P0 | Product Discovery & Requirements | Complete | `coach-athlete-experience.md`, requirements R-01–R-233, decisions D-01–D-10 |
+| P1 | Technical Baseline & Repository Analysis | Complete | `coach-athlete-m0-technical-baseline.md`, `coach-athlete-m1-preparation.md` |
+| P2 | Database & Security Design | In progress | Reviewed logical/physical data model, integrity rules, authorization matrix, RPC contracts and design risks |
+| P3 | Backend & Integration Design | Pending | API/domain command contracts, event/outbox contracts, media/email integration specifications and error model |
+| P4 | Flutter & UX Design | Pending | User journeys, navigation model, screen/state specifications, client contracts and UX acceptance criteria |
+| P5 | Implementation Handover & Readiness | Pending | Traceable implementation backlog, test strategy, dependency register, release gates and handover checklist |
+
+P0 and P1 are considered complete based on the existing project artifacts. Their decisions are not reopened unless a documented contradiction is discovered.
+
+## 3. Global rules
+
+1. Approved product requirements and decisions are authoritative. Technical documents must not silently change them.
+2. Every proposed technical behavior must be labelled as one of: repository evidence, approved requirement, design proposal, assumption, or open decision.
+3. No new product behavior is approved merely because it appears in a technical proposal.
+4. Existing `public.coach_entities` remains private and owner-scoped. The Coach–Athlete domain uses separate relational entities.
+5. The current Coach Customer remains distinct from the global AthleteProfile. Linking is explicit; never infer identity from matching email.
+6. No historical execution facts may be fabricated from legacy defaults or incomplete data.
+7. No executable migration, application code, deployed function, Storage bucket, production configuration or data mutation is part of P0–P5.
+8. External gates (privacy/legal, provider provisioning, numeric SLO/RPO/RTO and workload sizing) must remain visible and cannot be marked complete by documentation alone.
+9. GitHub documentation is the source of truth. Keep the work on the existing Draft PR unless a separate repository decision is made.
+10. Cursor handover must distinguish product requirements from implementation choices and list all assumptions that require engineering validation.
+
+## 4. P2 — Database & Security Design
+
+**Objective:** Convert the current schema and security review drafts into a coherent, implementation-ready design specification.
+
+### Work packages
+- Validate entity boundaries, ownership, cardinalities and lifecycle state storage against R-01–R-233 and D-01–D-10.
+- Review primary/foreign/composite keys, partial unique indexes, check constraints, deletion semantics and concurrency coordination.
+- Review invitation and relationship transitions, including expiry, competing acceptance, revocation and blocking.
+- Review publication versioning, immutable snapshot references, media revision references and historical access.
+- Review execution aggregate, performed-set semantics, revisions, freeze behavior and aggregation.
+- Define table-by-table access matrix: anonymous, Coach, linked Athlete, unrelated authenticated user and worker.
+- Specify RLS intent, grants, RPC-only mutation boundary and SECURITY DEFINER review requirements.
+- Identify schema constraints that cannot be expressed with ordinary FK/CHECK constraints and assign them to RPC/trigger invariants.
+- Record design defects, unresolved assumptions and decisions requiring product/legal/operations ownership.
+
+### Deliverables
+- Reviewed data dictionary and relationship model.
+- Table/column inventory with ownership and sensitivity classification.
+- Constraint/index catalogue and lifecycle invariants.
+- Authorization matrix and RLS policy intent.
+- RPC command catalogue with transaction and locking requirements.
+- Database test scenarios, including negative and concurrency cases.
+- Design issue register with severity and resolution status.
+
+### Exit criteria
+- Every table and relationship maps to an approved requirement or a documented technical need.
+- Every state transition has an authoritative actor, preconditions, atomic effects and failure result.
+- Every sensitive table has a defined access matrix and default-deny policy intent.
+- Every concurrency invariant has a named lock/constraint/idempotency strategy.
+- All material schema ambiguities are resolved or explicitly carried as implementation blockers.
+- No SQL execution or migration application is claimed.
+
+## 5. P3 — Backend & Integration Design
+
+**Objective:** Specify server-side behavior and integration boundaries independently of Flutter presentation.
+
+### Work packages
+- Define domain commands and query contracts for identity mapping, invitations, relationship lifecycle, publication, execution and notifications.
+- Define request/response envelopes, identifiers, pagination, idempotency, optimistic concurrency and typed error codes.
+- Define transaction boundaries and ordering for all multi-aggregate commands.
+- Define email delivery and in-app notification event contracts, outbox ownership, retries, deduplication and operational visibility.
+- Define private media authorization, immutable object revision reference, signed URL lifecycle and failure behavior.
+- Define server-side worker responsibilities and service-role boundary.
+- Define audit event taxonomy and privacy-safe logging.
+- Define compatibility boundary with existing Customer, WorkoutPlan and legacy session execution flows.
+- Identify external provider and environment configuration without selecting vendors absent an approved decision.
+
+### Deliverables
+- Backend domain/API contract.
+- Command/query catalogue and sequence diagrams.
+- Error and conflict catalogue.
+- Outbox/event and worker contract.
+- Email and media integration contract.
+- Audit/observability specification.
+- Legacy compatibility and migration-readiness requirements.
+
+### Exit criteria
+- Every UI-relevant operation has a defined server contract and authorization rule.
+- Mutating commands specify idempotency, transaction scope and concurrency behavior.
+- External side effects are outside database transactions and have retry/deduplication behavior.
+- No service-role credential or privileged operation is assigned to the Flutter client.
+- Provider-specific configuration remains an explicit deployment dependency.
+
+## 6. P4 — Flutter & UX Design
+
+**Objective:** Specify the Coach and Athlete experience, including dual-capability accounts and all non-happy-path states.
+
+### Work packages
+- Define capability-aware navigation for accounts that can act as Coach and Athlete.
+- Define Coach flows: Customer mapping, invitation creation/management, relationship management, publication and execution review.
+- Define Athlete flows: invitation inbox, accept/reject, publication list/detail/history, execution lifecycle and correction history.
+- Define screen inventory, information architecture, entry points and back-navigation behavior.
+- Define loading, empty, offline, expired, revoked, withdrawn, superseded, conflict, permission-denied and retry states.
+- Define form validation and mapping of backend errors to actionable UI messages.
+- Define accessibility, responsive behavior and localization requirements.
+- Define client repository/service responsibilities and local cache boundaries without designing a new offline-write mechanism.
+- Define analytics events only where they are justified and privacy-compatible; do not assume tracking without a product decision.
+
+### Deliverables
+- Role/capability navigation model.
+- End-to-end user journey diagrams.
+- Screen specifications and state matrices.
+- Field-level validation and error mapping.
+- UX acceptance criteria linked to requirement IDs.
+- Flutter integration boundary specification.
+
+### Exit criteria
+- Every approved user story has a complete journey and all relevant states.
+- Dual-capability accounts have unambiguous navigation and actor context.
+- UI behavior matches server authorization and lifecycle rules.
+- Offline behavior is explicit and does not imply unsupported writes.
+- No screen or interaction is treated as approved merely because it appears in a mockup.
+
+## 7. P5 — Implementation Handover & Readiness
+
+**Objective:** Assemble a complete, traceable package for a separate engineering implementation phase.
+
+### Work packages
+- Reconcile product, database, backend and UX documents.
+- Build requirement-to-design-to-test traceability.
+- Split implementation work into dependency-aware epics and vertical slices.
+- Define acceptance tests, database/RLS tests, API tests, Flutter tests, end-to-end tests and regression coverage.
+- Define implementation sequencing and technical decision gates.
+- Record external dependencies, owners and evidence required for closure.
+- Define migration rehearsal, rollback/forward-repair, privacy, operational and rollout readiness requirements.
+- Produce Cursor-oriented instructions that prohibit unsupported assumptions and scope expansion.
+- Run a final consistency and completeness review.
+
+### Deliverables
+- Implementation backlog with dependencies and acceptance criteria.
+- Test strategy and requirement traceability matrix.
+- Risk, assumption, issue and dependency registers.
+- Implementation sequence and engineering decision log.
+- Cursor handover brief.
+- Final preparation-readiness report.
+
+### Exit criteria
+- Every in-scope requirement is linked to a design element and at least one verification method.
+- No unresolved product decision is hidden in implementation tasks.
+- External gates are named with owners/evidence; release blockers are explicit.
+- Engineering can estimate the work without inventing domain behavior.
+- The package clearly states what is not authorized until implementation is separately started.
+
+## 8. Cross-phase controls
+
+### Status vocabulary
+- **Complete:** artifact exists and its phase exit criteria have been reviewed.
+- **In progress:** work is actively being documented/reviewed.
+- **Blocked:** required evidence or external decision is unavailable.
+- **Deferred:** intentionally excluded from current scope.
+- **Not started:** no substantive phase work completed.
+
+### Evidence rules
+Repository inspection proves only what is present in the inspected branch. It does not prove remote Supabase parity, runtime behavior, provider configuration, production security or successful tests. Design documentation is not implementation evidence.
+
+### Change control
+A contradiction with an approved requirement must be recorded with affected requirement IDs, impact and proposed resolution. Product changes require an explicit product decision. Technical recommendations may be adopted only when they preserve approved behavior and are clearly marked.
+
+## 9. Current external dependencies
+
+| Dependency | Current status | Impact |
+|---|---|---|
+| Remote Supabase schema/migration/function parity | Not verified | Implementation validation gate; does not prevent design work |
+| Disposable PostgreSQL/Supabase runtime | Not verified | Prevents claiming executable database validation |
+| Privacy/legal retention and deletion approval (D-05) | External approval required | Production/release gate |
+| Numeric SLO, availability, RPO/RTO (D-07) | Requires workload and infrastructure evidence | Operational readiness gate |
+| Email provider/account/sender configuration (D-09) | Vendor-neutral contract only | Production email delivery gate |
+| Workload and capacity assumptions (D-10) | Requires rollout estimates/pilot telemetry | Infrastructure sizing gate |
+
+## 10. Definition of preparation complete
+
+Preparation is complete only when P0–P5 exit criteria are met and the handover package has:
+- approved product baseline;
+- coherent database/security design;
+- complete backend/integration contracts;
+- complete Coach/Athlete UX specification;
+- traceability and verifiable acceptance criteria;
+- implementation backlog and sequencing;
+- explicit assumptions, risks and external dependencies;
+- a final readiness assessment with no hidden product decisions.
+
+**Preparation completion does not mean the feature is implemented, tested in a live Supabase environment, approved for production or released.**
