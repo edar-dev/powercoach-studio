@@ -97,6 +97,8 @@ The inspected model files show:
 
 ### 5.2 Snapshot mapper requirements
 
+The codec declares `workoutRoutineJsonSchemaVersion = 1` and `workoutRoutineJsonFormat = powercoach-workout-routine`. It supports a versioned export envelope or raw planData object; it rejects a future envelope schema version but accepts missing/older version metadata. Decoding also has compatibility defaults (including a default phase when no phase/week structure is present in some model paths), so a successful decode alone is not proof that source data was complete. Snapshot creation must distinguish a valid intentional default from a lossy fallback.
+
 The publication snapshot mapper must:
 
 1. Decode through the production WorkoutPlan/Routine codec rather than reading arbitrary JSON keys independently.
@@ -111,6 +113,12 @@ The publication snapshot mapper must:
 ### 5.3 Remaining codec verification
 
 The canonical codec path is `lib/features/workouts/domain/workout_routine_json_codec.dart` (not `data/`). Its full encode/decode behavior and fixtures must be reviewed directly during snapshot mapper implementation. This preparation report does not claim exhaustive fixture coverage.
+
+### 5.4 Custom exercise and media references
+
+The inspected WorkoutPlanRepository imports the custom exercise repository from `lib/features/exercise_library/data/custom_exercise_repository.dart`. The routine codec persists `customExerciseId` references on both training exercises and mobility items, and `maximalRef` references. The repository includes cleanup operations that remove orphan custom-exercise references while retaining display names. This establishes that custom-exercise references are soft references, not relational ownership guarantees.
+
+No media object key or media URL field was established by the inspected routine codec/model excerpts. Therefore publication media support must not assume custom exercise image URLs are durable or Athlete-accessible. The custom exercise model/repository and all asset upload/download paths remain a targeted inspection item before M3.
 
 ## 6. Legacy execution compatibility
 
@@ -133,6 +141,10 @@ The inspected legacy execution model confirms:
 - Do not silently promote incomplete/ambiguous records to Completed.
 - Keep non-migratable legacy records available through the existing legacy Coach read path until a separately approved retirement policy exists.
 - Any migration preview must classify records as migratable, ambiguous or non-migratable and provide counts before writes.
+
+### 6.1 Execution write-path findings
+
+The inspected `WorkoutPlanRepository` exposes the main legacy mutation paths: `setSessionCompleted`, `setSessionOccurrenceOverride`, `removeSessionOccurrenceOverride`, `upsertSessionExecution` and `deleteSessionExecution`. `SessionExecutionService` delegates save/remove to the repository; `upsertStatusStub` can create completed/skipped status records and removes a row for planned status. These mutate the parent plan JSON. This list is verified for the inspected repository file, but a repository-wide call-site audit across presentation, imports, repair scripts and tests remains outstanding.
 
 ## 7. Identity and mapping migration checklist
 
@@ -193,9 +205,9 @@ Required validation environment:
 |---|---|---|
 | Exact remote migration history and schema parity | Open | Supabase project migration list and schema/policy snapshot |
 | Local Supabase/Docker runtime availability | Open | Successful local stack start and health check |
-| Full codec and fixture inventory | In progress | Codec review plus fixture/test path inspection |
-| All execution mutation call sites | In progress | Repository-wide call-site inventory including UI and service paths |
-| Custom exercise lifecycle and media representation | Open | CustomExercise model/repository and Storage references |
+| Full codec and fixture inventory | In progress | Codec structure reviewed; exhaustive fixture corpus and lossy-fallback coverage still required |
+| All execution mutation call sites | In progress | Core repository mutation methods identified; exhaustive caller/import/test inventory remains |
+| Custom exercise lifecycle and media representation | Open | Soft-reference behavior identified; inspect model/repository, upload/download paths and asset storage references |
 | Existing Edge Function deployment parity | Open | Remote function list and config comparison |
 | Numeric SLO/RPO/RTO | Deferred to D-07 | Workload and infrastructure evidence |
 | Privacy/retention policy | External D-05 | Accountable legal/privacy approval |
