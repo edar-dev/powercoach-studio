@@ -1664,14 +1664,40 @@ The following are implementation blockers for the first executable migration set
 9. **Legacy mapping:** verify Customer owner/type/id at mapping creation and every source-plan publication. Do not infer identity or backfill execution values that cannot be reconstructed.
 10. **Operational gates:** D-05 legal/privacy approval, D-07 numeric SLO/RPO/RTO, D-09 provider provisioning and D-10 capacity estimates remain external release gates.
 
-### 34.3 Refinement exit criteria
+### 34.3 Refinement exit criteria and phase boundary
 
-The document-only refinement is considered complete when the three artifacts agree on the rules above and no contradictory product state machine or transaction contract remains. Production implementation readiness is a separate gate requiring, at minimum:
+**Product Discovery and requirements refinement is complete** when the three artifacts agree on approved product behavior, lifecycle state machines, business invariants, authorization expectations, critical command contracts, data ownership, exception handling and testable acceptance criteria. The cross-document review has reconciled the identified contradictions and recorded the remaining matters as implementation or external release gates rather than unresolved product behavior.
 
-- DDL replay on a clean local Supabase stack and upgrade against a sanitized legacy-shaped database.
-- Full pgTAP/RLS role-matrix tests, including anonymous, two Coaches, two Athletes, dual-capability account and worker identity.
-- Independent-session concurrency tests for invitation acceptance, invitation creation/expiry, publication supersession, execution start and relationship revocation.
-- Storage authorization/version tests and outbox crash/retry/lease tests.
-- Reviewed privacy retention/deletion matrix and approved operational SLO/RPO/RTO/capacity targets.
+The following deliverables form the handoff baseline:
+
+- This document: approved product scope, user-facing behavior, business rules, user stories, acceptance criteria, decision register and product constraints.
+- `docs/sql/coach-athlete-schema-review.sql`: proposed relational entities, keys, constraints and indexes; review draft only.
+- `docs/sql/coach-athlete-security-rpc-review.md`: authorization model, RLS/grant strategy, privileged command responsibilities, transaction/concurrency contracts, migration sequence and database test plan.
+
+The refinement closure does **not** certify that the proposed SQL compiles or that security controls have passed execution tests. Those are implementation-validation gates and must be completed by the engineering workflow before production use.
+
+### 34.4 Technical validation gates for implementation
+
+The following work is carried forward to the implementation phase. It does not require further product discovery unless validation reveals a contradiction with an approved requirement:
+
+- Replay the proposed schema as executable migrations on a clean local Supabase stack and upgrade a sanitized legacy-shaped database.
+- Validate PostgreSQL constraints, composite/self foreign keys, generated columns, indexes and transaction behavior against the pinned platform version.
+- Implement and test deny-by-default RLS, grants, SECURITY DEFINER ownership/search_path and RPC authorization.
+- Run the pgTAP/RLS role matrix, including anonymous, two Coaches, two Athletes, a dual-capability account and worker identity.
+- Run independent-session concurrency tests for invitation creation/expiry/acceptance, publication supersession, execution start and relationship revocation.
+- Test Storage object versioning, access revocation, signed URL expiry, outbox leases, retries, deduplication and crash recovery.
+- Obtain privacy/legal approval for retention, deletion, legal holds and backup propagation (D-05).
+- Set numeric availability, latency, RPO and RTO objectives after workload validation (D-07).
+- Provision the email provider, sender domain, secrets and rate limits (D-09).
+- Confirm workload assumptions and infrastructure sizing using rollout estimates and pilot telemetry (D-10).
+
+If a technical test fails, the implementation team must correct the design or raise a specific change request. It must not silently weaken an approved product rule to make a test pass.
+
+### 34.5 Refinement closure
+
+- Product requirements R-01–R-233 and decisions D-01–D-10 have been consolidated. D-01, D-02, D-03 and D-06 are resolved; D-04 and D-08 have an approved technical direction. D-05, D-07, D-09 and D-10 are explicit external/operational gates.
+- No unresolved product behavior is being treated as implicitly approved. Any newly discovered ambiguity during implementation must be recorded as a change request with impact analysis.
+- The next phase is technical implementation planning and local validation, not another round of broad product discovery.
+- The DDL and security artifacts remain proposals until implemented and tested. No claim of successful SQL execution, RLS validation, concurrency testing or production readiness is made by this closure.
 
 No Flutter implementation, executable migration, production migration, backfill or cutover is included in this refinement review.
