@@ -105,7 +105,7 @@ All functions below are SECURITY DEFINER only where necessary, owned by a dedica
 Use a deterministic lock order to reduce deadlocks:
 1. Lock the `athlete_profiles` coordination row.
 2. Lock the invitation row.
-3. Re-read and validate invitation status, expiry and token. If expired, transition it to Expired and return the typed expiry result without linking the profile.
+3. Re-read and validate invitation status, expiry and token. If expired, transition it to Expired and return a typed expiry result without linking the profile; do not raise an exception that rolls back the transition.
 4. Verify `auth.uid()`, `auth.users.email_confirmed_at`, and case-insensitive email match.
 5. Check self-relation and active block.
 6. Insert relationship. The partial unique index is the final concurrency guard.
@@ -134,6 +134,7 @@ For every mutating RPC:
 - Same key + same hash returns the original completed response.
 - Same key + different hash returns `IDEMPOTENCY_KEY_REUSED`.
 - An incomplete in-flight record is locked; concurrent duplicates wait or return a retryable in-progress result.
+- If an operation must persist a terminal state while reporting a domain conflict (for example, transition an expired invitation to Expired), return a typed result from the RPC rather than raising an exception that would roll back the state transition.
 - Idempotency response must contain only data the caller is still authorized to receive. Re-check current authorization before replaying sensitive payloads.
 
 ## 5. Immutable data enforcement
