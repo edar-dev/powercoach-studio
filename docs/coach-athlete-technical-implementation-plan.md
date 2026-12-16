@@ -420,6 +420,14 @@ Still required:
 No application code, database migration or Supabase project was modified or tested during this reconnaissance.
 
 
+## 13. M1 preparation inventory — 2026-12-16
+
+Repository-side inventory has been recorded in [coach-athlete-m1-preparation.md](coach-athlete-m1-preparation.md). It confirms the seven-file migration chain, configured and unconfigured Edge Function directories, the private `user-backups` Storage bucket and its owner-folder policies, and the workout routine/execution compatibility surface.
+
+This closes the repository directory inventory portion of M1 preparation for the inspected branch. It does **not** close remote Supabase migration/schema parity, local Docker/Supabase runtime availability, exhaustive codec/fixture review, custom-exercise/media lifecycle review, or complete execution mutation call-site review.
+
+**M1 implementation gate remains closed:** no executable identity/mapping migration may be authored/applied until the remaining preparation evidence and a working disposable PostgreSQL/Supabase validation environment are available. No database or application tests are claimed as run.
+
 ## 12. M0 findings incorporated — 2026-12-16
 
 The repository inspection confirms that Supabase `public.coach_entities` is already the cloud source of truth for Coach business entities; Drift is a per-user cache. The README statement that Supabase is used for authentication only is inconsistent with the implementation and the detailed architecture docs. The existing `coach_entities` table is JSONB/document-oriented with owner-only RLS and soft references, not a normalized shared domain.
