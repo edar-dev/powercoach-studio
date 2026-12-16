@@ -180,6 +180,15 @@ Required assertions:
 18. Audit and notification payloads contain no actual set/reps/load/RPE/personal notes.
 19. Authenticated client cannot read/write outbox or idempotency tables directly.
 20. All tables have RLS enabled and anon privileges revoked.
+21. An expired Pending invitation is transitioned to Expired before a replacement is inserted; acceptance of an expired invitation persists Expired without linking the profile.
+22. Concurrent create-invitation calls for the same Coach/mapping produce one Pending invitation and use the AthleteProfile-first lock order.
+23. Concurrent acceptances from different Coaches produce exactly one Active relationship; losing invitations cannot later become acceptable.
+24. A worker crash after claiming an outbox row is recovered after lease expiry; stale lease tokens cannot acknowledge or reschedule the row.
+25. Repeated dispatch creates one in-app notification per recipient/event and one channel intent per event/recipient/channel.
+26. Pending or Skipped exercises cannot contain performed sets; Completed exercises may contain zero or more performed sets; every performed set has positive repetitions.
+27. A revision cannot target an exercise/set from another execution; non-allowlisted field paths are rejected.
+28. Publication supersession links only publications for the same relationship/AthleteProfile and concurrent publishing allocates unique versions.
+29. Stale idempotency replay after relationship revocation does not disclose data the caller is no longer authorized to read.
 
 ## 7. Known design corrections before executable migrations
 
