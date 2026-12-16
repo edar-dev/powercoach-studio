@@ -343,3 +343,76 @@ Start with **M0 — Technical baseline and repository reconnaissance**. Inspect 
 ## 11. Change control
 
 This plan is subordinate to the approved product baseline. Any change to user-visible behavior, lifecycle, authorization, retention, data ownership or MVP scope must be recorded as an explicit product decision before implementation. Pure implementation choices may be adjusted when repository evidence requires it, provided they preserve the approved behavior and security invariants.
+
+
+## 12. M0 reconnaissance — repository evidence (2026-12-16)
+
+**Status:** Initial static inspection completed for the principal persistence, identity, routing and CI integration points. This is repository inspection, not execution of the application or database tests.
+
+### 12.1 Corrected current architecture baseline
+
+The README's opening statement that Supabase is used for authentication only is stale/inconsistent with the more specific architecture documents and implementation.
+
+The authoritative current description is:
+- `docs/sync-strategy.md`: Supabase `public.coach_entities` is the cloud source of truth for Coach business entities; writes are online-required and remote-first.
+- `docs/data-catalog.md`: Drift `LocalEntities` is a per-user cache, replaced per entity type after cloud pull.
+- `lib/core/remote/coach_entities_remote.dart`: PostgREST CRUD for `coach_entities` using anon key + authenticated user JWT.
+- `lib/core/sync/offline_repository_support.dart`: remote upsert/soft-delete occurs before Drift cache write; no offline write outbox.
+- `lib/core/remote/coach_entities_sync_coordinator.dart`: pull on sign-in/resume with safeguards around one-shot migration.
+
+**Planning correction:** The Coach–Athlete domain must not introduce a second synchronization model or reinterpret the existing product as purely local-first. It should extend the existing Supabase-backed application while keeping relational collaboration data separate from owner-scoped JSONB entities.
+
+### 12.2 Verified implementation surfaces
+
+| Concern | Repository evidence | Finding / implication |
+|---|---|---|
+| Auth bootstrap | `lib/core/auth/supabase_bootstrap.dart` | Supabase Auth is initialized centrally; current user is exposed from the authenticated session. |
+| Existing cloud entity model | `supabase/migrations/20261003200000_coach_entities.sql` | `coach_entities` uses PK `(user_id,type,id)`, JSONB payload, soft-delete and owner-only RLS. |
+| Existing schema extension | `supabase/migrations/20261020085353_coach_entities_customer_maximal.sql` | The allowed entity type list is extended by a later migration; future migrations must preserve ordering and current constraints. |
+| Local cache | `lib/core/storage/app_database.dart` | Drift schema version 3 contains `LocalEntities`; prior outbox tables were dropped and are not an active sync mechanism. |
+| Remote write boundary | `lib/core/sync/offline_repository_support.dart` | Remote write is attempted before local cache update; writes require an authenticated user and online status. |
+| Remote sync | `lib/core/remote/coach_entities_sync_coordinator.dart` | Pull replaces Drift rows per entity type; app resume/sign-in are synchronization triggers. |
+| Customer repository | `lib/features/customers/data/customer_repository.dart` | Customer records are serialized as JSON payloads in the existing entity model; no relational FK from new tables can target a Customer row. |
+| Workout plan DTO | `lib/features/workouts/data/workout_plan_api_model.dart` | Plan has string IDs, `customerId`, `userId`, plan metadata and `planData`; `planData` accepts legacy String or Map JSON representations. |
+| Workout plan repository | `lib/features/workouts/data/workout_plan_repository.dart` | Plans are stored as `workoutPlan` entities; `customerId` is also the cache scope; updates merge JSON payload fields. |
+| Execution service | `lib/features/workouts/domain/session_execution_service.dart` | Session executions are read/written through the plan repository and collected across plans; current execution storage is nested in plan data. |
+| Routing | `lib/core/routing/app_routes.dart` and `lib/core/routing/go_router_config.dart` | Current route tree is Coach-centric; no Coach/Athlete capability resolver is evidenced in these inspected route definitions. |
+| Supabase local config | `supabase/config.toml` | Local Supabase config exists; current declared functions are billing/access related, not Coach–Athlete domain functions. |
+| Database security test | `supabase/tests/coach_entities_rls.sql` | Existing RLS script is manual/commented assertions for owner isolation, not an automated pgTAP suite. |
+| CI | `.github/workflows/flutter-ci.yml` | Flutter 3.35.6; static analysis and sharded unit/widget tests. Paths-ignore excludes Markdown/docs-only changes. |
+
+### 12.3 Data compatibility constraints
+
+1. **Customer identity:** Customer ID is a string in the JSON entity and is not a PostgreSQL row key. The relational mapping must retain the exact legacy Customer ID and Coach Auth UUID, and every RPC must verify the corresponding owner-scoped `coach_entities` Customer row at operation time.
+2. **No automatic identity linking:** Existing Customer email is not sufficient evidence to link an Auth user or AthleteProfile. Mapping remains an explicit operation.
+3. **Plan identity:** Preserve existing string WorkoutPlan IDs. The new publication must reference the source plan ID and snapshot its content; it must not rely on a live FK to a mutable JSONB entity.
+4. **Plan payload normalization:** `planData` can be a JSON string or a map at the API boundary. Snapshot extraction must normalize both forms and reject malformed/incomplete data rather than silently publishing an empty snapshot.
+5. **Execution history:** Existing session execution data is nested in `planData.sessionExecutions` and uses a legacy model. Migration must be conservative and must not infer missing performed-set values or completion evidence.
+6. **Local cache boundary:** The new relational domain is not automatically part of the existing `OfflineEntityType` cache. Decide deliberately which read models, if any, are cached locally; do not write relational collaboration records into generic `coach_entities`.
+7. **Authorization boundary:** Existing owner-only RLS for `coach_entities` must remain unchanged. Athlete access to publications/executions must be granted through the new relational schema and narrowly scoped RPC/RLS design, not by broadening Customer entity policies.
+
+### 12.4 M0 findings and design risks
+
+| Finding | Severity | Required response before / during M1 |
+|---|---|---|
+| README architecture statement conflicts with sync strategy/data catalog and implementation | Medium | Correct README in a separate documentation-only change after confirming no newer architecture decision supersedes the detailed docs. |
+| Existing Customer has no relational table/FK | High | Keep explicit mapping table; validate Customer ownership through `coach_entities` inside RPC. |
+| Current execution is embedded in mutable plan JSON | High | Define extraction and legacy read-only compatibility; no destructive migration or guessed conversion. |
+| Current plan payload accepts multiple `planData` representations | High | Add canonical snapshot mapper and fixture-based tests for supported legacy shapes. |
+| Existing Coach route tree has no evident capability-aware branch | High | Add a capability-aware routing/application boundary without making Coach and Athlete mutually exclusive. |
+| Existing database test is manual, not pgTAP | High | Establish local Supabase test workflow and automated RLS/RPC tests before enabling feature flows. |
+| Current Supabase config contains no Coach–Athlete function entries | Medium | Add function configuration only when actual Edge Functions are introduced; database RPCs remain migrations. |
+| Docs-only PR changes are excluded from Flutter CI | Low | Expected for documentation changes; technical implementation PRs must trigger relevant checks. |
+
+### 12.5 M0 exit status
+
+**Initial inspection: complete for the paths listed above. Full M0 exit: not yet complete.**
+
+Still required:
+- Inspect the full Customer and execution model definitions, serializer/codec behavior and representative fixtures.
+- Inventory all Supabase migration filenames and existing policies/functions/storage buckets, not only the known Coach entities migrations.
+- Inspect route redirect/auth guard behavior and app-level dependency injection/service construction.
+- Inspect test inventory for Customer, WorkoutPlan, execution, sync and routing regression coverage.
+- Confirm the supported local Supabase CLI/test workflow and whether the local Docker stack is available to the development environment.
+
+No application code, database migration or Supabase project was modified or tested during this reconnaissance.
