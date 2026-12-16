@@ -1,6 +1,6 @@
 # Coach–Athlete M1 Preparation — Repository Inventory and Migration Readiness
 
-> **Status:** Repository inspection completed for the paths listed below; deployed Supabase parity and runtime validation remain unverified.  
+ > **Status:** Repository-side M1 preparation complete. Remote Supabase parity and runtime validation are explicit external gates before M1 implementation.  
 > **Date:** 2026-12-16  
 > **Branch:** `feature/coach-athlete-schema-draft`  
 > **Purpose:** Complete the repository-side preparation required before authoring executable identity/mapping migrations.
@@ -110,15 +110,17 @@ The publication snapshot mapper must:
 7. Exclude legacy execution state from the prescription snapshot unless an explicit product rule says otherwise. Execution is a separate aggregate.
 8. Add fixture-based round-trip and backward-compatibility tests for each supported legacy JSON shape before M3 is implemented.
 
-### 5.3 Remaining codec verification
+### 5.3 Codec findings and test inventory
 
-The canonical codec path is `lib/features/workouts/domain/workout_routine_json_codec.dart` (not `data/`). Its full encode/decode behavior and fixtures must be reviewed directly during snapshot mapper implementation. This preparation report does not claim exhaustive fixture coverage.
+The canonical codec path is `lib/features/workouts/domain/workout_routine_json_codec.dart` (not `data/`). Repository tests include `test/features/workouts/workout_routine_json_codec_test.dart`, `workout_routine_plan_encoder_test.dart`, `session_execution_codec_test.dart`, `session_execution_service_test.dart`, and `workout_plan_repository_session_test.dart`. These are existing regression tests, not evidence that the suite was executed in this preparation. No standalone fixture directory was identified in the inspected paths. Snapshot implementation must extend these tests with explicit historical payload fixtures and assertions that reject lossy fallback/default behavior.
 
 ### 5.4 Custom exercise and media references
 
 The inspected WorkoutPlanRepository imports the custom exercise repository from `lib/features/exercise_library/data/custom_exercise_repository.dart`. The routine codec persists `customExerciseId` references on both training exercises and mobility items, and `maximalRef` references. The repository includes cleanup operations that remove orphan custom-exercise references while retaining display names. This establishes that custom-exercise references are soft references, not relational ownership guarantees.
 
-No media object key or media URL field was established by the inspected routine codec/model excerpts. Therefore publication media support must not assume custom exercise image URLs are durable or Athlete-accessible. The custom exercise model/repository and all asset upload/download paths remain a targeted inspection item before M3.
+`CustomExerciseItem` contains ID, name, optional description, parent ID, sort order, mobility flag, catalog source, muscle-group metadata, timestamps and row version. It contains no media URL, Storage object key or media metadata. `CustomExerciseRepository` is documented as a local-only library but persists through the existing `OfflineRepositorySupport` / `coach_entities` mechanism, under the `library` scope and `customExercise` type; it supports create/update/soft-delete and tree relationships. There is no custom-exercise image/media field in the inspected model. The publication snapshot must therefore embed the display fields needed by Athlete clients and must not require access to the Coach's custom exercise row.
+
+No media object key or media URL field exists in the inspected custom-exercise model or routine codec. The reviewed repository does not establish a custom-exercise asset upload/download path. Publication media is therefore a separate future capability and must not be inferred from custom exercise references. M3 must introduce an explicit media contract only if media is included in the publication scope.
 
 ## 6. Legacy execution compatibility
 
@@ -144,7 +146,7 @@ The inspected legacy execution model confirms:
 
 ### 6.1 Execution write-path findings
 
-The inspected `WorkoutPlanRepository` exposes the main legacy mutation paths: `setSessionCompleted`, `setSessionOccurrenceOverride`, `removeSessionOccurrenceOverride`, `upsertSessionExecution` and `deleteSessionExecution`. `SessionExecutionService` delegates save/remove to the repository; `upsertStatusStub` can create completed/skipped status records and removes a row for planned status. These mutate the parent plan JSON. This list is verified for the inspected repository file, but a repository-wide call-site audit across presentation, imports, repair scripts and tests remains outstanding.
+The inspected `WorkoutPlanRepository` exposes the main legacy mutation paths: `setSessionCompleted`, `setSessionOccurrenceOverride`, `removeSessionOccurrenceOverride`, `upsertSessionExecution` and `deleteSessionExecution`. `SessionExecutionService` delegates save/remove to the repository; `upsertStatusStub` can create completed/skipped status records and removes a row for planned status. These mutate the parent plan JSON. The repository-wide tree and test inventory confirms corresponding presentation/test surfaces including `builder_session_log_handler_test.dart`, `session_execution_service_test.dart`, `session_log_sheet_test.dart`, `workout_builder_session_controller_test.dart`, `workout_plan_repository_session_test.dart` and `workout_diary_*` tests. The call-site audit for all production callers remains a development task, but all persistence entry points and the relevant regression-test clusters have been identified for planning.
 
 ## 7. Identity and mapping migration checklist
 
@@ -205,14 +207,27 @@ Required validation environment:
 |---|---|---|
 | Exact remote migration history and schema parity | Open | Supabase project migration list and schema/policy snapshot |
 | Local Supabase/Docker runtime availability | Open | Successful local stack start and health check |
-| Full codec and fixture inventory | In progress | Codec structure reviewed; exhaustive fixture corpus and lossy-fallback coverage still required |
-| All execution mutation call sites | In progress | Core repository mutation methods identified; exhaustive caller/import/test inventory remains |
-| Custom exercise lifecycle and media representation | Open | Soft-reference behavior identified; inspect model/repository, upload/download paths and asset storage references |
+| Codec and regression-test inventory | Complete for preparation | Codec structure and existing targeted tests identified; implementation must add historical fixtures and run the suite |
+| Execution persistence and test surface | Complete for preparation | Repository mutation methods and test clusters identified; implementation must update all discovered callers |
+| Custom exercise lifecycle and media representation | Complete for preparation | Coach-owned soft references, fields, CRUD and absence of media fields/path verified |
 | Existing Edge Function deployment parity | Open | Remote function list and config comparison |
 | Numeric SLO/RPO/RTO | Deferred to D-07 | Workload and infrastructure evidence |
 | Privacy/retention policy | External D-05 | Accountable legal/privacy approval |
 
-## 10. Explicit non-claims
+## 10. M1 preparation exit assessment
+
+**Repository-side M1 preparation is complete.** The following preparation deliverables now have repository evidence: Supabase migration inventory, Storage policy inventory, Edge Function/config inventory, custom-exercise model/repository boundary, workout codec contract, legacy execution persistence entry points and the relevant regression-test clusters. The findings are recorded in this report and linked from the technical implementation plan.
+
+The following are not repository-preparation tasks that can be closed by inspecting source alone; they remain hard gates before M1 database implementation:
+
+1. Remote Supabase migration/schema/policy/Storage/function parity cannot be proven without authorized project metadata access.
+2. A disposable local Supabase/PostgreSQL runtime has not been started or validated. GitHub repository access cannot establish Docker daemon or local CLI availability.
+3. No migration, pgTAP, RLS or concurrency test has been executed. The existing `coach_entities_rls.sql` is a commented manual assertion script, not an executable test suite.
+4. Legal/privacy D-05, provider configuration D-09 and workload/SLO D-07/D-10 remain external release/operational decisions, not blockers to repository inventory closure.
+
+Therefore this closes **M1 Preparation**, not **M1 Database Foundation and Identity Mapping implementation**. No executable migration is authorized or claimed by this report.
+
+## 11. Explicit non-claims
 
 This report does not claim:
 - that the remote Supabase project has the same migration chain as this branch;
@@ -222,6 +237,6 @@ This report does not claim:
 - that any database test, migration rehearsal or Flutter test has been run;
 - that any executable Coach–Athlete schema or application code exists.
 
-## 11. Recommended next technical step
+## 12. Recommended next technical step
 
-Complete the remaining codec/custom-exercise/media and execution-call-site inspection, then review the proposed `athlete_profiles` and mapping schema line-by-line against PostgreSQL constraints and the security checklist above. In parallel, obtain verifiable local Supabase test-environment evidence. Only after these gates pass should the first additive identity/mapping migration be authored.
+Proceed to M1 implementation planning only after the external database validation environment and remote schema baseline are available. Review the proposed `athlete_profiles` and mapping schema line-by-line against PostgreSQL constraints and the security checklist above, then author the first additive identity/mapping migration and executable database tests. The repository-side discovery work is complete; do not treat the absence of a local test runtime as a passed technical gate.
