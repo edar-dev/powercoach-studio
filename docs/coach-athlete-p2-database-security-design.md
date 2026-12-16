@@ -156,8 +156,8 @@ Classify direct identifiers, invitation metadata, snapshots, execution facts, au
 ### DB-11 — In-app notification scope
 The product baseline includes in-app invitation and publication notifications. Specify exactly which actor receives each event, what minimal payload is stored, and how the notification remains safe after revocation or resource withdrawal.
 
-### DB-12 — Media inclusion in MVP
-The repository inspection found no existing custom-exercise media field/path. Confirm whether publication media is an MVP requirement or a later capability before designing a new bucket and object authorization model. The design must not assume that custom exercise references imply media assets.
+### DB-12 — Media source and attachment contract
+The approved publication design includes private immutable media object revisions, non-reused object keys and short-lived signed URLs. The repository inspection found no existing custom-exercise media field/path, so the design must specify which publication assets can be attached, how Coach-owned source media is selected or uploaded, allowed media types/size constraints, metadata and exact revision binding. This is a technical/product-detail gap within the approved media direction, not a reason to drop the approved privacy and immutability requirements.
 
 ## 10. Database verification catalogue for later implementation
 
@@ -183,7 +183,7 @@ The future database test plan must include:
 | ID | Topic | Type | Status / next action |
 |---|---|---|---|
 | DB-01–DB-11 | Schema integrity issues above | Technical design | Resolve in P2; no product behavior inferred |
-| DB-12 | Publication media in MVP | Product scope dependency | Check existing approved scope; if not explicit, record as decision, do not assume |
+| DB-12 | Publication media source/attachment contract | Design gap | Preserve approved private immutable media direction; specify supported source and attachment metadata |
 | EXT-01 | Remote Supabase parity | External evidence | Unverified; not a design blocker |
 | EXT-02 | PostgreSQL/Supabase runtime | External evidence | Unverified; no executable validation claim |
 | EXT-03 | D-05 retention approval | Legal/privacy | External production gate |
