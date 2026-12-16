@@ -43,11 +43,13 @@ create table if not exists public.coach_athlete_invitations (
   expires_at timestamptz not null default (now() + interval '7 days'),
   responded_at timestamptz,
   revoked_at timestamptz,
+  expired_at timestamptz,
   invalidated_at timestamptz,
   foreign key (mapping_id, coach_user_id, athlete_profile_id)
     references public.coach_customer_athlete_mappings(id, coach_user_id, athlete_profile_id),
   check (expires_at > created_at),
   check (status <> 'revoked' or revoked_at is not null),
+  check (status <> 'expired' or expired_at is not null),
   check (status <> 'invalidated' or invalidated_at is not null),
   -- Composite target for the relationship FK: prevents cross-coach/profile invitation binding.
   unique (id, coach_user_id, athlete_profile_id, mapping_id)
@@ -269,13 +271,22 @@ create table if not exists public.notification_outbox (
   attempt_count integer not null default 0 check (attempt_count >= 0),
   next_attempt_at timestamptz not null default now(),
   last_error_code text,
+  claimed_by text,
+  lease_token uuid,
+  lease_expires_at timestamptz,
   created_at timestamptz not null default now(),
   sent_at timestamptz,
-  unique (event_id, channel, recipient)
+  unique (event_id, channel, recipient),
+  check ((status = 'processing' and claimed_by is not null and lease_token is not null and lease_expires_at is not null) or
+         (status <> 'processing' and claimed_by is null and lease_token is null and lease_expires_at is null))
 );
 create index if not exists ix_outbox_dispatch
   on public.notification_outbox(status, next_attempt_at, created_at)
   where status in ('pending','failed');
+
+create index if not exists ix_outbox_expired_lease
+  on public.notification_outbox(lease_expires_at)
+  where status = 'processing';
 
 commit;
 
@@ -294,12 +305,16 @@ commit;
 -- C. Invitation recipient_email/message/token_hash and publication snapshot immutable.
 -- D. Revisions and audit append-only; direct authenticated writes revoked.
 -- E. RLS on every table; critical mutations only through narrowly scoped RPCs.
--- F. RPC acceptance locks athlete/profile and invitation, validates verified Auth email,
---    activates one relationship atomically and invalidates competing pending invites.
+-- F. Invitation create/accept locks AthleteProfile before invitation. Create expires stale
+--    Pending rows for the mapping before insert; acceptance expires stale token atomically.
+--    Acceptance validates verified Auth email, activates one relationship and invalidates
+--    competing Pending invitations in the same transaction.
 -- G. Revocation freezes in-progress executions in the same transaction.
 -- H. Withdrawal blocks new starts; an existing InProgress execution may continue while the relationship remains Active. Relationship revocation freezes it.
 -- I. RIR is excluded; actual RPE is optional and constrained to 0..10 in half-point increments.
 -- J. Add cross-table child ownership checks through RPC/RLS; do not grant direct writes.
+-- K. Outbox Processing rows are leased with claimed_by, lease_token and lease_expires_at;
+--    expired leases are reclaimable and acknowledgements require the current lease token.
 
 -- REFINEMENT ALIGNMENT:
 -- Publication lifecycle: Published -> Superseded when a newer version is published,
