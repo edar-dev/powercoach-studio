@@ -940,7 +940,7 @@ The exact allocation between PostgreSQL functions/RPC, Edge Functions, and other
 - New shared-domain tables require explicit RLS policies and automated isolation tests.
 - Complex policies must avoid recursive policy evaluation and must be reviewed for privilege escalation. Any helper function or privileged function requires a narrowly defined contract, safe execution context, and explicit identity checks.
 - Critical operations must be atomic and retry-safe; revocation must take effect consistently against concurrent writes.
-- Private media must use an access-controlled delivery mechanism. A permanent public URL is not sufficient. The concrete immutable media-version and retention strategy remains open under D-04.
+- Private media must use an access-controlled delivery mechanism. A permanent public URL is not sufficient. The immutable media strategy is resolved in Section 33.4: private, non-reused object revisions with publication references to exact versions. Retention and deletion remain subject to D-05.
 - This architecture does not yet define the final SQL schema, exact policies, function signatures, or deployment topology. Those are subsequent technical-design outputs.
 
 ## 25. Authorization permission matrix
@@ -1054,10 +1054,10 @@ Tests must exercise database/RLS and backend entry points directly, not only Flu
 
 | ID | Open decision | Constraint |
 |---|---|---|
-| D-01 | Treatment of InProgress execution when publication is withdrawn | Do not infer the rule from relationship revocation |
-| D-04 | Immutable media versioning and retention implementation | Must preserve historical media meaning and enforce access control |
-| D-08 | Exact allocation among PostgreSQL/RPC, Edge Functions, and backend services | Must preserve RLS as the data-access boundary |
-| D-05 | Personal-data retention/deletion policy | Requires separate privacy/legal review |
+| D-01 | Resolved in Section 33.1 | Existing InProgress continues after withdrawal/supersession while relationship Active; revocation freezes |
+| D-04 | Resolved technically in Section 33.4 | Immutable private object revisions; retention governed by D-05 |
+| D-08 | Resolved direction in Section 33.8 | RLS + transactional RPC + server-side workers/Edge Functions |
+| D-05 | External approval required | Privacy/legal approval of retention, deletion and backup policy |
 
 The matrix does not grant blanket administrator access to personal or execution data. Any exceptional administrative access requires a separately approved policy and auditable authorization model.
 
@@ -1205,7 +1205,7 @@ The following is a conceptual relational design to be validated against the repo
 **`publication_media_references`**
 - UUID primary key; publication FK; stable asset ID and immutable asset version; storage bucket/object path; creation timestamp.
 - Never store a temporary signed URL as the durable media identity.
-- Concrete object versioning, retention and deletion behavior remain open under D-04.
+- Immutable object revision identity is resolved in Section 33.4. Retention, legal hold and deletion timing remain subject to D-05.
 
 ### 28.4 Execution aggregate
 
@@ -1224,7 +1224,7 @@ The following is a conceptual relational design to be validated against the repo
 **`executed_sets`**
 - UUID primary key; executed exercise FK; sort order; nullable reps; nullable numeric load; nullable load unit; nullable actual RPE; nullable notes; timestamps.
 - Server validation distinguishes a performed set from a non-performed set. Reps are required for performed sets. Do not encode unperformed sets as performed rows with zero values.
-- Exact set semantics, units, partial performance and volume calculation remain subject to D-06.
+- Set semantics, units, partial performance and descriptive volume are resolved in Section 33.6.
 
 **`execution_revisions`**
 - UUID primary key; execution FK; author Auth FK; target type/ID; field path; original value JSONB; new value JSONB; optional reason; creation timestamp.
@@ -1354,7 +1354,7 @@ The current plan source is mutable and can be published repeatedly. A new public
 - Supersede the prior current publication for that same scope, without changing its snapshot.
 - Preserve old publication and execution history.
 - Prevent a not-yet-started session from an older superseded publication from starting.
-- Keep an already-started execution bound to its original publication snapshot, subject to the still-open withdrawal policy and relationship lifecycle.
+- Keep an already-started execution bound to its original publication snapshot. It may continue while the relationship remains Active after withdrawal/supersession; relationship revocation freezes it.
 
 Add a self-reference such as superseded_by_publication_id or equivalent lifecycle metadata if needed for traceability. Enforce unique (coach_user_id, source_plan_id, athlete_profile_id, version_number). The exact treatment of a prior Withdrawn publication when a new version is published must be deterministic and tested.
 
@@ -1371,8 +1371,8 @@ A publication version naturally scopes execution identity. A new publication has
 - The verified email must be read from trusted Auth server state, including verification status, not accepted from request JSON or solely from a potentially stale client field.
 - The token and verified-email checks are both required: the token proves possession of the invitation; the verified email binds it to the intended identity.
 - Pending invitation uniqueness is enforced by a partial unique index on the Coach + Customer mapping for Pending state. Different Coaches may have Pending invitations for the same AthleteProfile.
-- An expired Pending invitation is unusable even if a background job has not yet materialized its status as Expired.
-- Invitation creation, rejection, cancellation, resend, and block/unblock commands require their own contracts; they are not covered by the nine commands in Section 27.
+- An expired Pending invitation is unusable even if a background job has not yet materialized its status as Expired. Create-invitation must expire stale Pending rows for the same mapping before inserting a replacement; acceptance must persist Expired before returning the typed expiry result.
+- Invitation rejection, cancellation, resend and block/unblock commands require explicit API contracts and tests. The current critical-command table is a baseline, not an exhaustive public API inventory.
 
 ### 31.5 Source ownership validation
 
