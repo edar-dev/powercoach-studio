@@ -52,22 +52,22 @@ A user cannot establish a Coach–Athlete relationship with themselves.
 
 An athlete may have no more than one active coach relationship at any point in time. This does not prevent the athlete from having historical relationships or joining another coach after revocation.
 
-### 3.2 Relationship lifecycle
+### 3.2 Relationship and invitation lifecycles
 
-The relationship lifecycle includes:
+Relationship and invitation are separate aggregates with separate state machines.
 
-- `Pending`: an invitation is awaiting acceptance.
-- `Active`: the invitation was accepted and the relationship is active.
-- `Revoked`: an active relationship was terminated.
-- `Expired`: an invitation expired before acceptance.
-- `Rejected`: an invitation was rejected.
+- Relationship: `Active` or `Revoked`.
+- Invitation: `Pending`, `Accepted`, `Rejected`, `Revoked`, `Expired` or `Invalidated`.
 
-Invitation state and relationship state are distinct concepts. The implementation may represent them in separate records; it must not conflate an expired or revoked invitation with a previously active relationship.
+An invitation in `Pending` does not itself constitute a relationship. Expiration, rejection, revocation and invalidation are invitation terminal states; they must never be represented as relationship states.
 
 ### 3.3 Approved relationship decisions
 
 - At most one active relationship may exist per athlete.
-- Conflicting pending invitations must be prevented.
+- Multiple Pending invitations from different Coaches may coexist for the same AthleteProfile while no relationship is Active.
+- The same Coach may have at most one Pending invitation for the same customer-to-athlete mapping.
+- The first successful acceptance creates the Active relationship and atomically invalidates all other Pending invitations for that AthleteProfile.
+- Invitation creation and acceptance are rejected while an Active relationship exists.
 - Self-relations are prohibited.
 - Either the coach or athlete can revoke an active relationship.
 - A revoked relationship is historical and cannot be reactivated using its old invitation.
@@ -547,20 +547,22 @@ The following sequence is recommended:
 
 The publication snapshot model and authorization boundaries must be designed before execution implementation begins.
 
-## 16. Remaining design work
+## 16. Refinement status and remaining design work
 
-Product decisions recorded in this document are approved. The following implementation details are not yet fully specified and must not be silently assumed:
+The product lifecycle and execution rules, relational design direction, authorization boundaries, critical RPC responsibilities and core schema invariants have been refined in Sections 24–34 and the companion SQL review documents. The following are not product-rule gaps; they are implementation or external validation gates and must not be silently assumed:
 
-- Final SQL schema, constraints, indexes, and transaction/RPC boundaries.
-- Exact RLS policy for every table and operation.
-- Detailed exercise/set payload schema, including partially performed exercises.
-- Exact logical-session key derivation.
-- Abandonment behavior and whether an abandoned execution can be replaced.
-- Media object versioning/retention implementation.
-- Audit metadata access and retention policy.
-- Data deletion and retention policy, including applicable privacy/legal review.
-- Whether and how archived athletes can be restored.
-- Quantitative non-functional targets.
+- Validate the proposed DDL against the exact PostgreSQL/Supabase version; it is not executable migration code.
+- Complete and run the full RLS/GRANT/SECURITY DEFINER implementation and negative authorization tests.
+- Finalize exact logical-session key derivation from stable publication session identity.
+- Define and test RPC payload schemas, revision allowlists and optimistic concurrency behavior.
+- Validate media Storage policies, immutable object lifecycle and signed-URL authorization.
+- Obtain privacy/legal approval for retention, deletion, legal holds and backup propagation.
+- Set numeric SLO, availability, RPO/RTO and capacity targets after workload and infrastructure validation.
+- Provision the email provider, sender domain, secrets and production rate limits.
+- Decide operational restoration behavior for archived customer mappings, without changing historical identity links.
+- Validate legacy migration adapters and execution reconstruction rules against representative legacy data.
+
+The product decisions are not reopened by these technical gates.
 
 ## 17. Definition of Done
 
@@ -878,8 +880,9 @@ No technical choice may silently change an approved product rule.
 
 - Product Discovery requirements R-01–R-233 have been consolidated in this document.
 - Billing is excluded from MVP; future commercial extensibility is not approval to implement subscriptions.
-- D-01–D-10 remain open as described in Section 20.
-- Product requirements are sufficiently consolidated to begin technical design and implementation planning.
+- D-01, D-02, D-03 and D-06 are resolved; D-04 and D-08 have an approved technical direction.
+- D-05, D-07, D-09 and D-10 remain external/legal or operational release gates, not unresolved product behavior.
+- The product baseline and technical design are ready for local schema/RLS validation planning; they are not yet implementation-ready for production deployment.
 - This document is the baseline; changes to approved behavior require explicit decision/change control.
 - This document does not claim that any listed functionality has already been implemented.
 
@@ -1614,3 +1617,44 @@ Before production, record low/base/high scenarios, run representative database a
 | D-10 | Operational gate | Workload model defined; numeric sizing awaits estimates and pilot telemetry |
 
 No unresolved item above authorizes bypassing the security, privacy, compatibility or release gates elsewhere in this document.
+
+
+## 34. Cross-document refinement review — consistency baseline
+
+This section records the integrated review of the product baseline, relational schema draft and SQL security/RPC design. It supersedes stale statements in earlier sections where explicitly noted; it does not authorize implementation or production data changes.
+
+### 34.1 Resolved consistency corrections
+
+- Relationship and invitation states are separate. Relationship states are Active/Revoked; invitation states are Pending/Accepted/Rejected/Revoked/Expired/Invalidated.
+- Pending invitations from different Coaches may coexist while no Active relationship exists. The first successful acceptance invalidates all competing Pending invitations atomically.
+- An expired Pending invitation must be transitioned to Expired before a replacement invitation for the same mapping is inserted. Expiry is evaluated server-side; a background expiry worker may update inbox presentation, but correctness must not depend on that worker running.
+- Invitation acceptance must lock the AthleteProfile coordination row before locking the invitation. Invitation creation must use the same profile-first lock order. This serializes competing acceptance and creation paths and avoids lock-order inversion.
+- Publication withdrawal and supersession block new execution starts but do not invalidate an existing InProgress execution while the relationship remains Active. Relationship revocation freezes it using `frozen_at`; Frozen is not an execution lifecycle status.
+- The notification outbox requires an explicit lease/claim contract. A dispatcher claims work atomically, records a lease expiry and claim token/worker identity, and may acknowledge/retry only while it owns the current lease. Inbox insertion remains idempotent on `(recipient_user_id, event_id)`.
+
+### 34.2 Remaining technical validation findings
+
+The following are implementation blockers for the first executable migration set, not reasons to reopen approved product behavior:
+
+1. **Schema validity:** execute the DDL against the pinned Supabase/PostgreSQL version and verify all self/composite foreign keys, generated columns, partial indexes and check constraints through catalog assertions.
+2. **Child-row integrity:** enforce execution → exercise → set/revision ownership through narrowly scoped RPCs and parent-row locks. Add negative tests proving that a target exercise/set cannot be referenced across executions.
+3. **Revision integrity:** validate `target_type`, `target_id` and allowlisted `field_path` against the actual parent aggregate; the current polymorphic target cannot be guaranteed by a simple FK.
+4. **Lifecycle constraints:** validate exercise/set state combinations (Pending/Skipped exercises cannot contain performed sets; Completed exercises may contain zero or more sets) in the same transaction that saves/completes an execution.
+5. **Invitation expiry:** ensure create-invitation expires stale Pending rows for the mapping before applying the one-Pending-per-mapping uniqueness rule; acceptance must atomically transition an expired invitation to Expired and return the typed expiry error.
+6. **Outbox lease:** add lease ownership/expiry fields and a reclaimable atomic claim operation. A status-only Processing flag is insufficient to recover safely after worker crashes.
+7. **RLS migration sequencing:** every table must have RLS enabled and anon/client grants revoked in the migration that creates it. Purpose-specific policies and RPC grants may be added later, but there must be no intermediate exposed table.
+8. **Publication supersession:** verify the supersession target belongs to the same relationship and AthleteProfile, is a distinct publication, and is the new version created in the same transaction. Concurrent publish operations must serialize on a stable source-plan/recipient coordination key.
+9. **Legacy mapping:** verify Customer owner/type/id at mapping creation and every source-plan publication. Do not infer identity or backfill execution values that cannot be reconstructed.
+10. **Operational gates:** D-05 legal/privacy approval, D-07 numeric SLO/RPO/RTO, D-09 provider provisioning and D-10 capacity estimates remain external release gates.
+
+### 34.3 Refinement exit criteria
+
+The document-only refinement is considered complete when the three artifacts agree on the rules above and no contradictory product state machine or transaction contract remains. Production implementation readiness is a separate gate requiring, at minimum:
+
+- DDL replay on a clean local Supabase stack and upgrade against a sanitized legacy-shaped database.
+- Full pgTAP/RLS role-matrix tests, including anonymous, two Coaches, two Athletes, dual-capability account and worker identity.
+- Independent-session concurrency tests for invitation acceptance, invitation creation/expiry, publication supersession, execution start and relationship revocation.
+- Storage authorization/version tests and outbox crash/retry/lease tests.
+- Reviewed privacy retention/deletion matrix and approved operational SLO/RPO/RTO/capacity targets.
+
+No Flutter implementation, executable migration, production migration, backfill or cutover is included in this refinement review.
