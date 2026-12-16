@@ -8,6 +8,8 @@
 
 ## 1. Purpose and phase boundary
 
+**M0 reconnaissance report:** [coach-athlete-m0-technical-baseline.md](coach-athlete-m0-technical-baseline.md). The report records verified repository evidence and remaining inspection gaps.
+
 This plan translates the approved Coach–Athlete product baseline into an implementation sequence, technical work packages, dependencies, and verifiable exit criteria.
 
 Product refinement is closed. This document does not reopen approved product decisions and does not authorize implementation shortcuts that weaken them. Where a technical choice is not yet validated, it is explicitly identified as a planning assumption or implementation gate.
@@ -62,7 +64,7 @@ These are responsibility boundaries, not a mandate to introduce additional infra
 - No migration is written against assumed table names or JSON shapes that have not been inspected.
 - Existing Coach flows and data ownership boundaries are documented.
 
-**Gate:** M0 is complete only after repository inspection; the product/schema documents alone are not sufficient evidence.
+**Gate:** Initial M0 reconnaissance is documented in `docs/coach-athlete-m0-technical-baseline.md`. M0 is complete for planning-level architecture mapping, but its migration-readiness sub-gates remain open: full migration/Storage/Edge Function inventory, exact Drift migration history, exhaustive plan JSON/media fixtures, deployed schema parity and local database execution.
 
 ### M1 — Database foundation and identity mapping
 
@@ -338,7 +340,7 @@ Technical Planning completion does not mean the feature is implemented, secure i
 
 ## 10. Immediate next action
 
-Start with **M0 — Technical baseline and repository reconnaissance**. Inspect the current Flutter and Supabase implementation before authoring executable migrations. The first output should be an evidence-based inventory and compatibility map, followed by a refined M1 implementation backlog.
+Initial M0 reconnaissance is recorded. The next action is **M1 preparation**: complete the migration/Storage/Edge Function inventory, inspect all plan JSON and execution write paths, establish local Supabase/PostgreSQL validation, and prepare the identity/mapping migration checklist. Do not author/apply executable migrations until the exact deployed baseline and local test environment are verified.
 
 ## 11. Change control
 
@@ -416,3 +418,12 @@ Still required:
 - Confirm the supported local Supabase CLI/test workflow and whether the local Docker stack is available to the development environment.
 
 No application code, database migration or Supabase project was modified or tested during this reconnaissance.
+
+
+## 12. M0 findings incorporated — 2026-12-16
+
+The repository inspection confirms that Supabase `public.coach_entities` is already the cloud source of truth for Coach business entities; Drift is a per-user cache. The README statement that Supabase is used for authentication only is inconsistent with the implementation and the detailed architecture docs. The existing `coach_entities` table is JSONB/document-oriented with owner-only RLS and soft references, not a normalized shared domain.
+
+The current Customer is a Coach-owned record. WorkoutPlan stores nested `planData` JSON and legacy SessionExecution data remains embedded there. Existing execution semantics (planned/completed/skipped; string reps/load; no explicit unit/RPE) differ from the approved Athlete execution model. New AthleteProfile, relationship, publication and execution aggregates must remain separate; existing Customer ownership/RLS must not be broadened.
+
+See the M0 report for evidence paths, compatibility mapping, risks and remaining gates. M0 is sufficient to inform planning but does not establish migration readiness or claim runtime validation.
