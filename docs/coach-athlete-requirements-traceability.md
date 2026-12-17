@@ -265,3 +265,23 @@ A design reference is not a passing test. A test scenario is not an executed tes
 - Reconcile P2 DB-01–DB-26, P3 command/query/event contracts and P4 UX acceptance references.
 - Record deferred/non-goal and external-gate classifications per row, not only per range.
 - Keep implementation status as Not started until a separate implementation authorization is issued.
+
+## 7. NFR-01–NFR-13 individual traceability register
+
+NFR identifiers are a separate namespace and are not converted into R-IDs.
+
+| NFR | Canonical statement | Design references | Verification ID | Components | Status |
+|---|---|---|---|---|---|
+| NFR-01 | Protected operations require authentication. | P2 §§1,7,19; P3 §§3–5; P4 §20 | NFR-001 | Backend, database, Flutter | Mapped; not run |
+| NFR-02 | Authorization is enforced server-side and through RLS. | P2 §§7,19; P3 §§3–5,19; security RPC review | NFR-002 | Backend, database, security | Mapped; not run |
+| NFR-03 | Invitation acceptance and relationship activation are atomic. | P2 §§3–4,8,19; P3 §§5,19 | NFR-003 | Backend, database | Mapped; not run |
+| NFR-04 | Writes support safe retries and idempotency. | P2 DB-22/26, §19; P3 §§3–5,14,19 | NFR-004 | Backend, database | Mapped; not run |
+| NFR-05 | Publication snapshots are immutable. | P2 DB-06, §§5,19; P3 §§5,19 | NFR-005 | Backend, database | Mapped; not run |
+| NFR-06 | Completed execution history and revisions are auditable. | P2 §§6–8,19; P3 §§5,7,19 | NFR-006 | Backend, database | Mapped; not run |
+| NFR-07 | Migration preserves legacy identifiers and data. | P1 M0/M1; P2 DB-20; P3 §§8,12,19; P5 EP-09 | NFR-007 | Backend, data, QA | Mapped; not run |
+| NFR-08 | Cross-account data access is prevented and tested. | P2 §§7,19; P3 §§4,14,19; security RPC review | NFR-008 | Backend, database, security | Mapped; not run |
+| NFR-09 | The feature integrates with the existing Flutter application and coach data model. | P1 M0/M1; P4 §§2,17,21; P5 EP-08 | NFR-009 | Flutter, backend | Mapped; not run |
+| NFR-10 | New capabilities can be enabled or disabled progressively without relying on UI-only gating. | P2 DB-20; P3 §§12,16,19; P5 EP-09 | NFR-010 | Backend, platform | Mapped; not run |
+| NFR-11 | Schema changes remain backward-compatible during the initial transition. | P1 M0/M1; P2 DB-20; P3 §8; P5 EP-09 | NFR-011 | Database, backend | Mapped; not run |
+| NFR-12 | Migration jobs are idempotent, retry-safe, and produce an auditable outcome summary. | P2 DB-20/26; P3 §§7,8,12,19; P5 EP-09 | NFR-012 | Backend, data, operations | Mapped; not run |
+| NFR-13 | Application rollback does not require deleting data created by the new model. | P2 DB-20; P3 §12; P5 EP-09 | NFR-013 | Backend, platform | Mapped; not run |
