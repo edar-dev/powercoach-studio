@@ -583,11 +583,11 @@ P2 §9 inventories current settings. UX-24 must not reproduce every legacy setti
 
 
 
-## 23. Adopted UX-01–UX-03 decisions (2026-12-17)
+## 23. Adopted PD-UX-01–PD-UX-03 decisions (2026-12-17)
 
-This section supersedes earlier statements that UX-01–UX-03 remain unresolved product gates.
+This section supersedes earlier statements that PD-UX-01–PD-UX-03 remain unresolved product gates.
 
-### 23.1 UX-01 — Invite-first AthleteProfile onboarding
+### 23.1 PD-UX-01 — Invite-first AthleteProfile onboarding
 - No public AthleteProfile directory, profile search, email-based discovery or name-based matching is exposed.
 - Coach starts from an existing owned Customer record and sends an invitation to the recipient email.
 - Invitee authenticates and verifies the invited email before acceptance.
@@ -595,13 +595,13 @@ This section supersedes earlier statements that UX-01–UX-03 remain unresolved 
 - An unlinked historical profile is never shown as a candidate and cannot be claimed in MVP. Duplicate resolution is a separate, audited support workflow outside MVP.
 - UI states: invitation received, authentication required, email verification required, ready to accept, accepted, expired/revoked/invalidated, account mismatch, active relationship conflict, generic unavailable/error. Do not show profile-existence hints.
 
-### 23.2 UX-02 — Minimum Coach identity disclosure
+### 23.2 PD-UX-02 — Minimum Coach identity disclosure
 - Invitation UI/email shows optional Coach display name only when explicitly configured for this purpose.
 - If absent, use generic Coach wording. Never show Auth email, phone, bio, avatar, website, subscription, Customer name or Customer notes.
 - Email content contains no workout, measurement or other Athlete personal data.
 - Invitation link is not authority; authenticated app rechecks verified email, token and state.
 
-### 23.3 UX-03 — Publication media deferred
+### 23.3 PD-UX-03 — Publication media deferred
 - No media picker, upload, preview, replacement, media error state or media resolver is included in MVP screens.
 - Publication composition and Athlete publication detail must work without media.
 - Do not show disabled/placeholder media controls in MVP.
@@ -612,3 +612,6 @@ This section supersedes earlier statements that UX-01–UX-03 remain unresolved 
 - Profile creation is a server-side acceptance side effect; Flutter never creates or selects a global AthleteProfile directly.
 - All profile/relationship state is loaded from authorized server projections. Route IDs never authorize access.
 - Add/retain negative UX tests for mismatched account, duplicate acceptance, concurrent acceptance and non-disclosure of unlinked profile existence.
+
+
+**Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
