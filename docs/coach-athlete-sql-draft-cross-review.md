@@ -1,0 +1,107 @@
+# Coach–Athlete — SQL Draft Cross-Review Findings
+
+**Status:** Preparation review; findings are not implementation instructions or approval to execute SQL.  
+**Reviewed refs:** `feature/coach-athlete-schema-draft` current branch versions of `docs/sql/coach-athlete-schema-review.sql`, `docs/sql/coach-athlete-security-rpc-review.md`, and P2/P3 design documents.  
+**Scope:** Static document cross-review only. No SQL parser, PostgreSQL instance, Supabase project, migration replay, RLS test, or concurrency test was run.
+
+## 1. Executive result
+
+The SQL file is a partial relational foundation, not a complete MVP schema. It defines 15 tables covering identity/mapping, invitations/relationships/blocks, publications/media, executions/revisions, notifications, audit, idempotency, and outbox. The broader P2/P3 product design also requires profile attributes/preferences, goals/proposals, measurements/revisions/voiding, calendar and personal schedule, statistics/derived data, export/deletion workflows, feature activation/migration control, and operational deletion/restore controls. Those domains are not represented as concrete relational tables in the current SQL draft.
+
+**Disposition: keep the SQL as a review draft. Do not treat it as migration-ready.** This review does not resolve DB-01–DB-26; it identifies additional cross-document completeness checks and precise next design tasks.
+
+## 2. Concrete schema coverage observed
+
+| Domain | Present in SQL draft | Cross-review result |
+|---|---|---|
+| Athlete identity | `athlete_profiles` | Identity shell only; profile attributes/preferences contract remains absent |
+| Customer mapping | `coach_customer_athlete_mappings` | Present; lifecycle/cardinality findings DB-01/02 remain open |
+| Invitations | `coach_athlete_invitations` | Present; normalization, timestamp combinations and transitions need DB-21/23 closure |
+| Relationships and blocks | `coach_athlete_relationships`, `athlete_coach_blocks` | Present; identity lifecycle and revocation access matrix need closure |
+| Publications and media | `workout_publications`, `workout_publication_media` | Present; immutable-column enforcement and source/asset contract remain open |
+| Execution | `workout_executions`, `workout_execution_exercises`, `workout_execution_sets`, `workout_execution_revisions` | Present; child invariants, target integrity and frozen uniqueness remain open |
+| Notifications and operations | `user_notifications`, `notification_outbox`, `coach_athlete_audit_events`, `operation_idempotency` | Foundation present; event routing, replay authorization, retry/dead-letter and audit privacy need closure |
+| Goals/proposals | — | Missing concrete schema proposal |
+| Measurements/revisions | — | Missing concrete schema proposal |
+| Calendar/personal schedule | — | Missing concrete schema proposal |
+| Export/deletion | — | Missing job/request schema and deletion propagation ledger |
+| Preferences | — | Missing ownership, field catalogue and persistence decision |
+| Statistics | — | Correctly intended as derived data, but source contract, query windows and rebuild/invalidation contract need definition |
+| Feature flags/migration control | — | No concrete server-side activation or migration-state contract in SQL draft |
+
+## 3. Findings requiring design closure
+
+### SQLX-01 — MVP domain schema is incomplete
+**Evidence:** The SQL draft creates 15 tables; none represents goals/proposals, measurements/revisions, export jobs, deletion requests, calendar entries/personal schedule, or user preferences. P2 DB-13–DB-20 and P3 §12 describe these domains but do not by themselves define executable field-level schema.
+
+**Required preparation:** For each domain, define entity ownership, relationship scope, primary/foreign keys, status lifecycle, timestamps, immutable/history rules, privacy classification, indexes, RLS policy intent, command/query surface, and test IDs. Do not add tables solely to mirror UI screens; identify canonical aggregates first.
+
+### SQLX-02 — Profile identity shell is not a profile contract
+**Evidence:** `athlete_profiles` contains identity linkage and timestamps only. R-76–R-78 and R-141–R-150 distinguish AthleteProfile, CoachProfile, account identity and preferences.
+
+**Required preparation:** Define the minimum AthleteProfile fields actually required by approved MVP, field-level edit authority, visibility to an active Coach, validation, nullable/unknown semantics, and which preferences are account-scoped versus capability-scoped. Preserve the rule that profile edits do not mutate Customer records or snapshots.
+
+### SQLX-03 — Measurement correction semantics need a canonical effective-value model
+**Evidence:** P2 DB-15 requires append-only corrections and logical voiding; R-133–R-140 require provenance, units, author and deterministic trends. The current SQL draft has no measurement tables.
+
+**Required preparation:** Define measurement event identity, supported/custom type registry, value representation/precision, unit compatibility, measured versus recorded timestamps, author/provenance, correction sequence, void reason/actor/time, and deterministic effective-value query. Clarify whether correction revisions are generic or domain-specific; do not silently reuse execution revision tables.
+
+### SQLX-04 — Goals and proposal history need explicit state contracts
+**Evidence:** R-128–R-132 and P2 DB-14 require relationship-owned goals, Athlete proposals, Coach decisions, immutable Achieved state and preserved history. No corresponding tables or RPC rows exist in the SQL draft.
+
+**Required preparation:** Define goal status transition graph, field mutability by state, proposal snapshot/diff representation, accept/reject semantics, idempotency and concurrent decision handling. Ensure proposals cannot mutate an agreed goal before Coach acceptance.
+
+### SQLX-05 — Calendar data must separate three concepts
+**Evidence:** R-118–R-127 distinguish program structure, Coach-published schedule snapshot, and Athlete personal schedule. P2 DB-18 identifies this distinction. No schedule persistence contract appears in SQL draft.
+
+**Required preparation:** Specify date-only versus zoned timestamp types, schedule snapshot version binding, personal schedule ownership/privacy, uniqueness for session occurrence keys, rescheduling behavior, and the invariant that planned/overdue dates never create execution or automatic skip.
+
+### SQLX-06 — Export/deletion requires durable workflow and restore semantics
+**Evidence:** R-79–R-82 and R-193–R-199 require export scope, deletion workflow states, audit, media/cache/backup propagation, and deletion reapplication after restore. P2 DB-16 identifies the domain; SQL draft has no export/deletion job/request tables.
+
+**Required preparation:** Define request/job state machines, category-level disposition ledger, worker claim/retry state, generated artifact access/expiry, legal-hold representation (subject to D-05), media object handling, cache invalidation, and a restore-time tombstone/reapplication mechanism. Retention durations remain unapproved and must not be invented.
+
+### SQLX-07 — Server-side feature activation has no concrete source of truth
+**Evidence:** R-60–R-65 and R-170 require progressive activation and direct API denial when disabled. P2 DB-20 refers to an existing or new feature flag source to be inventoried; SQL draft contains no such contract.
+
+**Required preparation:** Identify existing repository/remote configuration source and its environment boundary. Specify server enforcement and default-deny behavior. Do not assume a Flutter-only flag is a security control.
+
+### SQLX-08 — Domain-specific command/query coverage is not yet complete
+**Evidence:** Security/RPC review defines commands for core identity, invitations, relationships, publications and executions. It does not define equivalent command/query contracts for goals, proposals, measurements, export, deletion, calendar, preferences, or statistics.
+
+**Required preparation:** Reconcile the P3 command/query catalogue against every P2 aggregate. For every operation specify actor derivation, authorization predicate, validation, lock order, transaction effects, idempotency, typed errors, pagination/filtering and response projection. Statistics must remain derived/read-only and must not block execution writes.
+
+### SQLX-09 — Revocation access matrix must include every new domain and derivative
+**Evidence:** R-77, R-87, R-97 and R-139 require Coach access to personal data/derived aggregates to end at revocation. P2 DB-25 explicitly calls for post-revocation access coverage.
+
+**Required preparation:** Produce a resource-by-resource matrix covering profile fields, goals, proposals, measurements, statistics, calendar/personal schedule, notifications, exports, media, cached projections and historical snapshots. Distinguish Athlete-owned history from Coach-owned source records. Include direct table/API, signed URL, notification-open, export and cache paths.
+
+### SQLX-10 — Static review is not database validation
+**Evidence:** The current branch contains design SQL and manual/commented RLS guidance; this work has not executed a PostgreSQL/Supabase environment or run independent-account policies/concurrency tests.
+
+**Required preparation:** Before implementation authorization, establish a disposable database matching the supported Supabase/PostgreSQL version, reconcile remote schema/migration/grant/RLS/Storage/function parity, replay the full migration chain, and execute independent-identity RLS, SECURITY DEFINER, concurrency, retry, restore and legacy regression tests. Record exact environment/version and evidence. No claim of passing is made here.
+
+## 4. Cross-document inconsistencies and decisions to reconcile
+
+1. **Profile and preferences:** P2 describes a profile aggregate but the SQL identity table is only a shell. P3 and P4 must agree on field names, editability and visibility before schema closure.
+2. **Statistics:** P2 correctly treats statistics as derived; P3 must identify canonical source queries and effective-value rules without introducing a second source of truth.
+3. **Calendar:** Publication schedule snapshot and Athlete personal schedule must never share a mutable record or permission boundary.
+4. **Notifications:** Notification rows may persist historically, but every open/action must re-authorize the target resource after revocation or withdrawal.
+5. **Deletion and backups:** D-05 prevents choosing retention durations or legal disposition without approval. Technical workflow can be specified, but final retention policy remains an external gate.
+6. **Feature activation:** A server-side gate is required; the actual configuration source must be discovered rather than presumed.
+
+## 5. Updated preparation work order
+
+1. Close DB-01–DB-26 with explicit Resolved / Design change required / External gate / Not applicable dispositions and supporting rationale.
+2. Add field-level data dictionaries for profile/preferences, goals/proposals, measurements/revisions, calendar, export/deletion, notification, audit and idempotency/outbox.
+3. Extend the schema proposal only after aggregate ownership and lifecycle are stable; keep all additions review-only.
+4. Extend the RPC/query catalogue and authorization matrix to all aggregates and derived resources.
+5. Complete row-level R-01–R-233 traceability and link each requirement to specific acceptance/test IDs and design sections.
+6. Complete P4 field-level UX acceptance and P5 task/dependency/test handover.
+7. Keep external gates D-05/D-07/D-09/D-10 visible. Keep PR Draft and implementation unauthorized until the user separately changes scope.
+
+## 6. Review disposition
+
+**P2 remains In progress. P3, P4 and P5 remain In progress. Overall status remains NOT READY FOR IMPLEMENTATION.**
+
+This document records static design findings only. It does not authorize implementation, migration creation/application, production access, deployment, merge, or PR conversion from Draft.
