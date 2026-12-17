@@ -340,3 +340,14 @@ No story points, person-days or dates are invented in this preparation package.
 | D-09 | Platform/operations | Provider account/domain/sender/secrets/rate-limit evidence | Invitation email delivery gate |
 
 The engineering team can estimate unaffected work while slice-specific gates are pending, but must not implement an affected slice by assuming the unresolved decision.
+
+## 16. Verification reference reconciliation
+
+The implementation task table must also include the following newly specified cases:
+- CA-36: PROF-001/002, CPRO-001–004, PREF-001–010, SEC-002/004.
+- CA-37: MEAS-001–009, STAT-007/008.
+- CA-38: STAT-001–010.
+- CA-39: ROUTE-001–010.
+- CA-40: MED-001–007, MEDIA-001.
+- CA-41: DEL-001–005, EXP-003/006, OPS-003.
+- CA-42: NFR-001–013, OPS-001–005, SEC-001–009, MIG-001–006.
