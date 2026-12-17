@@ -179,3 +179,38 @@ Use the following instruction as the starting prompt for a future, separately au
 ## 10. Execution status
 
 All test cases in this document are **Not run**. They are a future verification specification. The current preparation activity has not created application code, executable migrations or deployed Supabase objects.
+
+
+## 11. Additional cross-domain reconciliation test cases
+
+The following scenarios extend the existing catalogue. All are **Not run** and require implementation/runtime verification in a separately authorized phase.
+
+### CoachProfile and preferences
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| CPRO-001 | Coach reads own professional profile | Only own CoachProfile projection returned | R-141/R-143 |
+| CPRO-002 | Coach attempts to update another CoachProfile | Denied without existence disclosure | R-143 |
+| CPRO-003 | Athlete reads Coach relationship projection | No CoachProfile fields disclosed by default | R-143 |
+| CPRO-004 | CoachProfile update submitted with account linkage/internal ID | Rejected; linkage remains server-managed | R-143 |
+| PREF-001 | Theme changed in Coach context | Shared theme preference follows R-146 | R-145/R-146 |
+| PREF-002 | Navigation preference changed in one context | Does not overwrite other context navigation preference | R-146 |
+| PREF-003 | UI language preference absent | System locale fallback used | R-147 |
+| PREF-004 | Local-only preference changed | No false claim of cross-device synchronization | R-150 |
+| PREF-005 | Display unit preference changed | Historical stored measurement/load units remain unchanged | R-145 |
+| PREF-006 | Client attempts to set notification preference | No such MVP preference operation is exposed | R-149 |
+| PREF-007 | Preference value used as authorization input | Access decision ignores preference; server capability/relationship authorization remains authoritative | R-146 |
+
+### Goals, measurements, statistics, calendar and export
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| GOAL-006 | Descriptive goal submitted without numeric values | Accepted when required descriptive fields are valid | R-130 |
+| GOAL-007 | Quantitative goal submitted with incompatible/missing unit | Rejected; no inferred unit | R-130 |
+| MEAS-006 | Measurement type/unit pair unsupported | Rejected with field-level validation | R-134 |
+| MEAS-007 | Custom measurement type recorded | Type identity and explicit unit/provenance retained | R-134 |
+| MEAS-008 | Imported/manual measurement provenance queried | Original provenance remains visible and auditable | R-133 |
+| STAT-007 | Measurement trend has missing dates | Gaps remain missing; no interpolation | R-137 |
+| STAT-008 | Compare incompatible measurement types/units | Comparison unavailable unless explicit valid conversion exists | R-138 |
+| EXP-003 | Export measurement history | Includes revisions, units, dates, author and void status | R-140 |
+| CAL-005 | Athlete personal schedule entry edited | Publication schedule and execution state unchanged | R-123 |
+| CAL-006 | Client requests unsupported personal schedule deletion/timed-entry operation | Operation not exposed until product contract is approved | R-123 |
+
