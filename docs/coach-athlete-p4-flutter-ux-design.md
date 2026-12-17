@@ -471,3 +471,36 @@ Prior §16.3/§16.5 text used `UX-04`/`UX-05` as decision identifiers, colliding
 
 ### 19.4 P4 acceptance exit criteria amendments
 P4 coverage includes UX-01–UX-24. Closure additionally requires separate CoachProfile/AthleteProfile projections; a complete preference scope/sync matrix with no notification preferences; measurement type/unit/precision and comparison rules; export of measurement revisions; personal schedule actions limited to R-123; and decision references using `DEC-UX-*` only.
+
+## 20. Core journey edge-state reconciliation
+
+The UX-01–UX-24 inventory remains the screen baseline. These edge states and interaction rules are mandatory additions.
+
+| Screen | Additional visible states | Interaction rule | Must not imply |
+|---|---|---|---|
+| UX-02 mapping | Archived mapping, reactivation conflict, Customer no longer owned/deleted | Reactivate same mapping only after server uniqueness check | Archive revokes relationship or deletes history |
+| UX-03/04 invitations | Delivery queued/delivered/retryable failure/permanent failure; expired-but-not-materialized | Resend same Pending invitation/token without resetting seven-day expiry | Email failure means invitation transaction failed |
+| UX-05 inbox | Expiry race, accepted elsewhere, competing invitation invalidated | Refresh canonical state after accept/reject conflict | Other Coach identity/details disclosed |
+| UX-06 relationship | Revocation in progress, frozen execution count, archived administrative view | Confirm terminal revocation; stale cache revalidates | Archive changes authorization |
+| UX-07 publication | Preview errors by path, unsupported codec version, unresolved exercise/media, concurrent republish conflict | Preview is non-persisting; publish revalidates server-side | Successful local decode guarantees publishable snapshot |
+| UX-08 history | Current/superseded/withdrawn/before-start/after-end; execution bound to older version | Distinguish validity dates from planned session dates | Republish mutates old publication or execution |
+| UX-09/10 execution | Outcome unknown, version conflict, frozen, expired Auth, no network | Confirmed only after server response; reconcile unknown outcome before retry; no offline write | Local optimistic data is saved or automatically abandoned |
+| UX-11/12 history | Corrected effective value, original value, voided record, former Coach denied | Display provenance without unauthorized fields | Revision is a second performance or overwrite |
+| UX-13 notifications | Delivery state distinct from business event; stale target; no longer authorized | Mark read independently; opening target reauthorizes | Notification grants resource access |
+| UX-17/18 measurements/statistics | Unsupported unit/type, missing value/date, voided record, stale projection | Explain completeness; compare compatible types/units/exercises only | Missing means zero or clinical interpretation |
+| UX-19 calendar | Overdue, unscheduled session, obsolete publication, personal entry separate | Calendar status is projection; explicit Start creates execution | Overdue creates Skipped/Abandoned execution |
+| UX-20 export/deletion | Export processing/failed/expired, deletion under review/rejected/completed | Reauthorize download; show workflow status without fixed retention promise | Auth deletion alone completes data deletion |
+| UX-23/24 profile/preferences | Field unavailable by role, synced/local preference state, Auth email verification | Do not show fields beyond allowlist; local preference not falsely represented as synced | Preference grants capability or profile edit changes Customer/snapshot |
+
+### 20.1 Cross-screen transition and stale-state acceptance
+
+1. Every mutation surface implements Idle → Submitting → Confirmed / Failed / OutcomeUnknown from R-153. Confirmed is server response only.
+2. On OutcomeUnknown, query canonical state and reuse the same idempotency key where retry is valid. Do not mint a new key blindly.
+3. Version conflict shows authoritative current state and requires explicit user reconciliation; no silent merge.
+4. Authentication expiry, missing capability, missing relationship and resource denial are distinct. A missing relationship does not sign the user out.
+5. After account/workspace switch, cached data from previous identity/context is isolated or invalidated before display.
+6. Revocation invalidates former Coach access to every personal/execution projection, including dashboards, search, notification targets, export and media URL issuance.
+
+### 20.2 P4 closure rule
+
+Each surface must link to exact R-IDs, field allowlist, command/query, lifecycle state, typed error, test IDs, accessibility/localization behavior and route decision. Logical route placement is documented, but exact path strings and Athlete shell topology remain unresolved decisions and must be closed before P4 is complete.
