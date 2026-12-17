@@ -251,3 +251,49 @@ The source/history review confirms that legacy R-01–R-59 cannot be reconstruct
 | P5 Handover/readiness | In progress | CA-01–CA-42, requirement-level REQ-060–233, NFR-001–013 and verification catalog prepared; R-01–59 crosswalk and gate acceptance remain |
 
 **Current readiness remains NOT READY FOR IMPLEMENTATION.** No application code, executable migration, remote Supabase object, or test run has been created or changed by this preparation work.
+
+
+
+## 22. Product decisions adopted and readiness reassessment — 2026-12-17
+
+This section supersedes earlier status statements in this file that describe R-01–R-59, UX-01, UX-02 or UX-03 as awaiting Product Owner decisions.
+
+### 22.1 Product decision closure
+The Product Owner instructed the team to proceed using the recommended solutions. The following are adopted:
+- BASE-001–BASE-106 are the canonical early requirement inventory for the former R-01–R-59 narrative scope. No legacy ID alias mapping is claimed.
+- UX-01: invite-first; reuse only a profile already linked to the accepting Auth user, otherwise create one new profile atomically. No unlinked-profile discovery, claim or auto-merge in MVP.
+- UX-02: invitation disclosure is limited to optional explicitly configured Coach display name, with generic fallback and no other Coach/Customer fields.
+- UX-03: publication media is deferred from MVP. No MVP media upload, storage policy, signed URL or media UI work.
+
+P2 §20, P3 §20, P4 §23, P5 §18 and verification §17 now record these decisions. The recommendation package contains the decision authority and implementation consequences.
+
+### 22.2 Phase status
+| Phase | Current status | Assessment |
+|---|---|---|
+| P0 Product discovery | Complete with controlled early baseline | BASE inventory adopted; legacy R-01–R-59 retained as unrecoverable historical identifiers. |
+| P1 Technical baseline | Complete for repository inspection | Remote Supabase parity and disposable runtime remain pre-migration engineering gates. |
+| P2 Database/security | Design handover substantially complete; runtime validation pending | DB-01–DB-26 have design dispositions; physical SQL, grants, RLS and concurrency remain unverified. |
+| P3 Backend/integration | Design handover substantially complete | Command/query, event, error, idempotency and lock contracts documented; implementation signatures/runtime behavior not yet verified. |
+| P4 Flutter/UX | UX baseline complete for MVP scope | UX-01/02 adopted; media excluded; route and screen acceptance catalogue documented. |
+| P5 Handover/readiness | Conditional handover | Task catalogue and dependencies exist; engineering estimates/acceptance remain an external handover action. |
+
+### 22.3 Remaining gates — correctly classified
+| Gate | Classification | Owner role | Evidence / activation condition |
+|---|---|---|---|
+| BASE statement-to-design/test/task linkage | Final documentation QA | BA + engineering | Validate all 106 IDs inherit a non-empty domain-specific design, verification and task mapping; unresolved coverage is tracked per implementation task. |
+| D-01–D-03 cross-reference reconciliation | Final documentation QA | BA | Replace unsupported legacy R-ID references with decision IDs and BASE statement references where the exact legacy mapping is unavailable. |
+| Engineering handover acceptance/estimates | Planning gate | Engineering lead | Review task dependencies, assign owners and produce estimates before sprint commitment. |
+| Remote Supabase parity | Pre-migration gate | Platform/Database Engineering | Authorized schema/migration/grant/RLS/function/Storage inventory against target project. |
+| Disposable PostgreSQL/Supabase replay and RLS/concurrency | Pre-migration technical gate | Platform/Database Engineering | Pinned runtime; clean migration replay; catalog, grants, RLS, RPC and concurrency evidence. Must be completed before executable migration deployment, not by Product Owner. |
+| D-05 privacy/legal | Production release and deletion activation gate | Privacy/Legal | Approved retention/deletion/backup propagation and legal-basis matrix before enabling deletion or retention-sensitive production behavior. |
+| D-07 SLO/recovery | Production operations gate | Platform/Operations | Workload-backed numeric SLO, availability, RPO/RTO and restore rehearsal before production commitment. |
+| D-09 email provider | Production invitation delivery gate | Platform/Operations | Provider/account/domain/sender/secrets/rate-limit setup before production email delivery is enabled. |
+| D-10 capacity | Production sizing gate | Platform/Operations | Workload assumptions and capacity evidence before rollout. |
+| Media | Deferred scope | Product Owner | Reopen only through an approved change request. |
+
+### 22.4 Readiness decision
+**Status: READY FOR IMPLEMENTATION PLANNING; implementation may begin only against the adopted MVP baseline and with the slice-specific gates above enforced.** The package is not release-ready, and this status does not certify the SQL draft, remote Supabase parity, RLS, concurrency, CI or any test as passed.
+
+A full unconditional engineering handover cannot be claimed until the final BASE crosswalk QA and engineering acceptance/estimation are completed. The external technical and legal gates are not falsely marked complete; they are carried as explicit pre-migration or release gates with accountable roles.
+
+No application code, executable migration, remote Supabase mutation, test execution, merge or PR Draft-state change was performed.
