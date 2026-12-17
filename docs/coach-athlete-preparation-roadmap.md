@@ -245,3 +245,10 @@ All DB-01–DB-26 now have explicit recommended disposition and closure evidence
 P4 route placement is also grounded in the existing GoRouter files, with exact path strings and Athlete shell topology intentionally left open. R-01–R-59 remain unrecoverable from the current source history without re-baselining; their IDs are not inferred from paragraph order.
 
 Preparation remains documentation/design only and NOT READY FOR IMPLEMENTATION.
+
+
+## 15. Cross-domain reconciliation checkpoint — 2026-12-17
+
+P2/P3/P4 reconciliation identified and recorded the following: CoachProfile was absent from the P2 dictionary and now has a distinct private-by-default contract; preferences now align with R-145–R-150 and explicitly exclude notification preferences; goals preserve descriptive and quantitative forms; measurement type/unit/provenance, trends/comparisons and export revision requirements are explicit; personal schedule operations are constrained to R-123 without assuming delete/timed-entry semantics. P4 now includes UX-23 Coach professional profile and UX-24 Preferences/language. Test catalogue extended with CPRO-001–004, PREF-001–007, GOAL-006–007, MEAS-006–008, STAT-007–008, EXP-003 and CAL-005–006. All remain Not run.
+
+The next work is to reconcile the remaining domains (identity/invitations, publication/media, execution/revisions, notifications, export/deletion, feature activation and legacy migration), then perform exact row-to-test/component mapping. Overall status remains NOT READY FOR IMPLEMENTATION.
