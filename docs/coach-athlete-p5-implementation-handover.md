@@ -259,3 +259,8 @@ The graph is a dependency proposal, not a calendar or a promise of parallel exec
 - A task cannot close by replacing a failed test with a weaker assertion or by marking a test catalogue entry as passed.
 - No task in this table is assigned to an individual, estimated, scheduled or authorized by this document.
 
+
+
+## 10. P2–P3–P4 reconciliation impact — 2026-12-17
+
+Implementation handover must include the newly explicit CoachProfile aggregate (separate from AthleteProfile and Customer), bounded account/context preferences (no notification preferences), quantitative/descriptive goal validation, measurement type/unit/provenance and trend/comparison rules, measurement revision export, and R-123-constrained personal schedule behavior. New future verification IDs: CPRO-001–004, PREF-001–007, GOAL-006–007, MEAS-006–008, STAT-007–008, EXP-003, CAL-005–006. They are specifications only and remain Not run. The measurement type/unit/precision catalogue and preference sync/local inventory remain design prerequisites; do not infer them during implementation.
