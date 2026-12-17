@@ -205,3 +205,25 @@ Preparation is complete only when P0–P5 exit criteria are met and the handover
 - a final readiness assessment with no hidden product decisions.
 
 **Preparation completion does not mean the feature is implemented, tested in a live Supabase environment, approved for production or released.**
+
+
+## 12. Progress update — 2026-12-17
+
+P4 has been expanded with field-level acceptance contracts for UX-01–UX-22, including projections, actions, validation, lifecycle/error states, date/time/unit semantics and candidate verification IDs. P4 remains In progress pending route placement review against the existing GoRouter tree and closure or explicit carry-forward of UX-01–UX-06.
+
+P5 now includes:
+- 35 task-level planning items (CA-01–CA-35);
+- dependency chain across identity, relationship, publication, execution, goals/measurements, statistics/calendar, privacy/integrations, Flutter and rollout;
+- acceptance evidence and verification references;
+- accountable role categories without assigning individuals or inventing estimates.
+
+The traceability register now has one row per R-01–R-233. R-01–R-59 remain GAP because the current product baseline does not provide a defensible individual ID-to-statement mapping for those early requirements. R-60–R-233 have individual source rows but only coarse domain/test references at this stage. NFR-01–NFR-13 remain a separate traceability obligation.
+
+The next preparation work is therefore:
+1. Recover the approved individual text for R-01–R-59.
+2. Upgrade R-60–R-233 and NFR-01–NFR-13 to exact requirement-to-story/design/test/component/dependency links.
+3. Continue evidence-based disposition of P2 DB-01–DB-26 and reconcile P3/P4 contracts.
+4. Inspect existing GoRouter structure to propose exact route placement without changing application code.
+5. Perform final cross-document consistency and PR review.
+
+No implementation is authorized. P0/P1 remain complete for their documented scope; P2–P5 remain In progress. Remote database parity and runtime validation remain unverified external gates.
