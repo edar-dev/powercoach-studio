@@ -227,3 +227,12 @@ The next preparation work is therefore:
 5. Perform final cross-document consistency and PR review.
 
 No implementation is authorized. P0/P1 remain complete for their documented scope; P2–P5 remain In progress. Remote database parity and runtime validation remain unverified external gates.
+
+
+## 13. P2/P4 review progress — 2026-12-17
+
+P2 DB-01–DB-12 now have evidence-based proposed dispositions and explicit closure evidence in the P2 design document. Key draft corrections identified: enforce one active mapping per Coach/Athlete, preserve uniqueness for frozen InProgress execution on the same publication/session, remove redundant profile composite uniqueness unless a dependent FK is proven, and enforce publication immutability beyond status checks. DB-07/08 remain RPC target/child integrity work; DB-09–12 retain operational, privacy, notification and media contract work. No issue is marked Resolved and no SQL was changed or executed.
+
+P4 route placement has been reviewed against the current GoRouter implementation. The existing app has a six-branch Coach-oriented shell, Customer detail routes, Coach calendar, settings and legacy redirects. The design now proposes logical placement for all UX surfaces and records exact path strings and Athlete shell topology as open. No Flutter source was modified.
+
+Next P2 work: inspect and disposition DB-13–DB-26 with the same evidence standard, then reconcile every domain with P3 command/query contracts and P4 field-level UX. P4 remains open pending route topology decision and remaining UX field/catalogue reconciliation. Overall preparation remains NOT READY FOR IMPLEMENTATION.
