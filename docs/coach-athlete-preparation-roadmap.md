@@ -212,7 +212,7 @@ Preparation is complete only when P0–P5 exit criteria are met and the handover
 P4 now covers UX-01–UX-24 with field-level contracts, edge states, route/shell recommendation and settings compatibility. DEC-UX-04/05 and UX-06 are design-resolved; UX-01–UX-03 remain explicit product/privacy/media gates.
 
 P5 now includes:
-- 35 task-level planning items (CA-01–CA-35);
+- 42 task-level planning items (CA-01–CA-42);
 - dependency chain across identity, relationship, publication, execution, goals/measurements, statistics/calendar, privacy/integrations, Flutter and rollout;
 - acceptance evidence and verification references;
 - accountable role categories without assigning individuals or inventing estimates.
@@ -230,7 +230,7 @@ P2 DB-01–DB-12 now have evidence-based proposed dispositions and explicit clos
 
 P4 route placement has been reviewed against the current GoRouter implementation. The design recommends preserving the existing six-branch Coach shell and adding a sibling Athlete shell with canonical route paths in P4 §21. No Flutter source was modified.
 
-Next P2 work: inspect and disposition DB-13–DB-26 with the same evidence standard, then reconcile every domain with P3 command/query contracts and P4 field-level UX. P4 remains open pending route topology decision and remaining UX field/catalogue reconciliation. Overall preparation remains NOT READY FOR IMPLEMENTATION.
+Historical note superseded by §§12–15: DB-01–DB-26 now have documented dispositions and cross-domain contracts; P4 route/shell recommendation is in §21; remaining blockers are listed in the latest status assessment.
 
 
 ## 14. Full P2 issue disposition pass — 2026-12-17
