@@ -562,3 +562,15 @@ No public cancel-export operation is specified. Deletion disposition cannot be f
 ### 21.8 Additional typed domain errors
 
 Add the following stable semantic codes to §4 as applicable: unsupported_preference, unsupported_measurement_type, unsupported_measurement_unit, measurement_already_voided, goal_terminal, invalid_goal_transition, proposal_decided, export_not_ready, export_expired, deletion_review_required, feature_disabled, media_revision_unavailable, stale_cursor, and worker_lease_lost. Transport/HTTP mapping remains a technical adapter concern.
+
+## 22. Feature assignment and correction allowlist contracts
+
+### Feature assignment evaluation
+- Input is a feature key and authenticated account context; environment is derived from server deployment configuration, never client input.
+- Evaluation order: environment enabled → account/cohort assignment → default-deny if no matching enablement → independent capability and resource authorization.
+- An enabled flag never grants access to a publication, relationship, execution or profile.
+- Operator mutation requires a restricted operator identity, audit event and explicit environment scope. Billing entitlements are not a feature-flag source.
+- Cache lifetime and invalidation must be bounded and documented; disabling a feature blocks new operations server-side while preserving existing data for later controlled read/rollback.
+
+### Execution correction path allowlist
+The recommended DB-08 paths are limited to exercise status/notes and performed-set reps/load_value/load_unit/RPE/notes/logical void. The server validates target ownership and the field path against the target type, then appends the revision. No arbitrary JSON patch, identity/path mutation, timestamp change or publication snapshot mutation is allowed. Null and void are distinct. A corrected value is effective for statistics; a logically voided set is excluded, while original/revision history remains auditable.
