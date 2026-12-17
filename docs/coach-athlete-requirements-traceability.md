@@ -294,3 +294,28 @@ NFR-01–NFR-13 are separately mapped in §7 to NFR-001–NFR-013. Their design 
 ## 9. Early requirement re-baseline proposal
 
 The source-driven proposal in `docs/coach-athlete-requirement-rebaseline-proposal.md` extracts 106 normative bullet statements from product baseline Sections 2–9 as BASE-001–BASE-106. These are candidate inventory IDs only and are not aliases for R-01–R-59. The original approved register or a signed controlled re-baseline decision is still required. Until then R-01–R-59 remain GAP and D-01–D-03 legacy references remain subject to crosswalk review.
+
+
+
+## 6. Controlled early-baseline disposition (2026-12-17)
+
+The Product Owner instructed the team to proceed using the recommended controlled re-baseline. Therefore:
+
+- BASE-001–BASE-106 in `coach-athlete-requirement-rebaseline-proposal.md` are the canonical early requirement statements for the former R-01–R-59 scope.
+- Legacy R-01–R-59 are marked **Unrecoverable / superseded by controlled baseline**. They are retained for historical traceability only; no BASE↔R one-to-one mapping is asserted.
+- The original narrative sections remain the source provenance. The re-baseline does not add behavior beyond that narrative.
+- D-01–D-03 references must be maintained by decision identifier and canonical statement, not by guessed legacy requirement number.
+- R-60–R-233 retain their existing canonical IDs and mappings.
+
+### Early-baseline verification linkage
+
+| BASE range | Domain | Primary design references | Verification catalogue | Implementation workstream |
+|---|---|---|---|---|
+| BASE-001–BASE-031 | Identity, invitation, relationship, token and atomic acceptance | P2 §§3–4, 7–8; P3 §§2–5; P4 identity/invitation journeys | ID-001–ID-010; INV-001–INV-012; REL-001–REL-005; SEC-001–SEC-009; IDEM-001–IDEM-003; ROUTE-004/005 | EP-01/02; CA-01–09, CA-36 |
+| BASE-032–BASE-051 | Publication, immutable snapshot and version binding | P2 §5; P3 publication contracts; P4 Coach publication/Athlete program journeys | PUB-001–PUB-010; ROUTE-006/007 | EP-03; CA-10–13 |
+| BASE-052–BASE-072 | Execution lifecycle, performed data, save/resume and completion | P2 §6, §8; P3 execution contracts; P4 session execution journeys | EXE-001–EXE-027; IDEM-001–IDEM-003 | EP-04; CA-14–17 |
+| BASE-073–BASE-078 | Completed execution correction revisions | P2 execution revision model; P3 correction command; P4 history/correction states | EXE-020–EXE-027; SEC-004 | EP-04; CA-17 |
+| BASE-079–BASE-098 | Revocation, frozen execution, retained history, archive/deletion boundary | P2 relationship/access matrix; P3 revocation; P4 revoked/read-only states | REL-001–REL-005; EXE-024–EXE-027; DEL-001–DEL-005; SEC-001–SEC-009 | EP-02/07/09; CA-08/24/25/32–35/41 |
+| BASE-099–BASE-106 | Server authorization, RLS, atomicity and cross-account security | P2 §§7–10; P3 command/transaction contracts; P5 security gates | SEC-001–SEC-009; INV-001–INV-012; IDEM-001–IDEM-003; MIG-001–MIG-006; OPS-001–OPS-005 | All backend epics; CA-01–42 as applicable |
+
+**Verification status:** All referenced tests are designed and remain **Not run**. Range linkage is a navigation index; implementation must retain scenario-level coverage and add tests for any uncovered canonical statement. No passing result is implied.
