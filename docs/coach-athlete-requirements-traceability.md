@@ -319,3 +319,6 @@ The Product Owner instructed the team to proceed using the recommended controlle
 | BASE-099–BASE-106 | Server authorization, RLS, atomicity and cross-account security | P2 §§7–10; P3 command/transaction contracts; P5 security gates | SEC-001–SEC-009; INV-001–INV-012; IDEM-001–IDEM-003; MIG-001–MIG-006; OPS-001–OPS-005 | All backend epics; CA-01–42 as applicable |
 
 **Verification status:** All referenced tests are designed and remain **Not run**. Range linkage is a navigation index; implementation must retain scenario-level coverage and add tests for any uncovered canonical statement. No passing result is implied.
+
+
+**Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
