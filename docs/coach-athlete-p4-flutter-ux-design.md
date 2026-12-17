@@ -308,7 +308,7 @@ P4 is not complete until the full approved MVP is represented in the UX model, n
 
 ## 16. Field-level UX acceptance contract
 
-This section makes the existing screen inventory testable. It specifies user-visible data and behavior, not Flutter widget structure or physical database columns. Exact route names and placement remain subject to repository routing review (UX-05). A screen must not display a field merely because it exists in a backend response: the role/context projection and authorization contract determine visibility.
+This section makes the existing screen inventory testable. It specifies user-visible data and behavior, not Flutter widget structure or physical database columns. Exact route names and placement remain subject to repository routing review (DEC-UX-05). A screen must not display a field merely because it exists in a backend response: the role/context projection and authorization contract determine visibility.
 
 ### 16.1 Shared screen contract
 
@@ -353,7 +353,7 @@ All mutations must be online and authenticated. A successful UI transition requi
 ### 16.3 Date, time, unit and numeric presentation rules
 
 - **Date-only domain values:** publication start/end dates and calendar-day scheduling values must be displayed as calendar dates, not converted through UTC in a way that changes the day. A date-only value has no implied time or timezone.
-- **Instants:** server-created/updated/completed/revision timestamps are canonical instants. Display them in the user's configured locale/timezone, while retaining the canonical instant for ordering and audit. The exact app timezone preference and fallback policy remain subject to UX-04 and R-141–R-150 review.
+- **Instants:** server-created/updated/completed/revision timestamps are canonical instants. Display them in the user's configured locale/timezone, while retaining the canonical instant for ordering and audit. The exact app timezone preference and fallback policy remain subject to DEC-UX-04 and R-141–R-150 review.
 - **DST:** date-only scheduling must remain on the same calendar date across DST transitions. Zoned timestamps must display deterministically using the selected timezone; nonexistent/ambiguous local times require a defined backend policy before any timed scheduling feature is introduced.
 - **Units:** execution load displays its explicit kg/lb unit. Do not silently convert stored values or combine volume across units. Measurement units follow the measurement type contract and are never inferred.
 - **Numeric locale:** localized decimal/group separators are presentation only. Send canonical numeric values; preserve RPE increments of 0.5 and positive-integer reps. Invalid locale parsing must produce a field-level validation error.
@@ -377,8 +377,8 @@ All mutations must be online and authenticated. A successful UI transition requi
 | UX-01 AthleteProfile discovery/creation | No public directory; explicit mapping only; unresolved candidate discovery mechanism | Privacy/anti-enumeration UX and API contract |
 | UX-02 Minimum Coach identity shown to invitee | Display only privacy-approved minimum; do not add fields by assumption | Approved disclosure field list |
 | UX-03 Media selection/preview and unavailable revision | Private immutable revision direction is approved; interaction/fallback details open | Media field contract, limits and failure-state review |
-| UX-04 Timezone preference/fallback | Date-only and instant semantics specified above; exact preference source open | Reconcile existing app convention and R-141–R-150 |
-| UX-05 Route names and placement | Screen IDs are logical surfaces, not route declarations | Inspect current GoRouter tree and propose placement without changing it |
+| DEC-UX-04 Timezone preference/fallback | Date-only and instant semantics specified above; exact preference source open | Reconcile existing app convention and R-141–R-150 |
+| DEC-UX-05 Route names and placement | Screen IDs are logical surfaces, not route declarations | Inspect current GoRouter tree and propose placement without changing it |
 | UX-06 Analytics/telemetry | No new tracking events assumed | Explicit product/privacy approval |
 
 ### 16.6 P4 acceptance exit criteria
@@ -448,7 +448,7 @@ P4 remains a design artifact. This section does not create routes, widgets, loca
 - Exact placement of Coach invitations in the primary navigation versus a secondary inbox/action hub.
 - Whether Athlete profile is account-level or Athlete-capability scoped in navigation (the domain ownership is already AthleteProfile; only information architecture remains open).
 
-**UX-05 status:** repository route inventory is complete for the inspected files; logical placement is proposed. Exact route names and shell topology remain open. No route, widget, path constant or application code was changed.
+**DEC-UX-05 status:** repository route inventory is complete for the inspected files; logical placement is proposed. Exact route names and shell topology remain open. No route, widget, path constant or application code was changed.
 
 
 ## 19. P2–P3–P4 reconciliation amendments
