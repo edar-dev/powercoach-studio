@@ -408,7 +408,7 @@ The implementation work may be decomposed and estimated against the adopted base
 - [x] CA-01–CA-42 dependencies updated; CA-13/CA-40 are deferred and removed from MVP dependencies.
 - [ ] Engineering team accepts handover and supplies estimates/owners before sprint commitment.
 
-The first seven are documentation/package checks to complete in this preparation work. The final item requires engineering participation and cannot be asserted by the BA.
+The documentation/package checks are complete as recorded in §18.7. Engineering acceptance and estimates require engineering participation and cannot be asserted by the BA.
 
 
 ### 18.6 Task table correction
