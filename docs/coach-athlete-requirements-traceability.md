@@ -436,3 +436,15 @@ Each canonical BASE statement is explicitly assigned to the design, verification
 | BASE-104 | Relationship revocation must immediately remove relationship-derived access. | P2 §§7–10; P3 command/transaction contracts; P5 security gates | SEC-001–SEC-009; INV-001–INV-021; IDEM-001–IDEM-003; MIG-001–MIG-006; OPS-001–OPS-005 | All backend epics; CA-01–42 as applicable | Designed — not run |
 | BASE-105 | Invitation acceptance and relationship activation must be transactional. | P2 §§7–10; P3 command/transaction contracts; P5 security gates | SEC-001–SEC-009; INV-001–INV-021; IDEM-001–IDEM-003; MIG-001–MIG-006; OPS-001–OPS-005 | All backend epics; CA-01–42 as applicable | Designed — not run |
 | BASE-106 | Cross-account access must be tested through direct API/database attempts, not only through UI tests. | P2 §§7–10; P3 command/transaction contracts; P5 security gates | SEC-001–SEC-009; INV-001–INV-021; IDEM-001–IDEM-003; MIG-001–MIG-006; OPS-001–OPS-005 | All backend epics; CA-01–42 as applicable | Designed — not run |
+
+
+### Decision crosswalk — D-01–D-03
+
+The early decision references are reconciled by decision identifier and canonical narrative sections. No unsupported legacy R-01–R-59 mapping is created.
+
+| Decision | Canonical behavior | Product source | Design | Verification | Workstream |
+|---|---|---|---|---|---|
+| D-01 | Existing InProgress execution continues after withdrawal/supersession while relationship Active; revocation freezes it. | `coach-athlete-experience.md` §33.1; BASE-048–BASE-051 plus publication/withdrawal narrative | P2 §§5–6, 8; P3 publication/execution/revocation contracts; P4 publication/session/revoked states | PUB-001–PUB-010; EXE-001–EXE-027; REL-004/005 | EP-03/04; CA-10–17 |
+| D-02 | Extra exercises follow the same Completed/Skipped and performed-set validation as prescribed exercises. | `coach-athlete-experience.md` §33.2; execution narrative §6.6 | P2 §6; P3 execution save/complete contracts; P4 session execution | EXE-011–EXE-019; EXE-022–EXE-027 | EP-04; CA-14–17 |
+| D-03 | First successful invitation acceptance activates one relationship and invalidates competing Pending invitations; Active relationship blocks new invitations/acceptance. | `coach-athlete-experience.md` §33.3; BASE-003–BASE-007, BASE-029–BASE-030 | P2 §§3–4, 8; P3 invitation/relationship transaction contracts; P4 invitation inbox/acceptance | ID-001–ID-015; INV-001–INV-012; REL-001–REL-005; IDEM-001–IDEM-003 | EP-01/02; CA-01–09, CA-36 |
+
