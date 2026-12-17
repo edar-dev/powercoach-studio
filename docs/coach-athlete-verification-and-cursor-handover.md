@@ -508,9 +508,9 @@ These cases are designed obligations for the adopted UX-01/UX-02 baseline. They 
 | ID-013 | Two concurrent acceptances attempt to create/link a profile for same Auth user | At most one profile and one Active relationship; losing operation returns safe conflict/canonical state | Database / concurrency |
 | ID-014 | Unlinked historical AthleteProfile shares recipient email or display name | No discovery, disclosure, claim or auto-merge occurs | RLS / integration |
 | ID-015 | Invitation acceptance by mismatched or unverified Auth email | No profile creation or relationship activation; safe error | Integration / security |
-| INV-013 | Invitation projection when Coach display name is explicitly configured | Only approved display name is exposed | API contract / UI |
-| INV-014 | Invitation projection when Coach display name is absent | Generic Coach wording; no Auth email or other profile field fallback | API contract / UI |
-| INV-015 | Invitation email and logs inspected for private fields | No phone, bio, avatar, website, subscription, Customer or Athlete personal data | Security / privacy |
+| INV-016 | Invitation projection when Coach display name is explicitly configured | Only approved display name is exposed | API contract / UI |
+| INV-017 | Invitation projection when Coach display name is absent | Generic Coach wording; no Auth email or other profile field fallback | API contract / UI |
+| INV-018 | Invitation email and logs inspected for private fields | No phone, bio, avatar, website, subscription, Customer or Athlete personal data | Security / privacy |
 
 ### MVP media scope
 Publication media is deferred from MVP. MEDIA-001 and MED-001–MED-007 are not MVP acceptance obligations for this release; retain them in the catalogue as **Deferred — future media scope** rather than Not run. Existing backup Storage regression obligations remain applicable and separate.
