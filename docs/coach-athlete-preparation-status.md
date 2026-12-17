@@ -135,7 +135,7 @@ This assessment is not a request to start implementation. The current authorized
 
 P4 and P5 artifacts were expanded after the prior assessment:
 
-- P4 now includes a field-level UX acceptance contract for UX-01–UX-22: data projections, actions, validation rules, state behavior, acceptance criteria and candidate verification IDs. Date-only values, canonical instants, timezone/DST, explicit units, locale-aware numeric entry and missing-versus-zero semantics are documented. Route placement and UX-01–UX-06 remain open where repository or product evidence is required.
+- P4 now includes field-level UX acceptance contracts for UX-01–UX-24: data projections, actions, validation rules, state behavior, acceptance criteria and candidate verification IDs. Date-only values, canonical instants, timezone/DST, explicit units, locale-aware numeric entry and missing-versus-zero semantics are documented. Route placement and UX-01–UX-06 remain open where repository or product evidence is required.
 - Requirements traceability now includes an individual row for R-01–R-233. R-60–R-233 are extracted from individually declared source statements. R-01–R-59 are marked GAP because the current canonical source expresses the early requirements in sections but does not individually bind each ID to a statement. The mapping for R-60–R-233 is still domain-level for design and candidate test references, not one-to-one proof.
 - P5 now contains 35 planning task IDs (CA-01–CA-35), dependency chain, acceptance evidence, verification references and accountable role categories. No individuals, estimates, dates or assignments are invented.
 
