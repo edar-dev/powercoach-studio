@@ -19,9 +19,9 @@ This is not an implementation plan. Creating executable migrations, changing Flu
 | P0 | Product Discovery & Requirements | Complete | `coach-athlete-experience.md`, requirements R-01–R-233, decisions D-01–D-10 |
 | P1 | Technical Baseline & Repository Analysis | Complete | `coach-athlete-m0-technical-baseline.md`, `coach-athlete-m1-preparation.md` |
 | P2 | Database & Security Design | In progress | Reviewed logical/physical data model, integrity rules, authorization matrix, RPC contracts and design risks |
-| P3 | Backend & Integration Design | Pending | API/domain command contracts, event/outbox contracts, media/email integration specifications and error model |
-| P4 | Flutter & UX Design | Pending | User journeys, navigation model, screen/state specifications, client contracts and UX acceptance criteria |
-| P5 | Implementation Handover & Readiness | Pending | Traceable implementation backlog, test strategy, dependency register, release gates and handover checklist |
+| P3 | Backend & Integration Design | In progress | API/domain command contracts, event/outbox contracts, media/email integration specifications and error model |
+| P4 | Flutter & UX Design | In progress | User journeys, navigation model, screen/state specifications, client contracts and UX acceptance criteria |
+| P5 | Implementation Handover & Readiness | In progress | Traceable implementation backlog, test strategy, dependency register, release gates and handover checklist |
 
 P0 and P1 are considered complete based on the existing project artifacts. Their decisions are not reopened unless a documented contradiction is discovered.
 
