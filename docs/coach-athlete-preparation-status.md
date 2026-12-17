@@ -215,3 +215,15 @@ Inspected current main-branch settings sources: UserPreferencesRepository, Setti
 - CoachProfile candidate local fields are displayName, phone, bio, avatarUrl and website; email remains Auth-managed, subscriptionPlan excluded. No automatic migration or Athlete disclosure is approved.
 - Theme persistence source remains to be verified in its controller/provider before defining a new preference key.
 This resolves the preference scope conflict but does not approve remote field persistence or CoachProfile disclosure.
+
+## 18. Requirement-level traceability and route/settings closure — 2026-12-17
+
+A source-driven pass extracted all 174 individual statements R-60–R-233 from the canonical product baseline and replaced placeholder text in the traceability table. Each now has a dedicated REQ-060–REQ-233 verification obligation, design references, journey/screen, components, implementation task range, dependency/decision and scope classification. R-221–R-223 are explicitly deferred/non-goal boundaries; R-228 is an explicit MVP exclusion. NFR-01–NFR-13 now have a separate individual register and NFR-001–NFR-013 verification obligations.
+
+R-01–R-59 were checked against the available Git history for coach-athlete-experience.md. The initial approved source commit and subsequent consolidation commits do not contain individually addressable R-01–R-59 statements. This remains a genuine source/re-baseline blocker; IDs have not been reconstructed from paragraph order.
+
+P4 now recommends a separate Athlete shell alongside the unchanged six-branch Coach shell, with canonical route paths and ROUTE-001–010 test obligations. DEC-UX-05 is design-resolved by recommendation. DEC-UX-04 uses the device/system timezone for display, UTC instants for timestamps and date-only values without timezone conversion. UX-06 explicitly excludes new product analytics events; only privacy-minimized technical telemetry remains. UX-01–UX-03 remain unresolved product/privacy/asset-contract gates.
+
+Repository settings were inspected to constrain the preference design. Locale is a candidate account-level preference; existing Coach builder/tool settings remain Coach-context/local; calendar reminders are excluded; the legacy global notification toggle must not suppress mandatory Coach–Athlete notifications; CoachProfile fields remain candidates only and are not automatically migrated or disclosed.
+
+Overall status remains NOT READY FOR IMPLEMENTATION.
