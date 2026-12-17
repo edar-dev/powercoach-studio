@@ -449,3 +449,25 @@ P4 remains a design artifact. This section does not create routes, widgets, loca
 - Whether Athlete profile is account-level or Athlete-capability scoped in navigation (the domain ownership is already AthleteProfile; only information architecture remains open).
 
 **UX-05 status:** repository route inventory is complete for the inspected files; logical placement is proposed. Exact route names and shell topology remain open. No route, widget, path constant or application code was changed.
+
+
+## 19. P2–P3–P4 reconciliation amendments
+
+### 19.1 Additional screen contracts
+| Screen | Context / projection | Actions | Validation and privacy | Acceptance criteria | Verification |
+|---|---|---|---|---|---|
+| UX-23 Coach professional profile | Coach-only own CoachProfile using approved professional field allowlist | View/edit own profile | Account linkage/internal IDs never editable; no field disclosed to Athlete by default; separate from Customer and AthleteProfile | Coach can edit only own allowlisted fields; another Coach denied; Athlete projection contains no CoachProfile fields absent explicit approval | Profile owner/read/write and projection tests; SEC-002 |
+| UX-24 Preferences and language | Shared theme/language plus context-specific navigation and supported display preferences | Change supported preferences; remember workspace context | Every preference declares synced/local and account/context scope; units affect display only; no notification preferences; never authorization | Theme shared; navigation context-specific; language falls back to system; historical units unchanged; local-only settings do not sync across devices | Preference scope/sync, localization and workspace-isolation tests |
+
+### 19.2 Existing screen corrections
+- **UX-14 Athlete profile:** remains AthleteProfile only; never combine with CoachProfile or Coach Customer data. Email remains Auth-managed.
+- **UX-17 Measurements:** expose R-134 categories only after type/unit/precision catalogue is defined. Preserve manual/import provenance; no external fitness-provider integration is implied. Athlete self-recording is limited to the supported R-135 subset.
+- **UX-18 Statistics:** include measurement trends by type/unit/time, preserve missing dates, compare only compatible types/units or explicit valid conversions; descriptive differences only. Export includes revisions and provenance.
+- **UX-19 Calendar:** label Coach-published and private Athlete personal schedule separately. Do not assume personal schedule deletion or timed-entry support from R-123. Coach calendar remains own-publications only; appointment booking/reminders remain excluded.
+- **UX-24 Preferences:** no granular notification controls; mandatory in-app notifications and invitation email remain enabled (R-149).
+
+### 19.3 Corrected decision identifiers
+Prior §16.3/§16.5 text used `UX-04`/`UX-05` as decision identifiers, colliding with existing screen IDs (Coach invitation list and Athlete invitation inbox). Rename those references `DEC-UX-04` (timezone preference/fallback) and `DEC-UX-05` (route names/placement). Reserve `DEC-UX-01`–`DEC-UX-06` for decision rows; screen IDs remain UX-01–UX-24.
+
+### 19.4 P4 acceptance exit criteria amendments
+P4 coverage includes UX-01–UX-24. Closure additionally requires separate CoachProfile/AthleteProfile projections; a complete preference scope/sync matrix with no notification preferences; measurement type/unit/precision and comparison rules; export of measurement revisions; personal schedule actions limited to R-123; and decision references using `DEC-UX-*` only.
