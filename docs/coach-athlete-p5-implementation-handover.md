@@ -301,3 +301,42 @@ The following tasks extend CA-01–CA-35. They are planning-only and do not auth
 | R-202–R-220 | CA-01–42 as applicable | REQ-202–220; architecture, security and integration contracts |
 | R-221–R-223 | No MVP feature task; boundary enforced across all epics | REQ-221–223; billing-independence scope check |
 | R-224–R-233 | CA-01–42; final acceptance CA-35 | REQ-224–233; end-to-end and release gate |
+
+## 15. Dependency and estimation-input update
+
+Additional dependency edges:
+- CA-36 depends on CA-03/05 and approved UX-01/02 profile identity/disclosure decisions.
+- CA-37 depends on CA-20 and the supported measurement type/unit/precision catalogue.
+- CA-38 depends on CA-17/20/21 and the effective-value/revision semantics.
+- CA-39 depends on CA-27, the P4 §21 route recommendation and UX-01 capability resolution.
+- CA-40 depends on CA-13 and the product-approved asset source/limits; media upload work must not start with invented limits.
+- CA-41 depends on D-05 privacy/legal approval and DB-10/16/25 category disposition.
+- CA-42 depends on CA-01/02/34/35 and the approved NFR verification environment.
+
+The dependency graph is updated conceptually: identity/profile resolution (CA-03/04/36) precedes invitation (CA-06/07); publication/media (CA-10–13/40) precedes execution; execution/measurement/statistics (CA-14–21/37/38) precedes progress/dashboard; route implementation (CA-27/39) consumes the approved capability model; privacy workflows (CA-24/25/41) remain D-05 gated; final NFR evidence (CA-42) aggregates CA-01/02/34/35.
+
+Estimation inputs required before engineering estimates are requested:
+- affected components and existing-code touchpoints;
+- database objects/RPCs/RLS/Storage dependencies;
+- client journeys and route surfaces;
+- integration/provider dependencies;
+- test levels and test-data setup;
+- migration/backfill/rollback risk;
+- unresolved assumptions and external gates.
+No story points, person-days or dates are invented in this preparation package.
+
+### 15.1 Updated readiness gate ownership
+
+| Gate | Owner role | Evidence | Classification |
+|---|---|---|---|
+| R-01–R-59 recovery/re-baseline | Product owner + BA | Original approved register or signed re-baseline/supersession map | Full readiness blocker |
+| UX-01 identity resolution | Product owner + privacy + backend | Invite-first profile claim/create and unlinked-profile duplicate policy | Identity slice blocker |
+| UX-02 Coach disclosure | Product owner + privacy | Approved invitation/profile field allowlist | Invitation UX blocker |
+| UX-03 media contract | Product owner + platform + security | Source, type, size/dimension, checksum, revision and fallback contract | Media slice blocker |
+| Remote Supabase parity | Platform/database | Authorized drift inventory | Pre-migration gate |
+| Disposable DB runtime | Platform/database | Pinned runtime, clean migration replay and catalog/RLS test evidence | Pre-migration gate |
+| D-05 | Privacy/legal | Approved category retention/deletion/backup matrix | Deletion/release gate |
+| D-07 / D-10 | Platform/operations | SLO/RPO/RTO and workload/capacity evidence | Production sizing/release gate |
+| D-09 | Platform/operations | Provider account/domain/sender/secrets/rate-limit evidence | Invitation email delivery gate |
+
+The engineering team can estimate unaffected work while slice-specific gates are pending, but must not implement an affected slice by assuming the unresolved decision.
