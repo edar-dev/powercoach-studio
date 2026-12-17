@@ -264,3 +264,40 @@ The graph is a dependency proposal, not a calendar or a promise of parallel exec
 ## 10. P2–P3–P4 reconciliation impact — 2026-12-17
 
 Implementation handover must include the newly explicit CoachProfile aggregate (separate from AthleteProfile and Customer), bounded account/context preferences (no notification preferences), quantitative/descriptive goal validation, measurement type/unit/provenance and trend/comparison rules, measurement revision export, and R-123-constrained personal schedule behavior. New future verification IDs: CPRO-001–004, PREF-001–007, GOAL-006–007, MEAS-006–008, STAT-007–008, EXP-003, CAL-005–006. They are specifications only and remain Not run. The measurement type/unit/precision catalogue and preference sync/local inventory remain design prerequisites; do not infer them during implementation.
+
+## 14. Additional implementation preparation tasks from cross-domain closure
+
+The following tasks extend CA-01–CA-35. They are planning-only and do not authorize implementation.
+
+| Task | Epic | Scope / deliverable | Depends on | Acceptance evidence | Verification references | Accountable role |
+|---|---|---|---|---|---|---|
+| CA-36 | EP-01 / EP-08 | Finalize CoachProfile, AthleteProfile and preference field allowlists/projections | CA-03/05; DB-13; R-141–R-150 | Separate aggregates, editable fields, privacy projections and account/context synced/local matrix approved | CPRO-001–004; PREF-001–007; NFR-001/002 | Product + backend + Flutter |
+| CA-37 | EP-05 | Finalize measurement type/unit/precision and custom-type catalogue | CA-20; DB-15; R-133–R-140 | Explicit type/unit compatibility, precision/range, provenance and correction/void semantics | MEAS-001–008; STAT-007/008 | Product + backend + QA |
+| CA-38 | EP-06 | Finalize descriptive metric catalogue and query acceptance vectors | CA-17/20/21; DB-17 | Every metric has formula, source timestamp, units, grouping, inclusion/exclusion, missing/zero/void semantics | STAT-001–008 | Backend + data + QA |
+| CA-39 | EP-08 | Implement recommended separate Athlete shell and canonical route map | CA-27; P4 §21; route ADR | Coach routes preserved; Athlete invite-first route; capability guards and cache isolation | ROUTE-001–010 | Flutter + backend |
+| CA-40 | EP-03 / EP-07 | Finalize media asset source/selection/upload contract and operational limits | CA-13; DB-12/24; D-04 | Source ownership, asset types, max size/dimensions, checksum, revision binding, failure states and signed URL policy approved | MED-001–007 | Product + platform + security |
+| CA-41 | EP-07 / EP-09 | Finalize deletion category graph and restore reapplication procedure | CA-25; DB-10/16/25; D-05 | Category-by-category action, legal basis/hold, backup/cache/media/export behavior approved | DEL-001–004; OPS-003 | Privacy/legal + backend + platform |
+| CA-42 | EP-09 | Produce NFR verification and operational evidence plan | CA-01/02/34/35; R-163–R-201 | NFR-01–13 linked to concrete test level, owner, evidence artifact and environment | NFR-001–013; OPS/SEC/MIG | QA + platform + security |
+
+### 14.1 Requirement-to-task routing for R-60–R-233
+
+| Requirement range | Primary implementation tasks | Verification linkage |
+|---|---|---|
+| R-60–R-65 | CA-01/02/32/33/34 | REQ-060–065; MIG-001–005; OPS-004 |
+| R-66–R-69 | CA-06–17/27–35 | REQ-066–069; IDEM/EXE/SEC; outcome-unknown and concurrency tests |
+| R-70–R-75 | CA-09/26 | REQ-070–075; NOT-001–008; OPS-001/002/005 |
+| R-76–R-82 | CA-03–05/24/25/36/41 | REQ-076–082; ID/CPRO/SEC/EXP/DEL |
+| R-83–R-90 | CA-17/20/21/23/37/38 | REQ-083–090; STAT/MEAS/EXP |
+| R-91–R-98 | CA-27–31/39 | REQ-091–098; ROUTE/SEC and UX acceptance |
+| R-99–R-106 | CA-10/11/13 | REQ-099–106; PUB/MED and catalog regression |
+| R-107–R-117 | CA-10–13 | REQ-107–117; PUB and codec fixtures |
+| R-118–R-127 | CA-12/22/39 | REQ-118–127; CAL/ROUTE |
+| R-128–R-140 | CA-18–21/37/38 | REQ-128–140; GOAL/MEAS/STAT/EXP |
+| R-141–R-150 | CA-05/36 | REQ-141–150; CPRO/PREF |
+| R-151–R-162 | CA-27–31/35/39 | REQ-151–162; typed error, retry, cache and route tests |
+| R-163–R-178 | CA-02/34/35/42 | REQ-163–178; all test suites |
+| R-179–R-190 | CA-21/23/26/35/38/42 | REQ-179–190; performance, observability and capacity evidence |
+| R-191–R-201 | CA-01/02/25/33/35/41/42 | REQ-191–201; restore, deletion and recovery tests |
+| R-202–R-220 | CA-01–42 as applicable | REQ-202–220; architecture, security and integration contracts |
+| R-221–R-223 | No MVP feature task; boundary enforced across all epics | REQ-221–223; billing-independence scope check |
+| R-224–R-233 | CA-01–42; final acceptance CA-35 | REQ-224–233; end-to-end and release gate |
