@@ -494,3 +494,26 @@ Each REQ-ID is a one-to-one verification obligation for the canonical source sta
 | ROUTE-008 | Account switch while protected detail is cached | Prior account projection cleared/isolated before rendering | R-184 |
 | ROUTE-009 | Unknown ID and unauthorized ID requested | Same safe not-found/denied presentation; no enumeration | R-95/R-97 |
 | ROUTE-010 | Browser refresh/back on nested route | URL and authorized screen state remain consistent | R-209 |
+
+
+
+## 17. Adopted UX identity/disclosure verification additions (2026-12-17)
+
+These cases are designed obligations for the adopted UX-01/UX-02 baseline. They have **not been executed**.
+
+| Test ID | Scenario | Expected result | Level |
+|---|---|---|---|
+| ID-011 | Accept invitation when accepting Auth user already has an AthleteProfile | Existing profile is reused; no duplicate is created | Integration / concurrency |
+| ID-012 | Accept invitation when no AthleteProfile is linked to accepting Auth user | Exactly one new profile is created atomically with relationship activation | Integration |
+| ID-013 | Two concurrent acceptances attempt to create/link a profile for same Auth user | At most one profile and one Active relationship; losing operation returns safe conflict/canonical state | Database / concurrency |
+| ID-014 | Unlinked historical AthleteProfile shares recipient email or display name | No discovery, disclosure, claim or auto-merge occurs | RLS / integration |
+| ID-015 | Invitation acceptance by mismatched or unverified Auth email | No profile creation or relationship activation; safe error | Integration / security |
+| INV-013 | Invitation projection when Coach display name is explicitly configured | Only approved display name is exposed | API contract / UI |
+| INV-014 | Invitation projection when Coach display name is absent | Generic Coach wording; no Auth email or other profile field fallback | API contract / UI |
+| INV-015 | Invitation email and logs inspected for private fields | No phone, bio, avatar, website, subscription, Customer or Athlete personal data | Security / privacy |
+
+### MVP media scope
+Publication media is deferred from MVP. MEDIA-001 and MED-001–MED-007 are not MVP acceptance obligations for this release; retain them in the catalogue as **Deferred — future media scope** rather than Not run. Existing backup Storage regression obligations remain applicable and separate.
+
+### Baseline linkage
+BASE-001–BASE-106 are the adopted canonical early requirement inventory. R-01–R-59 are historical/unrecoverable and are not aliases. All BASE-linked tests remain Not run until executed in the implementation verification environment.
