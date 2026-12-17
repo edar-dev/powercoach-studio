@@ -1,0 +1,181 @@
+# Coach–Athlete — Verification Catalogue & Cursor Handover
+
+**Status:** Preparation artifact; test cases are specified, not executed  
+**Authority:** `coach-athlete-experience.md` R-01–R-233 and D-01–D-10  
+**Related:** P2 database/security, P3 backend/integration, P4 Flutter/UX, P5 handover  
+**Scope:** Future implementation guidance only. Do not execute code or migrations under this preparation task.
+
+## 1. Test case conventions
+
+- Test IDs are stable references for future implementation.
+- Each case must run against synthetic isolated data.
+- DB/RLS cases require separate authenticated identities and direct API/database attempts.
+- Concurrency cases require independent DB sessions/transactions.
+- A specified test is not a passed test. Execution status remains **Not run** until CI/runtime evidence exists.
+
+## 2. Identity, profile and mapping
+
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| ID-001 | AthleteProfile exists before Auth registration | Profile may have null user_id; no account is inferred | Identity baseline |
+| ID-002 | Link verified Auth account to existing profile through accepted invite | Exactly one profile linked; no duplicate profile created | Invitation/identity |
+| ID-003 | Same Auth user attempts link to second AthleteProfile | Rejected by uniqueness/invariant | Identity |
+| ID-004 | Email matches but Coach mapping not explicitly created | No implicit Customer/Profile mapping | R-76–R-78 |
+| ID-005 | Coach maps Customer owned by another Coach | Rejected without disclosing Customer details | RLS/ownership |
+| ID-006 | Coach maps soft-deleted/non-Customer entity | Rejected | Mapping |
+| ID-007 | Same Coach maps two Customer records to same AthleteProfile | Enforce one active mapping; explicit resolution required | Mapping cardinality |
+| ID-008 | Athlete edits own profile | Only allowlisted Athlete fields change | R-76–R-78 |
+| ID-009 | Coach attempts to edit Athlete global profile | Denied | R-77/R-78 |
+| ID-010 | Athlete changes Auth email | Auth provider verification flow required; profile link not silently reassigned | R-78 |
+
+## 3. Invitations and relationships
+
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| INV-001 | Invite with verified matching recipient email | Pending invitation created; expiry exactly seven days from server creation | Invitation rules |
+| INV-002 | Accept using unverified Auth email | Rejected; invitation remains Pending until valid terminal transition/expiry | Email verification |
+| INV-003 | Accept using different verified email | Rejected; no profile link or relationship created | Email matching |
+| INV-004 | Accept after expiry | Rejected; invitation becomes Expired server-side | Expiry |
+| INV-005 | Coach revokes Pending invitation | Token immediately unusable; state Revoked retained | Revocation |
+| INV-006 | Athlete rejects Pending invitation | State Rejected; no relationship created | Rejection |
+| INV-007 | Two Coaches have Pending invitations to one Athlete | Both may coexist before acceptance | D-03 |
+| INV-008 | Two competing invitations accepted concurrently | At most one Active relationship; winner invalidates all other Pending invitations atomically | D-03/concurrency |
+| INV-009 | Coach attempts second Pending invite for same mapping | Rejected or returns canonical Pending invite per idempotency contract | Invitation uniqueness |
+| INV-010 | Invite while Athlete has Active relationship | Rejected; stale Pending invitations invalidated as specified | D-03 |
+| INV-011 | Self-invitation | Rejected | Self-relation |
+| INV-012 | Athlete blocks Coach then Coach invites | Rejected | Block |
+| INV-013 | Block created while relationship Active | Existing relationship remains Active; block affects future invitations only | Block semantics |
+| REL-001 | Either party revokes Active relationship | One terminal Revoked relationship; actor/time recorded | Relationship lifecycle |
+| REL-002 | Attempt to reactivate Revoked relationship using old invite | Rejected | Terminal revocation |
+| REL-003 | New invite after revocation | New invitation and new relationship generation required | Relationship lifecycle |
+| REL-004 | Coach archives revoked relationship | Presentation archive only; no permission/data mutation | Archive semantics |
+| REL-005 | Former Coach reads Athlete execution/profile/measurement/statistics after revocation | Denied, including direct IDs, URLs, cache, exports and aggregates | R-77/R-87/R-97 |
+
+## 4. Publication, snapshot and media
+
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| PUB-001 | Publish valid source plan to one Athlete | One complete immutable snapshot/version created | R-107–R-117 |
+| PUB-002 | Source plan changes after publication | Existing snapshot unchanged | Snapshot immutability |
+| PUB-003 | Custom exercise changes after publication | Snapshot retains historical display fields | R-101–R-104 |
+| PUB-004 | Snapshot mapper encounters unsupported/future codec shape | Publication rejected with actionable validation; no lossy defaults | Codec compatibility |
+| PUB-005 | Snapshot omits required prescription field/order/identity | Publication rejected atomically | R-117 |
+| PUB-006 | Concurrent republish of same relationship/source plan | Serialized monotonic versions; exactly one current Published version | Concurrency |
+| PUB-007 | Prior version has InProgress execution during republish | Existing execution remains bound to old snapshot; may continue while Active | Version binding |
+| PUB-008 | New start against Superseded/Withdrawn publication | Rejected | Publication lifecycle |
+| PUB-009 | Start before starts_on or after ends_on | Rejected; existing InProgress may continue after end date | R-124 |
+| PUB-010 | Coach withdraws publication with InProgress execution | New starts blocked; existing execution may continue while relationship Active | D-01 |
+| MED-001 | Upload publication media revision | Private object, non-reused object key, immutable revision metadata | R-104/R-183/R-213 |
+| MED-002 | Replace source media after publication | Existing publication resolves exact prior revision | Media versioning |
+| MED-003 | Unrelated user requests signed URL | Denied | Media authorization |
+| MED-004 | Former Coach requests signed URL after revocation | Denied | Revocation |
+| MED-005 | Signed URL expires | Access fails; fresh authorization required for new URL | Signed URL lifecycle |
+| MED-006 | Media deleted/anonymized under approved request | Object inaccessible/deleted according to legal policy; restore cannot resurrect access | R-80/R-81/R-199 |
+
+## 5. Execution and revisions
+
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| EXE-001 | Athlete opens session without selecting Start | No execution row created | Explicit start |
+| EXE-002 | Athlete starts eligible session | InProgress execution bound to exact publication version/session key | Execution lifecycle |
+| EXE-003 | Concurrent start from two clients | One InProgress execution; other receives/resumes canonical execution | R-68 |
+| EXE-004 | Save and reopen InProgress | Server-confirmed data restored; no duplicate child rows | R-67/R-158 |
+| EXE-005 | App closes while InProgress | Execution remains InProgress; no automatic abandon | R-67/R-158 |
+| EXE-006 | Complete with Pending exercise | Rejected | Completion validation |
+| EXE-007 | Complete with every exercise Completed/Skipped | Completed timestamp and immutable content committed atomically | Completion |
+| EXE-008 | Skipped exercise has performed sets | Rejected | D-02 |
+| EXE-009 | Completed exercise has zero sets | Allowed where explicitly classified Completed | D-02 |
+| EXE-010 | Set has reps <= 0 | Rejected | D-06 |
+| EXE-011 | Load supplied without kg/lb | Rejected | D-06 |
+| EXE-012 | Load omitted | Remains missing, not zero | D-06 |
+| EXE-013 | RPE outside 0..10 or not half-step | Rejected | D-06 |
+| EXE-014 | Athlete adds extra exercise | Execution-only row; source plan/catalog/publication unchanged | R-105 |
+| EXE-015 | Athlete abandons InProgress | Abandoned terminal; cannot resume or complete | Execution lifecycle |
+| EXE-016 | Athlete corrects Completed execution | Append-only revision with old/new/author/time/reason | R-83–R-86 |
+| EXE-017 | Revision targets row from another execution | Rejected | Revision integrity |
+| EXE-018 | Direct UPDATE/DELETE of completed execution/revision | Denied | Immutability |
+| EXE-019 | Revocation races with save/complete | Lock ordering yields one serial outcome; after revoke commit execution frozen and writes denied | D-01/R-68 |
+| EXE-020 | Frozen execution read by Athlete | Read-only historical view | Revocation |
+| EXE-021 | Former Coach reads execution/revisions after revocation | Denied | R-77 |
+
+## 6. Goals, measurements and statistics
+
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| GOAL-001 | Coach creates goal while Active | Goal attached to correct relationship with author/time | R-128–R-132 |
+| GOAL-002 | Athlete proposes goal change | Proposal recorded separately; agreed goal unchanged | R-132 |
+| GOAL-003 | Coach accepts/rejects proposal | Decision recorded; proposal history retained | R-132 |
+| GOAL-004 | Goal transitions to Achieved | Explicit action; Achieved immutable | R-131 |
+| GOAL-005 | Attempt to edit goal after revocation | Former Coach denied; Athlete retains allowed history | R-129 |
+| MEAS-001 | Record measurement | Type/value/unit/measured_at/recorded_at/author/provenance persisted | R-133–R-140 |
+| MEAS-002 | Measurement omits unit where required | Rejected; no inferred unit | R-134 |
+| MEAS-003 | Correct measurement | Append-only old/new revision; original remains auditable | R-136 |
+| MEAS-004 | Void measurement | Logical void; excluded from current statistics | R-136 |
+| MEAS-005 | Former Coach queries measurement after revocation | Denied, including derived aggregates | R-139 |
+| STAT-001 | Compute volume with reps and load | Reps × load, grouped by explicit unit | R-84/R-85 |
+| STAT-002 | Set has missing load | No load-volume contribution; not zero | R-85 |
+| STAT-003 | Statistics apply correction revision | Effective current value used; revision not counted as new performance | R-86 |
+| STAT-004 | Statistics include voided set/measurement | Voided record excluded | R-85/R-86 |
+| STAT-005 | Compare different units or exercise variants | No comparison unless explicit compatible unit/exercise semantics | R-85/R-90 |
+| STAT-006 | Statistics service unavailable | Execution writes remain available | R-182/R-191 |
+
+## 7. Calendar, notifications, export and deletion
+
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| CAL-001 | Coach changes schedule after publication | Existing publication schedule unchanged; new publication required | R-119–R-121 |
+| CAL-002 | Planned date passes without execution | Overdue indication only; no automatic skip/abandon | R-122 |
+| CAL-003 | Athlete changes personal schedule | Coach schedule/publication unchanged; no execution created | R-123 |
+| CAL-004 | Date-only value crosses timezone/DST boundary | Date remains stable; zoned timestamps display deterministically | R-125 |
+| NOT-001 | Invitation created | Email sent asynchronously; in-app notification if account association exists | R-70/R-71 |
+| NOT-002 | Email provider fails | Invitation remains Pending; delivery status/retry visible | R-70/R-75 |
+| NOT-003 | Execution completed/corrected after revocation | Former Coach receives no notification | R-71 |
+| NOT-004 | Notification retried | Same event/recipient deduplicated | R-73/R-75 |
+| NOT-005 | Stale notification opened after revocation | Resource authorization rechecked; access denied safely | R-72/R-73 |
+| EXP-001 | Athlete requests export | Export includes own profile/publications/executions/revisions/measurements/relationship history only | R-79 |
+| EXP-002 | Export includes Coach Customer or another Athlete data | Forbidden | R-79 |
+| DEL-001 | Athlete requests deletion | Workflow enters Requested; no indiscriminate immediate delete | R-80 |
+| DEL-002 | Deletion under review | Category/legal basis/hold disposition recorded | R-80 |
+| DEL-003 | Deletion completed then backup restored | Deletion/anonymization decision reapplied; no resurrection of access | R-81/R-199 |
+
+## 8. Security, migration and operations
+
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| SEC-001 | Anonymous caller reads any new table | Denied |
+| SEC-002 | Coach A accesses Coach B's mapping/invitation | Denied |
+| SEC-003 | Athlete A accesses Athlete B's publication/execution | Denied |
+| SEC-004 | Authenticated client invokes privileged RPC with spoofed actor ID | Actor is derived from auth context; spoof ignored/rejected |
+| SEC-005 | PUBLIC executes SECURITY DEFINER helper | Denied |
+| SEC-006 | SECURITY DEFINER search_path shadowing attempt | No object resolution outside fixed trusted path |
+| SEC-007 | RLS bypass attempt through direct Storage object URL | Denied/private object; signed URL only after authorization |
+| IDEM-001 | Retry command with same key and payload | One logical operation; stable result |
+| IDEM-002 | Same key with different payload | Conflict |
+| IDEM-003 | Replay after relationship revocation | No protected resource payload returned without current authorization |
+| MIG-001 | Fresh apply complete migration chain | Reproducible schema and policies |
+| MIG-002 | Upgrade from current legacy baseline | Existing IDs/data and Coach workflows preserved |
+| MIG-003 | Backfill encounters ambiguous legacy execution | Classified, not fabricated or promoted |
+| MIG-004 | Migration interrupted/retried | Idempotent; auditable counts; no duplicate or lost records |
+| MIG-005 | Feature disabled but direct API/deep link attempted | Server rejects capability access |
+| OPS-001 | Outbox worker lease expires | Work reclaimable; stale lease cannot acknowledge |
+| OPS-002 | Worker delivers same event twice | Recipient-visible side effect deduplicated |
+| OPS-003 | Restore database and media in isolated environment | Referential integrity and authorization verified |
+| OPS-004 | Remote schema differs from repository migrations | Stop migration planning and reconcile baseline before proceeding |
+
+## 9. Cursor handover prompt
+
+Use the following instruction as the starting prompt for a future, separately authorized implementation phase:
+
+> You are implementing Coach–Athlete in PowerCoach Studio. Before planning, read `docs/coach-athlete-experience.md`, `docs/coach-athlete-preparation-roadmap.md`, `docs/coach-athlete-m0-technical-baseline.md`, `docs/coach-athlete-m1-preparation.md`, P2/P3/P4/P5 documents, the requirements traceability baseline and the existing SQL/RPC review drafts.
+>
+> Treat R-01–R-233 and D-01–D-10 as authoritative. Do not invent product behavior. Preserve `public.coach_entities` owner-only and keep Customer distinct from AthleteProfile. Never infer identity from email. Never fabricate legacy execution timestamps, load units, RPE or performed-set facts. Keep publication snapshots and completed execution history immutable. Enforce all authorization server-side and test RLS with independent accounts and direct API attempts.
+>
+> The SQL/RPC files in the preparation branch are design drafts, not approved migrations. First verify remote Supabase migration/schema/grant/RLS/Storage/function parity and establish a disposable PostgreSQL/Supabase environment. Resolve P2 DB-01–DB-26 before writing executable migrations. Do not deploy or mutate production.
+>
+> Implement in dependency order with tests in each slice. Include database constraints, RLS, RPC transaction/concurrency tests, backend contract tests, Flutter tests, end-to-end and legacy regression. Use synthetic data only. Keep secrets server-side. Do not add offline writes, push notifications, billing dependencies, social features, clinical features or other excluded scope.
+>
+> When requirements conflict with repository reality, stop the affected slice, document the evidence and propose a change request. Do not silently weaken approved requirements. Update traceability from requirement to code to tests. Do not claim a test passed unless its execution evidence is available.
+
+## 10. Execution status
+
+All test cases in this document are **Not run**. They are a future verification specification. The current preparation activity has not created application code, executable migrations or deployed Supabase objects.
