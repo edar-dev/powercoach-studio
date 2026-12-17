@@ -159,3 +159,6 @@ This proposal makes the narrative rules individually addressable for review. It 
 - The traceability matrix must link each BASE row to design, journey, verification and implementation task references. A missing test or task link remains a traceability defect, not a reason to invent an alias.
 
 The adoption decision authorizes requirements and design preparation only. It does not authorize implementation, executable migrations, deployment or testing claims.
+
+
+**Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
