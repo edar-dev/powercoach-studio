@@ -149,6 +149,7 @@ P0 and P1 are considered complete based on the existing project artifacts. Their
 ### Deliverables
 - Implementation backlog with dependencies and acceptance criteria.
 - Test strategy and requirement traceability matrix.
+- Detailed verification catalogue and Cursor handover prompt.
 - Risk, assumption, issue and dependency registers.
 - Implementation sequence and engineering decision log.
 - Cursor handover brief.
