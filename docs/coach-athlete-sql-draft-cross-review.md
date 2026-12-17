@@ -105,3 +105,20 @@ The SQL file is a partial relational foundation, not a complete MVP schema. It d
 **P2 remains In progress. P3, P4 and P5 remain In progress. Overall status remains NOT READY FOR IMPLEMENTATION.**
 
 This document records static design findings only. It does not authorize implementation, migration creation/application, production access, deployment, merge, or PR conversion from Draft.
+
+## 7. Core lifecycle cross-review disposition — 2026-12-17
+
+The review is extended from table presence to state/authorization/transaction consistency. Controlling references: P2 §19, P3 §19, P4 §20 and verification §12.
+
+| Review area | Consistency finding | Required closure evidence | Status |
+|---|---|---|---|
+| Mapping lifecycle | Archive/reactivation needs stable identity and active-only Coach/Athlete uniqueness | Physical constraint + serialized reactivation + MAP-001/002 | Design direction recorded; implementation proof pending |
+| Invitation lifecycle | Seven-day expiry, resend-same-token, recipient verification, competing invite invalidation and terminal timestamp integrity form one state machine | Transition constraint/RPC matrix + INV-014–017 | Design direction recorded; implementation proof pending |
+| Relationship revocation | Must serialize against execution mutation; freeze wins only if revoke commits before save/complete | Lock graph + REL/EXE-023/024 | Design direction recorded; implementation proof pending |
+| Publication | Preview non-persisting; commit revalidates codec/source; snapshots immutable; version allocation serialized | Snapshot schema/immutability matrix + PUB-011–013 | Design direction recorded; implementation proof pending |
+| Execution | Frozen InProgress remains unique; child mutations parent-locked; corrections target same execution and allowlisted paths | Constraints/RPC path matrix + EXE-022–027 | Design direction recorded; implementation proof pending |
+| Notification/outbox | Business event atomic with successful operation; delivery separate, retryable and fenced | Event matrix + NOT-006–008/OPS-005 | Design direction recorded; implementation proof pending |
+| Export/deletion | Export separate from deletion; restore reapplies deletion disposition before access | Category graph, D-05 approval + EXP-004/005/DEL-004 | External privacy gate remains open |
+| RLS/security | Every resource has role/lifecycle projection; no direct authenticated DML; replay and signed URL paths reauthorize | Independent-account RLS/Storage tests + SEC-008/009/IDEM-004 | Runtime proof pending |
+
+This review does not certify PostgreSQL validity, Supabase grants/RLS, Storage policies, concurrency or provider behavior. SQL/RPC files remain review drafts.
