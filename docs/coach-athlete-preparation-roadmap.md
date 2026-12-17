@@ -266,3 +266,9 @@ P2/P3/P4 now contain:
 - CA-36–CA-42 handover tasks and updated dependency/estimation inputs.
 
 Remaining preparation blockers are R-01–R-59 canonical ID recovery/re-baseline and UX-01–UX-03 identity/disclosure/media contracts. Remote Supabase parity and disposable DB runtime are pre-migration gates. D-05, D-07, D-09 and D-10 remain privacy/operational gates with named accountable role categories. P2–P5 remain In progress; no implementation or runtime tests have been executed.
+
+## 13. Remaining aggregate operation pass — 2026-12-17
+
+P2 conceptual aggregate inventory, P3 operation-level command contracts and P4 edge-state contracts now cover profile/preferences, goals/proposals, measurements/revisions, statistics, calendars, export/deletion, media and feature/migration operations. New verification cases include PROF-001/002, PREF-008–010, GOAL-008/009, MEAS-009, STAT-009/010, CAL-007, EXP-006, DEL-005, MEDIA-001 and MIG-006. All remain Not run.
+
+P4 recommended route topology is recorded in §21: preserve Coach shell and add sibling Athlete shell. Preference inventory is grounded in current repository settings code. Remaining user-visible/product decisions are UX-01 identity resolution, UX-02 Coach disclosure and UX-03 media source/limits. R-01–R-59 still require original source recovery or controlled re-baseline. Readiness remains NOT READY FOR IMPLEMENTATION.
