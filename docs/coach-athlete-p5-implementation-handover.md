@@ -366,9 +366,9 @@ The Product Owner explicitly directed the team to proceed using recommended solu
 | Decision | Adopted baseline | MVP impact |
 |---|---|---|
 | Early requirements | BASE-001–BASE-106 are canonical for the former R-01–R-59 narrative scope; legacy R IDs are historical/unrecoverable, not aliases. | Traceability crosswalk uses BASE IDs. |
-| UX-01 identity | Invite-first; reuse AthleteProfile only when already linked to accepting Auth user; otherwise create one atomically. No unlinked-profile claim/search/auto-merge. | Identity/invitation slice has deterministic behavior. |
-| UX-02 disclosure | Optional explicitly configured Coach display name only; generic fallback; no other Coach/Customer fields. | Invitation payload and UI can be specified. |
-| UX-03 media | Publication media deferred entirely from MVP. | Remove media upload/Storage/signed-URL tasks from MVP; future scope only. |
+| PD-UX-01 identity | Invite-first; reuse AthleteProfile only when already linked to accepting Auth user; otherwise create one atomically. No unlinked-profile claim/search/auto-merge. | Identity/invitation slice has deterministic behavior. |
+| PD-UX-02 disclosure | Optional explicitly configured Coach display name only; generic fallback; no other Coach/Customer fields. | Invitation payload and UI can be specified. |
+| PD-UX-03 media | Publication media deferred entirely from MVP. | Remove media upload/Storage/signed-URL tasks from MVP; future scope only. |
 
 ### 18.2 MVP exclusions and task disposition
 - CA-13 and CA-40 are removed from the MVP critical path and retained as **Deferred — future media capability**. No media upload, media storage policy, media resolution or media UI is delivered in MVP.
@@ -403,7 +403,7 @@ The implementation work may be decomposed and estimated against the adopted base
 - [ ] D-01–D-03 legacy references reconciled to canonical behavior/BASE statements.
 - [ ] P2 DB-01–DB-26 have disposition, owner and required evidence; no unresolved product semantics.
 - [ ] P3 commands, queries, error envelope, event/outbox and lock order reconcile with P2.
-- [ ] P4 UX-01–UX-24 acceptance criteria reconcile with adopted UX-01/02 and media exclusion.
+- [ ] P4 PD-UX-01–UX-24 acceptance criteria reconcile with adopted PD-UX-01/02 and media exclusion.
 - [ ] Verification catalogue includes explicit tests for profile create/reuse, duplicate/concurrent acceptance, mismatched email and disclosure minimization.
 - [ ] CA-01–CA-42 task dependencies updated; CA-13/CA-40 marked deferred, not MVP blockers.
 - [ ] Engineering team accepts handover and supplies estimates/owners before sprint commitment.
@@ -413,3 +413,6 @@ The first seven are documentation/package checks to complete in this preparation
 
 ### 18.6 Task table correction
 CA-28 no longer depends on CA-13. CA-13 and CA-40 remain in the catalogue for future media scope only and must be excluded from MVP sprint planning, estimates and acceptance. No publication media dependency may block the no-media MVP publication flow.
+
+
+**Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
