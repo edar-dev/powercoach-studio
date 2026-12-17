@@ -499,7 +499,7 @@ Each REQ-ID is a one-to-one verification obligation for the canonical source sta
 
 ## 17. Adopted UX identity/disclosure verification additions (2026-12-17)
 
-These cases are designed obligations for the adopted UX-01/UX-02 baseline. They have **not been executed**.
+These cases are designed obligations for the adopted PD-UX-01/PD-UX-02 baseline. They have **not been executed**.
 
 | Test ID | Scenario | Expected result | Level |
 |---|---|---|---|
@@ -517,3 +517,6 @@ Publication media is deferred from MVP. MEDIA-001 and MED-001–MED-007 are not 
 
 ### Baseline linkage
 BASE-001–BASE-106 are the adopted canonical early requirement inventory. R-01–R-59 are historical/unrecoverable and are not aliases. All BASE-linked tests remain Not run until executed in the implementation verification environment.
+
+
+**Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
