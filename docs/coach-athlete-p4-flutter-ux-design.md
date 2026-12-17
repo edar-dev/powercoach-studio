@@ -377,14 +377,14 @@ All mutations must be online and authenticated. A successful UI transition requi
 | UX-01 AthleteProfile discovery/creation | No public directory; explicit mapping only; unresolved candidate discovery mechanism | Privacy/anti-enumeration UX and API contract |
 | UX-02 Minimum Coach identity shown to invitee | Display only privacy-approved minimum; do not add fields by assumption | Approved disclosure field list |
 | UX-03 Media selection/preview and unavailable revision | Private immutable revision direction is approved; interaction/fallback details open | Media field contract, limits and failure-state review |
-| DEC-UX-04 Timezone preference/fallback | Date-only and instant semantics specified above; exact preference source open | Reconcile existing app convention and R-141–R-150 |
+| DEC-UX-04 Timezone preference/fallback | Resolved: use system/device timezone for display; UTC for instants; date-only values remain timezone-free; no persisted timezone selector in MVP | Existing LocalizationSettingsScreen confirms system-derived read-only timezone; R-125; DST tests |
 | DEC-UX-05 Route names and placement | Resolved recommendation in §21: preserve Coach shell and add sibling Athlete shell with canonical route proposal | Repository routing inventory and ROUTE-001–010 |
 | UX-06 Analytics/telemetry | Resolved recommendation: no new product analytics events in MVP; retain only privacy-minimized technical telemetry required by R-185–R-187 | NFR/privacy review and telemetry allowlist |
 
 ### 16.6 P4 acceptance exit criteria
 
 P4 may close only when:
-- UX-01–UX-22 each has an approved route/context placement based on repository evidence;
+- UX-01–UX-24 each has an approved route/context placement based on repository evidence;
 - each screen's role projection, fields, actions, validation and state transitions are reconciled with P2/P3 contracts;
 - every MVP requirement in R-76–R-150 and R-151–R-162 that affects UX is mapped to at least one screen-level acceptance criterion;
 - timezone and date-only behavior is reconciled with existing app conventions;
@@ -443,12 +443,10 @@ P4 remains a design artifact. This section does not create routes, widgets, loca
 
 ### 17.4 Route decisions still open
 
-- Exact path strings and whether the app uses `/coach/...` and `/athlete/...` prefixes or another canonical convention.
-- Separate Athlete shell versus context-switched shell; current router evidence only establishes the existing Coach shell.
-- Exact placement of Coach invitations in the primary navigation versus a secondary inbox/action hub.
-- Whether Athlete profile is account-level or Athlete-capability scoped in navigation (the domain ownership is already AthleteProfile; only information architecture remains open).
+- No additional route decision remains open after the recommendation in §21. Implementation must preserve the existing Coach routes and apply the capability/authorization guard contract there.
+- UX-01, UX-02 and UX-03 remain separate product/privacy/media gates in §16.5; they are not route-topology decisions.
 
-**DEC-UX-05 status:** resolved by the recommended canonical path/shell baseline in §21. No route, widget, path constant or application code was changed.
+**DEC-UX-05 status:** resolved by the recommended canonical path/shell baseline in §21. The earlier exact-path-open bullets are superseded by §21. No route, widget, path constant or application code was changed.
 
 
 ## 19. P2–P3–P4 reconciliation amendments
