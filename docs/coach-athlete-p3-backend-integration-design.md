@@ -383,3 +383,23 @@ The command/event catalogue must map at minimum:
 - R-224–R-233: MVP scope, dependency sequencing and acceptance.
 
 P3 remains open until each command/query/event has a testable acceptance contract and is reconciled with P2 schema and P4 UX.
+
+
+## 18. P2–P3–P4 reconciliation amendments
+
+1. **CoachProfile:** add own-profile read/update and query contracts. Server derives Coach actor; fields are allowlisted; no CoachProfile field is automatically exposed to Athletes. Map to the dedicated Coach profile surface in P4.
+2. **Preferences:** enumerate shared theme, relevant display units, supported display preferences, context-specific navigation/last context and UI language. Each declares account/context scope and synced/local persistence. No granular notification-preference operation is allowed in MVP (R-149). Preferences never authorize access.
+3. **Goals:** quantitative and descriptive goals are both supported. Numeric initial/target values and unit are optional; validate them as a compatible group. Preserve R-130 fields and keep proposals as separate historical records.
+4. **Measurements:** define type/unit/precision catalogue for R-134 before schema commitment. Provenance records manual/import as R-133 specifies; it does not authorize external fitness-provider integration. Athlete self-recording remains limited to R-135.
+5. **Statistics:** add measurement trend grouping by type/unit/time, missing-date behavior and compatible comparison rules from R-137/R-138. Use corrected effective values, exclude voided records and avoid clinical thresholds. Export includes measurement revisions and provenance per R-140.
+6. **Personal schedule:** do not expose generic delete or timed-entry operations until R-123 is refined. Define only supported create/update behavior; personal entries remain private and cannot create executions.
+7. **Calendar:** retain Coach working schedule, immutable publication schedule snapshot and private Athlete personal schedule as distinct concepts. Coach calendar shows own publications; Athlete calendar shows own publications plus separately labeled personal schedule. Appointment booking and automatic reminders remain excluded.
+
+### 18.1 P3 reconciliation verification additions
+- [ ] CoachProfile and AthleteProfile are separate aggregates and projections.
+- [ ] Preference ownership/sync matrix is complete; no notification preferences are introduced.
+- [ ] Descriptive goals accept no numeric values; quantitative goals validate value/unit compatibility.
+- [ ] Measurement type/unit/precision catalogue covers R-134 and custom types.
+- [ ] Measurement trends/comparisons implement R-137/R-138 and exclude voided records.
+- [ ] Export contains measurement revisions and all R-140 provenance fields.
+- [ ] Personal schedule operations do not exceed R-123.
