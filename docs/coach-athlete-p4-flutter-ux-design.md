@@ -312,7 +312,7 @@ This section makes the existing screen inventory testable. It specifies user-vis
 
 ### 16.1 Shared screen contract
 
-Every screen in UX-01–UX-22 must implement these states where applicable:
+Every screen in UX-01–UX-24 must implement these states where applicable:
 - **Loading:** indicate that canonical data is being retrieved; do not present an empty state before the initial request resolves.
 - **Loaded/empty:** distinguish no records from unavailable, filtered-out, or not-yet-loaded data.
 - **Validation:** associate safe field errors with the affected input; preserve valid user input.
@@ -468,7 +468,7 @@ P4 remains a design artifact. This section does not create routes, widgets, loca
 Prior §16.3/§16.5 text used `UX-04`/`UX-05` as decision identifiers, colliding with existing screen IDs (Coach invitation list and Athlete invitation inbox). Rename those references `DEC-UX-04` (timezone preference/fallback) and `DEC-UX-05` (route names/placement). Reserve `DEC-UX-01`–`DEC-UX-06` for decision rows; screen IDs remain UX-01–UX-24.
 
 ### 19.4 P4 acceptance exit criteria amendments
-P4 coverage includes UX-01–UX-24. Closure additionally requires separate CoachProfile/AthleteProfile projections; a complete preference scope/sync matrix with no notification preferences; measurement type/unit/precision and comparison rules; export of measurement revisions; personal schedule actions limited to R-123; and decision references using `DEC-UX-*` only.
+P4 coverage includes UX-01–UX-24. Closure additionally requires separate CoachProfile/AthleteProfile projections; a complete preference scope/sync matrix with no notification preferences; measurement type/unit/precision and comparison rules; export of measurement revisions; personal schedule actions limited to R-123; UX-01–03 gates resolved or accepted as slice blockers; and decision references using `DEC-UX-*` only. Route/shell recommendation is resolved in §21.
 
 ## 20. Core journey edge-state reconciliation
 
@@ -501,7 +501,7 @@ The UX-01–UX-24 inventory remains the screen baseline. These edge states and i
 
 ### 20.2 P4 closure rule
 
-Each surface must link to exact R-IDs, field allowlist, command/query, lifecycle state, typed error, test IDs, accessibility/localization behavior and route decision. Logical route placement is documented, but exact path strings and Athlete shell topology remain unresolved decisions and must be closed before P4 is complete.
+Each surface must link to exact R-IDs, field allowlist, command/query, lifecycle state, typed error, test IDs, accessibility/localization behavior and route decision. Logical route placement, canonical path proposal and Athlete shell topology are documented in §21. Route implementation remains unauthorized; no route strings have been added to application code.
 
 ## 21. Recommended canonical route and shell baseline
 
