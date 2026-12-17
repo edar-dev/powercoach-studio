@@ -144,7 +144,7 @@ The cross-review now supports design handover for the covered aggregates, but it
 
 ## 9. Cross-review after adopted product decisions — 2026-12-17
 
-This section supersedes prior SQLX status wording where UX-01–UX-03 are described as unresolved product gates.
+This section supersedes prior SQLX status wording where PD-UX-01–PD-UX-03 are described as unresolved product gates.
 
 | Finding | Adopted disposition | Remaining technical evidence | Status |
 |---|---|---|---|
@@ -163,3 +163,6 @@ This section supersedes prior SQLX status wording where UX-01–UX-03 are descri
 No Coach–Athlete publication media relation, upload RPC, signed URL resolver or publication media Storage policy is required for MVP. Existing backup Storage is outside this exclusion. The prior immutable private media design remains future-scope guidance only.
 
 The cross-review supports conditional implementation planning. It does not certify the SQL/RPC drafts as executable or the target Supabase project as schema-compatible.
+
+
+**Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates and are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
