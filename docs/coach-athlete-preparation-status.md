@@ -227,3 +227,9 @@ P4 now recommends a separate Athlete shell alongside the unchanged six-branch Co
 Repository settings were inspected to constrain the preference design. Locale is a candidate account-level preference; existing Coach builder/tool settings remain Coach-context/local; calendar reminders are excluded; the legacy global notification toggle must not suppress mandatory Coach–Athlete notifications; CoachProfile fields remain candidates only and are not automatically migrated or disclosed.
 
 Overall status remains NOT READY FOR IMPLEMENTATION.
+
+## 19. Remaining aggregate command and schema pass — 2026-12-17
+
+P2 now contains a conceptual relational inventory for CoachProfile/preferences, goals/proposals, measurements/revisions, Athlete personal schedule, export/deletion and category ledger, derived statistics, feature assignments and immutable media assets. P3 now defines operation-level contracts for those aggregates, including permissions, atomicity, typed outcomes and worker/operator boundaries. P4 includes edge-state behavior and route contracts. Verification catalogue now covers additional goal, measurement, statistics, calendar, export, deletion, media, feature-flag and migration scenarios.
+
+Remaining open product decisions are now isolated to UX-01 (identity discovery/creation and pre-existing unlinked profile handling), UX-02 (Coach identity disclosure to invitee), and UX-03 (media source/selection and limits). These are not silently resolved by technical assumptions. P2/P3/P4/P5 remain In progress; all new tests remain Not run.
