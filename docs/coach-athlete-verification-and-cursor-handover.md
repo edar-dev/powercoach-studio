@@ -258,3 +258,185 @@ All scenarios below are specifications only; **Not run**.
 | IDEM-004 | Resource-bearing replay after revocation | No protected payload; safe receipt only | DB-22 |
 | SEC-008 | Direct table DML bypass against each domain aggregate | Denied; mutations only via authorized commands | R-165/R-166 |
 | SEC-009 | Cross-tenant IDs in nested child/revision/media commands | Denied without resource enumeration | R-165/R-166 |
+
+
+## 13. Requirement-level verification map (R-60–R-233)
+
+Each REQ-ID is a one-to-one verification obligation for the canonical source statement with the same numeric suffix. The detailed scenario must be decomposed into executable unit/integration/RLS/UI/E2E assertions in the implementation task; the table below is not evidence of execution. All remain **Not run**.
+
+| Test ID | Requirement | Verification obligation | Verification level | Status |
+|---|---|---|---|---|
+| REQ-060 | R-60 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Integration / concurrency | Not run |
+| REQ-061 | R-61 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Integration / concurrency | Not run |
+| REQ-062 | R-62 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Integration / concurrency | Not run |
+| REQ-063 | R-63 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Integration / concurrency | Not run |
+| REQ-064 | R-64 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Integration / concurrency | Not run |
+| REQ-065 | R-65 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Integration / concurrency | Not run |
+| REQ-066 | R-66 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Integration / concurrency | Not run |
+| REQ-067 | R-67 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Integration / concurrency | Not run |
+| REQ-068 | R-68 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Integration / concurrency | Not run |
+| REQ-069 | R-69 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Integration / concurrency | Not run |
+| REQ-070 | R-70 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-071 | R-71 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-072 | R-72 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-073 | R-73 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-074 | R-74 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-075 | R-75 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-076 | R-76 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-077 | R-77 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-078 | R-78 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-079 | R-79 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-080 | R-80 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-081 | R-81 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-082 | R-82 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | RLS / privacy / integration | Not run |
+| REQ-083 | R-83 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration | Not run |
+| REQ-084 | R-84 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration | Not run |
+| REQ-085 | R-85 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration | Not run |
+| REQ-086 | R-86 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration | Not run |
+| REQ-087 | R-87 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration | Not run |
+| REQ-088 | R-88 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration | Not run |
+| REQ-089 | R-89 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration | Not run |
+| REQ-090 | R-90 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration | Not run |
+| REQ-091 | R-91 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Flutter / E2E / accessibility | Not run |
+| REQ-092 | R-92 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Flutter / E2E / accessibility | Not run |
+| REQ-093 | R-93 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Flutter / E2E / accessibility | Not run |
+| REQ-094 | R-94 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Flutter / E2E / accessibility | Not run |
+| REQ-095 | R-95 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Flutter / E2E / accessibility | Not run |
+| REQ-096 | R-96 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Flutter / E2E / accessibility | Not run |
+| REQ-097 | R-97 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Flutter / E2E / accessibility | Not run |
+| REQ-098 | R-98 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Flutter / E2E / accessibility | Not run |
+| REQ-099 | R-99 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-100 | R-100 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-101 | R-101 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-102 | R-102 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-103 | R-103 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-104 | R-104 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-105 | R-105 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-106 | R-106 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-107 | R-107 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-108 | R-108 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-109 | R-109 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-110 | R-110 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-111 | R-111 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-112 | R-112 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-113 | R-113 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-114 | R-114 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-115 | R-115 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-116 | R-116 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-117 | R-117 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / regression | Not run |
+| REQ-118 | R-118 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-119 | R-119 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-120 | R-120 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-121 | R-121 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-122 | R-122 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-123 | R-123 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-124 | R-124 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-125 | R-125 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-126 | R-126 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-127 | R-127 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-128 | R-128 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-129 | R-129 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-130 | R-130 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-131 | R-131 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-132 | R-132 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-133 | R-133 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-134 | R-134 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-135 | R-135 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-136 | R-136 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-137 | R-137 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-138 | R-138 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-139 | R-139 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-140 | R-140 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-141 | R-141 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-142 | R-142 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-143 | R-143 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-144 | R-144 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-145 | R-145 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-146 | R-146 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-147 | R-147 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-148 | R-148 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-149 | R-149 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-150 | R-150 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / RLS / UI | Not run |
+| REQ-151 | R-151 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-152 | R-152 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-153 | R-153 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-154 | R-154 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-155 | R-155 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-156 | R-156 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-157 | R-157 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-158 | R-158 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-159 | R-159 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-160 | R-160 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-161 | R-161 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-162 | R-162 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Unit / integration / UI | Not run |
+| REQ-163 | R-163 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-164 | R-164 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-165 | R-165 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-166 | R-166 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-167 | R-167 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-168 | R-168 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-169 | R-169 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-170 | R-170 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-171 | R-171 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-172 | R-172 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-173 | R-173 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-174 | R-174 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-175 | R-175 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-176 | R-176 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-177 | R-177 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-178 | R-178 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | All test levels | Not run |
+| REQ-179 | R-179 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-180 | R-180 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-181 | R-181 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-182 | R-182 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-183 | R-183 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-184 | R-184 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-185 | R-185 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-186 | R-186 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-187 | R-187 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-188 | R-188 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-189 | R-189 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-190 | R-190 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-191 | R-191 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-192 | R-192 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-193 | R-193 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-194 | R-194 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-195 | R-195 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-196 | R-196 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-197 | R-197 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-198 | R-198 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-199 | R-199 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-200 | R-200 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-201 | R-201 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Performance / operations / recovery | Not run |
+| REQ-202 | R-202 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-203 | R-203 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-204 | R-204 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-205 | R-205 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-206 | R-206 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-207 | R-207 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-208 | R-208 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-209 | R-209 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-210 | R-210 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-211 | R-211 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-212 | R-212 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-213 | R-213 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-214 | R-214 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-215 | R-215 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-216 | R-216 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-217 | R-217 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-218 | R-218 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-219 | R-219 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-220 | R-220 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Architecture / contract / security | Not run |
+| REQ-221 | R-221 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Scope / integration | Not run |
+| REQ-222 | R-222 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Scope / integration | Not run |
+| REQ-223 | R-223 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | Scope / integration | Not run |
+| REQ-224 | R-224 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
+| REQ-225 | R-225 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
+| REQ-226 | R-226 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
+| REQ-227 | R-227 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
+| REQ-228 | R-228 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
+| REQ-229 | R-229 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
+| REQ-230 | R-230 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
+| REQ-231 | R-231 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
+| REQ-232 | R-232 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
+| REQ-233 | R-233 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
