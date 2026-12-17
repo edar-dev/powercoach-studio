@@ -504,3 +504,71 @@ The UX-01–UX-24 inventory remains the screen baseline. These edge states and i
 ### 20.2 P4 closure rule
 
 Each surface must link to exact R-IDs, field allowlist, command/query, lifecycle state, typed error, test IDs, accessibility/localization behavior and route decision. Logical route placement is documented, but exact path strings and Athlete shell topology remain unresolved decisions and must be closed before P4 is complete.
+
+## 21. Recommended canonical route and shell baseline
+
+This section resolves DEC-UX-05 as a technical recommendation for implementation planning. It preserves all existing Coach paths and does not change application code.
+
+### 21.1 Shell topology
+
+**Recommendation:** retain the current six-branch Coach StatefulShellRoute and add a separate Athlete StatefulShellRoute as a sibling authenticated area. Do not combine Coach and Athlete destinations in one shell: their navigation scopes, resource projections and cache lifecycles differ. A dual-capability account switches between the two areas through UX-01; switching changes workspace, not identity or relationship state.
+
+Athlete primary navigation is five logical destinations: Home, Programs, Calendar, Progress, Account. Notifications are an inbox entry in the context header/account area, not a sixth primary branch. Invite-first onboarding is a standalone authenticated route available even before an active relationship or Athlete publication exists.
+
+### 21.2 Canonical path proposal
+
+| Surface | Canonical path proposal | Notes |
+|---|---|---|
+| Coach invitation inbox | /coach/invitations | New dedicated route; existing six Coach branches unchanged |
+| Coach invitation detail | /coach/invitations/:invitationId | Server reauthorizes Coach ownership |
+| Customer mapping | /customers/:id/athlete-mapping | Child of existing Customer detail; current Customer ownership rechecked |
+| Coach relationship detail | /coach/relationships/:relationshipId | Coach projection; archive/revoke actions only as permitted |
+| Coach publication composer | /coach/relationships/:relationshipId/publications/new | Source plan and active relationship validated server-side |
+| Coach publication detail | /coach/publications/:publicationId | Coach-owned snapshot projection |
+| Coach execution review | /coach/relationships/:relationshipId/executions/:executionId | Active relationship required; no edit controls |
+| Athlete invite-first inbox | /athlete/invitations | Authenticated and verified-recipient inbox; does not require active relationship |
+| Athlete home | /athlete | Athlete shell landing; onboarding/empty state allowed |
+| Athlete relationship detail | /athlete/relationships/:relationshipId | Own relationship projection |
+| Athlete publication list | /athlete/programs | Own assigned publications only |
+| Athlete publication detail | /athlete/programs/:publicationId | Immutable version detail/history |
+| Athlete session start/editor | /athlete/programs/:publicationId/sessions/:sessionKey | Opening route does not create execution; explicit Start command does |
+| Athlete execution detail | /athlete/executions/:executionId | Own execution; server reauthorization |
+| Athlete correction history | /athlete/executions/:executionId/revisions | Read-only append-only history |
+| Athlete calendar | /athlete/calendar | Published schedule and private entries separately labeled |
+| Athlete progress | /athlete/progress | Derived statistics; no clinical interpretation |
+| Athlete goals | /athlete/goals | Own goals and proposals |
+| Athlete measurements | /athlete/measurements | Own measurements and revisions |
+| Athlete profile | /athlete/profile | AthleteProfile, never Customer or CoachProfile |
+| Athlete preferences | /athlete/settings/preferences | Account/context preferences; no notification controls |
+| Athlete export | /athlete/privacy/exports | Own export jobs/downloads |
+| Athlete deletion | /athlete/privacy/deletion | Own deletion request/status |
+| Context notification inbox | /notifications | Projection scoped to active workspace and recipient |
+
+These are canonical proposed path strings, not existing routes. Route names and path constants are to be added only during separately authorized implementation. Existing /dashboard, /customers, /workouts, /settings and legacy redirects remain unchanged.
+
+### 21.3 Route guard contract
+
+1. Coach shell requires authenticated Coach capability returned by server; Athlete shell requires authenticated Athlete capability. Capability is not inferred from route prefix or profile existence.
+2. /athlete/invitations requires authentication and server-side verified-email inbox eligibility, but not an active relationship or publication.
+3. A dual-capability account may open either shell; last valid workspace may be remembered as a preference but never authorizes access.
+4. Every detail/deep link loads a server-authorized projection. Route parameters are selectors only; no role/owner claim is trusted from URL state.
+5. Revocation, logout, account switch and capability changes clear/partition protected caches before the next projection renders.
+6. Unknown and unauthorized resources return controlled indistinguishable outcomes where enumeration is possible.
+7. Use declarative navigation for sibling destinations; push only for nested flows requiring a return result. Browser refresh/back behavior is covered by route tests.
+
+### 21.4 Route verification obligations
+
+| Test ID | Scenario | Expected result |
+|---|---|---|
+| ROUTE-001 | Coach-only account opens Athlete shell path | Controlled unavailable/forbidden outcome; no Athlete data |
+| ROUTE-002 | Athlete-only account opens Coach invitation route | Denied without Coach resource disclosure |
+| ROUTE-003 | Dual-capability account switches workspace | Same Auth identity; isolated navigation/cache; relationship state unchanged |
+| ROUTE-004 | Authenticated user with no active relationship opens invitation inbox | Inbox/onboarding route available; no publication access implied |
+| ROUTE-005 | Invitation deep link opened by unverified/mismatched account | No invitation details or action; safe verification/mismatch state |
+| ROUTE-006 | Revoked Coach opens stale execution deep link | Denied after server reauthorization, including browser refresh |
+| ROUTE-007 | Athlete opens session route without explicit Start | No execution is created |
+| ROUTE-008 | Account switch while protected detail is cached | Prior account projection cleared/isolated before rendering |
+| ROUTE-009 | Unknown ID and unauthorized ID requested | Same safe not-found/denied presentation; no enumeration |
+| ROUTE-010 | Browser refresh/back on nested route | URL and authorized screen state remain consistent |
+
+DEC-UX-05 is considered design-resolved by recommendation. Reopening requires an explicit architecture change request; implementation remains unauthorized.
