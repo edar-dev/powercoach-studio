@@ -464,3 +464,13 @@ Snapshot validation must treat successful codec decoding as insufficient evidenc
 ### 19.6 P3 closure additions
 
 Every operation above must be represented in command catalogue, typed error table, lock-order table, event matrix, P2 constraint/RLS intent and test catalogue. Exact RPC names and SQL parameter types are implementation design artifacts, not product requirements, and must follow physical design review.
+
+## 20. Existing preference/profile compatibility decisions
+
+The repository settings inventory is recorded in P2 §9. P3 must preserve these boundaries:
+- Locale is the only existing setting currently evidenced as a plausible account-level preference; it is local and included in backup export, so do not claim remote cross-device sync until the sync/restore contract is verified.
+- Existing notificationsEnabled must not disable mandatory Coach–Athlete in-app notifications or invitation email (R-149). No new notification preference operation is exposed.
+- Legacy calendar reminder toggles/lead hours do not activate Coach–Athlete reminders; R-127 excludes reminders from this MVP.
+- Workout-builder, maximal-rounding, pinned/recent exercise and Coach-tools settings remain Coach-context settings and do not enter Athlete preferences.
+- Existing local Coach profile fields are candidates, not an approved remote field list. CoachProfile read/update must not migrate them implicitly; Auth email remains provider-managed and subscriptionPlan is excluded.
+- Theme persistence source is not established by the inspected settings repository; inspect the current theme controller/provider before defining storage.
