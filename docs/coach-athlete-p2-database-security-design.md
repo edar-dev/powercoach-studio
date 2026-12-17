@@ -187,8 +187,7 @@ The future database test plan must include:
 
 | ID | Topic | Type | Status / next action |
 |---|---|---|---|
-| DB-01–DB-11 | Schema integrity issues above | Technical design | Resolve in P2; no product behavior inferred |
-| DB-12 | Publication media source/attachment contract | Design gap | Preserve approved private immutable media direction; specify supported source and attachment metadata |
+| DB-01–DB-26 | Schema, domain coverage, lifecycle, authorization and operational issues above | Technical design | Resolve in P2; no product behavior inferred |
 | EXT-01 | Remote Supabase parity | External evidence | Unverified; not a design blocker |
 | EXT-02 | PostgreSQL/Supabase runtime | External evidence | Unverified; no executable validation claim |
 | EXT-03 | D-05 retention approval | Legal/privacy | External production gate |
