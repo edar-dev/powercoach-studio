@@ -335,3 +335,15 @@ The following is a logical relation inventory to ensure every approved aggregate
 - Media: unique immutable object key and exact object revision reference; private bucket policy separate from backup storage.
 
 No physical schema is approved until the exact PostgreSQL/Supabase baseline and migration ordering are validated.
+
+## 11. Additional physical-design field constraints
+
+These are logical constraints for the eventual schema review; no SQL names or types are approved.
+
+- **Goal proposals:** proposed change is a typed allowlisted field-diff against a goal, or a proposed-new-goal payload. It cannot be arbitrary executable JSON or mutate the goal before acceptance. Acceptance applies the validated change in the same transaction as the terminal proposal decision.
+- **Measurement revisions:** one monotonically increasing sequence per measurement; every revision stores changed field paths and explicit old/new values including null. Void is a terminal effective disposition and remains visible in history.
+- **Personal schedule:** the entry is Athlete-owned, private, and has no implicit relationship authorization. Do not add a Coach foreign key or shared projection. Publication/session references, if present, are non-authoritative links only.
+- **Export jobs:** job scope/schema version is fixed at request time; artifact reference is server-only; expiry and download authorization are checked on every download request.
+- **Deletion ledger:** each category/resource disposition is idempotent and survives restore; a restored object remains inaccessible until the ledger has been reapplied and reconciliation completed.
+- **Feature assignments:** environment and feature key are part of the uniqueness scope; missing assignment defaults disabled; no client DML; operator changes are audited.
+- **Media assets:** object keys are server-generated and non-reused; immutable revision metadata is separate from the backup bucket; MIME/type/size limits are policy inputs still pending UX-03.
