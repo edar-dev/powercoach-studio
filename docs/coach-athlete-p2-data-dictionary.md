@@ -266,3 +266,37 @@ R-123 permits a separate private Athlete personal schedule but does not define d
 | Trends/comparisons | Type/unit/time grouping, missing dates, compatible comparison | Deterministic MEAS/STAT tests |
 | Export | Include measurement revisions and provenance | Export manifest and EXP tests |
 | Personal schedule | Do not assume delete or timed entries | R-123 action/field contract |
+
+## 9. Existing preference and profile repository inventory
+
+Static inspection of the current main branch settings/profile implementation adds the following evidence. This inventory does not imply that legacy Coach settings should be copied into Athlete preferences or into the new relational schema.
+
+| Existing setting / field | Current source and persistence | Coach–Athlete disposition |
+|---|---|---|
+| UI locale | UserPreferencesRepository / SharedPreferences; included in backup preferences | Candidate account-level preference; preserve system fallback; reconcile backup sync semantics before remote persistence |
+| notificationsEnabled | SharedPreferences; legacy global notification toggle | Must not suppress mandatory Coach–Athlete in-app notifications or invitation email under R-149. Existing legacy behavior must be isolated and regression-tested |
+| calendarRemindersEnabled / calendarReminderLeadHours | SharedPreferences; legacy reminder controls | Exclude from Coach–Athlete MVP because R-127 excludes automatic reminders |
+| workoutBuilderCompactAdd | SharedPreferences; Coach builder preference | Coach-context local preference; not an Athlete preference |
+| workoutBuilderIncludeMobilityDefault | SharedPreferences; Coach builder default | Coach-context preference for new plans only; not part of Athlete account preferences |
+| maximalWeightRoundingKg | SharedPreferences; Coach-global builder calculation preference | Coach-context preference; does not alter historical prescription/execution values |
+| pinned/recent exercise IDs | Local stores; backup behavior exists | Coach catalog navigation state; do not expose or sync as Athlete preferences |
+| analyticsConsent | SharedPreferences | Existing consent remains governed by current privacy implementation; no new Coach–Athlete product analytics events are approved |
+| Coach local profile displayName/phone/bio/avatarUrl/website | LocalCoachProfileRepository; email from Supabase Auth; subscriptionPlan also present | Candidate CoachProfile attributes only. Email remains Auth-managed; subscriptionPlan is commercial/billing data and excluded from CoachProfile MVP. Do not silently change local persistence to remote or expose fields to Athlete |
+| Coach tools settings | SharedPreferences keys under coachTools* | Coach-only local tool settings; excluded from Athlete preferences |
+
+### 9.1 Preference decision matrix
+
+- **Account-level candidate:** UI language/locale. Existing code stores it locally and includes it in backup export; cross-device synchronization semantics must be verified before selecting a remote source of truth.
+- **Coach-context local:** builder controls, maximal rounding, Coach tools, pinned/recent exercise navigation.
+- **Excluded from Coach–Athlete MVP:** calendar reminders and notification opt-out. The existing legacy notification toggle cannot disable mandatory Coach–Athlete notification events.
+- **Consent:** analytics consent is not a functional preference or authorization flag. No new product analytics is introduced by this feature.
+- **Theme:** the product baseline allows a shared theme, but the inspected settings repository does not establish a canonical persisted theme field. Reuse the app's actual theme source only after inspecting its controller/provider; do not invent a duplicate key.
+
+### 9.2 CoachProfile field disposition
+
+The existing local Coach profile provides candidate attributes displayName, phone, bio, avatarUrl and website. The product baseline approves a Coach professional profile but does not individually approve these fields for server persistence or Athlete disclosure. Therefore:
+- keep the candidate field list visible for product/privacy review;
+- exclude Auth email from editable profile storage and exclude subscriptionPlan;
+- default Athlete-facing CoachProfile projection to no fields;
+- do not migrate local profile values automatically;
+- define per-field visibility, validation, export and deletion only after approval.
