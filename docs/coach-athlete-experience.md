@@ -1259,23 +1259,21 @@ The following is a conceptual relational design to be validated against the repo
 - Cross-row invariants (single Active Coach, one InProgress execution, invitation acceptance, revocation serialization) require both database constraints and transactional server operations.
 - Never broaden existing `coach_entities` RLS to implement Athlete sharing.
 
-## 29. Open decisions and corrections to the technical baseline
+## 29. Decision register status and corrections to the technical baseline
 
-The authoritative open-decision identifiers remain those in Section 20:
-- D-01: InProgress execution behavior after publication withdrawal.
-- D-02: completion validation for extra exercises.
-- D-03: handling Pending invitations when the Athlete already has an Active relationship.
-- D-04: immutable media versioning and retention.
-- D-05: personal-data retention/deletion policy.
-- D-06: exact set schema, partial performance, units, and volume calculation.
-- D-07: quantitative performance, availability, RPO and RTO targets.
-- D-08: RPC, Edge Function, database constraint and service boundaries.
-- D-09: email provider and delivery configuration.
-- D-10: expected volumes and infrastructure sizing.
+The decision register in Section 20 remains authoritative, with dispositions consolidated in Section 33:
+- D-01 — **Resolved:** an InProgress execution may continue after publication withdrawal/supersession while the relationship remains Active; revocation freezes it.
+- D-02 — **Resolved:** extra exercises use the same Completed/Skipped and performed-set validation as prescribed exercises.
+- D-03 — **Resolved:** first successful acceptance invalidates competing Pending invitations; an Active relationship blocks new invitation creation/acceptance.
+- D-04 — **Technical direction approved:** immutable private media object revisions and exact snapshot references; retention/deletion remains subject to D-05. Publication media is currently deferred from MVP by the later product scope decision.
+- D-05 — **External legal/privacy gate:** retention, deletion, backup propagation and legal basis require approval.
+- D-06 — **Resolved:** performed-set schema, units, RPE and volume semantics are specified in Section 33.6.
+- D-07 — **Operational gate:** numeric performance, availability, RPO and RTO targets require workload/infrastructure evidence.
+- D-08 — **Technical direction approved:** PostgreSQL constraints/RLS/narrow transactional RPCs and server-side workers/Edge Functions for external side effects.
+- D-09 — **Partially resolved:** vendor-neutral asynchronous email contract is defined; provider/account/domain/sender configuration remains open.
+- D-10 — **Operational gate:** workload and capacity assumptions require estimation and pilot evidence.
 
-The earlier chat-level recommendation to let an InProgress execution continue after publication withdrawal is not an approved decision and does not close D-01. The implementation must preserve the current explicit open status until a product decision is recorded.
-
-The proposed schema and contracts are design artifacts, not deployed implementation. No migration, RPC, RLS policy, Edge Function, Flutter screen, or automated test is implied to exist by this document.
+The former paragraph stating that D-01 remained open is obsolete and superseded by Section 33.1. The proposed schema and contracts remain design artifacts, not deployed implementation. No migration, RPC, RLS policy, Edge Function, Flutter screen or automated test is implied to exist by this document.
 
 ## 30. Repository compatibility review — verified against current main
 
