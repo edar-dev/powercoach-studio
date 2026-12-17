@@ -47,9 +47,11 @@ These epics are a planning decomposition, not an authorization to start developm
 | EP-02 Invitation and relationship lifecycle | Invitation, acceptance, block, revocation and authorization | EP-01; security design |
 | EP-03 Publication and immutable snapshots | Snapshot mapping, versioning, media references | EP-02; source codec contract |
 | EP-04 Athlete execution lifecycle | Start/resume/save/complete/abandon/revision | EP-03; execution schema and concurrency design |
-| EP-05 Notifications and media delivery | In-app notification, email outbox, signed media access | EP-02/03; provider and media decisions |
-| EP-06 Flutter Coach/Athlete journeys | Navigation, screens, repositories, state/error handling | Backend contracts and UX closure |
-| EP-07 Legacy compatibility and rollout | Reconciliation, rehearsal, regression and rollout | All prior epics; external release gates |
+| EP-05 Goals and measurements | Relationship goals/proposals, measurement events/revisions/voiding | EP-02; P2 domain design |
+| EP-06 Statistics, calendar and dashboards | Descriptive statistics, Coach/Athlete calendars, context-scoped dashboards/search | EP-03/04/05; deterministic source contracts |
+| EP-07 Notifications, media, export and deletion | Event routing, email/in-app, immutable media, export and deletion workflows | EP-02/03/04; D-05/D-09 and media contracts |
+| EP-08 Flutter Coach/Athlete journeys | Navigation, screens, repositories, state/error handling across all MVP domains | Backend contracts and UX closure |
+| EP-09 Legacy compatibility and rollout | Reconciliation, feature flags, rehearsal, regression and rollout | All prior epics; external release gates |
 
 Vertical slicing and exact task ordering must be finalized only after P2–P4 closure and engineering review.
 
@@ -100,7 +102,7 @@ Vertical slicing and exact task ordering must be finalized only after P2–P4 cl
 | D-07 SLO/recovery | Approved numeric SLI/SLO, availability, RPO/RTO and restore evidence | Production blocker |
 | D-09 email | Provider/account/domain/sender/secrets/rate limits | Email delivery blocker |
 | D-10 capacity | Low/base/high workload and tested capacity assumptions | Infrastructure sizing/release gate |
-| Media scope | Explicit MVP scope and media constraints | Blocks media implementation details |
+| Media contract | Approved private immutable revisions; source/attachment/format limits to be specified | Blocks media implementation details |
 | Product scope | Explicit decision for any unresolved user-visible behavior | Blocks affected feature slice |
 
 ## 7. Cursor handover rules
@@ -150,3 +152,24 @@ Release readiness additionally requires actual implementation, successful migrat
 - [ ] PR remains unmerged until the user explicitly authorizes merge.
 
 This document does not authorize implementation. It defines the evidence required before a separate implementation phase can begin.
+
+
+## 11. Full MVP scope correction
+
+The initial seven-epic decomposition was incomplete because it did not explicitly represent approved profile, goals, measurements, statistics, calendar, export and deletion requirements. The dependency-aware epic list above supersedes the earlier seven-epic list.
+
+Additional traceability requirements:
+- EP-05 must cover R-128–R-140 (goals, proposals, measurements, corrections and voiding).
+- EP-06 must cover R-83–R-98 and R-118–R-127 (statistics, dashboards, search and calendar).
+- EP-07 must cover R-70–R-82, R-183, R-193–R-200 and R-213–R-215 (notifications, privacy, export/deletion, media and recovery).
+- EP-08 must include all Coach/Athlete/dual-capability journeys, not just invitations and execution.
+- EP-09 must cover R-60–R-65 and R-163–R-178 (feature activation, migration, test/release strategy).
+
+## 12. Handover completeness rule
+
+Do not mark preparation ready until every requirement R-01–R-233 is classified as:
+1. MVP with linked design and test;
+2. explicitly deferred/non-goal with approved scope basis; or
+3. external gate with accountable owner/evidence.
+
+A requirement may not disappear merely because it is absent from the first schema draft, command catalogue or screen inventory.
