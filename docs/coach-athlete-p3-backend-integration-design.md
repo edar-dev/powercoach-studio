@@ -474,3 +474,91 @@ The repository settings inventory is recorded in P2 §9. P3 must preserve these 
 - Workout-builder, maximal-rounding, pinned/recent exercise and Coach-tools settings remain Coach-context settings and do not enter Athlete preferences.
 - Existing local Coach profile fields are candidates, not an approved remote field list. CoachProfile read/update must not migrate them implicitly; Auth email remains provider-managed and subscriptionPlan is excluded.
 - Theme persistence source is not established by the inspected settings repository; inspect the current theme controller/provider before defining storage.
+
+## 21. Remaining MVP aggregate operation contracts
+
+This section expands §16's aggregate coverage table into operation-level contracts for the non-core aggregates. It does not choose SQL identifiers or authorize executable migrations.
+
+### 21.1 CoachProfile and preferences
+
+| Operation | Actor/input | Authorization and behavior | Result / conflict |
+|---|---|---|---|
+| Read own CoachProfile | Authenticated Coach | Return only fields in approved CoachProfile allowlist; no local-profile migration implied | Minimal profile projection |
+| Update own CoachProfile | Authenticated Coach; allowlisted fields + expected version + idempotency key | Derive owner from Auth; reject internal IDs/Auth email/subscriptionPlan; no Athlete disclosure by default | Updated version; validation_failed/version_conflict |
+| Read own preferences | Authenticated user; optional context | Return only supported preference values with account/context and synced/local metadata | Preference projection |
+| Update preference | Authenticated user; preference key/value + expected version where synced | Key allowlist; validate type/enum; preferences never authorize; local-only values never sent as remote writes | Updated preference; unsupported_preference/validation_failed |
+
+R-149 is a hard boundary: no notification-preference mutation exists. Existing legacy notificationsEnabled cannot disable Coach–Athlete mandatory notification events. R-127 excludes reminder controls.
+
+### 21.2 Goals and proposals
+
+| Operation | Actor/input | Authorization and transaction | Result / errors |
+|---|---|---|---|
+| Create goal | Active Coach; relationship ID, approved goal fields, idempotency key | Derive Coach; lock relationship; validate descriptive/quantitative form; create initial state/history/audit | Goal ID/version |
+| Update goal | Active Coach; goal ID, changed allowlisted fields, expected version | Lock relationship then goal; reject immutable fields/state conflicts; append state/audit event | Canonical goal/version; version_conflict |
+| Transition goal | Active Coach; goal ID, target status, expected version | Allow only approved transitions; Achieved immutable; OnHold→Active explicit; Cancelled reactivation not allowed | New status; invalid_transition/goal_terminal |
+| Submit proposal | Athlete; relationship ID, optional goal ID, proposed change, idempotency key | Athlete must be linked party; preserve agreed goal unchanged; validate proposal schema; append history | Proposal ID/status |
+| Accept/reject proposal | Active Coach; proposal ID, expected goal/proposal version, decision | Lock relationship→goal→proposal; one decision winner; acceptance validates and applies goal change atomically; rejection changes proposal only | Decision and goal version; proposal_decided/version_conflict |
+| Read goals/proposals | Either party | Athlete own history; Coach only while relationship Active; stable cursor and role-specific projection | Paginated history |
+
+### 21.3 Measurements and revisions
+
+| Operation | Actor/input | Authorization and transaction | Result / errors |
+|---|---|---|---|
+| Record measurement | Athlete own supported measurement or Active Coach; type/value/unit/measured_at/provenance/optional notes | Validate type/unit catalogue; derive author; record measured_at separately from server recorded_at; never infer missing values | Measurement ID/version |
+| Correct measurement | Original authorized author/role per product policy; measurement ID, changed fields, expected version, reason optional | Lock relationship if Coach-scoped then measurement; append-only revision; preserve old/new including null; no in-place overwrite | Revision ID/effective projection |
+| Void measurement | Authorized actor; measurement ID, expected version, reason optional | Logical void with actor/time; append-only disposition; statistics exclude effective record | Voided state; already_voided/version_conflict |
+| Read history/effective values | Athlete own; Coach while Active | Reauthorize each page/query; return original + revision provenance; void status explicit | Stable cursor/effective projection |
+
+The product baseline does not define whether Athlete or Coach can correct/void a measurement created by the other party. Until that author/ownership rule is approved, commands must enforce same-author correction/void and the affected cross-author operation remains blocked; do not broaden mutation rights by inference.
+
+### 21.4 Statistics
+
+Statistics are read-only queries over canonical publications, executions/revisions and measurements. No client write command exists.
+- Session counts distinguish Completed, Abandoned and InProgress; frozen executions remain InProgress and are not Completed.
+- Completed-session frequency is grouped by an explicit period/time window; no empty period is converted to a zero performance value.
+- Performed set count and reps use performed rows only. Load-volume is sum(reps × load) only where both exist, grouped by explicit unit; no-load sets contribute no load-volume.
+- Actual load and RPE are displayed only where recorded; do not infer missing values or define an unapproved average.
+- Completed/Skipped adherence remains distinguishable by prescribed exercise/session; extra exercises are separate and do not inflate prescribed adherence.
+- Exercise history and prescription-vs-execution use exact publication snapshot and effective corrected values; voided data excluded.
+- Comparison requires same exercise/variant and compatible units; bodyweight/non-quantifiable work remains separate. No e1RM, normalization, variant conversion, clinical threshold or recommendation.
+
+Every statistics query includes time-window boundary semantics, source event timestamp, unit, grouping, authorization and cursor behavior. Statistics failure is isolated from execution writes.
+
+### 21.5 Calendar and personal schedule
+
+| Operation | Actor/input | Authorization and behavior | Result / errors |
+|---|---|---|---|
+| Read publication schedule | Athlete or Coach | Projection derives from exact immutable publication snapshot; Coach own publications, Athlete own publications | Paginated date window |
+| Read personal schedule | Athlete | Own private entries only; separate from publication schedule | Paginated date window |
+| Create/update personal entry | Athlete; only fields confirmed by R-123 | Private to Athlete; cannot mutate publication or create execution; use optimistic version if mutable | Entry/version |
+| Delete personal entry | Not exposed in initial contract | R-123 does not define deletion semantics | No operation until product contract clarified |
+
+Date-only values remain date-only; zoned date-times retain zone semantics; system timestamps UTC. Past planned dates only indicate overdue and never create execution or status transition.
+
+### 21.6 Export and deletion
+
+| Operation | Actor/input | Authorization and behavior | Result / errors |
+|---|---|---|---|
+| Request export | Athlete; scope version/idempotency key | Scope fixed to own profile/publications/executions/revisions/measurements/relationship history; excludes Customer/other-Athlete data | ExportJob ID |
+| Read export status | Requesting Athlete | Own job only; stable state/progress/failure projection | Job state |
+| Download export | Requesting Athlete; job ID | Completed, unexpired artifact only; fresh authorization and short-lived access; never public URL | Download grant; export_not_ready/export_expired |
+| Submit deletion request | Athlete; request idempotency key | Create Requested state; no immediate destructive cascade | DeletionRequest ID |
+| Review/decide deletion | Restricted reviewer role; request ID, category dispositions, decision | Not a general Coach capability; D-05 approved basis/hold required; audit actor/outcome | UnderReview/Completed/Rejected |
+| Execute approved deletion | Restricted worker; request/category cursor | Idempotent category actions across DB/media/cache/exports/backups; ledger persists for restore | Category outcome ledger |
+| Read deletion status | Requesting Athlete | Own request only; no disclosure of reviewer-only metadata | Request status |
+
+No public cancel-export operation is specified. Deletion disposition cannot be finalized before D-05.
+
+### 21.7 Media and operational commands
+
+- Media upload initiation validates source ownership, publication/relationship context and approved asset type/size; object key is server-generated and never reused.
+- Finalization verifies object existence, checksum/metadata allowlist and immutable revision identity before publication can reference it.
+- Resolve-media authorizes exact publication revision and current relationship state before issuing a short-lived signed URL.
+- Feature assignment changes are restricted to operator role, environment-scoped and audited; capability evaluation is server-side and default-deny. Feature assignment never grants resource authorization.
+- Migration batch start/status/retry are restricted to operator/worker identity; per-record disposition is idempotent and reports processed/migrated/skipped/failed/ambiguous counts.
+- Outbox claim/ack/retry/dead-letter/redrive are worker/operator-only; current lease fencing token required for every state transition. External provider calls never occur inside the DB transaction.
+
+### 21.8 Additional typed domain errors
+
+Add the following stable semantic codes to §4 as applicable: unsupported_preference, unsupported_measurement_type, unsupported_measurement_unit, measurement_already_voided, goal_terminal, invalid_goal_transition, proposal_decided, export_not_ready, export_expired, deletion_review_required, feature_disabled, media_revision_unavailable, stale_cursor, and worker_lease_lost. Transport/HTTP mapping remains a technical adapter concern.
