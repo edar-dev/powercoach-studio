@@ -168,7 +168,7 @@ Numeric SLOs remain deferred to D-07 and workload/infrastructure evidence.
 |---|---|---|
 | INT-01 | Exact RPC/API signatures and transport mapping | To be finalized with P2 schema and engineering conventions |
 | INT-02 | Email provider, account, sender domain and secrets | External D-09 |
-| INT-03 | Media included in MVP and supported media types/size limits | Must match approved product scope; not assumed |
+| INT-03 | Media source, attachment metadata, supported types/size limits | Approved immutable private media direction; technical contract to complete |
 | INT-04 | Notification payload and localization contract | Specify in P3/P4; privacy-minimal |
 | INT-05 | Numeric rate limits and abuse thresholds | Requires expected rollout/workload and provider constraints |
 | INT-06 | Audit retention and deletion behavior | D-05 legal/privacy approval |
