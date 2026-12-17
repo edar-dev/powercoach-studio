@@ -214,3 +214,47 @@ The following scenarios extend the existing catalogue. All are **Not run** and r
 | CAL-005 | Athlete personal schedule entry edited | Publication schedule and execution state unchanged | R-123 |
 | CAL-006 | Client requests unsupported personal schedule deletion/timed-entry operation | Operation not exposed until product contract is approved | R-123 |
 
+
+## 12. Core lifecycle, concurrency and privacy regression additions
+
+All scenarios below are specifications only; **Not run**.
+
+### Mapping, invitations and relationships
+| Test ID | Scenario | Expected result | Requirement / design |
+|---|---|---|---|
+| MAP-001 | Archive and reactivate same mapping | Stable mapping ID/history; no duplicate active mapping | DB-01/02 |
+| MAP-002 | Concurrent reactivation through two Customer records for same Athlete | Exactly one active mapping; loser conflict | DB-02/R-68 |
+| INV-014 | Resend Pending invitation | Same invitation/token/expiry; delivery attempt only | R-70/R-75 |
+| INV-015 | Resend after expiry or terminal state | Rejected; no expiry reset/token revival | R-70 |
+| INV-016 | Expiry races with accept | Exactly one terminal outcome; no relationship if expiry wins | R-66/R-68 |
+| INV-017 | Case/whitespace email normalization | Trim/case behavior matches Auth; plus/dot aliases preserved | DB-23 |
+| REL-006 | Block then revoke/unblock interactions | Block affects future invitation only; no implicit revoke/reactivate | Relationship baseline |
+| REL-007 | Archive relationship while active | Rejected; only Revoked relationship archived | Relationship baseline |
+
+### Publication, media and execution
+| Test ID | Scenario | Expected result | Requirement / design |
+|---|---|---|---|
+| PUB-011 | Preview succeeds but source changes before commit | Publish revalidates source/version or returns conflict | R-66/R-68/R-117 |
+| PUB-012 | Two simultaneous republish operations | Monotonic versions, one current publication, no partial supersession | R-68/R-117 |
+| PUB-013 | Direct mutation of immutable snapshot/media binding | Denied; lifecycle fields only via authorized transition | DB-06 |
+| MED-007 | Signed URL requested after relationship revocation | No new URL; prior URL exposure bounded by short TTL | R-77/R-183 |
+| EXE-022 | Frozen InProgress and new start same publication/session | Frozen row retains uniqueness; no duplicate InProgress | DB-05 |
+| EXE-023 | Revocation commits before concurrent save | Save denied; execution frozen/read-only | D-01/R-68 |
+| EXE-024 | Completion commits before concurrent revocation | Completed remains Completed and immutable | D-01/R-68 |
+| EXE-025 | Two concurrent edits with same expected row version | One wins; other version conflict and canonical state | R-68/R-155 |
+| EXE-026 | Correction uses unsupported field path/cross-execution target | Rejected; no revision inserted | DB-08 |
+| EXE-027 | Correction sets nullable field from value to null | Explicit old/new representation preserves null vs missing | R-83/R-86 |
+
+### Notifications, export, deletion and operational delivery
+| Test ID | Scenario | Expected result | Requirement / design |
+|---|---|---|---|
+| NOT-006 | Event transaction rolls back | No notification/outbox event remains | R-75 |
+| NOT-007 | Same event delivered repeatedly | One recipient-visible notification; attempts observable | R-73/R-75 |
+| NOT-008 | Notification opened after revocation | Historical inbox row may remain; target projection denied | R-72/R-73 |
+| EXP-004 | Idempotent export retry after worker interruption | One logical job/artifact; no source mutation | R-79/R-80 |
+| EXP-005 | Former Coach requests Athlete export | Denied even with stale export ID | R-79 |
+| DEL-004 | Restore after completed deletion disposition | Ledger reapplied before restored data becomes accessible | R-80/R-81/R-199 |
+| OPS-005 | Expired worker lease acknowledges after newer lease acquired | Rejected by fencing token | DB-26 |
+| IDEM-004 | Resource-bearing replay after revocation | No protected payload; safe receipt only | DB-22 |
+| SEC-008 | Direct table DML bypass against each domain aggregate | Denied; mutations only via authorized commands | R-165/R-166 |
+| SEC-009 | Cross-tenant IDs in nested child/revision/media commands | Denied without resource enumeration | R-165/R-166 |
