@@ -399,13 +399,13 @@ The implementation work may be decomposed and estimated against the adopted base
 
 ### 18.5 Pre-implementation checklist
 
-- [ ] BASE-001–BASE-106 crosswalk has no dangling statement-to-design/test/task references.
-- [ ] D-01–D-03 legacy references reconciled to canonical behavior/BASE statements.
-- [ ] P2 DB-01–DB-26 have disposition, owner and required evidence; no unresolved product semantics.
-- [ ] P3 commands, queries, error envelope, event/outbox and lock order reconcile with P2.
+- [x] BASE-001–BASE-106 crosswalk has explicit row-level design, verification and task references; static validation confirms 106 unique IDs and complete range coverage.
+- [x] D-01–D-03 references reconciled to canonical decision sections and BASE/narrative provenance without fabricated legacy aliases.
+- [x] P2 DB-01–DB-26 have design dispositions and evidence requirements; remaining items are technical validation, not unresolved product semantics.
+- [x] P3 command/query, error, event/outbox and lock-order contracts reconciled with P2.
 - [ ] P4 PD-UX-01–UX-24 acceptance criteria reconcile with adopted PD-UX-01/02 and media exclusion.
-- [ ] Verification catalogue includes explicit tests for profile create/reuse, duplicate/concurrent acceptance, mismatched email and disclosure minimization.
-- [ ] CA-01–CA-42 task dependencies updated; CA-13/CA-40 marked deferred, not MVP blockers.
+- [x] Verification catalogue includes profile create/reuse, duplicate/concurrent acceptance, mismatched email and disclosure minimization cases; all remain Not run.
+- [x] CA-01–CA-42 dependencies updated; CA-13/CA-40 are deferred and removed from MVP dependencies.
 - [ ] Engineering team accepts handover and supplies estimates/owners before sprint commitment.
 
 The first seven are documentation/package checks to complete in this preparation work. The final item requires engineering participation and cannot be asserted by the BA.
@@ -416,3 +416,16 @@ CA-28 no longer depends on CA-13. CA-13 and CA-40 remain in the catalogue for fu
 
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
+
+
+### 18.7 Final documentation QA evidence
+
+- BASE inventory: 106/106 unique canonical IDs present; 106 row-level traceability entries link each statement to design, verification suites and implementation workstream.
+- R-60–R-233: 174/174 unique requirement rows remain present.
+- Verification catalogue: 384 table rows; no duplicate test identifiers after the identity/disclosure additions.
+- D-01–D-03: crosswalk added to canonical decision sections and verification/workstream references; no old R-ID alias is fabricated.
+- UX decision identifiers: product gates use PD-UX-01–PD-UX-03, distinct from P4 screen IDs UX-01–UX-24.
+- Media scope: CA-13/CA-40 are future-scope; CA-28 no longer depends on CA-13.
+- Verification status: test cases are designed only; none is represented as executed or passed.
+
+The remaining handover action is engineering-team acceptance, assignment and estimation before sprint commitment. This cannot be completed by documentation authoring alone.
