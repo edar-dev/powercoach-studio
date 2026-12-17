@@ -185,3 +185,22 @@ A targeted comparison of R-118–R-150 against the P2 dictionary, P3 aggregate c
 - Added CPRO/PREF/GOAL/MEAS/STAT/EXP/CAL test scenarios; all remain Not run.
 
 This is a consistency correction, not phase closure. Exact profile fields, measurement catalogue, preference persistence classification and personal schedule details remain open. R-01–R-59 remain a source-recovery gap; full row-level test/component mapping is incomplete. Overall readiness remains NOT READY FOR IMPLEMENTATION.
+
+## 16. Readiness blockers and closure ownership — 2026-12-17
+
+The cross-domain design and traceability package has advanced, but the following are the remaining material blockers. They are intentionally not marked closed without the required source or external evidence.
+
+| Blocker | Classification | Recommended resolution | Accountable role | Required evidence | Blocks |
+|---|---|---|---|---|---|
+| R-01–R-59 ID-to-statement mapping | Product traceability / source integrity | Recover the original approved requirement register. If unavailable, create a controlled re-baseline with new stable IDs and an explicit supersession map; do not infer old IDs from paragraph order | Product owner + BA | Approved canonical statements and mapping/supersession record | Full readiness / R-233 compliance |
+| UX-01 AthleteProfile discovery/creation | Identity/privacy product contract | No public directory or email-based identity inference. Define invite-first claim/creation flow and explicit handling of pre-existing unlinked profiles before finalizing mapping cardinality | Product owner + privacy + backend | Approved sequence diagram, profile lifecycle and duplicate-resolution rule | Identity/invitation implementation slice |
+| UX-02 Coach identity shown to invitee | Privacy/disclosure product contract | Default to minimum invitation context; approve exact display fields and source (CoachProfile vs business identity) before exposure | Product owner + privacy | Field-level disclosure allowlist and invitation projection | Invitation UI/email slice |
+| UX-03 Media source/selection and limits | Product/technical contract | Define supported asset source, allowed types, size/dimension limits, ownership and fallback. Keep existing backup bucket separate | Product owner + platform + security | Media contract and operational limits | Media upload/selection slice |
+| Remote Supabase parity | External environment evidence | Obtain authorized read-only inventory of schema, migrations, grants, RLS, functions and Storage; reconcile drift | Platform/database owner | Signed inventory and drift report | Safe migration design |
+| Disposable PostgreSQL/Supabase runtime | External environment evidence | Provision pinned disposable environment and repeatable reset; run migration replay and catalog checks in authorized engineering environment | Platform/database owner | Versioned runtime, clean replay and health evidence | Executable schema validation |
+| D-05 privacy/legal | External legal gate | Approve category retention, legal basis/holds, deletion, backup propagation and restore reapplication; no periods inferred | Privacy/legal owner | Approved policy and category matrix | Deletion implementation details / release |
+| D-07 SLO/recovery | Operational gate | Set numeric SLI/SLO, availability, RPO/RTO after workload and infrastructure validation | Platform/operations | Approved service objectives and restore evidence | Production sizing/release |
+| D-09 email provider | Operational gate | Select provider/account/domain/sender/secrets and rate limits; retain vendor-neutral adapter | Platform/operations | Provider configuration and delivery test | Invitation email delivery |
+| D-10 capacity | Operational gate | Estimate low/base/high workloads and validate capacity against pilot telemetry | Platform/operations | Workload model and sizing evidence | Infrastructure sizing/release |
+
+The first four items prevent a truthful full READY FOR IMPLEMENTATION decision. External environment/legal/operational gates may be carried as explicit preflight or release gates only where the affected implementation slice can be isolated safely. No external evidence is claimed here.
