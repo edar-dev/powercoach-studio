@@ -75,7 +75,7 @@ P0 and P1 are considered complete based on the existing project artifacts. Their
 **Objective:** Specify server-side behavior and integration boundaries independently of Flutter presentation.
 
 ### Work packages
-- Define domain commands and query contracts for identity mapping, invitations, relationship lifecycle, publication, execution and notifications.
+- Define domain commands and query contracts for identity/profile, mapping, invitations, relationships, publication, execution, goals, measurements, statistics, calendar, notifications, export and deletion.
 - Define request/response envelopes, identifiers, pagination, idempotency, optimistic concurrency and typed error codes.
 - Define transaction boundaries and ordering for all multi-aggregate commands.
 - Define email delivery and in-app notification event contracts, outbox ownership, retries, deduplication and operational visibility.
@@ -107,8 +107,8 @@ P0 and P1 are considered complete based on the existing project artifacts. Their
 
 ### Work packages
 - Define capability-aware navigation for accounts that can act as Coach and Athlete.
-- Define Coach flows: Customer mapping, invitation creation/management, relationship management, publication and execution review.
-- Define Athlete flows: invitation inbox, accept/reject, publication list/detail/history, execution lifecycle and correction history.
+- Define Coach flows: Customer mapping, invitations, relationships, publication, execution review, goals, measurements, statistics, calendar, dashboards and search.
+- Define Athlete flows: profile, invitation inbox, publications, execution, correction history, goals/proposals, measurements, statistics, personal calendar, export and deletion requests.
 - Define screen inventory, information architecture, entry points and back-navigation behavior.
 - Define loading, empty, offline, expired, revoked, withdrawn, superseded, conflict, permission-denied and retry states.
 - Define form validation and mapping of backend errors to actionable UI messages.
@@ -155,7 +155,7 @@ P0 and P1 are considered complete based on the existing project artifacts. Their
 - Final preparation-readiness report.
 
 ### Exit criteria
-- Every in-scope requirement is linked to a design element and at least one verification method.
+- Every requirement R-01–R-233 is classified and linked to a design element and at least one verification method, or explicitly marked deferred/non-goal/external gate.
 - No unresolved product decision is hidden in implementation tasks.
 - External gates are named with owners/evidence; release blockers are explicit.
 - Engineering can estimate the work without inventing domain behavior.
