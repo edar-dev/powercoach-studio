@@ -436,3 +436,31 @@ All access is checked at operation time. Cache, notification, route, identifier,
 ### 19.4 P2 disposition status rule
 
 DB-01–DB-26 have conceptual dispositions sufficient to carry into physical design review, but none is runtime-verified or Resolved. Remaining evidence is split between design artifacts required before implementation and implementation-stage proof: PostgreSQL-valid constraints, RLS/grants, migration replay, concurrency and Storage policy tests. P2 cannot close until every issue has named schema/RPC/policy counterparts and external gates are explicitly accepted as implementation/release dependencies.
+
+## 20. Final design recommendations for DB-08 and DB-20
+
+### DB-08 — Completed execution correction field-path allowlist (recommended)
+
+The product baseline permits the Athlete to correct their own recorded execution data through append-only revisions. The recommended allowlist is intentionally narrow:
+
+| Target type | Allowed field paths | Notes |
+|---|---|---|
+| Execution exercise | status, notes | Status correction limited to valid Completed/Skipped values; no change to publication prescription identity |
+| Performed set | reps, load_value, load_unit, rpe, notes, voided | Reps positive integer; load nullable with explicit kg/lb; RPE nullable 0–10 in 0.5 increments; voided is a logical exclusion from current statistics, never physical deletion |
+
+Forbidden paths include execution ID/owner/publication/session key, timestamps, relationship identity, exercise/set identity/order, source snapshot fields, actor/author, revision metadata and any arbitrary JSON path. Old/new values must preserve explicit null and void semantics. A revision must target a child row belonging to the same Completed execution. This is a recommended design allowlist; it must be confirmed against the final execution domain model and covered by EXE-026/027 before physical schema approval.
+
+### DB-20 — Server-side feature assignment source
+
+Repository inspection found billing entitlement infrastructure, but no general-purpose Coach–Athlete feature-flag service. Billing entitlements must not be reused as feature authorization or made a prerequisite for the MVP.
+
+Recommended conceptual source: a dedicated environment-scoped feature assignment configuration with:
+- feature key and environment;
+- optional account targeting or rollout cohort;
+- enabled/disabled value with default-deny when no assignment exists;
+- operator actor and update timestamp;
+- audit history and safe rollback to disabled;
+- server-side evaluation shared by RPC/Edge Function boundaries;
+- independent resource authorization after flag evaluation.
+
+The Flutter client may consume the evaluated capability for presentation but cannot override it. The assignment source must not contain billing state or grant access to data. Exact operator role, configuration storage and environment provisioning are implementation design; no current billing table is approved for this purpose.
