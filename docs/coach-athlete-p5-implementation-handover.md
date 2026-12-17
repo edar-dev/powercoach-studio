@@ -355,3 +355,57 @@ The implementation task table must also include the following newly specified ca
 ## 17. Early requirement source recovery artifact
 
 Added `docs/coach-athlete-requirement-rebaseline-proposal.md`. It extracts 106 normative statements from Sections 2–9 as proposed BASE-001–BASE-106, with source section and line references. These identifiers are not approved and are not mapped to legacy R-01–R-59. The readiness gate remains: recover the original approved register or obtain product-owner approval for a controlled re-baseline and update the D-01–D-03 crosswalk before implementation readiness.
+
+
+
+## 18. Product decision closure and conditional implementation readiness (2026-12-17)
+
+### 18.1 Adopted decisions
+The Product Owner explicitly directed the team to proceed using recommended solutions. The following are now the working product baseline and supersede earlier open-gate rows for these decisions:
+
+| Decision | Adopted baseline | MVP impact |
+|---|---|---|
+| Early requirements | BASE-001–BASE-106 are canonical for the former R-01–R-59 narrative scope; legacy R IDs are historical/unrecoverable, not aliases. | Traceability crosswalk uses BASE IDs. |
+| UX-01 identity | Invite-first; reuse AthleteProfile only when already linked to accepting Auth user; otherwise create one atomically. No unlinked-profile claim/search/auto-merge. | Identity/invitation slice has deterministic behavior. |
+| UX-02 disclosure | Optional explicitly configured Coach display name only; generic fallback; no other Coach/Customer fields. | Invitation payload and UI can be specified. |
+| UX-03 media | Publication media deferred entirely from MVP. | Remove media upload/Storage/signed-URL tasks from MVP; future scope only. |
+
+### 18.2 MVP exclusions and task disposition
+- CA-13 and CA-40 are removed from the MVP critical path and retained as **Deferred — future media capability**. No media upload, media storage policy, media resolution or media UI is delivered in MVP.
+- The existing user-backup Storage feature is unaffected.
+- CA-04/CA-36 must implement the adopted invite-first profile resolution and minimal identity projection; no profile discovery/claim UI is required.
+- Verification catalogue must add the acceptance cases listed in §23 P4 and P3 §20; media-specific tests are deferred with the media scope, except existing unrelated Storage regression tests.
+
+### 18.3 Gate classification
+
+| Gate | Classification | Must be satisfied when |
+|---|---|---|
+| BASE crosswalk and D-01–D-03 reconciliation | Pre-implementation documentation gate | Before implementation plan is baselined; individual uncovered statement remains a task-level acceptance gap. |
+| P2/P3/P4 adopted decision reconciliation | Pre-implementation documentation gate | Before engineering handover. |
+| Engineering team handover acceptance and estimates | Planning/ownership gate | Before sprint commitment; estimates are produced by engineering, not invented here. |
+| Remote Supabase parity inventory | Pre-migration gate | Before designing/finalizing executable migrations against remote state. |
+| Disposable PostgreSQL/Supabase runtime + replay/RLS/concurrency evidence | Pre-migration/technical validation gate | Before any migration is considered deployable; must be performed by Platform/Database Engineering. |
+| D-05 legal/privacy retention/deletion approval | Production release gate; blocks deletion/retention-sensitive activation | Before enabling deletion/retention workflows or production release. Build may proceed behind disabled capability only if no unapproved retention behavior is activated. |
+| D-07 numeric SLO/RPO/RTO | Production operations gate | Before production launch and operational commitment. |
+| D-09 provider/account/domain/sender | Invitation email delivery gate | Before production invitation email is enabled; local/integration adapter contract can be built independently. |
+| D-10 workload/capacity sizing | Production sizing gate | Before production rollout; update from pilot telemetry. |
+| Media | Deferred product scope | Reopen only through approved change request. |
+
+### 18.4 Conditional readiness decision
+
+**Preparation package status: READY FOR IMPLEMENTATION PLANNING, CONDITIONAL ON THE PRE-IMPLEMENTATION CHECKLIST BELOW.** This is not release readiness and does not mean SQL/RLS/migrations have been validated.
+
+The implementation work may be decomposed and estimated against the adopted baseline. Work affecting remote migration, deletion/retention activation, production email delivery, SLO commitments or media must remain gated as classified above. Platform/Database Engineering must own remote parity and disposable runtime validation; the Product Owner is not expected to run local database infrastructure.
+
+### 18.5 Pre-implementation checklist
+
+- [ ] BASE-001–BASE-106 crosswalk has no dangling statement-to-design/test/task references.
+- [ ] D-01–D-03 legacy references reconciled to canonical behavior/BASE statements.
+- [ ] P2 DB-01–DB-26 have disposition, owner and required evidence; no unresolved product semantics.
+- [ ] P3 commands, queries, error envelope, event/outbox and lock order reconcile with P2.
+- [ ] P4 UX-01–UX-24 acceptance criteria reconcile with adopted UX-01/02 and media exclusion.
+- [ ] Verification catalogue includes explicit tests for profile create/reuse, duplicate/concurrent acceptance, mismatched email and disclosure minimization.
+- [ ] CA-01–CA-42 task dependencies updated; CA-13/CA-40 marked deferred, not MVP blockers.
+- [ ] Engineering team accepts handover and supplies estimates/owners before sprint commitment.
+
+The first seven are documentation/package checks to complete in this preparation work. The final item requires engineering participation and cannot be asserted by the BA.
