@@ -275,3 +275,25 @@ Created `docs/coach-athlete-requirement-rebaseline-proposal.md` to avoid fabrica
 ## 15. DB-08 / DB-20 design recommendation update — 2026-12-17
 
 P2 now records a narrow completed-execution correction field-path allowlist and a recommended server-side feature-assignment source. Repository inspection found billing entitlement infrastructure but no general Coach–Athlete feature flag service; billing entitlements are explicitly not reused. The proposed feature assignment defaults deny, is environment-scoped/operator-managed and never grants resource authorization. These are design recommendations; no SQL was changed.
+
+
+
+## 16. Adopted baseline and revised readiness path — 2026-12-17
+
+The Product Owner directed the team to proceed with the recommended solutions. The following dispositions supersede earlier roadmap statements that these were unresolved product decisions:
+
+- BASE-001–BASE-106 are the canonical controlled early requirement inventory for the former R-01–R-59 narrative scope. No one-to-one legacy alias mapping is asserted.
+- UX-01 is resolved for MVP by invite-first onboarding, reuse of a profile already linked to the accepting Auth user, otherwise atomic profile creation; no unlinked-profile discovery/claim/auto-merge.
+- UX-02 is resolved by optional explicitly configured Coach display name only, generic fallback, and exclusion of all other Coach/Customer fields from invitation projections.
+- UX-03 is resolved by deferring publication media entirely from MVP. CA-13/CA-40 are future-scope tasks, not MVP blockers.
+
+P2 §20, P3 §20, P4 §23, P5 §18 and verification §17 contain the adopted contracts and test obligations.
+
+### Revised readiness gates
+- Complete final BASE-001–BASE-106 crosswalk QA and reconcile D-01–D-03 references without fabricating R-01–R-59 aliases.
+- Engineering lead accepts the handover, assigns accountable implementers and produces estimates before sprint commitment.
+- Platform/Database Engineering completes remote Supabase parity and disposable PostgreSQL/Supabase migration replay/RLS/concurrency validation before executable migration deployment.
+- Privacy/Legal approval D-05 is required before deletion/retention-sensitive activation and production release; D-07/D-10 are operational release gates; D-09 is required before production invitation email activation.
+- Publication media is excluded from MVP and requires a separate scope change to return.
+
+**Current preparation assessment: READY FOR IMPLEMENTATION PLANNING, subject to final crosswalk QA and engineering handover acceptance.** This is not release readiness and does not imply runtime verification. No implementation is authorized by the roadmap itself.
