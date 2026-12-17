@@ -186,3 +186,113 @@ Numeric SLOs remain deferred to D-07 and workload/infrastructure evidence.
 - [ ] Contracts trace to product requirements and P2 entities/security design.
 
 No backend code, Edge Function, RPC or provider configuration is created in P3.
+
+
+## 12. Additional MVP domain contracts
+
+The command catalogue above was initially weighted toward invitations, publications and execution. The approved baseline R-01–R-233 includes additional MVP domains. The following contracts are required; omitting them would make P3 incomplete.
+
+### Profile
+- Read/update own AthleteProfile; server derives actor and permits only approved Athlete-managed fields.
+- Email changes remain within Auth provider verification; application profile update cannot bypass verified identity.
+- Profile edits do not mutate Customer records, historical snapshots or existing publication content.
+- Coach sees only the minimum fields needed for an Active relationship and approved features.
+
+### Goals
+- Coach creates/updates relationship goals while Active.
+- Athlete reads goals and submits a proposal or change request; Athlete cannot directly mutate agreed goal fields.
+- Coach accepts/rejects proposals; proposal history is retained.
+- Goal statuses: Active, Achieved, Cancelled, OnHold. Achievement is not automatic; Achieved is immutable; reactivation from OnHold is explicit.
+- Revocation removes former Coach access to Athlete personal/relationship-derived data according to the product authorization matrix.
+
+### Measurements
+- Coach records measurements only while relationship Active; Athlete reads own measurements and may record supported personal measurements.
+- Measurement includes explicit type, value, unit, measured_at, recorded_at, author/provenance and optional notes.
+- Corrections append a revision; logical voiding does not physically erase history.
+- Statistics use effective corrected values and exclude voided measurements.
+- No inferred units, interpolation or clinical threshold behavior.
+
+### Statistics and progress
+- Query descriptive statistics from execution/revision/measurement sources with explicit time-window boundaries and units.
+- Athlete sees own statistics; Coach sees them only while relationship Active.
+- Derived aggregates must be reproducible, invalidatable and rebuildable.
+- Statistics failures must not block execution writes.
+- No e1RM, normalization, clinical advice, automatic recommendations or cross-athlete comparison.
+
+### Calendar and scheduling
+- Read publication schedule and Athlete personal schedule separately.
+- Coach schedule changes affect new publications only; published schedule is snapshot-bound.
+- Athlete personal schedule is private and does not mutate Coach schedule or create execution.
+- Past planned dates do not auto-create skipped/abandoned executions.
+- Date-only values remain distinct from timestamps; UTC storage/local display rules follow R-125.
+
+### Export and deletion
+- Athlete requests and retrieves own export; export excludes Coach-private Customer data and other athletes' information.
+- Deletion request follows Requested→UnderReview→Completed/Rejected with category-level decisions and audit.
+- Deletion workflow covers DB, media, caches, exports, backups and restore reapplication.
+- D-05 retention/legal approval remains required; no fixed retention periods are encoded by this contract.
+
+### Feature activation and migration
+- Capability and workflow feature flags are server-side, environment-aware and account-targetable as required by R-60.
+- Disabled features cannot be reached through direct API/deep link.
+- Enablement does not trigger implicit migration; disabling does not delete created data.
+- Migration/backfill jobs are idempotent, report migratable/ambiguous/non-migratable records, and preserve legacy reads/data.
+- Rollback does not require deleting data created by the new model.
+
+## 13. Event routing contract (R-70–R-75)
+
+| Business event | Recipient | Channel | Authorization / privacy rule |
+|---|---|---|---|
+| Invitation created | Athlete by email; in-app if account can be associated | Email + in-app | Minimum payload; token only in delivery channel |
+| Invitation accepted/rejected/expired | Coach | In-app | Coach's own invitation only |
+| Invitation revoked | Athlete if account-associated | In-app | No token disclosure |
+| Publication/version created | Athlete | In-app | Resource reauthorized on open |
+| Execution completed/corrected | Active Coach | In-app | No notification to former Coach |
+| Relationship revoked | Counterparty | In-app | No personal execution data in payload |
+| Publication withdrawn | Athlete | In-app | Opening rechecks current access |
+
+Additional rules:
+- Event creation is atomic with the business operation or uses an equivalently reliable transactional mechanism.
+- Email is asynchronous; delivery failure does not roll back invitation creation.
+- In-app state is Unread/Read; read state does not alter business state.
+- Stable event IDs deduplicate retries.
+- No push, digest or reminders in MVP.
+- No execution details (sets/reps/load/RPE/notes) in email payloads.
+
+## 14. API/query contract requirements
+
+Every list/query contract must specify:
+- actor and resource scope;
+- stable ordering and pagination cursor;
+- field-level projection (minimum necessary);
+- authorization-safe not-found behavior;
+- stale/empty/error semantics;
+- filtering and time-window boundary rules;
+- version/cursor behavior under concurrent inserts.
+
+Every mutation contract must specify:
+- authenticated actor from context;
+- request validation and allowed fields;
+- idempotency key and request hash;
+- expected aggregate version where relevant;
+- transaction/lock order;
+- atomic domain effects and event creation;
+- typed errors and safe retry/reconciliation behavior;
+- audit fields and privacy-minimized metadata.
+
+## 15. P3 traceability and exit criteria
+
+The command/event catalogue must map at minimum:
+- R-60–R-65: feature activation, migration and compatibility;
+- R-66–R-69, R-151–R-162: outcome-unknown recovery, concurrency, typed errors and client reconciliation;
+- R-70–R-75: event routing and delivery;
+- R-76–R-82: profile ownership, export and deletion;
+- R-83–R-90: descriptive statistics;
+- R-91–R-98: capability navigation, dashboards, search and deep links;
+- R-99–R-117: exercise catalog and full snapshot contract;
+- R-118–R-127: calendar and scheduling;
+- R-128–R-140: goals and measurements;
+- R-163–R-220: testing, performance, observability, recovery and integration contracts;
+- R-224–R-233: MVP scope, dependency sequencing and acceptance.
+
+P3 remains open until each command/query/event has a testable acceptance contract and is reconciled with P2 schema and P4 UX.
