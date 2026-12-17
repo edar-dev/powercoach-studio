@@ -208,7 +208,7 @@ The task IDs below are planning identifiers, not GitHub issues, assignments or a
 | CA-25 | EP-07 | Implement deletion request orchestration, category disposition and restore reapplication | D-05; DB-16/25 | No unsupported retention promises; deletion decision survives restore; media/cache handled | DEL-001–003, OPS-003 | Backend + privacy/legal + platform |
 | CA-26 | EP-07 | Finalize email provider adapter, sender configuration, retry and rate limiting | D-09; CA-06 | Secrets server-side; at-least-once delivery with deduplication; provider failure isolated | NOT-001/002/004, OPS-001/002 | Platform / operations |
 | CA-27 | EP-08 | Implement capability-aware navigation and context-scoped route guards | CA-05/08; P4 route review | Deep links reauthorize; workspace switch does not cross-contaminate state | SEC-004, MIG-005 | Flutter + backend |
-| CA-28 | EP-08 | Implement Coach mapping, invitation, relationship and publication journeys | CA-04/06–13; P4 UX-02–08 | Screen-level acceptance in P4 met for loading/empty/error/conflict/denied states | ID/INV/REL/PUB/MED catalogue | Flutter |
+| CA-28 | EP-08 | Implement Coach mapping, invitation, relationship and publication journeys | CA-04/06–12; P4 UX-02–08 (media excluded) | Screen-level acceptance in P4 met for loading/empty/error/conflict/denied states | ID/INV/REL/PUB/MED catalogue | Flutter |
 | CA-29 | EP-08 | Implement Athlete invitation, publication, execution and history journeys | CA-07–17; P4 UX-05/08–12 | Screen-level acceptance in P4 met; no false success on uncertain outcomes | INV/PUB/EXE/IDEM catalogue | Flutter |
 | CA-30 | EP-08 | Implement profile, goals, measurements, statistics, calendar, export and deletion journeys | CA-05, CA-18–25; P4 UX-14–21 | Field-level P4 criteria met; units/provenance/privacy and terminal states preserved | ID/GOAL/MEAS/STAT/CAL/EXP/DEL catalogue | Flutter |
 | CA-31 | EP-08 | Implement notification, search and dashboard surfaces | CA-09, CA-23; P4 UX-13/22 | Stale resource authorization, deduplication and context isolation verified | NOT-001–005; SEC-002–004 | Flutter + backend |
@@ -409,3 +409,7 @@ The implementation work may be decomposed and estimated against the adopted base
 - [ ] Engineering team accepts handover and supplies estimates/owners before sprint commitment.
 
 The first seven are documentation/package checks to complete in this preparation work. The final item requires engineering participation and cannot be asserted by the BA.
+
+
+### 18.6 Task table correction
+CA-28 no longer depends on CA-13. CA-13 and CA-40 remain in the catalogue for future media scope only and must be excluded from MVP sprint planning, estimates and acceptance. No publication media dependency may block the no-media MVP publication flow.
