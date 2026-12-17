@@ -129,3 +129,25 @@ P3 remains In progress pending reconciliation with P2 field contracts, P4 field-
 Reason: the initial package had material MVP coverage gaps; those gaps are now identified and partially specified but are not yet closed. The schema draft is incomplete, P2 DB-01–DB-26 remain unresolved/open, and row-level traceability has not been completed. Remote Supabase parity and database test runtime are unverified.
 
 This assessment is not a request to start implementation. The current authorized work remains preparation only. PR #347 must remain Draft and unmerged.
+
+
+## 12. Preparation progress update — 2026-12-17
+
+P4 and P5 artifacts were expanded after the prior assessment:
+
+- P4 now includes a field-level UX acceptance contract for UX-01–UX-22: data projections, actions, validation rules, state behavior, acceptance criteria and candidate verification IDs. Date-only values, canonical instants, timezone/DST, explicit units, locale-aware numeric entry and missing-versus-zero semantics are documented. Route placement and UX-01–UX-06 remain open where repository or product evidence is required.
+- Requirements traceability now includes an individual row for R-01–R-233. R-60–R-233 are extracted from individually declared source statements. R-01–R-59 are marked GAP because the current canonical source expresses the early requirements in sections but does not individually bind each ID to a statement. The mapping for R-60–R-233 is still domain-level for design and candidate test references, not one-to-one proof.
+- P5 now contains 35 planning task IDs (CA-01–CA-35), dependency chain, acceptance evidence, verification references and accountable role categories. No individuals, estimates, dates or assignments are invented.
+
+### Updated phase assessment
+
+| Phase | Status | Current evidence | Remaining work |
+|---|---|---|---|
+| P0 | Complete | Product baseline and decision register | Recover R-01–R-59 ID-to-text traceability without changing approved behavior |
+| P1 | Complete for repository preparation | M0/M1 reports | Remote Supabase parity and disposable DB evidence remain external |
+| P2 | In progress | Data dictionary, SQL cross-review, DB-01–DB-26 register | Resolve DB-01–DB-26 with explicit schema/RLS/RPC/constraint evidence |
+| P3 | In progress | Aggregate command/query coverage and event contracts | Exact signatures, transaction/error mapping and P2/P4 reconciliation |
+| P4 | In progress | UX-01–UX-22 field-level acceptance matrix | Repository route review; resolve/carry UX-01–UX-06; reconcile every requirement and localization/accessibility tests |
+| P5 | In progress | 35 task IDs, dependencies, test catalogue, traceability register | One-to-one requirement/test/component mapping; R-01–R-59 recovery; final cross-document consistency and gate ownership |
+
+**Readiness remains NOT READY FOR IMPLEMENTATION.** No code, executable migration, remote Supabase mutation or test execution was performed as part of this update. All verification catalogue cases remain Not run. PR #347 remains Draft and unmerged.
