@@ -232,3 +232,75 @@ This inventory is a planning baseline. It does not authorize implementation of a
 - [ ] Resolve or explicitly carry open UX decisions.
 
 No Flutter widgets, routes, repositories, assets or application code are created in P4.
+
+
+## 13. Additional MVP journeys and screens
+
+The first screen inventory did not cover all approved MVP requirements. Extend it with the following journeys; this is scope completion, not a new feature proposal.
+
+### ATHLETE-06 — Manage personal profile
+Athlete reads/updates their own global profile. Email changes use Auth provider verification. Profile edits do not change Coach Customer records or historical publication snapshots. Coach sees only fields allowed by the active-relationship projection.
+
+### COACH-06 / ATHLETE-07 — Goals and goal proposals
+Coach creates and manages agreed goals while the relationship is Active. Athlete reads goals and submits proposals/changes. Coach accepts or rejects proposals; the decision and proposal history remain visible. Goal statuses and transitions follow R-131. Achieved is immutable.
+
+### COACH-07 / ATHLETE-08 — Measurements
+Coach records measurements for Active Athletes; Athlete reads their own and may record supported personal measurements. Every value shows type, unit, measured/recorded dates and author/provenance. Corrections are append-only; voided entries are visibly excluded from current statistics.
+
+### ATHLETE-09 — Statistics and progress
+Athlete views descriptive statistics, history and prescription-versus-execution comparison. Missing data remains visibly missing; units and comparison eligibility are explicit. No clinical interpretation, recommendation or cross-athlete comparison.
+
+### COACH-08 — Authorized progress review
+Coach sees descriptive progress and measurements only while relationship Active. Revocation removes both raw data and derived aggregates from Coach access. No cached dashboard may preserve access.
+
+### ATHLETE-10 — Personal calendar
+Athlete sees Coach-published schedule separately from their personal schedule. Personal schedule changes do not modify Coach publication and do not create executions. Overdue planned sessions are not auto-skipped.
+
+### ATHLETE-11 — Export and deletion request
+Athlete requests an export of own data and starts a deletion request workflow. UI displays workflow state and outcome. Export excludes Coach-private Customer records and other athletes' data. Deletion messaging must not promise a retention period before D-05 approval.
+
+### COACH-09 / ATHLETE-12 — Search and dashboards
+Coach search is limited to own Customers, plans, invitations and publications. Athlete search is limited to own programs, sessions and history. No cross-context or global Athlete directory search is assumed.
+
+### Extended screen inventory
+
+| ID | Screen / surface | Capability | Key states |
+|---|---|---|---|
+| UX-14 | Athlete profile | Athlete | loading, view, edit, validation, email verification |
+| UX-15 | Goal list/detail/editor | Coach/Athlete | active, on hold, achieved, cancelled, proposal pending |
+| UX-16 | Goal proposal review | Coach | pending, accepted, rejected, conflict |
+| UX-17 | Measurement list/detail/editor | Coach/Athlete | empty, recorded, correction, voided, validation |
+| UX-18 | Statistics/progress | Coach/Athlete | loading, empty, missing data, partial data, filtered |
+| UX-19 | Calendar | Coach/Athlete | scheduled, overdue, unscheduled, personal event |
+| UX-20 | Data export | Athlete | requested, processing, ready, failed, expired |
+| UX-21 | Deletion request | Athlete | requested, under review, completed, rejected |
+| UX-22 | Context-specific search/dashboard | Coach/Athlete | empty, results, denied, loading, error |
+
+## 14. P4 global states and privacy requirements
+
+- Profile: distinguish global AthleteProfile from Coach-private Customer data.
+- Goals: distinguish agreed goal from Athlete proposal; proposal acceptance is a Coach action.
+- Measurements: show author, units, measured date and correction/void history; never render missing as zero.
+- Statistics: distinguish actual from prescribed values, exclude voided data and show incompleteness.
+- Calendar: distinguish Coach-published schedule from Athlete personal schedule; planned does not imply execution.
+- Export: only own data; show processing state and prevent cross-account download.
+- Deletion: do not imply immediate deletion or a fixed retention period before legal policy approval.
+- Search: context-scoped and authorization-safe; no global profile enumeration.
+- Revocation: former Coach loses profile/measurement/goal/statistic access as specified; Athlete retains own history.
+- Notifications: stale notifications remain non-authoritative; opening rechecks access.
+
+## 15. P4 requirement coverage
+
+At minimum, map journeys/screens to:
+- R-76–R-82 profile ownership/export/deletion;
+- R-83–R-90 statistics and progress;
+- R-91–R-98 navigation, dashboards, search and accessibility;
+- R-99–R-117 exercise catalog and prescription;
+- R-118–R-127 calendar/scheduling;
+- R-128–R-140 goals and measurements;
+- R-151–R-162 errors/recovery;
+- R-163–R-178 testing and release states;
+- R-179–R-220 performance, operations, backup and integration;
+- R-224–R-233 MVP acceptance and scope.
+
+P4 is not complete until the full approved MVP is represented in the UX model, not only the invitation/publication/execution happy path.
