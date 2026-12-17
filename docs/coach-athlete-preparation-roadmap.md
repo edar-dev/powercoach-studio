@@ -188,7 +188,11 @@ A contradiction with an approved requirement must be recorded with affected requ
 | Email provider/account/sender configuration (D-09) | Vendor-neutral contract only | Production email delivery gate |
 | Workload and capacity assumptions (D-10) | Requires rollout estimates/pilot telemetry | Infrastructure sizing gate |
 
-## 10. Definition of preparation complete
+## 10. Latest preparation review
+
+The static SQL draft cross-review is recorded in `docs/coach-athlete-sql-draft-cross-review.md` and linked from the readiness report. It confirms that the current SQL proposal is a partial relational foundation and identifies missing concrete schema contracts across several approved MVP domains. P2 remains In progress; this review does not close DB-01–DB-26 or authorize executable migrations.
+
+## 11. Definition of preparation complete
 
 Preparation is complete only when P0–P5 exit criteria are met and the handover package has:
 - approved product baseline;
