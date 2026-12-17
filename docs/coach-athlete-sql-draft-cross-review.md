@@ -139,3 +139,27 @@ This review does not certify PostgreSQL validity, Supabase grants/RLS, Storage p
 | SQLX-10 Static-only review | Explicitly preserved as a limitation | PostgreSQL/Supabase replay, catalog, RLS, grants, Storage, concurrency and remote parity not verified | External implementation preflight gate |
 
 The cross-review now supports design handover for the covered aggregates, but it does not certify the SQL draft as executable or complete. No migration or database operation has been run.
+
+
+
+## 9. Cross-review after adopted product decisions — 2026-12-17
+
+This section supersedes prior SQLX status wording where UX-01–UX-03 are described as unresolved product gates.
+
+| Finding | Adopted disposition | Remaining technical evidence | Status |
+|---|---|---|---|
+| SQLX-01 MVP schema coverage | Conceptual aggregates remain the P2 design baseline; publication media is excluded from MVP. | Physical tables/types/constraints must be finalized from approved P2/P3 contracts and validated in disposable PostgreSQL. | Design baseline established; runtime pending |
+| SQLX-02 Profile identity shell | Invite-first; reuse AthleteProfile linked to accepting Auth user or atomically create one. No unlinked-profile discovery/claim/auto-merge. | Unique Auth-user link, transaction and RLS proof. | Product decision adopted; technical proof pending |
+| SQLX-03 Measurement correction | Append-only revisions, void semantics, effective values and query contracts remain. | Measurement catalogue/precision and correction authorization implementation must be tested. | Design contract; technical proof pending |
+| SQLX-04 Goals/proposals | Separate aggregates and proposal lifecycle remain. | Physical constraints and transactional acceptance proof. | Design contract; technical proof pending |
+| SQLX-05 Calendar | Three distinct schedules and date/time semantics remain. | Physical schema, date/time boundary and authorization tests. | Design contract; technical proof pending |
+| SQLX-06 Export/deletion | Export and deletion remain separate with category ledger and restore reapplication. | D-05 legal retention/deletion/backup approval before production activation. | Design contract; external gate |
+| SQLX-07 Feature activation | Separate server-side default-deny feature assignments; billing entitlements are not reused. | Operator configuration and server-side evaluation tests. | Design contract; technical proof pending |
+| SQLX-08 Command/query coverage | P3 operation-level command/query, lock, event, error and pagination contracts remain. | Final RPC signatures/SQL types and contract tests during implementation. | Design contract; technical proof pending |
+| SQLX-09 Revocation access | P2 resource × actor × lifecycle matrix and P3/P4 cache/re-authorization contracts remain. | Independent-account RLS, cache and negative API tests. | Design contract; technical proof pending |
+| SQLX-10 Static-only review | No runtime claim is made. | Remote parity, migration replay, grants, RLS, Storage (existing backup only), RPC and concurrency checks. | Pre-migration technical gate |
+
+### MVP media boundary
+No Coach–Athlete publication media relation, upload RPC, signed URL resolver or publication media Storage policy is required for MVP. Existing backup Storage is outside this exclusion. The prior immutable private media design remains future-scope guidance only.
+
+The cross-review supports conditional implementation planning. It does not certify the SQL/RPC drafts as executable or the target Supabase project as schema-compatible.
