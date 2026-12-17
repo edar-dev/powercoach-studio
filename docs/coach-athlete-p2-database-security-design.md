@@ -464,3 +464,35 @@ Recommended conceptual source: a dedicated environment-scoped feature assignment
 - independent resource authorization after flag evaluation.
 
 The Flutter client may consume the evaluated capability for presentation but cannot override it. The assignment source must not contain billing state or grant access to data. Exact operator role, configuration storage and environment provisioning are implementation design; no current billing table is approved for this purpose.
+
+
+
+## 20. Adopted product decisions affecting database/security design (2026-12-17)
+
+The following decisions supersede any earlier open-gate wording in this design draft:
+
+### 20.1 AthleteProfile creation and linking (UX-01)
+- The invitation is the only MVP onboarding entry point; no global AthleteProfile directory or candidate search is exposed.
+- On verified invitation acceptance, resolve the AthleteProfile already linked to the authenticated `auth.uid()`. If one exists, reuse it.
+- If none exists, create exactly one AthleteProfile and link it to the authenticated user in the same transaction that consumes the invitation and activates the relationship.
+- Do not claim or link an unlinked historical AthleteProfile based on email, name, phone or other profile attributes. Do not auto-merge duplicates.
+- Unlinked historical profiles remain inaccessible through normal user discovery and require a separately authorized, audited manual-resolution process. This process is outside MVP.
+- Enforce one AthleteProfile per Auth user with a database uniqueness invariant; acceptance must be idempotent and concurrency-safe.
+
+### 20.2 Invitation identity projection (UX-02)
+- Invitation list/detail/email projection may include only an explicitly configured Coach display name.
+- If no display name is configured, use generic Coach wording; do not fall back to Auth email or legal identity.
+- Phone, bio, avatar, website, subscription and Customer fields are excluded from invitation payloads and logs.
+- This is a data-minimization product contract; D-05 privacy/legal review remains required before production release.
+
+### 20.3 Publication media deferred from MVP (UX-03)
+- No media tables, upload commands, Storage buckets/policies, signed URL resolver or media UI are required for MVP solely to support Coach–Athlete publications.
+- Existing Storage usage for user backups is unaffected.
+- Preserve future design notes for private immutable object revisions, exact publication-snapshot references and short-lived signed URLs. Do not build these as part of MVP.
+- Remove media-specific acceptance from MVP readiness; media re-enters scope only through an approved change request with type/size/capacity/security constraints.
+
+### 20.4 Traceability baseline
+BASE-001–BASE-106 are the adopted canonical early requirement inventory for the former R-01–R-59 narrative scope. No BASE-to-legacy-R alias is asserted. D-01–D-03 must be traced by decision and canonical statement, not guessed legacy ID.
+
+### 20.5 Scope and verification boundary
+These are product/design dispositions. They do not prove deployed schema parity, RLS correctness or PostgreSQL constraint behavior. Validate uniqueness, FK semantics, transactional acceptance, RLS and concurrency in the disposable runtime before migration deployment. No SQL has been executed by this decision record.
