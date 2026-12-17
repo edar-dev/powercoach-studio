@@ -236,3 +236,12 @@ P2 DB-01–DB-12 now have evidence-based proposed dispositions and explicit clos
 P4 route placement has been reviewed against the current GoRouter implementation. The existing app has a six-branch Coach-oriented shell, Customer detail routes, Coach calendar, settings and legacy redirects. The design now proposes logical placement for all UX surfaces and records exact path strings and Athlete shell topology as open. No Flutter source was modified.
 
 Next P2 work: inspect and disposition DB-13–DB-26 with the same evidence standard, then reconcile every domain with P3 command/query contracts and P4 field-level UX. P4 remains open pending route topology decision and remaining UX field/catalogue reconciliation. Overall preparation remains NOT READY FOR IMPLEMENTATION.
+
+
+## 14. Full P2 issue disposition pass — 2026-12-17
+
+All DB-01–DB-26 now have explicit recommended disposition and closure evidence in the P2 design document. The review identifies five draft-level design changes (mapping lifecycle/cardinality, redundant profile uniqueness, frozen execution uniqueness, publication immutability), four integrity/RPC refinements (execution child ownership, revision target, lifecycle timestamps, idempotency replay), and remaining field/domain/operational contracts. None is marked Resolved; no executable SQL was changed or run.
+
+P4 route placement is also grounded in the existing GoRouter files, with exact path strings and Athlete shell topology intentionally left open. R-01–R-59 remain unrecoverable from the current source history without re-baselining; their IDs are not inferred from paragraph order.
+
+Preparation remains documentation/design only and NOT READY FOR IMPLEMENTATION.
