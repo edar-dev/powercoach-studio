@@ -256,14 +256,14 @@ The source/history review confirms that legacy R-01–R-59 cannot be reconstruct
 
 ## 22. Product decisions adopted and readiness reassessment — 2026-12-17
 
-This section supersedes earlier status statements in this file that describe R-01–R-59, UX-01, UX-02 or UX-03 as awaiting Product Owner decisions.
+This section supersedes earlier status statements in this file that describe R-01–R-59, PD-UX-01, PD-UX-02 or PD-UX-03 as awaiting Product Owner decisions.
 
 ### 22.1 Product decision closure
 The Product Owner instructed the team to proceed using the recommended solutions. The following are adopted:
 - BASE-001–BASE-106 are the canonical early requirement inventory for the former R-01–R-59 narrative scope. No legacy ID alias mapping is claimed.
-- UX-01: invite-first; reuse only a profile already linked to the accepting Auth user, otherwise create one new profile atomically. No unlinked-profile discovery, claim or auto-merge in MVP.
-- UX-02: invitation disclosure is limited to optional explicitly configured Coach display name, with generic fallback and no other Coach/Customer fields.
-- UX-03: publication media is deferred from MVP. No MVP media upload, storage policy, signed URL or media UI work.
+- PD-UX-01: invite-first; reuse only a profile already linked to the accepting Auth user, otherwise create one new profile atomically. No unlinked-profile discovery, claim or auto-merge in MVP.
+- PD-UX-02: invitation disclosure is limited to optional explicitly configured Coach display name, with generic fallback and no other Coach/Customer fields.
+- PD-UX-03: publication media is deferred from MVP. No MVP media upload, storage policy, signed URL or media UI work.
 
 P2 §20, P3 §20, P4 §23, P5 §18 and verification §17 now record these decisions. The recommendation package contains the decision authority and implementation consequences.
 
@@ -274,7 +274,7 @@ P2 §20, P3 §20, P4 §23, P5 §18 and verification §17 now record these decisi
 | P1 Technical baseline | Complete for repository inspection | Remote Supabase parity and disposable runtime remain pre-migration engineering gates. |
 | P2 Database/security | Design handover substantially complete; runtime validation pending | DB-01–DB-26 have design dispositions; physical SQL, grants, RLS and concurrency remain unverified. |
 | P3 Backend/integration | Design handover substantially complete | Command/query, event, error, idempotency and lock contracts documented; implementation signatures/runtime behavior not yet verified. |
-| P4 Flutter/UX | UX baseline complete for MVP scope | UX-01/02 adopted; media excluded; route and screen acceptance catalogue documented. |
+| P4 Flutter/UX | UX baseline complete for MVP scope | PD-UX-01/02 adopted; media excluded; route and screen acceptance catalogue documented. |
 | P5 Handover/readiness | Conditional handover | Task catalogue and dependencies exist; engineering estimates/acceptance remain an external handover action. |
 
 ### 22.3 Remaining gates — correctly classified
@@ -297,3 +297,6 @@ P2 §20, P3 §20, P4 §23, P5 §18 and verification §17 now record these decisi
 A full unconditional engineering handover cannot be claimed until the final BASE crosswalk QA and engineering acceptance/estimation are completed. The external technical and legal gates are not falsely marked complete; they are carried as explicit pre-migration or release gates with accountable roles.
 
 No application code, executable migration, remote Supabase mutation, test execution, merge or PR Draft-state change was performed.
+
+
+**Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
