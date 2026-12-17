@@ -479,3 +479,18 @@ Each REQ-ID is a one-to-one verification obligation for the canonical source sta
 | MEDIA-001 | Upload finalization checksum/type mismatch | Asset not published/referenced | R-104/R-213 |
 | FLAG-001 | Feature flag absent or disabled and direct API invoked | Server default-denies capability | R-60/R-170 |
 | MIG-006 | Migration batch retried after partial failure | Per-record outcome stable; no duplicate/lost data | R-63/R-65 |
+
+## 16. Route verification cases
+
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| ROUTE-001 | Coach-only account opens Athlete shell path | Controlled unavailable/forbidden outcome; no Athlete data | R-91/R-92 |
+| ROUTE-002 | Athlete-only account opens Coach invitation route | Denied without Coach resource disclosure | R-91/R-92 |
+| ROUTE-003 | Dual-capability account switches workspace | Same Auth identity; isolated navigation/cache; relationship state unchanged | R-91/R-92 |
+| ROUTE-004 | Authenticated user with no active relationship opens invitation inbox | Inbox/onboarding route available; no publication access implied | R-64/R-92 |
+| ROUTE-005 | Invitation deep link opened by unverified/mismatched account | No invitation details or action; safe verification/mismatch state | R-02–R-14; R-97 |
+| ROUTE-006 | Revoked Coach opens stale execution deep link | Denied after server reauthorization, including browser refresh | R-77/R-97 |
+| ROUTE-007 | Athlete opens session route without explicit Start | No execution is created | R-107/R-118 |
+| ROUTE-008 | Account switch while protected detail is cached | Prior account projection cleared/isolated before rendering | R-184 |
+| ROUTE-009 | Unknown ID and unauthorized ID requested | Same safe not-found/denied presentation; no enumeration | R-95/R-97 |
+| ROUTE-010 | Browser refresh/back on nested route | URL and authorized screen state remain consistent | R-209 |
