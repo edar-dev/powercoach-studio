@@ -204,3 +204,14 @@ The cross-domain design and traceability package has advanced, but the following
 | D-10 capacity | Operational gate | Estimate low/base/high workloads and validate capacity against pilot telemetry | Platform/operations | Workload model and sizing evidence | Infrastructure sizing/release |
 
 The first four items prevent a truthful full READY FOR IMPLEMENTATION decision. External environment/legal/operational gates may be carried as explicit preflight or release gates only where the affected implementation slice can be isolated safely. No external evidence is claimed here.
+
+## 17. Existing settings compatibility review — 2026-12-17
+
+Inspected current main-branch settings sources: UserPreferencesRepository, SettingsPrefsKeys, LocalizationSettingsScreen, PersonalInfoScreen and settings workout preferences. The review narrows previously broad preference ambiguity:
+- Locale is a candidate account-level preference and currently stored locally/backup-exported; remote sync is not assumed.
+- Existing notificationsEnabled must not suppress mandatory Coach–Athlete notification events (R-149).
+- Existing calendar reminder settings are excluded from this feature (R-127).
+- Workout-builder, Coach tools, maximal rounding, pinned/recent exercise settings remain Coach-context/local.
+- CoachProfile candidate local fields are displayName, phone, bio, avatarUrl and website; email remains Auth-managed, subscriptionPlan excluded. No automatic migration or Athlete disclosure is approved.
+- Theme persistence source remains to be verified in its controller/provider before defining a new preference key.
+This resolves the preference scope conflict but does not approve remote field persistence or CoachProfile disclosure.
