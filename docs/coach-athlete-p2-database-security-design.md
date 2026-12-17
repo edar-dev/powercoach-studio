@@ -271,12 +271,16 @@ Define bounded retries, terminal failure, dead-letter visibility, manual redrive
 
 P2 cannot close until these approved MVP domains are covered. This is a scope completeness correction, not an expansion: the product baseline already includes them.
 
-## 15. Updated P2 exit checklist
+## 15. Field-level data dictionary
+
+`docs/coach-athlete-p2-data-dictionary.md` records the current SQL field inventory, ownership and sensitivity classification, missing approved MVP aggregate contracts, cross-domain invariants and an explicit Open disposition for DB-01–DB-26. It is a design proposal, not an approved physical schema. Reconcile this dictionary with the RPC/query catalogue and UX field contracts before P2 closure.
+
+## 16. Updated P2 exit checklist
 
 - [ ] Resolve or disposition DB-01–DB-26.
-- [ ] Complete profile, goals, measurements, export/deletion, calendar and statistics domain designs.
+- [ ] Complete profile, goals, measurements, export/deletion, calendar and statistics domain designs, using the field-level data dictionary as the review baseline.
 - [ ] Complete event routing, outbox retry and notification access design.
 - [ ] Complete feature flag and legacy migration/recovery design.
-- [ ] Complete resource-level authorization matrix for all MVP domains.
+- [ ] Complete resource-level authorization matrix for all MVP domains, including field-level visibility and sensitivity.
 - [ ] Trace every R-01–R-233 to schema/design/test or explicitly mark out-of-scope/deferred.
 - [ ] Keep D-05/D-07/D-09/D-10 external gates open until evidence exists.
