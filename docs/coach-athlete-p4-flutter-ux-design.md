@@ -304,3 +304,92 @@ At minimum, map journeys/screens to:
 - R-224–R-233 MVP acceptance and scope.
 
 P4 is not complete until the full approved MVP is represented in the UX model, not only the invitation/publication/execution happy path.
+
+
+## 16. Field-level UX acceptance contract
+
+This section makes the existing screen inventory testable. It specifies user-visible data and behavior, not Flutter widget structure or physical database columns. Exact route names and placement remain subject to repository routing review (UX-05). A screen must not display a field merely because it exists in a backend response: the role/context projection and authorization contract determine visibility.
+
+### 16.1 Shared screen contract
+
+Every screen in UX-01–UX-22 must implement these states where applicable:
+- **Loading:** indicate that canonical data is being retrieved; do not present an empty state before the initial request resolves.
+- **Loaded/empty:** distinguish no records from unavailable, filtered-out, or not-yet-loaded data.
+- **Validation:** associate safe field errors with the affected input; preserve valid user input.
+- **Conflict/stale:** explain that server state changed, refresh canonical state, and never silently overwrite.
+- **Denied/revoked:** remove protected content and actions after authorization failure; do not reveal whether an unrelated resource exists.
+- **Offline/error:** distinguish read-cache availability from mutation failure; never imply an unconfirmed mutation succeeded.
+- **Terminal/read-only:** show why an item cannot be changed and retain permitted history.
+
+All mutations must be online and authenticated. A successful UI transition requires a successful canonical server response. On outcome-unknown network failure, reconcile by querying canonical state before offering a retry; do not generate a new idempotency key blindly.
+
+### 16.2 Screen-to-contract matrix
+
+| Screen | Data projection shown | User actions | Field validation / business rules | Required acceptance criteria | Verification IDs |
+|---|---|---|---|---|---|
+| UX-01 Workspace switcher | Available Coach/Athlete capabilities and current workspace context | Switch workspace; open authorized deep link | Capability list comes from server-authorized context; route alone never grants access | Given a dual-capability account, switching context changes the workspace without changing relationship state or leaking the other workspace's cached data | SEC-004, MIG-005 |
+| UX-02 Customer–Athlete mapping | Current Coach-owned Customer summary, mapping status, privacy-safe candidate hints | Start/confirm explicit mapping; resolve ambiguity | No automatic email/name mapping; only own non-deleted Customer; ambiguous identity requires explicit resolution | A Customer remains unmapped until explicit confirmation; another Coach's Customer and global directory enumeration are not exposed | ID-004–ID-007, SEC-002 |
+| UX-03 Invitation composer | Mapped Athlete context, recipient email, optional message, submission state | Create invitation | Email syntax checked locally; server enforces verified recipient matching, no-self, block, Active relationship and duplicate Pending rules; expiry is server-derived | Invalid or unauthorized invitation is not submitted as successful; accepted create shows server expiry and Pending status | INV-001, INV-009–INV-012 |
+| UX-04 Coach invitation list/detail | Invitation recipient context, state, created/expiry timestamps, delivery status | Revoke Pending; resend same Pending invitation | Resend does not reset expiry; terminal states are non-actionable; delivery failure does not imply invitation failure | Revocation immediately disables token; delayed email remains visibly distinct from invitation lifecycle state | INV-005, NOT-002 |
+| UX-05 Athlete invitation inbox/detail | Only invitations addressed to authenticated verified email; privacy-minimal Coach identity; received/expiry dates | Accept; reject; inspect details | Accept requires verified exact case-insensitive email match; server handles expiry and competing acceptance | Unverified/mismatched account cannot accept; stale state is refreshed after action; competing Coach details are never disclosed | INV-002–INV-008 |
+| UX-06 Relationship detail | Relationship status, permitted publication history, permitted execution summary, archive state | Revoke where allowed; archive revoked relationship | Revoked is terminal; archive is presentation-only; revocation removes former Coach access to personal/execution data | After revocation, Coach view contains no personal/execution projection; Athlete history remains read-only and InProgress is frozen | REL-001–REL-005, EXE-019–EXE-021 |
+| UX-07 Publication composer/preview | Source plan identity/version, resolved prescription preview, optional start/end date, media revision availability | Preview; publish; withdraw; republish | Backend validates snapshot completeness; start/end are date-only if specified as calendar dates; start ≤ end; source edits do not mutate prior publication | Preview and committed snapshot identify the same source revision; failed validation creates no partial publication; republish creates a new immutable version | PUB-001–PUB-010, MED-001–MED-006 |
+| UX-08 Athlete publication list/detail/history | Publication version, Published/Superseded/Withdrawn status, schedule dates, prescription snapshot, media | Open detail/history; start eligible session | Superseded/Withdrawn versions are read-only for new starts; date gate is evaluated server-side; exact version remains visible | Source-plan edits do not alter displayed publication; date/status restrictions explain unavailable start without hiding historical data | PUB-002, PUB-007–PUB-010 |
+| UX-09 Execution start/resume | Publication/version, logical session, execution status and last saved server version | Explicit Start; Resume existing InProgress | Opening detail never creates execution; only one InProgress per athlete/publication/logical session; no Paused status | No execution exists before explicit Start; repeated start resolves to canonical InProgress execution; frozen/abandoned cannot resume | EXE-001–EXE-005, EXE-015, EXE-020 |
+| UX-10 Execution editor | Prescribed exercises and actual execution rows kept distinct; exercise status; performed sets; Athlete-added marker | Record sets; classify Completed/Skipped; add execution-only exercise; save; complete; abandon | Reps positive integer; load optional with explicit kg/lb; RPE optional 0–10 by 0.5; skipped has no performed sets; Completed may have zero or more; only performed sets represented | Missing load is displayed as missing, not zero; partial performance can complete only after every exercise is classified; invalid values are rejected before confirmation and revalidated by server | EXE-006–EXE-015 |
+| UX-11 Execution summary/history | Execution status, publication version, session date, completion/abandonment/frozen status | Read permitted history | No edit action for Completed, Abandoned or Frozen; status is not inferred from missing timestamps | Summary identifies the exact publication version; terminal states cannot be edited or resumed | EXE-007, EXE-015, EXE-020–EXE-021 |
+| UX-12 Correction history | Original value, corrected value, field/path, author, timestamp, optional reason | Athlete appends correction; Coach reads while relationship Active | No overwrite/delete; correction target must belong to execution; current effective value and revision history are distinguishable | Correction adds a revision and preserves original; Coach access disappears after revocation | EXE-016–EXE-018, EXE-021 |
+| UX-13 Notification inbox | Event type, safe summary, created/read state, resource reference | Mark read; open resource | Notification is non-authoritative; resource access rechecked at open; no sensitive execution details in email | Stale notification cannot bypass revocation; duplicate delivery does not create duplicate visible event | NOT-001–NOT-005 |
+| UX-14 Athlete profile | Allowlisted global AthleteProfile fields and own profile state | View/edit own profile | Auth email changes follow provider verification; Coach Customer fields are excluded; exact editable field catalogue follows P2 data dictionary | Editing profile does not mutate Customer or historical publication snapshot; Coach sees only approved relationship projection | ID-008–ID-010 |
+| UX-15 Goal list/detail/editor | Agreed goal fields, status, author and timestamps; proposal state visually separate | Coach creates/updates permitted goal; Athlete reads agreed goal | Only Active relationship permits Coach mutation; statuses follow R-131; Achieved is immutable | Athlete proposal never mutates agreed goal; Achieved cannot be reopened/edited; revoked relationship blocks Coach mutation | GOAL-001, GOAL-004–GOAL-005 |
+| UX-16 Goal proposal review | Proposed change, proposer, submitted time, decision/history | Coach accepts or rejects | Proposal is a separate object/state; only authorized Coach can decide while Active | Accept/reject records decision and preserves proposal history; stale decision conflict refreshes canonical goal/proposal | GOAL-002–GOAL-003 |
+| UX-17 Measurement list/detail/editor | Measurement type, value, explicit unit, measured date, recorded date, author/provenance, correction/void state | Coach or Athlete records only permitted measurement; append correction; void | Required unit cannot be inferred; measured_at and recorded_at remain distinct; corrections append-only; voided entry excluded from current statistics | Each row exposes provenance and unit; correction preserves original; voided record is visibly excluded rather than deleted | MEAS-001–MEAS-005 |
+| UX-18 Statistics/progress | Descriptive aggregates, time window, explicit units, source coverage, prescription-vs-execution distinction | Select supported time window/filter | Missing is not zero; volume grouped by kg/lb; voided data excluded; no e1RM, clinical inference, ranking or cross-athlete comparison | Empty, partial and unavailable data are distinct; changing filter updates the stated window; Coach data is unavailable after revocation | STAT-001–STAT-006 |
+| UX-19 Calendar | Coach-published schedule and Athlete personal schedule in separate visual groups; date/status | View schedule; edit own personal schedule where allowed | Personal changes never mutate publication or create execution; overdue does not auto-skip; date-only values remain date-only across timezone changes | Calendar clearly labels schedule origin; DST/timezone display cannot shift a date-only session to another day; no execution is created by calendar interaction | CAL-001–CAL-004 |
+| UX-20 Data export | Request status, created/ready/expiry timestamps where supplied, safe download state | Request export; download ready export | Export is own-data only; Coach-private Customer and other Athlete data excluded; URL/download authorization rechecked | Pending/processing/ready/failed/expired are distinct; download is unavailable until ready and after expiry; no cross-account export | EXP-001–EXP-002 |
+| UX-21 Deletion request | Request status, review/outcome state, safe explanation | Start request; view status | Do not promise immediate deletion or fixed retention; legal holds/category handling follow D-05 | UI accurately reports workflow state and never represents Requested as Completed; final messaging follows approved retention policy | DEL-001–DEL-003 |
+| UX-22 Context-specific search/dashboard | Coach: own Customers/plans/invitations/publications. Athlete: own programs/sessions/history | Search; open result | Search scope is workspace-bound and server-authorized; no global Athlete directory or cross-context result | Switching workspace changes search scope; direct result IDs are re-authorized; no unauthorized existence disclosure | ID-005, REL-005, SEC-002–SEC-004 |
+
+### 16.3 Date, time, unit and numeric presentation rules
+
+- **Date-only domain values:** publication start/end dates and calendar-day scheduling values must be displayed as calendar dates, not converted through UTC in a way that changes the day. A date-only value has no implied time or timezone.
+- **Instants:** server-created/updated/completed/revision timestamps are canonical instants. Display them in the user's configured locale/timezone, while retaining the canonical instant for ordering and audit. The exact app timezone preference and fallback policy remain subject to UX-04 and R-141–R-150 review.
+- **DST:** date-only scheduling must remain on the same calendar date across DST transitions. Zoned timestamps must display deterministically using the selected timezone; nonexistent/ambiguous local times require a defined backend policy before any timed scheduling feature is introduced.
+- **Units:** execution load displays its explicit kg/lb unit. Do not silently convert stored values or combine volume across units. Measurement units follow the measurement type contract and are never inferred.
+- **Numeric locale:** localized decimal/group separators are presentation only. Send canonical numeric values; preserve RPE increments of 0.5 and positive-integer reps. Invalid locale parsing must produce a field-level validation error.
+- **Missing versus zero:** absent load, missing measurement, unavailable statistic and numeric zero are four distinct states. A zero is shown only when the underlying value is explicitly zero and valid.
+
+### 16.4 Accessibility, localization and responsive acceptance
+
+- Every input has a persistent semantic label; placeholders are not labels.
+- Validation errors are programmatically associated with inputs and announced to assistive technology.
+- Status and permission are conveyed by text/icon semantics, never color alone.
+- Focus order follows the visual and task order; dialogs return focus to their invoking control.
+- Revoke, abandon and other terminal actions require an explicit confirmation that states the consequence in plain language.
+- Italian and English use the same domain distinctions for Customer, AthleteProfile, invitation, relationship, publication version, execution, correction, goal, proposal and measurement. Translation must not collapse distinct states into a generic “inactive”.
+- Narrow layouts must preserve access to status, unit, author/provenance and primary actions; horizontal scrolling must not be the only way to discover a destructive or required action.
+- Numeric controls must support locale-aware entry while validating canonical constraints.
+
+### 16.5 Decisions deliberately not invented
+
+| Decision | Current handling | Closure evidence |
+|---|---|---|
+| UX-01 AthleteProfile discovery/creation | No public directory; explicit mapping only; unresolved candidate discovery mechanism | Privacy/anti-enumeration UX and API contract |
+| UX-02 Minimum Coach identity shown to invitee | Display only privacy-approved minimum; do not add fields by assumption | Approved disclosure field list |
+| UX-03 Media selection/preview and unavailable revision | Private immutable revision direction is approved; interaction/fallback details open | Media field contract, limits and failure-state review |
+| UX-04 Timezone preference/fallback | Date-only and instant semantics specified above; exact preference source open | Reconcile existing app convention and R-141–R-150 |
+| UX-05 Route names and placement | Screen IDs are logical surfaces, not route declarations | Inspect current GoRouter tree and propose placement without changing it |
+| UX-06 Analytics/telemetry | No new tracking events assumed | Explicit product/privacy approval |
+
+### 16.6 P4 acceptance exit criteria
+
+P4 may close only when:
+- UX-01–UX-22 each has an approved route/context placement based on repository evidence;
+- each screen's role projection, fields, actions, validation and state transitions are reconciled with P2/P3 contracts;
+- every MVP requirement in R-76–R-150 and R-151–R-162 that affects UX is mapped to at least one screen-level acceptance criterion;
+- timezone and date-only behavior is reconciled with existing app conventions;
+- localization/accessibility requirements are testable in the Flutter test plan;
+- UX-01–UX-06 are resolved or explicitly accepted as implementation/release gates;
+- all referenced verification IDs remain **Not run** until execution evidence is produced.
+
+P4 remains a design artifact. This section does not create routes, widgets, localization files, telemetry, application code or executable tests.
