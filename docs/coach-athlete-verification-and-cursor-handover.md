@@ -440,3 +440,21 @@ Each REQ-ID is a one-to-one verification obligation for the canonical source sta
 | REQ-231 | R-231 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
 | REQ-232 | R-232 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
 | REQ-233 | R-233 | Assert the normative behavior and every explicit exception in the canonical requirement statement in the traceability register. | E2E / release acceptance | Not run |
+
+## 14. NFR verification obligations
+
+| Test ID | NFR | Verification obligation | Level | Status |
+|---|---|---|---|---|
+| NFR-001 | NFR-01 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Security / integration | Not run |
+| NFR-002 | NFR-02 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Security / integration | Not run |
+| NFR-003 | NFR-03 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Security / integration | Not run |
+| NFR-004 | NFR-04 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Security / integration | Not run |
+| NFR-005 | NFR-05 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Security / integration | Not run |
+| NFR-006 | NFR-06 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Security / integration | Not run |
+| NFR-007 | NFR-07 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Security / integration | Not run |
+| NFR-008 | NFR-08 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Security / integration | Not run |
+| NFR-009 | NFR-09 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Integration / rollout | Not run |
+| NFR-010 | NFR-10 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Integration / rollout | Not run |
+| NFR-011 | NFR-11 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Migration / recovery | Not run |
+| NFR-012 | NFR-12 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Migration / recovery | Not run |
+| NFR-013 | NFR-13 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Migration / recovery | Not run |
