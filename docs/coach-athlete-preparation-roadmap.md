@@ -153,7 +153,7 @@ P0 and P1 are considered complete based on the existing project artifacts. Their
 - Risk, assumption, issue and dependency registers.
 - Implementation sequence and engineering decision log.
 - Cursor handover brief.
-- Final preparation-readiness report.
+- Final preparation-readiness report (`coach-athlete-preparation-status.md`).
 
 ### Exit criteria
 - Every requirement R-01–R-233 is classified and linked to a design element and at least one verification method, or explicitly marked deferred/non-goal/external gate.
