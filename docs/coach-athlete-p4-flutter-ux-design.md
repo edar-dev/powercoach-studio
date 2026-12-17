@@ -580,3 +580,35 @@ P2 §9 inventories current settings. UX-24 must not reproduce every legacy setti
 - Do not expose calendar reminder toggles or lead-time controls in Athlete settings; automatic reminders are excluded by R-127.
 - Builder, Coach tools, pinned/recent exercises and maximal-weight rounding remain Coach-context settings.
 - CoachProfile field editor must not automatically expose displayName, phone, bio, avatarUrl or website to Athletes. Those are current local profile fields and require field-level approval before remote persistence or disclosure. Auth email remains Auth-managed; subscriptionPlan is excluded.
+
+
+
+## 23. Adopted UX-01–UX-03 decisions (2026-12-17)
+
+This section supersedes earlier statements that UX-01–UX-03 remain unresolved product gates.
+
+### 23.1 UX-01 — Invite-first AthleteProfile onboarding
+- No public AthleteProfile directory, profile search, email-based discovery or name-based matching is exposed.
+- Coach starts from an existing owned Customer record and sends an invitation to the recipient email.
+- Invitee authenticates and verifies the invited email before acceptance.
+- Acceptance reuses only an AthleteProfile already linked to the authenticated account; otherwise the backend creates one new AthleteProfile atomically.
+- An unlinked historical profile is never shown as a candidate and cannot be claimed in MVP. Duplicate resolution is a separate, audited support workflow outside MVP.
+- UI states: invitation received, authentication required, email verification required, ready to accept, accepted, expired/revoked/invalidated, account mismatch, active relationship conflict, generic unavailable/error. Do not show profile-existence hints.
+
+### 23.2 UX-02 — Minimum Coach identity disclosure
+- Invitation UI/email shows optional Coach display name only when explicitly configured for this purpose.
+- If absent, use generic Coach wording. Never show Auth email, phone, bio, avatar, website, subscription, Customer name or Customer notes.
+- Email content contains no workout, measurement or other Athlete personal data.
+- Invitation link is not authority; authenticated app rechecks verified email, token and state.
+
+### 23.3 UX-03 — Publication media deferred
+- No media picker, upload, preview, replacement, media error state or media resolver is included in MVP screens.
+- Publication composition and Athlete publication detail must work without media.
+- Do not show disabled/placeholder media controls in MVP.
+- Future media capability requires a separate product scope decision, accessibility specification, file constraints and Platform/Security capacity review.
+
+### 23.4 Route and acceptance implications
+- Invitation-first onboarding remains available to authenticated accounts without an active relationship.
+- Profile creation is a server-side acceptance side effect; Flutter never creates or selects a global AthleteProfile directly.
+- All profile/relationship state is loaded from authorized server projections. Route IDs never authorize access.
+- Add/retain negative UX tests for mismatched account, duplicate acceptance, concurrent acceptance and non-disclosure of unlinked profile existence.
