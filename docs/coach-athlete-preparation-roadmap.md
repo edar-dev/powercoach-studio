@@ -209,7 +209,7 @@ Preparation is complete only when P0–P5 exit criteria are met and the handover
 
 ## 12. Progress update — 2026-12-17
 
-P4 has been expanded with field-level acceptance contracts for UX-01–UX-22, including projections, actions, validation, lifecycle/error states, date/time/unit semantics and candidate verification IDs. P4 remains In progress pending route placement review against the existing GoRouter tree and closure or explicit carry-forward of UX-01–UX-06.
+P4 now covers UX-01–UX-24 with field-level contracts, edge states, route/shell recommendation and settings compatibility. DEC-UX-04/05 and UX-06 are design-resolved; UX-01–UX-03 remain explicit product/privacy/media gates.
 
 P5 now includes:
 - 35 task-level planning items (CA-01–CA-35);
@@ -219,12 +219,7 @@ P5 now includes:
 
 The traceability register now has one row per R-01–R-233. R-01–R-59 remain GAP because the current product baseline does not provide a defensible individual ID-to-statement mapping for those early requirements. R-60–R-233 have individual source rows but only coarse domain/test references at this stage. NFR-01–NFR-13 remain a separate traceability obligation.
 
-The next preparation work is therefore:
-1. Recover the approved individual text for R-01–R-59.
-2. Upgrade R-60–R-233 and NFR-01–NFR-13 to exact requirement-to-story/design/test/component/dependency links.
-3. Continue evidence-based disposition of P2 DB-01–DB-26 and reconcile P3/P4 contracts.
-4. Inspect existing GoRouter structure to propose exact route placement without changing application code.
-5. Perform final cross-document consistency and PR review.
+The remaining preparation work is therefore: obtain original R-01–R-59 source or approve the controlled BASE re-baseline; close UX-01–UX-03; complete measurement/profile/media catalogues and remaining P2/P3 counterparts; verify remote Supabase parity and disposable DB runtime; then complete final cross-document/PR review.
 
 No implementation is authorized. P0/P1 remain complete for their documented scope; P2–P5 remain In progress. Remote database parity and runtime validation remain unverified external gates.
 
@@ -233,7 +228,7 @@ No implementation is authorized. P0/P1 remain complete for their documented scop
 
 P2 DB-01–DB-12 now have evidence-based proposed dispositions and explicit closure evidence in the P2 design document. Key draft corrections identified: enforce one active mapping per Coach/Athlete, preserve uniqueness for frozen InProgress execution on the same publication/session, remove redundant profile composite uniqueness unless a dependent FK is proven, and enforce publication immutability beyond status checks. DB-07/08 remain RPC target/child integrity work; DB-09–12 retain operational, privacy, notification and media contract work. No issue is marked Resolved and no SQL was changed or executed.
 
-P4 route placement has been reviewed against the current GoRouter implementation. The existing app has a six-branch Coach-oriented shell, Customer detail routes, Coach calendar, settings and legacy redirects. The design now proposes logical placement for all UX surfaces and records exact path strings and Athlete shell topology as open. No Flutter source was modified.
+P4 route placement has been reviewed against the current GoRouter implementation. The design recommends preserving the existing six-branch Coach shell and adding a sibling Athlete shell with canonical route paths in P4 §21. No Flutter source was modified.
 
 Next P2 work: inspect and disposition DB-13–DB-26 with the same evidence standard, then reconcile every domain with P3 command/query contracts and P4 field-level UX. P4 remains open pending route topology decision and remaining UX field/catalogue reconciliation. Overall preparation remains NOT READY FOR IMPLEMENTATION.
 
@@ -242,7 +237,7 @@ Next P2 work: inspect and disposition DB-13–DB-26 with the same evidence stand
 
 All DB-01–DB-26 now have explicit recommended disposition and closure evidence in the P2 design document. The review identifies five draft-level design changes (mapping lifecycle/cardinality, redundant profile uniqueness, frozen execution uniqueness, publication immutability), four integrity/RPC refinements (execution child ownership, revision target, lifecycle timestamps, idempotency replay), and remaining field/domain/operational contracts. None is marked Resolved; no executable SQL was changed or run.
 
-P4 route placement is also grounded in the existing GoRouter files, with exact path strings and Athlete shell topology intentionally left open. R-01–R-59 remain unrecoverable from the current source history without re-baselining; their IDs are not inferred from paragraph order.
+P4 route placement is grounded in existing GoRouter files and the recommended canonical paths/shell are now documented in §21; no route code was changed. R-01–R-59 remain unrecoverable from the current source history without re-baselining; their IDs are not inferred from paragraph order.
 
 Preparation remains documentation/design only and NOT READY FOR IMPLEMENTATION.
 
