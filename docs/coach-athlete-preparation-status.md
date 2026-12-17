@@ -126,7 +126,7 @@ P3 remains In progress pending reconciliation with P2 field contracts, P4 field-
 
 **Decision: NOT READY FOR IMPLEMENTATION.**
 
-Reason: the initial package had material MVP coverage gaps; those gaps are now identified and partially specified but are not yet closed. The schema draft is incomplete, P2 DB-01–DB-26 remain unresolved/open, and row-level traceability has not been completed. Remote Supabase parity and database test runtime are unverified.
+Reason: the core design and traceability package has been substantially completed, but R-01–R-59 still require original-source recovery or approval of the controlled BASE re-baseline; UX-01 identity/profile resolution, UX-02 Coach disclosure and UX-03 media source/limits remain product/privacy contracts; field/type catalogues and external database parity evidence remain open. P2 DB-01–DB-26 have dispositions but are not runtime-verified or marked Resolved. Remote Supabase parity and disposable database runtime remain unverified.
 
 This assessment is not a request to start implementation. The current authorized work remains preparation only. PR #347 must remain Draft and unmerged.
 
@@ -237,3 +237,17 @@ Remaining open product decisions are now isolated to UX-01 (identity discovery/c
 ## 20. Early requirement recovery proposal — 2026-12-17
 
 The source/history review confirms that legacy R-01–R-59 cannot be reconstructed as an ID-to-statement mapping from the available commits. A controlled re-baseline proposal has been created at `docs/coach-athlete-requirement-rebaseline-proposal.md`. It extracts 106 normative bullet statements from product baseline Sections 2–9 as proposed BASE-001–BASE-106, with source section and line references. These are not approved IDs and are not aliases for R-01–R-59. Recommended resolution is product-owner approval of the controlled re-baseline if the original register cannot be recovered, followed by a D-01–D-03 crosswalk update. This remains a full-readiness blocker.
+
+
+## 21. Current phase status — consolidated
+
+| Phase | Status | Exit assessment |
+|---|---|---|
+| P0 Product discovery | Complete with traceability carry-forward | Product baseline and D-01–D-10 consolidated; early R-01–R-59 crosswalk remains a controlled re-baseline gate, not a reopened product behavior decision |
+| P1 Technical baseline | Complete for repository inspection | Local repository baseline documented; remote Supabase parity and disposable DB evidence are pre-migration gates |
+| P2 Database/security | In progress | DB-01–DB-26 dispositions, lifecycle truth tables, authorization matrix and conceptual aggregate inventory documented; measurement/profile/media catalogues and physical counterparts/runtime proof remain open |
+| P3 Backend/integration | In progress | Core and remaining aggregate command contracts, event/error/lock/retry boundaries documented; unresolved product gates and exact implementation schema types remain |
+| P4 Flutter/UX | In progress | UX-01–UX-24, edge states, route recommendation and settings compatibility documented; UX-01–UX-03 remain gates |
+| P5 Handover/readiness | In progress | CA-01–CA-42, requirement-level REQ-060–233, NFR-001–013 and verification catalog prepared; R-01–59 crosswalk and gate acceptance remain |
+
+**Current readiness remains NOT READY FOR IMPLEMENTATION.** No application code, executable migration, remote Supabase object, or test run has been created or changed by this preparation work.
