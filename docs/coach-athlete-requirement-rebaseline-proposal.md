@@ -144,3 +144,18 @@ This proposal makes the narrative rules individually addressable for review. It 
 - No BASE identifier is approved or mapped to R-01–R-59.
 - No product behavior is added by this extraction.
 - This document does not authorize implementation, migration, testing or scope changes.
+
+
+
+## 6. Controlled re-baseline disposition (2026-12-17)
+
+**Status:** Adopted as the canonical early-requirement baseline by Product Owner instruction to proceed with the recommended solution. This supersedes Sections 3–5 above to the extent they describe the baseline as awaiting product-owner approval.
+
+- BASE-001–BASE-106 are the canonical, stable identifiers for the extracted early normative statements.
+- They are not aliases and do not claim one-to-one correspondence with legacy R-01–R-59.
+- Legacy R-01–R-59 are retained as historical references with disposition **Unrecoverable / superseded by controlled baseline**; no missing source mapping is fabricated.
+- The narrative source Sections 2–9 remains the provenance for these statements. The inventory must be treated as controlled baseline content, not as evidence that each statement has already passed independent legal, security or runtime verification.
+- D-01–D-03 must be referenced by decision name and canonical BASE statement(s)/behavior. Any old R-ID citations are historical only until their exact intended statement is independently established.
+- The traceability matrix must link each BASE row to design, journey, verification and implementation task references. A missing test or task link remains a traceability defect, not a reason to invent an alias.
+
+The adoption decision authorizes requirements and design preparation only. It does not authorize implementation, executable migrations, deployment or testing claims.
