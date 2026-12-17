@@ -143,9 +143,9 @@ No application code, executable migration, remote database object, RLS policy, S
 | Gate | Adopted disposition | Status |
 |---|---|---|
 | R-01–R-59 | Adopt BASE-001–BASE-106 as the controlled early-requirement baseline. Legacy R-01–R-59 remain historical/unrecoverable identifiers and are not aliases. D-01–D-03 cross-references must point to the canonical behavior/BASE references rather than inventing old-ID mappings. | Product decision adopted; traceability migration required |
-| UX-01 | Invite-first identity. On acceptance, reuse only the AthleteProfile already linked to the authenticated user; otherwise create one new profile atomically. Never discover/claim an arbitrary unlinked profile by email/name. Ambiguous/unlinked historical profiles fail closed and remain for a separately authorized manual resolution process. | Product decision adopted |
-| UX-02 | Invitation UI/email may show only an explicitly configured Coach display name. If absent, use neutral generic Coach wording. Never expose Auth email, phone, bio, avatar, website, subscription or Customer data by default. | Product decision adopted; privacy review remains a release/legal gate |
-| UX-03 | Publication media is **deferred from MVP**. No media upload, media picker, media preview, remote URL embedding or media-resolution implementation is included in MVP. Retain the future design direction (private immutable revisions, exact snapshot reference, signed URLs) as a later-scope constraint only. | MVP scope decision adopted; media implementation removed from MVP |
+| PD-UX-01 | Invite-first identity. On acceptance, reuse only the AthleteProfile already linked to the authenticated user; otherwise create one new profile atomically. Never discover/claim an arbitrary unlinked profile by email/name. Ambiguous/unlinked historical profiles fail closed and remain for a separately authorized manual resolution process. | Product decision adopted |
+| PD-UX-02 | Invitation UI/email may show only an explicitly configured Coach display name. If absent, use neutral generic Coach wording. Never expose Auth email, phone, bio, avatar, website, subscription or Customer data by default. | Product decision adopted; privacy review remains a release/legal gate |
+| PD-UX-03 | Publication media is **deferred from MVP**. No media upload, media picker, media preview, remote URL embedding or media-resolution implementation is included in MVP. Retain the future design direction (private immutable revisions, exact snapshot reference, signed URLs) as a later-scope constraint only. | MVP scope decision adopted; media implementation removed from MVP |
 
 ### Implementation consequences
 - Update P2/P3/P4/P5 and the verification catalogue to reflect the adopted decisions.
@@ -156,3 +156,6 @@ No application code, executable migration, remote database object, RLS policy, S
 
 ### Remaining non-product gates
 D-05 legal/privacy approval remains required before enabling deletion/retention-sensitive production behavior and release. Remote Supabase parity and disposable PostgreSQL/Supabase replay/RLS/concurrency evidence remain engineering gates before applying or deploying executable migrations. D-07/D-09/D-10 remain operational/release gates for numeric SLO/recovery, production email provider setup and capacity sizing. These are not silently marked complete.
+
+
+**Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
