@@ -280,7 +280,94 @@ Every mutation contract must specify:
 - typed errors and safe retry/reconciliation behavior;
 - audit fields and privacy-minimized metadata.
 
-## 15. P3 traceability and exit criteria
+
+
+## 16. Aggregate command/query coverage reconciliation
+
+This section closes the catalogue gap identified by the P2 field-level dictionary. It specifies required operation contracts, not concrete deployed RPC names or signatures. Each operation must use the common command envelope and typed error semantics above.
+
+| Aggregate | Required commands | Required queries | Authorization and atomicity contract | Required verification |
+|---|---|---|---|---|
+| Athlete profile | Update allowlisted own profile attributes; link account only through invitation acceptance | Read own profile; read minimal relationship-authorized Coach projection | Athlete-only mutation; Auth email remains provider-managed; profile update never mutates Customer or snapshots | ID-002/008/009/010; field authorization tests |
+| Preferences | Update own supported preference values | Read own preferences | Account/context ownership explicit; no effect on historical stored units or data | Preference isolation and persistence tests |
+| Goals | Create/update/cancel/hold/achieve goal; explicit OnHold reactivation | List/detail goals scoped to relationship | Coach writes only while Active; Achieved immutable; all transitions versioned/audited | GOAL-001/004/005; invalid transition and concurrency tests |
+| Goal proposals | Submit Athlete proposal; accept/reject proposal by Coach | List proposal history for authorized parties | Proposal is separate from agreed goal; acceptance applies approved change atomically; decision is single-winner | GOAL-002/003; duplicate and concurrent decision tests |
+| Measurements | Record measurement; append correction; void measurement | List/detail measurement history; query effective values | Athlete self-recording only where supported; Coach writes while Active; corrections append-only; void is logical | MEAS-001–005; unit/provenance/revision tests |
+| Statistics | No canonical write command; rebuild projection is worker-only if materialized | Athlete statistics; Active Coach statistics; time-windowed metric queries | Derived from executions/revisions/measurements; reauthorize each query; never block execution writes | STAT-001–006; deterministic rebuild and revocation tests |
+| Publication calendar | No independent mutation beyond publication creation/republish | Read schedule captured by publication version | Coach schedule is immutable snapshot data; schedule change requires republish | CAL-001/002; snapshot and date-only tests |
+| Athlete personal schedule | Create/update/remove own personal schedule entry where product contract allows | List own schedule by date window | Separate from Coach-published schedule; private to Athlete; cannot create execution | CAL-003/004; isolation and timezone tests |
+| Export | Request export; cancel only if state contract permits; worker claim/build/complete/fail | Read own export job status; download own completed artifact | Scope fixed to requesting Athlete; artifact access reauthorized and expires; no Customer/other-Athlete data | EXP-001/002; scope, expiry and unauthorized-download tests |
+| Deletion | Submit request; authorized reviewer records disposition/decision; worker executes approved category actions | Read own request status; restricted reviewer queue | State Requested/UnderReview/Completed/Rejected; D-05 governs retention/legal holds; restore must reapply deletion decisions | DEL-001–003; category propagation and restore tests |
+| Notifications | Mark own notification read; no client event creation | Paginated own inbox | Recipient-only; read state does not mutate business event; opening target reauthorizes | NOT-001–005; dedup and stale-resource tests |
+| Media | Upload initiation/finalization through authorized server contract; resolve exact publication revision | List only publication-bound media metadata | Private object, non-reused key, immutable revision; authorization before signed URL issuance; revoke prevents new URLs | MED-001–006; cross-user and URL expiry tests |
+| Feature activation | Authorized operator changes environment/account rollout assignment | Server-side capability/flag evaluation | Default deny; direct API/deep link denied when disabled; flag does not itself grant resource access | MIG-005; disabled API and environment isolation tests |
+| Migration/reconciliation | Worker/operator starts idempotent migration batch and records disposition | Read batch counts, ambiguous/non-migratable records and failures | Preserve legacy IDs/data; no fabricated facts; repeat/retry safe; rollback/forward-repair explicitly controlled | MIG-001–004; interruption and legacy regression |
+| Audit/idempotency/outbox | Server-only event/audit append; outbox claim/ack/retry/redrive | Restricted operational views and non-sensitive operation receipt | No general client table access; idempotency replay reauthorizes resource-bearing output; lease token fences stale workers | IDEM-001–003; OPS-001–004 |
+
+### 16.1 Common serialized result and error contract
+
+The API boundary must expose a stable, versioned result envelope independent of PostgREST/SQL internals.
+
+For successful commands, the conceptual response contains:
+- operation identifier/correlation identifier;
+- command result classification (created, updated, accepted, already-applied or canonical-existing result as appropriate);
+- canonical resource identifier(s);
+- aggregate version where concurrency applies;
+- server-confirmed state projection limited to fields the actor may currently read.
+
+For failures, the conceptual response contains:
+- stable domain error code from §4;
+- safe user-facing message key or localized message supplied by the client;
+- field-level validation details only when safe;
+- retryability classification;
+- correlation identifier;
+- current canonical version/state only when the caller is still authorized to read it.
+
+Never expose SQL text, constraint names, table names, RLS policy details, stack traces, token hashes, raw secrets or unfiltered provider errors. A hidden/not-authorized resource must not be distinguishable from a nonexistent resource where that would enable enumeration.
+
+### 16.2 Pagination and time-window contract
+
+All potentially unbounded history/list queries must define:
+- stable total ordering with a unique tie-breaker (for example event timestamp plus immutable ID);
+- opaque cursor bound to query/filter/sort context;
+- bounded page size and server-enforced maximum;
+- cursor behavior when rows are inserted or access changes between pages;
+- field projection and authorization re-evaluation per page;
+- deterministic empty, stale-cursor and invalid-filter outcomes.
+
+Time-range queries must define the event timestamp used and use explicit half-open boundaries `[from, to)` unless a requirement specifies otherwise. Date-only calendar filters remain local-calendar concepts and must not be converted into UTC instants without an explicit timezone rule. Statistics use completion time for completed-session metrics and measured_at for measurement trends; other metric timestamp choices must be specified per metric.
+
+### 16.3 Transaction and lock-order reconciliation
+
+The following order is the current design baseline and must be reconciled against actual FK access and all mutation paths before implementation:
+
+1. Invitation creation/acceptance: AthleteProfile coordination row → invitation row → relationship/mapping dependent checks.
+2. Relationship revocation: relationship row → execution rows in deterministic ID order; execution mutation must acquire relationship authorization/coordination before execution row to serialize against revocation.
+3. Publication: relationship row → stable source-plan/Athlete version coordination key → current publication row(s) in deterministic order.
+4. Execution start/resume: relationship row → publication row → canonical InProgress execution lookup/insert.
+5. Execution save/complete/abandon: relationship row → execution row → child rows in deterministic order.
+6. Execution correction: relationship row → completed execution row → target child row → revision sequence allocation.
+7. Goal/proposal: relationship row → goal row → proposal row; proposal acceptance and direct goal mutation must serialize on the same goal coordination row.
+8. Measurement correction/void: relationship row when Coach-authorized → measurement row → revision sequence allocation.
+9. Outbox: claim rows with atomic lease acquisition; no business transaction may hold database locks while making an external provider call.
+10. Export/deletion: request/job row and subject-level coordination mechanism; destructive category actions must be restartable and idempotent.
+
+This is a candidate lock-order contract, not a proof of deadlock freedom. Any implementation that needs a different order must document the conflict graph and concurrency tests before changing it.
+
+### 16.4 P3 closure checks added
+
+- [ ] Every P2 aggregate has at least one authorized command/query contract or is explicitly derived/read-only.
+- [ ] Profile/preferences field allowlists reconcile with P2 dictionary and P4 forms.
+- [ ] Goal/proposal and measurement state transitions have complete typed errors and concurrency rules.
+- [ ] Calendar distinguishes publication snapshot from Athlete personal schedule.
+- [ ] Export/deletion commands include artifact authorization and restore reapplication.
+- [ ] Statistics formulas, timestamp boundaries, effective corrections and void semantics are deterministic.
+- [ ] Feature flag and migration operations are server-side and operator/worker scoped.
+- [ ] Every list has cursor ordering, page bounds and authorization-safe stale cursor behavior.
+- [ ] Every mutation has actor derivation, lock order, idempotency, aggregate version, audit and event effects.
+- [ ] The access matrix covers every resource and derived projection after relationship revocation.
+
+## 17. P3 traceability and exit criteria
 
 The command/event catalogue must map at minimum:
 - R-60–R-65: feature activation, migration and compatibility;
