@@ -403,3 +403,64 @@ P3 remains open until each command/query/event has a testable acceptance contrac
 - [ ] Measurement trends/comparisons implement R-137/R-138 and exclude voided records.
 - [ ] Export contains measurement revisions and all R-140 provenance fields.
 - [ ] Personal schedule operations do not exceed R-123.
+
+## 19. Core command contracts: identity, invitation, publication and execution
+
+This section makes critical commands testable without choosing deployed RPC names, SQL signatures or transport paths. All operations use the common envelope and serialized result/error contract above.
+
+### 19.1 Identity and mapping commands
+
+| Operation | Client input | Server checks and effects | Result / errors |
+|---|---|---|---|
+| Create mapping | Customer ID, AthleteProfile ID, idempotency key | Derive Coach from auth; verify Customer owner/type/not-deleted; no self-relation; one active mapping per Coach/Athlete; no email/name inference | Mapping ID/state; forbidden, not_found, validation_failed, active_mapping_exists |
+| Archive mapping | Mapping ID, expected version, idempotency key | Coach owner; archive only mapping; no relationship revocation; audit | Archived state; forbidden, version_conflict |
+| Reactivate mapping | Mapping ID, expected version, idempotency key | Coach owner; verify Customer still owned/valid and no other active mapping; reuse same mapping ID | Active state; active_mapping_exists, version_conflict |
+
+### 19.2 Invitation and relationship commands
+
+| Operation | Client input | Atomic validation/effects | Result / errors |
+|---|---|---|---|
+| Create invitation | Mapping ID, recipient email, optional message, idempotency key | Derive Coach; lock Athlete coordination row; verify mapping/Customer ownership, no self, no block, no Active relationship; trim+case normalization only if Auth semantics confirm; expire stale Pending; enforce one Pending per Coach/mapping; create token hash and outbox event | Invitation ID, expiry, delivery state; active_relationship_exists, coach_blocked, validation_failed, rate_limited |
+| Resend invitation | Invitation ID, idempotency key | Coach owner; Pending and unexpired; same token/expiry; append delivery attempt/outbox only; rate-limit | Delivery attempt state; invitation_not_pending, invitation_expired, rate_limited |
+| Revoke invitation | Invitation ID, expected version, idempotency key | Coach owner; Pending only; revoke and invalidate token atomically; event for account-associated recipient | Revoked state; invitation_not_pending, version_conflict |
+| List Coach invitations | Cursor, page size, optional lifecycle filter | Coach-only projection; stable sort/cursor; no raw token/hash | Paginated records |
+| List Athlete inbox | Cursor, page size | Verified Auth email read server-side; exact normalized recipient match; no broad email query; no token hash | Minimal paginated inbox |
+| Accept invitation | Invitation ID, idempotency key | Verified Auth user/email; lock AthleteProfile coordination row then invitation; verify Pending/unexpired/email match/no Active relationship; create/link profile only once; create Active relationship; accept winner; invalidate competing Pending invites; atomic audit/event | Relationship ID/state; verified_email_required, recipient_email_mismatch, invitation_expired, invitation_not_pending, active_relationship_exists |
+| Reject invitation | Invitation ID, idempotency key | Verified recipient; Pending/unexpired; transition terminal and notify Coach atomically | Rejected state |
+| Block Coach | Coach identifier, idempotency key | Athlete-owned block; no disclosure of existing block; does not revoke current relationship | Block state |
+| Revoke relationship | Relationship ID, expected version, idempotency key | Either party; lock relationship before executions; serialize against execution writes; set Revoked actor/time and freeze every InProgress execution; notify counterparty only if associated | Revoked state/frozen count; forbidden, version_conflict |
+| Archive relationship | Relationship ID, expected version, idempotency key | Coach party; only after Revoked; administrative visibility only | Archived view state |
+
+### 19.3 Publication commands and queries
+
+| Operation | Client input | Atomic validation/effects | Result / errors |
+|---|---|---|---|
+| Validate preview | Source plan ID, target relationship/Athlete, optional validity dates, media revision IDs | Coach owns Customer/plan; relationship Active; resolve references; detect lossy codec defaults/future schema; validate hierarchy, IDs, order, groups, ranges, units, durations and required media references | Validation report only; no persisted publication |
+| Publish | Source plan ID, relationship ID, optional starts_on/ends_on, validated media revision IDs, idempotency key | Revalidate server-side; lock relationship + stable source-plan/Athlete version key; allocate monotonic version; persist full immutable snapshot/media references; supersede prior current version; create notification event atomically | Publication ID/version; forbidden, relationship_not_active, validation_failed, version_conflict |
+| Republish | New source plan revision and same audience | Always creates new version; never mutates prior snapshot; executions remain on prior version | New publication version |
+| Withdraw | Publication ID, expected version, idempotency key | Coach owner; Published only; blocks new starts; existing InProgress may continue while relationship Active; notify Athlete atomically | Withdrawn state; publication_not_withdrawable, version_conflict |
+| List/detail/history | Cursor, filters, publication ID | Coach-owned or Athlete-assigned scope; immutable historical snapshot; execution separately authorized | Paginated/detail projection |
+
+Snapshot validation must treat successful codec decoding as insufficient evidence of completeness. The mapper detects defaults/fallbacks that could fabricate or omit prescription facts. Unsupported future envelope versions and unresolved required references reject publication. Optional product fields remain optional.
+
+### 19.4 Execution and correction commands
+
+| Operation | Client input | Atomic validation/effects | Result / errors |
+|---|---|---|---|
+| Start/resume | Publication ID, stable session key, idempotency key | Athlete owns publication; relationship Active; publication Published and within validity; session exists in exact snapshot; lock relationship→publication→execution; return existing InProgress or create one | Execution ID/version; publication_not_startable, execution_already_in_progress |
+| Save execution | Execution ID, expected row version, allowed changed exercise/set fields, idempotency key | Athlete owns; relationship Active; execution InProgress/not frozen; parent lock; validate child ownership, statuses and performed-set constraints; atomic update/version increment | Canonical execution projection/version; execution_frozen, execution_not_editable, version_conflict |
+| Complete | Execution ID, expected version, idempotency key | Same authorization/lock; every exercise Completed or Skipped; Skipped has zero performed sets; Completed may have zero or more; D-06 set constraints; atomically Completed timestamp and immutable content | Completed state; validation_failed, version_conflict |
+| Abandon | Execution ID, expected version, idempotency key | InProgress only; terminal Abandoned; preserve data; no resume or completion | Abandoned state |
+| Correct completed execution | Execution ID, target type/ID, allowlisted field path, old/new values, optional reason, idempotency key | Athlete owns Completed execution; relationship lock; target belongs to same execution; compare expected value/version; append-only revision sequence; never mutate original facts | Revision ID/effective projection; execution_not_editable, validation_failed, version_conflict |
+
+### 19.5 Authorization and event effects
+
+- Actor identity is derived from Auth or restricted worker identity. No caller-supplied actor/Coach/Athlete ID is authoritative.
+- Event creation occurs in the same transaction as the successful business transition. Event routing/payload is server-derived from R-71; delivery is asynchronous.
+- Resource-bearing idempotency replay rechecks current authorization. Replay after revocation cannot return execution/profile/measurement data to former Coach.
+- Every query declares cursor, stable sort, page bound, filters, projection, stale cursor behavior and hidden/not-found semantics.
+- No direct authenticated DML on domain tables. Client writes are narrow command operations only.
+
+### 19.6 P3 closure additions
+
+Every operation above must be represented in command catalogue, typed error table, lock-order table, event matrix, P2 constraint/RLS intent and test catalogue. Exact RPC names and SQL parameter types are implementation design artifacts, not product requirements, and must follow physical design review.
