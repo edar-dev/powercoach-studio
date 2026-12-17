@@ -393,3 +393,59 @@ P4 may close only when:
 - all referenced verification IDs remain **Not run** until execution evidence is produced.
 
 P4 remains a design artifact. This section does not create routes, widgets, localization files, telemetry, application code or executable tests.
+
+
+## 17. Repository routing review and placement proposal
+
+**Repository evidence inspected:** `lib/core/routing/app_routes.dart`, `lib/core/routing/app_paths.dart`, `lib/core/routing/app_navigation.dart`, `lib/core/routing/go_router_config.dart`, and `test/core/routing/app_navigation_test.dart` on the preparation branch. This is static source inspection only; no Flutter tests were executed.
+
+### 17.1 Existing navigation constraints
+
+- The authenticated primary shell is a `StatefulShellRoute.indexedStack` with six existing Coach-oriented branches: Today (`/dashboard`), Customers (`/customers`), Workout Builder/Exercise Library, Workout Diary, Settings, and Tools.
+- Customer detail is a top-level `/customers/:id` route with nested edit, workouts, notes and measurement history routes. Customer workout editor paths are customer-scoped.
+- Coach calendar is nested at `/dashboard/calendar`; schedule detail is a root-navigator child under `/dashboard/schedule/detail`.
+- Personal information is nested under `/settings/personal-info`; `/profile` is a compatibility redirect.
+- `navigateTo` uses `context.go` for declarative navigation and URL synchronization; `navigatePush` is reserved for nested child flows that need a return value. The code comments explicitly discourage using push for sibling destinations.
+- Existing route comments and tests treat legacy redirects as compatibility-only. New Coach–Athlete surfaces must not be hidden behind unrelated legacy paths such as `/gym`, `/workouts/stats` or `/plans/diff`.
+- `buildAppRoutes()` currently has no capability-aware Coach/Athlete route groups or route-level authorization boundary. Route visibility alone cannot authorize resources; backend authorization remains mandatory.
+
+### 17.2 Placement recommendation (logical route contract, not approved path strings)
+
+| UX surface | Recommended placement relative to current router | Rationale / constraint |
+|---|---|---|
+| UX-01 Workspace switcher | Existing authenticated shell/header context control, available only when server returns both capabilities | Avoid adding a seventh primary branch solely for switching; preserve shell state while ensuring account/context cache isolation |
+| UX-02 Customer–Athlete mapping | Customer detail child journey under the selected own Customer | Reuses the existing customer-scoped context; never accept an arbitrary Customer ID without server ownership validation |
+| UX-03/04 Coach invitation composer and list/detail | Dedicated Coach-area routes; composer may be launched from mapped Customer detail and return to invitation detail | Invitation management is a first-class domain, not a Customer edit form; list/detail need stable deep links |
+| UX-05 Athlete invitation inbox/detail | Dedicated Athlete-area routes, with an invitation deep link resolving to authenticated inbox/detail | Must support invite-first onboarding even when no active relationship exists; route must not expose invitation by ID without verified-recipient check |
+| UX-06 Relationship detail/management | Coach relationship detail in Coach area; Athlete relationship detail in Athlete area | Same aggregate, distinct role projections and actions; avoid a shared screen with accidental field leakage |
+| UX-07 Coach publication composer/preview | Coach publication route launched from the selected Customer relationship and source plan context | Preserve source-plan ownership context while publication is athlete-specific and versioned |
+| UX-08 Athlete publication list/detail/history | Athlete program/publication area | Must remain accessible for own historical snapshots after relationship revocation where product rules permit |
+| UX-09/10/11/12 Execution start/editor/summary/corrections | Athlete execution route family, with detail/editor under publication/session identity | Stable deep-link identity must include publication and logical session; no route should create an execution before explicit Start |
+| UX-13 Notification inbox | Context-specific inbox entry in shell; detail deep-links to the target after authorization recheck | Notification itself is not authority; target access is revalidated |
+| UX-14 Profile | Athlete profile under Athlete account/settings context; do not reuse Coach Customer personal-info screen as the same model | Existing `/settings/personal-info` is account/profile UI but the Coach Customer and AthleteProfile are separate aggregates; reuse only generic presentation patterns |
+| UX-15/16 Goals and proposals | Relationship-scoped Coach and Athlete detail routes, with distinct role-specific projections | Goal is relationship-owned; proposal is a separate workflow and should not be embedded as a generic Customer note |
+| UX-17 Measurements | Athlete measurement history/detail under Athlete area; Coach measurement review under active relationship detail | Existing `/customers/:id/measurements/history` is Coach Customer measurement history and must not be silently repurposed as Athlete measurements |
+| UX-18 Statistics/progress | Athlete progress area and Coach active-relationship progress area | Do not revive legacy `/workouts/stats` redirect as the new feature destination; authorization and source semantics differ |
+| UX-19 Calendar | Athlete calendar in Athlete area; Coach publication calendar may reuse conceptual patterns from `/dashboard/calendar` but remains a separate projection | Existing calendar is Coach schedule; do not merge personal Athlete schedule into it |
+| UX-20/21 Export and deletion | Athlete account/privacy area with dedicated request/detail states | These are account-level privacy workflows, not Coach Customer actions |
+| UX-22 Search/dashboard | Separate Coach and Athlete dashboard/search scopes | Preserve existing Coach dashboard and search semantics; never share a cross-context result list |
+
+### 17.3 Route contract requirements before implementation
+
+1. Add canonical path constants to `AppPaths` only after route names are approved; do not add them to the existing shell as placeholder paths.
+2. Prefer dedicated top-level routes for the new capability areas, consistent with `.cursor/rules/15-dedicated-routes.mdc`, and use the root navigator for full-page details where appropriate.
+3. Keep the existing six Coach shell branches and current Coach route behavior unchanged in the first design increment. Whether Athlete requires a separate shell or a capability-switched shell is a product/architecture decision that must be resolved before route implementation; current evidence does not justify silently changing the shell.
+4. Deep-link handling must first establish authenticated identity and server-returned capability/context, then request the resource through an authorized backend contract. An inaccessible resource returns a controlled outcome without resource enumeration.
+5. Route parameters carry resource identifiers only; never trust a `coachUserId`, `athleteProfileId`, role flag or ownership value from the URL as authority.
+6. Use declarative `go` navigation for leaving a branch or moving between sibling destinations. Use `push` only for nested child interactions that need a return result; test browser URL synchronization and refresh behavior.
+7. On account switch, logout, capability change or relationship revocation, clear/partition protected in-memory and local cached projections before rendering the next context.
+8. Add route tests for authenticated/unauthenticated entry, Coach-only/Athlete-only/dual-capability contexts, invitation-first onboarding, stale deep links, revoked relationships, unknown IDs, refresh and browser back behavior.
+
+### 17.4 Route decisions still open
+
+- Exact path strings and whether the app uses `/coach/...` and `/athlete/...` prefixes or another canonical convention.
+- Separate Athlete shell versus context-switched shell; current router evidence only establishes the existing Coach shell.
+- Exact placement of Coach invitations in the primary navigation versus a secondary inbox/action hub.
+- Whether Athlete profile is account-level or Athlete-capability scoped in navigation (the domain ownership is already AthleteProfile; only information architecture remains open).
+
+**UX-05 status:** repository route inventory is complete for the inspected files; logical placement is proposed. Exact route names and shell topology remain open. No route, widget, path constant or application code was changed.
