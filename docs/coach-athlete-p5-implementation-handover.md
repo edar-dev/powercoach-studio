@@ -351,3 +351,7 @@ The implementation task table must also include the following newly specified ca
 - CA-40: MED-001–007, MEDIA-001.
 - CA-41: DEL-001–005, EXP-003/006, OPS-003.
 - CA-42: NFR-001–013, OPS-001–005, SEC-001–009, MIG-001–006.
+
+## 17. Early requirement source recovery artifact
+
+Added `docs/coach-athlete-requirement-rebaseline-proposal.md`. It extracts 106 normative statements from Sections 2–9 as proposed BASE-001–BASE-106, with source section and line references. These identifiers are not approved and are not mapped to legacy R-01–R-59. The readiness gate remains: recover the original approved register or obtain product-owner approval for a controlled re-baseline and update the D-01–D-03 crosswalk before implementation readiness.
