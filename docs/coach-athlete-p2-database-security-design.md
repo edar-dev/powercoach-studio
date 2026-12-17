@@ -353,7 +353,7 @@ The data dictionary and P3 aggregate catalogue provide a field/operation startin
 - DB-16/24/25 must share a privacy classification and deletion/restore graph; D-05 remains an external approval.
 - DB-18 must align publication snapshot identity with the workout codec/session key contract from P1/P3.
 - DB-19/22/26 must use the same event identity, idempotency, authorization and retry model.
-- DB-20/32 rollout controls must be environment-aware and server-enforced; feature activation never grants resource access.
+- DB-20 rollout controls must be environment-aware and server-enforced; feature activation never grants resource access.
 
 ### 18.2 Combined DB-01–DB-26 disposition
 
