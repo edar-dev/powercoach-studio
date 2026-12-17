@@ -378,8 +378,8 @@ All mutations must be online and authenticated. A successful UI transition requi
 | UX-02 Minimum Coach identity shown to invitee | Display only privacy-approved minimum; do not add fields by assumption | Approved disclosure field list |
 | UX-03 Media selection/preview and unavailable revision | Private immutable revision direction is approved; interaction/fallback details open | Media field contract, limits and failure-state review |
 | DEC-UX-04 Timezone preference/fallback | Date-only and instant semantics specified above; exact preference source open | Reconcile existing app convention and R-141–R-150 |
-| DEC-UX-05 Route names and placement | Screen IDs are logical surfaces, not route declarations | Inspect current GoRouter tree and propose placement without changing it |
-| UX-06 Analytics/telemetry | No new tracking events assumed | Explicit product/privacy approval |
+| DEC-UX-05 Route names and placement | Resolved recommendation in §21: preserve Coach shell and add sibling Athlete shell with canonical route proposal | Repository routing inventory and ROUTE-001–010 |
+| UX-06 Analytics/telemetry | Resolved recommendation: no new product analytics events in MVP; retain only privacy-minimized technical telemetry required by R-185–R-187 | NFR/privacy review and telemetry allowlist |
 
 ### 16.6 P4 acceptance exit criteria
 
@@ -389,7 +389,7 @@ P4 may close only when:
 - every MVP requirement in R-76–R-150 and R-151–R-162 that affects UX is mapped to at least one screen-level acceptance criterion;
 - timezone and date-only behavior is reconciled with existing app conventions;
 - localization/accessibility requirements are testable in the Flutter test plan;
-- UX-01–UX-06 are resolved or explicitly accepted as implementation/release gates;
+- UX-01, UX-02 and UX-03 are either resolved by explicit privacy-safe contract or accepted as blockers for the affected identity/media slices; DEC-UX-04/05 and UX-06 are resolved as recorded;
 - all referenced verification IDs remain **Not run** until execution evidence is produced.
 
 P4 remains a design artifact. This section does not create routes, widgets, localization files, telemetry, application code or executable tests.
@@ -448,7 +448,7 @@ P4 remains a design artifact. This section does not create routes, widgets, loca
 - Exact placement of Coach invitations in the primary navigation versus a secondary inbox/action hub.
 - Whether Athlete profile is account-level or Athlete-capability scoped in navigation (the domain ownership is already AthleteProfile; only information architecture remains open).
 
-**DEC-UX-05 status:** repository route inventory is complete for the inspected files; logical placement is proposed. Exact route names and shell topology remain open. No route, widget, path constant or application code was changed.
+**DEC-UX-05 status:** resolved by the recommended canonical path/shell baseline in §21. No route, widget, path constant or application code was changed.
 
 
 ## 19. P2–P3–P4 reconciliation amendments
