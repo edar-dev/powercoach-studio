@@ -458,3 +458,24 @@ Each REQ-ID is a one-to-one verification obligation for the canonical source sta
 | NFR-011 | NFR-11 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Migration / recovery | Not run |
 | NFR-012 | NFR-12 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Migration / recovery | Not run |
 | NFR-013 | NFR-13 | Verify the canonical non-functional requirement in the NFR traceability register with negative and failure-path coverage where applicable. | Migration / recovery | Not run |
+
+## 15. Remaining aggregate command/query verification obligations
+
+| Test ID | Scenario | Expected result | Requirement |
+|---|---|---|---|
+| PROF-001 | Update CoachProfile with Auth email/internal linkage | Rejected; Auth identity remains provider-managed | R-141/R-143 |
+| PROF-002 | Local Coach profile exists during migration | No automatic remote CoachProfile migration or Athlete disclosure | R-143/R-202 |
+| PREF-008 | Legacy notificationsEnabled=false | Mandatory Coach–Athlete in-app/email events remain enabled | R-149 |
+| PREF-009 | Legacy calendar reminder preferences are present | No Coach–Athlete reminder is scheduled | R-127 |
+| PREF-010 | Coach builder preference read in Athlete context | Not exposed or applied to Athlete experience | R-145/R-146 |
+| GOAL-008 | Cancelled goal reactivation attempted | Rejected; only explicit OnHold reactivation is supported | R-131 |
+| GOAL-009 | Two Coach decisions race on one proposal | One terminal decision; one atomic goal change at most | R-132/R-68 |
+| MEAS-009 | Coach attempts to correct another author's measurement | Denied until cross-author policy is explicitly approved | R-133–R-136 |
+| STAT-009 | Frozen execution included in session counts | Counted as InProgress/frozen, never Completed | R-84 |
+| STAT-010 | RPE/load missing for some performed sets | Missing values omitted, not zero or inferred average | R-84/R-85 |
+| CAL-007 | Personal schedule entry mutation | No publication snapshot or execution side effect | R-123 |
+| EXP-006 | Export contains corrections and voided measurement history | Includes provenance and status; excludes Coach Customer/other Athlete data | R-79/R-140 |
+| DEL-005 | Deletion review attempted by ordinary Coach | Denied; reviewer role required | R-80–R-82 |
+| MEDIA-001 | Upload finalization checksum/type mismatch | Asset not published/referenced | R-104/R-213 |
+| FLAG-001 | Feature flag absent or disabled and direct API invoked | Server default-denies capability | R-60/R-170 |
+| MIG-006 | Migration batch retried after partial failure | Per-record outcome stable; no duplicate/lost data | R-63/R-65 |
