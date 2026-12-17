@@ -366,3 +366,73 @@ The data dictionary and P3 aggregate catalogue provide a field/operation startin
 | Resolved | **None** |
 
 All DB issues remain open until the stated artifact and review evidence exist. Static document consistency is not PostgreSQL validity, Supabase parity, RLS verification or concurrency proof.
+
+## 19. Core lifecycle truth tables and authorization closure proposal
+
+This section consolidates core relational domains against R-01–R-59, R-66–R-75, R-107–R-117 and R-163–R-178. It is a design baseline, not approved physical DDL.
+
+### 19.1 Canonical lifecycle truth tables
+
+| Aggregate | Allowed transitions | Terminal / immutable behavior | Required server invariants |
+|---|---|---|---|
+| Customer↔Athlete mapping | Unmapped → Active; Active → Archived; Archived → Active only by explicit Coach action after uniqueness checks | Stable mapping identity/history; archive is not relationship revocation | Owner Customer check; one non-archived mapping per Coach/Athlete; archive/reactivation serialized |
+| Invitation | Pending → Accepted / Rejected / Revoked / Expired / Invalidated | Every terminal state non-actionable; no token reuse | Server clock; seven-day expiry; verified recipient email; one Pending per Coach/mapping; competing pending invalidated on acceptance |
+| Relationship | Created Active → Revoked | Revoked terminal; new relationship requires new invitation and identity | One Active Coach per Athlete; no self-relation; actor/time; freeze all InProgress executions atomically |
+| Athlete block | Absent → Active block → Removed | Affects future invitations only; does not revoke existing relationship | Athlete-only mutation/read; blocked Coach cannot enumerate |
+| Publication | Published → Superseded or Withdrawn | Snapshot/version/recipient/source/media/schedule/validity immutable | One current Published version per relationship/source plan; version serialized; only lifecycle RPC changes status |
+| Execution | InProgress → Completed or Abandoned; InProgress → frozen marker on revocation | Completed immutable; Abandoned terminal; frozen InProgress read-only and not resumable while relationship revoked | One InProgress per Athlete/publication/session including frozen; explicit start; parent-locking child mutations; completion requires all exercises Completed/Skipped |
+| Execution revision | Append revision to Completed execution | Append-only; never updates base execution or earlier revision | Target belongs to same execution; target/path allowlist; serialized sequence; author from auth context |
+| Goal | Active ↔ OnHold where explicit; Active → Achieved or Cancelled; OnHold → Active only explicit | Achieved immutable; Cancelled reactivation not approved | Relationship-scoped; Coach mutation only while Active; versioned transitions and audit |
+| Goal proposal | Submitted → Accepted or Rejected | Decision terminal; proposal retained | Athlete submits; Coach decides only while Active; acceptance applies validated change atomically; one decision winner |
+| Measurement | Recorded → corrected by append-only revisions; Recorded → Voided | Original retained; void excludes effective value/statistics | Explicit type/value/unit/provenance; measured_at distinct from recorded_at; author; no inferred units |
+| Notification | Unread → Read | Business event unaffected; history may remain after access changes | Recipient-only; dedup by stable event/recipient; opening target reauthorizes |
+| Export job | Requested → Processing → Completed / Failed; cancellation only if separately approved | Artifact private and expiring; source records unchanged | Subject-scoped package; download reauthorizes; excludes Customer/other-Athlete data |
+| Deletion request | Requested → UnderReview → Completed / Rejected | Terminal decision audited; no indiscriminate immediate delete | Category disposition, dependency graph, media/cache/export/backup treatment; restore reapplication; D-05 governs legal decisions |
+| Outbox delivery | Pending → Processing → Sent / retry Pending / terminal Failed or DeadLetter | Only current lease holder may transition; redrive explicit | Bounded retry; lease fencing/expiry; stable event dedup; external calls outside DB transaction |
+
+Lifecycle clarifications:
+- Invitation Accepted and Rejected must remain distinguishable even if a shared responded_at timestamp is retained. Status is authoritative; terminal metadata must be mutually consistent.
+- Expiry is server-authoritative whether applied by worker or lazily. A stale Pending row is never actionable after expires_at.
+- Withdrawn and Superseded are distinct. Withdrawal is explicit; supersession follows a newer publication. Both block new starts; existing InProgress continuation follows D-01 and relationship state.
+- Revocation wins over execution continuation only when its transaction commits first. If save/complete commits first, the completed state remains; if revocation commits first, later writes fail and InProgress is frozen.
+- Goal Cancelled reactivation is not approved. Do not treat it as symmetric with OnHold.
+- Export cancellation is not approved merely because the job is asynchronous.
+
+### 19.2 Resource × actor × lifecycle authorization baseline
+
+| Resource | Athlete | Active Coach | Revoked Coach | Other / anonymous |
+|---|---|---|---|---|
+| AthleteProfile | Own read/update allowlist | Minimal relationship-authorized projection | No personal projection | Denied; no enumeration |
+| CoachProfile | No default access | Own read/update only | Own CoachProfile remains Coach-owned | Denied |
+| Customer / mapping | No access | Own Customer/mapping only | Own Customer remains Coach-owned; mapping history administrative only | Denied |
+| Invitation | Verified-recipient inbox; no token hash | Own invitation read/revoke/resend same pending invitation | Own historical invitation metadata only | Denied |
+| Relationship | Own history; revoke/block | Own history; revoke/archive | Own administrative status only | Denied |
+| Publication | Own assigned snapshot/history | Own authored snapshot/history | Own Coach-authored publication may remain Coach-owned; no Athlete execution projection | Denied |
+| Execution/revisions | Own read; mutate own InProgress; append corrections to own Completed | Read only while relationship Active | Denied, including direct IDs/history | Denied |
+| Goals/proposals | Own goals read; submit proposal; own proposal history | Read/write relationship goals; decide proposals while Active | Denied | Denied |
+| Measurements/statistics | Own read/write only supported personal subset; own stats | Read/write only while Active and authorized | Denied, including derived aggregates | Denied |
+| Coach publication calendar | Own publication data as assigned Athlete | Own publications | Own publication metadata as Coach-owned | Denied |
+| Athlete personal schedule | Own private operations only as R-123 specifies | No access | No access | Denied |
+| Notifications | Own recipient inbox | Own recipient inbox | Own historical row may remain; target access rechecked | Denied |
+| Media | Exact publication revision after current authorization | Exact owned/assigned revision while authorized | No new URL for revoked relationship-bound asset | Denied |
+| Export/deletion | Own request/status/download; own deletion request | No Athlete export; reviewer only if separately authorized | No ex-Athlete export | Denied |
+| Audit/idempotency/outbox | No direct table access | No direct table access | No direct table access | Denied; restricted server roles only |
+
+All access is checked at operation time. Cache, notification, route, identifier, previous signed URL, idempotency receipt or relationship history is never an authorization grant. Previously issued signed URLs cannot be assumed instantly revocable; short TTL bounds exposure, while new issuance is denied after revocation.
+
+### 19.3 Constraint and transaction design dispositions
+
+| Concern | Recommended design disposition | Implementation proof required |
+|---|---|---|
+| Mapping archive/reactivation | Reuse stable mapping identity; serialize reactivation; enforce one active mapping per Coach/Athlete | Partial uniqueness/transaction tests for duplicate Customer mappings and concurrent reactivation |
+| Frozen execution uniqueness | Unique InProgress key includes frozen rows | Concurrent start after freeze; no duplicate row |
+| Publication immutability | Allowlist lifecycle fields; no ordinary authenticated DML | Direct update/delete denial and republish race tests |
+| Execution children | Parent-locking transaction; Pending/Skipped cannot have performed sets | Cross-parent ID, concurrent completion and revoke-vs-save tests |
+| Revision targets | Typed same-execution target validation; strict target/path allowlist; explicit old/new representation including nullable values | Cross-execution target, unsupported path, null transition and concurrent sequence tests |
+| Outbox | Lease fencing token, bounded retries, terminal dead-letter and audited redrive | Expired worker cannot acknowledge; duplicate provider delivery deduped |
+| Idempotency | Key scoped to authenticated actor + operation; canonical request hash; resource-bearing replay reauthorizes | Same-key retry, changed-payload conflict, post-revocation replay |
+| RLS / SECURITY DEFINER | No arbitrary-user authorization helpers; fixed search_path, least privilege, explicit EXECUTE grants, service role server-only | Independent-account RLS tests and privilege inspection |
+
+### 19.4 P2 disposition status rule
+
+DB-01–DB-26 have conceptual dispositions sufficient to carry into physical design review, but none is runtime-verified or Resolved. Remaining evidence is split between design artifacts required before implementation and implementation-stage proof: PostgreSQL-valid constraints, RLS/grants, migration replay, concurrency and Storage policy tests. P2 cannot close until every issue has named schema/RPC/policy counterparts and external gates are explicitly accepted as implementation/release dependencies.
