@@ -276,3 +276,7 @@ P4 recommended route topology is recorded in §21: preserve Coach shell and add 
 ## 14. Early requirement re-baseline proposal — 2026-12-17
 
 Created `docs/coach-athlete-requirement-rebaseline-proposal.md` to avoid fabricating R-01–R-59 mappings. It inventories 106 normative statements in Sections 2–9 as candidate BASE-001–BASE-106. Product owner must approve a controlled re-baseline or provide the original register; no legacy alias mapping is assumed. R-01–R-59 and D-01–D-03 crosswalk remain open.
+
+## 15. DB-08 / DB-20 design recommendation update — 2026-12-17
+
+P2 now records a narrow completed-execution correction field-path allowlist and a recommended server-side feature-assignment source. Repository inspection found billing entitlement infrastructure but no general Coach–Athlete feature flag service; billing entitlements are explicitly not reused. The proposed feature assignment defaults deny, is environment-scoped/operator-managed and never grants resource authorization. These are design recommendations; no SQL was changed.
