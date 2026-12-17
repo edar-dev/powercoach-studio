@@ -116,7 +116,13 @@ Added `docs/coach-athlete-sql-draft-cross-review.md` after a static cross-review
 
 This is static document review only. No SQL parser, PostgreSQL/Supabase runtime, migration replay, RLS test, concurrency test, or remote schema comparison was run. DB-01–DB-26 remain open pending explicit disposition. Overall readiness is unchanged.
 
-## 10. Final readiness decision
+## 10. P3 aggregate contract reconciliation
+
+Expanded `docs/coach-athlete-p3-backend-integration-design.md` with a command/query coverage matrix for profile, preferences, goals/proposals, measurements, statistics, publication and personal calendars, export, deletion, notifications, media, feature activation, migration and operational records. Added common success/error envelope requirements, pagination/time-window rules, candidate cross-aggregate lock ordering and explicit P3 closure checks. These are design contracts; no deployed RPC signatures or runtime behavior are claimed.
+
+P3 remains In progress pending reconciliation with P2 field contracts, P4 field-level UX acceptance and complete row-level requirement traceability. P2 remains In progress; DB-01–DB-26 are still Open.
+
+## 11. Final readiness decision
 
 **Decision: NOT READY FOR IMPLEMENTATION.**
 
