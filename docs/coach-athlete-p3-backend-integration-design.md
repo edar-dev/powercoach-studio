@@ -574,3 +574,31 @@ Add the following stable semantic codes to §4 as applicable: unsupported_prefer
 
 ### Execution correction path allowlist
 The recommended DB-08 paths are limited to exercise status/notes and performed-set reps/load_value/load_unit/RPE/notes/logical void. The server validates target ownership and the field path against the target type, then appends the revision. No arbitrary JSON patch, identity/path mutation, timestamp change or publication snapshot mutation is allowed. Null and void are distinct. A corrected value is effective for statistics; a logically voided set is excluded, while original/revision history remains auditable.
+
+
+
+## 20. Adopted identity, disclosure and media scope contracts (2026-12-17)
+
+### 20.1 Invitation acceptance: resolve-or-create AthleteProfile
+1. Authenticate the recipient and require a verified Auth email matching the normalized invitation recipient.
+2. Lock the AthleteProfile/Auth-link coordination key and the invitation using the documented global lock order.
+3. Revalidate Pending state, expiry, no Active relationship, no block and no self-relation.
+4. Resolve the unique AthleteProfile already linked to `auth.uid()`. Reuse it if present.
+5. If none exists, create one new AthleteProfile linked to `auth.uid()` in the same transaction. The transaction must enforce uniqueness and rollback the profile if relationship activation fails.
+6. Never search for or claim an unlinked profile by email/name/phone. Ambiguous or unlinked historical profiles are not exposed; manual resolution is outside MVP.
+7. Complete relationship activation, winning invitation consumption, competing Pending invalidation and audit/outbox intent atomically.
+8. Same idempotency key and payload returns the canonical prior result. Concurrent acceptance attempts produce at most one Active relationship and one AthleteProfile per Auth user.
+
+Proposed stable errors: `athlete_profile_link_conflict` for an impossible/competing link state; `invitation_not_actionable` for a stale or non-Pending invitation. Do not disclose whether an unrelated unlinked profile exists.
+
+### 20.2 Invitation disclosure projection
+- Coach invitation projection contains only optional `coach_display_name` when explicitly configured for invitation disclosure.
+- Missing value produces generic copy (for example, “A Coach using PowerCoach Studio invited you”), not Auth email or other profile data.
+- Exclude phone, bio, avatar, website, subscription, Customer name/notes and Athlete personal data from email and invitation payloads.
+- Email is notification/delivery only; all authorization and verified-email checks occur in the authenticated application.
+
+### 20.3 Publication media MVP exclusion
+Media upload, media listing, media resolution, signed URL issuance and related Storage configuration are out of MVP. No media-specific command/query or task is to be implemented for this release. Existing backup Storage remains unchanged. Future media support requires a new scope decision and the private immutable-revision contract already documented in P2.
+
+### 20.4 BASE traceability
+BASE-001–BASE-106 are the adopted canonical early requirement inventory. Preserve the source section provenance and link individual statements to command/query contracts and verification IDs. Legacy R-01–R-59 are not aliases and must not be used to infer missing acceptance criteria.
