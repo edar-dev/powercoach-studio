@@ -110,7 +110,13 @@ This is a dependency-aware decomposition, not an implementation authorization. T
 6. Complete P5 task breakdown, dependency graph, estimation inputs, ownership and final Cursor handover.
 7. Obtain remote Supabase and disposable DB evidence before declaring schema design ready for executable migration work.
 
-## 9. Final readiness decision
+## 9. Latest SQL draft cross-review
+
+Added `docs/coach-athlete-sql-draft-cross-review.md` after a static cross-review of the current schema SQL, security/RPC draft, and P2/P3 contracts. The review inventories the 15 tables currently proposed and records ten additional cross-document findings (SQLX-01–SQLX-10), notably the absence of concrete schema contracts for goals/proposals, measurements/revisions, calendar/personal schedule, export/deletion, preferences and server-side feature activation. It also records that profile persistence is currently an identity shell and that RPC/query coverage must be reconciled across all aggregates.
+
+This is static document review only. No SQL parser, PostgreSQL/Supabase runtime, migration replay, RLS test, concurrency test, or remote schema comparison was run. DB-01–DB-26 remain open pending explicit disposition. Overall readiness is unchanged.
+
+## 10. Final readiness decision
 
 **Decision: NOT READY FOR IMPLEMENTATION.**
 
