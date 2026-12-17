@@ -300,3 +300,38 @@ The existing local Coach profile provides candidate attributes displayName, phon
 - default Athlete-facing CoachProfile projection to no fields;
 - do not migrate local profile values automatically;
 - define per-field visibility, validation, export and deletion only after approval.
+
+## 10. Conceptual relational aggregate inventory for physical design
+
+The following is a logical relation inventory to ensure every approved aggregate has a canonical persistence home. Names are conceptual and are not approved SQL identifiers or executable DDL.
+
+| Aggregate / candidate relation | Identity and ownership | Integrity/history contract | Client access intent |
+|---|---|---|---|
+| CoachProfile | Auth user ID; Coach-owned | Field allowlist; no implicit Athlete projection; local profile migration not automatic | Own read/update through command |
+| User preferences | Auth user + preference key + context scope | Key allowlist; explicit local/synced classification; no authorization effect | Own supported read/update |
+| Goals | Goal ID + relationship ID | Goal status/version/history; Achieved immutable | Athlete read; Active Coach mutation |
+| Goal proposals | Proposal ID + relationship ID; optional goal ID | Separate proposal snapshot/status/decision history; one decision winner | Athlete submit/read; Active Coach decide |
+| Measurements | Measurement ID + AthleteProfile ID; optional relationship context | Explicit type/value/unit/provenance; measured vs recorded time; no silent overwrite | Athlete own; Active Coach where authorized |
+| Measurement revisions | Revision ID + measurement ID + sequence | Append-only old/new/author/time/reason; void disposition auditable | Same visibility as source measurement |
+| Athlete personal schedule | Entry ID + AthleteProfile ID | Private; distinct from publication snapshot; no execution side effect | Athlete only |
+| Export jobs | Job ID + requesting Athlete | Scope version, state, expiry, artifact ref, retry/lease; source data unchanged | Requester only |
+| Deletion requests | Request ID + Athlete subject | Requested/UnderReview/Completed/Rejected; category disposition and restore ledger | Requester status; reviewer/worker privileged |
+| Deletion category ledger | Ledger ID + request/category/resource reference | Idempotent action outcome; restore reapplication; legal disposition D-05 | Restricted reviewer/worker |
+| Statistics | No canonical write aggregate | Derived from immutable/current effective sources; cache only if rebuildable | Authorized read queries |
+| Feature assignments | Environment + capability/feature + account targeting | Operator-managed, audited, default-deny; inspect existing flag service before adding relation | Server evaluation; no client mutation |
+| Media asset revisions | Asset ID + owner/source + immutable object key/version | Private namespace, checksum, metadata allowlist, no key reuse | Server-mediated upload/resolve |
+| Notifications/outbox/audit/idempotency | Existing draft foundation | Event atomicity, recipient dedup, restricted worker, lease fencing, replay authz | Narrow recipient/read or operator paths |
+
+### 10.1 Candidate constraints and indexes (logical intent)
+
+- Goals: index relationship + status + stable created/updated ordering; enforce goal relationship and Athlete ownership consistency.
+- Proposals: index relationship + status + submitted time; unique terminal decision per proposal; target goal must belong to same relationship.
+- Measurements: index AthleteProfile + measured_at + stable ID; validate unit/type compatibility through a controlled catalogue; revision sequence unique per measurement.
+- Personal schedule: index AthleteProfile + date/time + stable ID; no Coach relationship FK required for private entries; any optional publication/session reference is informational and cannot mutate it.
+- Export jobs: index requester + requested_at; artifact expiry and job state indexed for cleanup/worker processing.
+- Deletion: index subject + state + submitted_at; category ledger unique by request + resource category + resource identity to make retry idempotent.
+- Statistics: no canonical mutable aggregate table required for MVP; query-derived first, cache only after measured need.
+- Feature assignments: environment + feature key + account scope uniqueness; deny if missing/disabled.
+- Media: unique immutable object key and exact object revision reference; private bucket policy separate from backup storage.
+
+No physical schema is approved until the exact PostgreSQL/Supabase baseline and migration ordering are validated.
