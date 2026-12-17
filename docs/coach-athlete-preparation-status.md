@@ -294,7 +294,7 @@ P2 §20, P3 §20, P4 §23, P5 §18 and verification §17 now record these decisi
 ### 22.4 Readiness decision
 **Status: READY FOR IMPLEMENTATION PLANNING; implementation may begin only against the adopted MVP baseline and with the slice-specific gates above enforced.** The package is not release-ready, and this status does not certify the SQL draft, remote Supabase parity, RLS, concurrency, CI or any test as passed.
 
-A full unconditional engineering handover cannot be claimed until the final BASE crosswalk QA and engineering acceptance/estimation are completed. The external technical and legal gates are not falsely marked complete; they are carried as explicit pre-migration or release gates with accountable roles.
+A full unconditional engineering handover cannot be claimed until engineering accepts the package, assigns owners and supplies estimates. The external technical and legal gates are not falsely marked complete; they are carried as explicit pre-migration or release gates with accountable roles.
 
 No application code, executable migration, remote Supabase mutation, test execution, merge or PR Draft-state change was performed.
 
