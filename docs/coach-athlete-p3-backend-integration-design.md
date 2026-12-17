@@ -602,3 +602,6 @@ Media upload, media listing, media resolution, signed URL issuance and related S
 
 ### 20.4 BASE traceability
 BASE-001–BASE-106 are the adopted canonical early requirement inventory. Preserve the source section provenance and link individual statements to command/query contracts and verification IDs. Legacy R-01–R-59 are not aliases and must not be used to infer missing acceptance criteria.
+
+
+**Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
