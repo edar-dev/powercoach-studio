@@ -58,7 +58,7 @@ Vertical slicing and exact task ordering must be finalized only after P2–P4 cl
 ## 5. Test strategy required before implementation
 
 ### Product acceptance
-- Requirement-level acceptance criteria for every R-01–R-233 in scope.
+- Requirement-level acceptance criteria for every R-01–R-233 in scope; use the verification catalogue as the initial case inventory.
 - Coach, Athlete and dual-capability journey coverage.
 - Expiry, rejection, revocation, blocking, withdrawal, supersession, abandonment and correction edge cases.
 
