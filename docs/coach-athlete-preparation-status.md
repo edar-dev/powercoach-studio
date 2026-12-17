@@ -164,3 +164,10 @@ A static cross-review of the current DDL and security/RPC draft has added an evi
 P4 now includes a repository routing review based on `app_routes.dart`, `app_paths.dart`, `app_navigation.dart`, `go_router_config.dart` and the existing navigation tests. The review identifies the six-branch Coach shell, current Customer/Workout/Calendar/Settings paths, and recommends logical placement for UX-01–UX-22 without inventing final route strings. Exact Athlete shell topology, route prefixes and path names remain open. No application routes were changed.
 
 **Readiness remains NOT READY FOR IMPLEMENTATION.** P2 DB-01–DB-26 remain open; P3/P4/P5 remain In progress; R-01–R-59 still require source recovery; all verification tests remain Not run; remote Supabase parity and disposable DB runtime remain unverified. Documentation/design only.
+
+
+## 14. Full P2 DB-01–DB-26 disposition pass — 2026-12-17
+
+The P2 design document now contains evidence-based disposition tables for all DB-01–DB-26. Key recommendations include active-only Coach/Athlete mapping uniqueness, frozen InProgress execution uniqueness across the exact publication/session key, immutable publication columns with narrow lifecycle transitions, parent-locked execution child validation, same-execution revision target allowlists, and a complete resource-level revocation matrix. The remaining domains have explicit field, lifecycle, authorization, event, retry, media and deletion evidence requirements.
+
+**No DB issue is marked Resolved.** DB-01/02/04/05/06 require design changes; DB-07/08/21/22 require integrity/RPC refinement; the remaining issues require domain, cross-document, external or operational evidence. No SQL was edited or executed. P2 remains In progress.
