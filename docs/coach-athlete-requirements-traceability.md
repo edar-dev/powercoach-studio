@@ -290,3 +290,7 @@ NFR identifiers are a separate namespace and are not converted into R-IDs.
 ## 8. NFR traceability status
 
 NFR-01–NFR-13 are separately mapped in §7 to NFR-001–NFR-013. Their design references, components and verification obligations are identified; all remain Not run. Numeric performance/availability/retention/media-size targets remain unapproved by the canonical source and are treated as external operational or product constraints, not invented acceptance values.
+
+## 9. Early requirement re-baseline proposal
+
+The source-driven proposal in `docs/coach-athlete-requirement-rebaseline-proposal.md` extracts 106 normative bullet statements from product baseline Sections 2–9 as BASE-001–BASE-106. These are candidate inventory IDs only and are not aliases for R-01–R-59. The original approved register or a signed controlled re-baseline decision is still required. Until then R-01–R-59 remain GAP and D-01–D-03 legacy references remain subject to crosswalk review.
