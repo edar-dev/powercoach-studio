@@ -290,7 +290,7 @@ The Product Owner directed the team to proceed with the recommended solutions. T
 P2 §20, P3 §20, P4 §23, P5 §18 and verification §17 contain the adopted contracts and test obligations.
 
 ### Revised readiness gates
-- Complete final BASE-001–BASE-106 crosswalk QA and reconcile D-01–D-03 references without fabricating R-01–R-59 aliases.
+- Completed: 106-row BASE-001–BASE-106 crosswalk and D-01–D-03 reconciliation; no R-01–R-59 aliases fabricated.
 - Engineering lead accepts the handover, assigns accountable implementers and produces estimates before sprint commitment.
 - Platform/Database Engineering completes remote Supabase parity and disposable PostgreSQL/Supabase migration replay/RLS/concurrency validation before executable migration deployment.
 - Privacy/Legal approval D-05 is required before deletion/retention-sensitive activation and production release; D-07/D-10 are operational release gates; D-09 is required before production invitation email activation.
