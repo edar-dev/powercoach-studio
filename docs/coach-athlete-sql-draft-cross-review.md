@@ -122,3 +122,20 @@ The review is extended from table presence to state/authorization/transaction co
 | RLS/security | Every resource has role/lifecycle projection; no direct authenticated DML; replay and signed URL paths reauthorize | Independent-account RLS/Storage tests + SEC-008/009/IDEM-004 | Runtime proof pending |
 
 This review does not certify PostgreSQL validity, Supabase grants/RLS, Storage policies, concurrency or provider behavior. SQL/RPC files remain review drafts.
+
+## 8. Updated SQLX-01–SQLX-10 disposition after P2/P3/P4 reconciliation
+
+| Finding | Current disposition | Remaining gap / gate | Readiness status |
+|---|---|---|---|
+| SQLX-01 MVP schema coverage | Conceptual relation inventory now covers CoachProfile/preferences, goals/proposals, measurements/revisions, personal schedule, export/deletion ledger, derived statistics, feature assignments and media revisions (P2 data dictionary §10) | Physical relation/column types and constraints must be reviewed against UX-01–03, measurement catalogue and D-05 | Design coverage expanded; physical schema not approved |
+| SQLX-02 Profile identity shell | CoachProfile/AthleteProfile/Customer/Auth boundaries and local Coach profile candidate fields documented | AthleteProfile field allowlist and invitation claim/creation flow unresolved | Product/identity gate |
+| SQLX-03 Measurement correction | Append-only measurement revisions, void semantics, effective values and query contracts documented | Measurement type/unit/precision catalogue and cross-author correction policy require approval | Domain contract gate |
+| SQLX-04 Goals/proposals | Separate aggregates, statuses, acceptance atomicity and field-diff proposal model documented | Goal category/unit catalogue remains bounded to approved product fields | Design disposition recorded |
+| SQLX-05 Calendar | Three distinct schedules and date/time semantics documented; personal schedule delete not assumed | UX-01/route integration only; R-123 field/action scope must remain narrow | Design disposition recorded |
+| SQLX-06 Export/deletion | ExportJob, DeletionRequest, category ledger, artifact auth and restore reapplication documented | D-05 legal basis/retention/backup policy remains external | External privacy gate |
+| SQLX-07 Feature activation | Repository inventory found billing entitlements but no general Coach–Athlete feature-flag service; P2/P3 recommend independent server-side default-deny assignments | Operator role, environment config and runtime evaluation need implementation proof | Design disposition recorded; runtime proof pending |
+| SQLX-08 Command/query coverage | P3 §16, §19 and §21 cover core and remaining aggregate operations, authz, locks, events, typed errors and query rules | Final physical RPC names/SQL types follow implementation schema review | Design disposition recorded |
+| SQLX-09 Revocation access | P2 §19.2 provides resource × actor × lifecycle matrix; P3 and P4 reauthorization/cache rules align | Independent-account RLS, Storage, export and cache tests remain Not run | Design coverage recorded; runtime proof pending |
+| SQLX-10 Static-only review | Explicitly preserved as a limitation | PostgreSQL/Supabase replay, catalog, RLS, grants, Storage, concurrency and remote parity not verified | External implementation preflight gate |
+
+The cross-review now supports design handover for the covered aggregates, but it does not certify the SQL draft as executable or complete. No migration or database operation has been run.
