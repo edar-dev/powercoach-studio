@@ -30,6 +30,11 @@
 | Execution exercise/set | `workout_execution_exercises`, `workout_execution_sets` | Execution | Performed facts only |
 | Execution revision | `workout_execution_revisions` | Completed execution | Append-only correction history |
 | Notification | `user_notifications`, `notification_outbox` | Recipient/event | In-app inbox and asynchronous delivery |
+| Profile | `athlete_profiles` plus profile attributes (physical profile and preferences as approved) | Athlete-owned | Current DDL contains identity shell only; profile data contract is missing |
+| Goals | `relationship_goals`, `goal_proposals` (proposed) | Relationship | Goal lifecycle, athlete proposals and historical decisions |
+| Measurements | `athlete_measurements`, `measurement_revisions` (proposed) | Athlete/author | Append-only corrections, logical voiding, units and provenance |
+| Export/deletion | `data_export_jobs`, `athlete_deletion_requests` (proposed) | Athlete + worker | Asynchronous export and controlled deletion workflow |
+| Feature activation | Server-side feature flag source (existing or new, to be inventoried) | Environment/account | Progressive activation; no UI-only gate |
 | Audit/idempotency | `coach_athlete_audit_events`, `operation_idempotency` | Actor/event | Technical audit and safe retries |
 
 The table names above are proposal names from the current DDL draft, not deployed objects.
@@ -201,3 +206,78 @@ The future database test plan must include:
 - [ ] Record all remaining external gates without representing them as passed.
 
 P2 is a design phase only. SQL in the existing review file remains a proposal and must not be applied as part of this phase.
+
+
+## 13. Full MVP domain coverage audit (R-76–R-233)
+
+The initial DDL draft is not a complete MVP schema. The approved product baseline extends beyond invitations, publications and workout execution. The following domains must be designed before P2 can close.
+
+### DB-13 — Athlete profile persistence (R-76–R-78, R-91–R-92)
+The current `athlete_profiles` table is only an identity shell (ID, nullable Auth user and timestamps). It does not define the athlete-managed profile attributes, profile editing, verification-sensitive email behavior, or profile visibility contract. Define profile fields and sensitivity classification from the approved product requirements. Do not copy Coach Customer fields into the global profile or propagate profile edits into Customer records or snapshots.
+
+### DB-14 — Goals and proposals (R-128–R-132)
+No goal or goal-proposal relations exist in the SQL draft. Design relationship-scoped goals with statuses Active/Achieved/Cancelled/OnHold, explicit transitions, immutable achieved state, and athlete proposals accepted/rejected by Coach. Preserve proposal history. Access ends for former Coach after revocation; do not make goals global Athlete data by default.
+
+### DB-15 — Measurements, corrections and voiding (R-133–R-140)
+No measurement aggregate exists. Design measurement events with type, value, explicit unit, measured_at, recorded_at, author, notes and provenance. Corrections must be append-only with old/new value, author, timestamp and optional reason. Logical voiding must be supported; statistics use effective corrected values and exclude voided measurements. Coach writes require Active relationship; Athlete access follows own-data rules. Do not infer units or values.
+
+### DB-16 — Export and deletion workflows (R-79–R-82, R-173, R-199)
+No export-job or deletion-request state machine exists. Design asynchronous export with scoped contents (Athlete-owned profile, publications, executions, revisions, measurements and relationship history; never Coach-private Customer data or other athletes' data). Design deletion request states Requested/UnderReview/Completed/Rejected, category-level disposition, legal hold, cache/media/storage/backup propagation and restore reapplication. D-05 controls retention periods and lawful basis; no period may be invented.
+
+### DB-17 — Statistics and derived data (R-83–R-90)
+Statistics are approved MVP descriptive views, but the schema/design currently specifies only execution facts and a few aggregation notes. Define canonical source events, effective values after revisions/voids, units, query windows and authorization. Any cache/materialization must be rebuildable and invalidatable. Statistics must not block execution writes. Exclude clinical inference, e1RM, normalization and cross-athlete ranking.
+
+### DB-18 — Calendar and personal schedule (R-118–R-127)
+The current schema covers publication validity dates but not planned session dates, Athlete personal schedule or original planned-date snapshot. Specify which schedule fields are captured in publication snapshot and whether personal schedule requires a separate private relation. A planned date never creates an execution or auto-skips a session. Date-only values remain distinct from UTC timestamps.
+
+### DB-19 — Notification routing completeness (R-70–R-75)
+The current notification model is generic but lacks a complete event/recipient catalogue and explicit behavior for execution completion/correction, relationship revocation and publication withdrawal. Use the approved event routing in R-71. No post-revocation notification to an ex-Coach. Notification event creation is atomic with business state; delivery is asynchronous. A stale notification never grants access.
+
+### DB-20 — Migration, feature flags and compatibility (R-60–R-65, R-116, R-170)
+Design the feature-flag source and server enforcement, additive migration strategy, idempotent backfill/reporting, interruption/retry behavior, rollback/forward-repair and compatibility with legacy identifiers. The initial DDL is not a migration plan and does not specify these operational controls.
+
+### DB-21 — Schema state and timestamp integrity
+The draft has status checks but does not fully constrain lifecycle timestamp combinations. Review invitation Accepted/Rejected timestamps, mutually exclusive terminal timestamps, execution Completed/Abandoned timestamp exclusivity, relationship revoked actor/time consistency, and audit/event immutability. Use database constraints where possible and transition RPCs/triggers for cross-row invariants.
+
+### DB-22 — Idempotency replay authorization
+The draft stores a response payload under actor/operation/key. Specify retention and replay behavior. A replay must not disclose resource data after relationship revocation or permission change. Either persist a non-sensitive operation receipt and re-authorize resource reads, or revalidate current authorization before returning any resource-bearing response. Reusing the same key with a different request hash must conflict.
+
+### DB-23 — Invitation email normalization and identity
+The generated recipient email uses lower(trim(email)); define canonicalization rules consistently with the Auth provider and acceptance comparison. Do not apply provider-specific alias folding (dots/plus tags) or use email as global identity. Ensure recipient changes cannot mutate an already-issued invitation's target.
+
+### DB-24 — Media asset contract
+The approved direction requires immutable private object revisions. Define asset owner, upload authorization, object key generation, media type/size constraints, checksum/metadata, source-to-publication binding, retention/deletion linkage, and signed URL authorization. Existing `user-backups` must not be reused. No permanent public URL.
+
+### DB-25 — Access after relationship revocation
+Complete the resource matrix for all new domains, including goals, proposals, measurements, statistics, notifications, exports and media. R-77/R-79/R-87/R-139 require revocation to remove Coach access to Athlete personal data and derived aggregates while preserving Athlete history. Technical audit metadata remains separately classified.
+
+### DB-26 — Outbox delivery contract
+Define bounded retries, terminal failure, dead-letter visibility, manual redrive authorization, lease renewal, maximum processing duration and delivery status projection for Coach/Athlete UI. At-least-once delivery must be idempotent. Email failure must not roll back invitation creation; in-app event creation must remain atomic with business operation.
+
+## 14. P2 domain coverage matrix
+
+| Product domain | Requirement range | Present in current DDL | P2 design action |
+|---|---|---|---|
+| Identity and explicit Customer mapping | R-01–R-30, R-76–R-78 | Partial | Complete profile attributes, lifecycle and mapping cardinality |
+| Invitation/relationship/block | R-01–R-59 | Core tables present | Resolve state/timestamp and uniqueness issues |
+| Publication/snapshot/media | R-107–R-127, R-183, R-213 | Partial | Complete snapshot, schedule and media asset contracts |
+| Execution/revisions | R-30–R-59, R-83–R-90 | Core tables present | Complete constraints, corrections, statistics source |
+| Goals/proposals | R-128–R-132 | Missing | Add aggregate design |
+| Measurements/revisions | R-133–R-140 | Missing | Add aggregate design |
+| Notifications/outbox | R-70–R-75 | Partial | Complete event routing and retry semantics |
+| Statistics | R-83–R-90 | Derived only | Define deterministic queries/materialization contract |
+| Export/deletion | R-79–R-82, R-173, R-199 | Missing | Add asynchronous workflows and deletion graph |
+| Calendar/personal schedule | R-118–R-127 | Partial | Define publication and personal schedule data |
+| Feature flags/migration | R-60–R-65, R-170 | Missing | Define compatibility and progressive activation |
+
+P2 cannot close until these approved MVP domains are covered. This is a scope completeness correction, not an expansion: the product baseline already includes them.
+
+## 15. Updated P2 exit checklist
+
+- [ ] Resolve or disposition DB-01–DB-26.
+- [ ] Complete profile, goals, measurements, export/deletion, calendar and statistics domain designs.
+- [ ] Complete event routing, outbox retry and notification access design.
+- [ ] Complete feature flag and legacy migration/recovery design.
+- [ ] Complete resource-level authorization matrix for all MVP domains.
+- [ ] Trace every R-01–R-233 to schema/design/test or explicitly mark out-of-scope/deferred.
+- [ ] Keep D-05/D-07/D-09/D-10 external gates open until evidence exists.
