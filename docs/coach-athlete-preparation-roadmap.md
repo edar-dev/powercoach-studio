@@ -272,3 +272,7 @@ Remaining preparation blockers are R-01–R-59 canonical ID recovery/re-baseline
 P2 conceptual aggregate inventory, P3 operation-level command contracts and P4 edge-state contracts now cover profile/preferences, goals/proposals, measurements/revisions, statistics, calendars, export/deletion, media and feature/migration operations. New verification cases include PROF-001/002, PREF-008–010, GOAL-008/009, MEAS-009, STAT-009/010, CAL-007, EXP-006, DEL-005, MEDIA-001 and MIG-006. All remain Not run.
 
 P4 recommended route topology is recorded in §21: preserve Coach shell and add sibling Athlete shell. Preference inventory is grounded in current repository settings code. Remaining user-visible/product decisions are UX-01 identity resolution, UX-02 Coach disclosure and UX-03 media source/limits. R-01–R-59 still require original source recovery or controlled re-baseline. Readiness remains NOT READY FOR IMPLEMENTATION.
+
+## 14. Early requirement re-baseline proposal — 2026-12-17
+
+Created `docs/coach-athlete-requirement-rebaseline-proposal.md` to avoid fabricating R-01–R-59 mappings. It inventories 106 normative statements in Sections 2–9 as candidate BASE-001–BASE-106. Product owner must approve a controlled re-baseline or provide the original register; no legacy alias mapping is assumed. R-01–R-59 and D-01–D-03 crosswalk remain open.
