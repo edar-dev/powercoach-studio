@@ -151,3 +151,16 @@ P4 and P5 artifacts were expanded after the prior assessment:
 | P5 | In progress | 35 task IDs, dependencies, test catalogue, traceability register | One-to-one requirement/test/component mapping; R-01–R-59 recovery; final cross-document consistency and gate ownership |
 
 **Readiness remains NOT READY FOR IMPLEMENTATION.** No code, executable migration, remote Supabase mutation or test execution was performed as part of this update. All verification catalogue cases remain Not run. PR #347 remains Draft and unmerged.
+
+
+## 13. P2 DB-01–DB-12 disposition and P4 routing review — 2026-12-17
+
+A static cross-review of the current DDL and security/RPC draft has added an evidence-based disposition for DB-01–DB-12 in `coach-athlete-p2-database-security-design.md`:
+- Design change required: DB-01 mapping lifecycle, DB-02 active mapping cardinality, DB-04 redundant composite uniqueness, DB-05 frozen execution uniqueness, DB-06 publication immutability.
+- RPC contract refinement: DB-07 execution child invariants and DB-08 revision target integrity.
+- Operational/external/cross-document closure: DB-03 identity lifecycle, DB-09 outbox retry/dead-letter, DB-10 deletion classification/D-05, DB-11 notification routing, DB-12 media source/attachment contract.
+- None is marked Resolved. Runtime validation remains not performed.
+
+P4 now includes a repository routing review based on `app_routes.dart`, `app_paths.dart`, `app_navigation.dart`, `go_router_config.dart` and the existing navigation tests. The review identifies the six-branch Coach shell, current Customer/Workout/Calendar/Settings paths, and recommends logical placement for UX-01–UX-22 without inventing final route strings. Exact Athlete shell topology, route prefixes and path names remain open. No application routes were changed.
+
+**Readiness remains NOT READY FOR IMPLEMENTATION.** P2 DB-01–DB-26 remain open; P3/P4/P5 remain In progress; R-01–R-59 still require source recovery; all verification tests remain Not run; remote Supabase parity and disposable DB runtime remain unverified. Documentation/design only.
