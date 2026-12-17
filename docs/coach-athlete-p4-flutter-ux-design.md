@@ -572,3 +572,13 @@ These are canonical proposed path strings, not existing routes. Route names and 
 | ROUTE-010 | Browser refresh/back on nested route | URL and authorized screen state remain consistent |
 
 DEC-UX-05 is considered design-resolved by recommendation. Reopening requires an explicit architecture change request; implementation remains unauthorized.
+
+## 22. Existing settings compatibility and UX scope
+
+P2 §9 inventories current settings. UX-24 must not reproduce every legacy setting in the Athlete area:
+- Language/locale is the only currently evidenced account-level preference candidate; system fallback remains required. Do not promise cross-device sync until verified.
+- Theme may be shared if the existing theme controller is the source of truth; do not introduce a second theme preference store.
+- Do not expose notification opt-out controls. Mandatory Coach–Athlete notifications remain enabled even if a legacy global notificationsEnabled setting is false.
+- Do not expose calendar reminder toggles or lead-time controls in Athlete settings; automatic reminders are excluded by R-127.
+- Builder, Coach tools, pinned/recent exercises and maximal-weight rounding remain Coach-context settings.
+- CoachProfile field editor must not automatically expose displayName, phone, bio, avatarUrl or website to Athletes. Those are current local profile fields and require field-level approval before remote persistence or disclosure. Auth email remains Auth-managed; subscriptionPlan is excluded.
