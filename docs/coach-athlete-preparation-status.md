@@ -1,0 +1,119 @@
+# Coach–Athlete — Preparation Status & Readiness Assessment
+
+**Assessment date:** 2026-12-17  
+**Branch:** `feature/coach-athlete-schema-draft`  
+**PR:** #347 — Open, Draft  
+**Authorization boundary:** Documentation/design only. No feature implementation.
+
+## 1. Executive assessment
+
+The preparation package has been materially expanded and cross-checked against the approved product baseline R-01–R-233. It is **not yet ready for implementation**.
+
+The most important finding is that the initial technical design drafts did not cover the full approved MVP: profile management, goals/proposals, measurements/corrections, statistics, calendar/personal scheduling, export/deletion, progressive feature activation and full notification routing were not adequately represented. These gaps are now documented in P2–P5, but the design work and row-level traceability remain incomplete.
+
+No application code, executable migration, deployed Supabase object, provider configuration, production data change or runtime test has been created/executed/claimed.
+
+## 2. Phase status
+
+| Phase | Status | Evidence | Remaining exit work |
+|---|---|---|---|
+| P0 Product Discovery & Requirements | Complete | Approved baseline R-01–R-233, D-01–D-10 | Reopen only on proven contradiction/change request |
+| P1 Technical Baseline & Repository Analysis | Complete | M0 and M1 reports | Remote Supabase/runtime gates remain external |
+| P2 Database & Security Design | In progress | P2 design, DB-01–DB-26, domain coverage matrix | Full data dictionary, complete constraints/authorization/RPC design, resolve issues |
+| P3 Backend & Integration Design | In progress | Command catalogue, transaction/error/event/media/email contracts | Exact command/query signatures, all domains, pagination, serialized errors, provider details where available |
+| P4 Flutter & UX Design | In progress | Journeys, screen inventory, state matrices, extended MVP flows | Route placement, field-level specs, complete acceptance criteria and copy/localization |
+| P5 Implementation Handover & Readiness | In progress | Epic decomposition, traceability baseline, test catalogue, Cursor prompt | Row-level traceability, dependency/owner assignment, estimate inputs, final consistency review |
+
+## 3. Material design gaps now recorded
+
+P2 DB-13–DB-26 cover:
+- Athlete-managed profile fields and identity lifecycle;
+- goals and proposals;
+- measurement events, revisions and voiding;
+- export and deletion workflows;
+- statistics source-of-truth and derived-data rules;
+- calendar and personal scheduling;
+- complete notification event routing;
+- progressive feature activation and migration;
+- lifecycle timestamp integrity;
+- idempotency replay authorization;
+- invitation email canonicalization;
+- immutable private media asset contract;
+- post-revocation access to personal/derived data;
+- outbox retry/dead-letter/lease semantics.
+
+The existing SQL draft contains only a subset of the approved MVP data model. It must not be used as a migration baseline without completing these domains and resolving DB-01–DB-26.
+
+## 4. Artifacts created or updated
+
+- `coach-athlete-preparation-roadmap.md`
+- `coach-athlete-p2-database-security-design.md`
+- `coach-athlete-p3-backend-integration-design.md`
+- `coach-athlete-p4-flutter-ux-design.md`
+- `coach-athlete-p5-implementation-handover.md`
+- `coach-athlete-requirements-traceability.md`
+- `coach-athlete-verification-and-cursor-handover.md`
+- `coach-athlete-technical-implementation-plan.md` — clarified as future implementation reference
+
+The traceability document is a range-level index. It does not yet satisfy R-233's individual requirement-to-story-to-test-to-component mapping.
+
+## 5. External gates and evidence status
+
+| Gate | Status | Required evidence |
+|---|---|---|
+| Remote Supabase parity | Not verified | Authorized remote migration/schema/grant/RLS/Storage/function inventory |
+| Disposable PostgreSQL/Supabase runtime | Not verified | Pinned runtime/CLI, healthy disposable stack and migration replay |
+| RLS/pgTAP/concurrency suite | Not run | Executed automated test results from isolated DB environment |
+| D-05 privacy/legal | External approval required | Approved retention/deletion/legal-hold/backup propagation policy |
+| D-07 operational targets | Open | Numeric SLO, availability, RPO/RTO based on workload and infrastructure |
+| D-09 email | Open | Selected provider/account/domain/sender/secrets and rate-limit configuration |
+| D-10 capacity | Open | Low/base/high workload estimates and tested capacity assumptions |
+
+These gates do not prevent continued documentation design, but remote parity and a real DB environment are required before the schema can be finalized as executable migrations. D-05/D-07/D-09/D-10 remain implementation/release dependencies.
+
+## 6. Implementation backlog readiness
+
+The P5 epic list has been expanded to cover the full approved MVP:
+1. Identity and explicit Customer mapping.
+2. Invitation and relationship lifecycle.
+3. Publication and immutable snapshots.
+4. Athlete execution lifecycle.
+5. Goals and measurements.
+6. Statistics, calendar and dashboards.
+7. Notifications, media, export and deletion.
+8. Flutter Coach/Athlete journeys.
+9. Legacy compatibility and rollout.
+
+This is a dependency-aware decomposition, not an implementation authorization. Task-level acceptance criteria, test IDs, estimates and accountable owners remain to be assigned after P2–P4 closure.
+
+## 7. Decisions and constraints that must not be reopened implicitly
+
+- `coach_entities` remains private and owner-only.
+- Customer and AthleteProfile remain distinct; mapping is explicit.
+- One active Coach per Athlete; dual-capability accounts are allowed.
+- Invitation acceptance requires authenticated verified email matching the recipient.
+- First successful acceptance invalidates competing Pending invitations.
+- Publication snapshots are immutable and athlete-specific.
+- Media uses private immutable revisions, non-reused object keys and short-lived signed URLs.
+- Execution is a separate aggregate; performed sets only; explicit reps/load unit/RPE rules apply.
+- Completed executions are corrected through append-only revisions.
+- Relationship revocation freezes InProgress executions and removes former Coach access to personal execution data and derived aggregates.
+- No offline write outbox, push/digest/reminders, billing dependency, social features, clinical features, e1RM/normalization, external fitness imports, appointment booking, cross-athlete ranking or multiple active Coaches in MVP.
+
+## 8. Required next preparation work
+
+1. Complete P2 data dictionary for every approved MVP aggregate and field-level sensitivity/ownership.
+2. Resolve or explicitly gate DB-01–DB-26; review lock order, constraints, state timestamps, immutable triggers, RLS/grants and SECURITY DEFINER contracts.
+3. Reconcile P3 command/query/event contracts against every P2 aggregate and R-70–R-75 notification routing.
+4. Complete P4 field-level screen specs, route placement, validation, loading/empty/error/conflict/denied states and date/time examples.
+5. Convert the range-level traceability baseline into row-level R-01–R-233 mapping with test IDs.
+6. Complete P5 task breakdown, dependency graph, estimation inputs, ownership and final Cursor handover.
+7. Obtain remote Supabase and disposable DB evidence before declaring schema design ready for executable migration work.
+
+## 9. Final readiness decision
+
+**Decision: NOT READY FOR IMPLEMENTATION.**
+
+Reason: the initial package had material MVP coverage gaps; those gaps are now identified and partially specified but are not yet closed. The schema draft is incomplete, P2 DB-01–DB-26 remain unresolved/open, and row-level traceability has not been completed. Remote Supabase parity and database test runtime are unverified.
+
+This assessment is not a request to start implementation. The current authorized work remains preparation only. PR #347 must remain Draft and unmerged.
