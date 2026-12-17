@@ -171,3 +171,17 @@ P4 now includes a repository routing review based on `app_routes.dart`, `app_pat
 The P2 design document now contains evidence-based disposition tables for all DB-01–DB-26. Key recommendations include active-only Coach/Athlete mapping uniqueness, frozen InProgress execution uniqueness across the exact publication/session key, immutable publication columns with narrow lifecycle transitions, parent-locked execution child validation, same-execution revision target allowlists, and a complete resource-level revocation matrix. The remaining domains have explicit field, lifecycle, authorization, event, retry, media and deletion evidence requirements.
 
 **No DB issue is marked Resolved.** DB-01/02/04/05/06 require design changes; DB-07/08/21/22 require integrity/RPC refinement; the remaining issues require domain, cross-document, external or operational evidence. No SQL was edited or executed. P2 remains In progress.
+
+
+## 15. P2–P3–P4 cross-domain reconciliation — 2026-12-17
+
+A targeted comparison of R-118–R-150 against the P2 dictionary, P3 aggregate contracts and P4 screen matrix found concrete gaps and corrected them:
+- CoachProfile was missing as a distinct aggregate despite R-141/R-143. P2 now defines its ownership/private-by-default projection; P3 requires own read/update; P4 adds UX-23.
+- Preferences are bounded to R-145–R-150, including shared theme, context-specific navigation, language fallback and synced/local classification. Granular notification preferences are explicitly excluded; P4 adds UX-24.
+- Goal contracts now distinguish quantitative/descriptive goals and require compatible value/unit validation.
+- Measurement contracts now explicitly include R-134 categories/custom types, manual/import provenance, trend grouping, missing dates, compatible comparisons and R-140 revision export. Type/unit/precision catalogue remains open.
+- Personal schedule operations no longer imply generic delete/timed-entry support beyond R-123.
+- P4 decision references were renamed DEC-UX-04/05 to avoid collision with UX screen IDs.
+- Added CPRO/PREF/GOAL/MEAS/STAT/EXP/CAL test scenarios; all remain Not run.
+
+This is a consistency correction, not phase closure. Exact profile fields, measurement catalogue, preference persistence classification and personal schedule details remain open. R-01–R-59 remain a source-recovery gap; full row-level test/component mapping is incomplete. Overall readiness remains NOT READY FOR IMPLEMENTATION.
