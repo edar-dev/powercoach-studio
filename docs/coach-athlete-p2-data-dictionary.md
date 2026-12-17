@@ -235,3 +235,34 @@ All items remain **Open — design disposition required** unless a later evidenc
 ## 7. P2 status
 
 **P2 remains In progress.** This dictionary makes missing domain contracts explicit but does not close DB-01–DB-26, validate PostgreSQL semantics, certify RLS, or authorize implementation/migrations. PR #347 remains Draft and unmerged.
+
+
+## 8. P2–P3–P4 reconciliation: profile, preferences, goals, measurements and calendar
+
+Cross-review of R-118–R-150 found the following missing or underspecified contracts. This section does not approve unspecified physical fields or local preference persistence.
+
+### 8.1 CoachProfile (R-141, R-143)
+The dictionary previously described AthleteProfile but omitted CoachProfile. CoachProfile is a distinct aggregate linked to the authenticated Coach account; linkage is not client-editable. Only explicitly selected professional-profile attributes belong here. Each field requires type/format, required/optional status, validation, sensitivity, export/deletion classification and an explicit Athlete disclosure decision. Default Athlete projection is none. CoachProfile edits never mutate Customer, AthleteProfile or publication snapshots. No exact professional fields are invented; P3 requires own-profile read/update with allowlisted fields and owner authorization; P4 adds a dedicated Settings surface.
+
+### 8.2 Preferences (R-145–R-150)
+The bounded MVP catalogue is: shared theme; relevant display units; supported display preferences; context-specific navigation preferences and remembered last context; UI language with system fallback; and explicit synced-vs-local classification. Historical stored values retain original units. User-authored content is not automatically translated. No granular notification preferences exist in MVP (R-149). Preferences never grant authorization and must not be stored in `coach_entities` unless genuinely Coach business-domain data. Exact enums and local/synced classification require inventory of current app settings before physical persistence is chosen.
+
+### 8.3 Goals (R-129–R-132)
+Preserve quantitative and descriptive goals. Required fields include title, description, category, optional initial/target values, unit, dates, status and agreed notes. Numeric values and unit are optional together for descriptive goals; never infer them. Goal and proposal history remain separate; proposal acceptance is the only path that applies an Athlete-proposed change.
+
+### 8.4 Measurements and statistics (R-133–R-140)
+Measurement types cover weight, circumference, supported body-composition measures and custom types (R-134). The supported body-composition list, precision/range and unit compatibility catalogue remain open design inputs. Provenance includes manual/import (R-133), without implying external fitness-provider integration. Trends group by type, unit and time; missing dates remain missing; comparisons require compatible types/units or explicit valid conversion; differences are descriptive, not clinical (R-137/R-138). Statistics use corrected effective values and exclude voided records. Export includes measurement revisions, units, dates, author and void status (R-140), not only current measurement values.
+
+### 8.5 Personal schedule (R-123)
+R-123 permits a separate private Athlete personal schedule but does not define deletion, timed-entry granularity or free-text notes. Do not treat generic create/update/remove as an approved CRUD contract: deletion and timed-entry support remain decision-required. Personal entries never mutate Coach publication snapshots or create executions.
+
+### 8.6 Cross-artifact action register
+| Gap | Required alignment | Closure evidence |
+|---|---|---|
+| CoachProfile omitted | Add field allowlist, private-by-default projection, own read/update and UX surface | R-141/R-143 → dictionary, P3 contract, P4 acceptance |
+| Preferences underspecified | R-145–R-150 ownership, scope, sync/local matrix; exclude notification preferences | Existing settings inventory and preference matrix |
+| Goals | Quantitative/descriptive validation and separate proposal history | Field validation and lifecycle tests |
+| Measurements | Type/unit/precision catalogue, custom types, provenance | Measurement catalogue and test vectors |
+| Trends/comparisons | Type/unit/time grouping, missing dates, compatible comparison | Deterministic MEAS/STAT tests |
+| Export | Include measurement revisions and provenance | Export manifest and EXP tests |
+| Personal schedule | Do not assume delete or timed entries | R-123 action/field contract |
