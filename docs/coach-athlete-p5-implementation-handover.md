@@ -173,3 +173,89 @@ Do not mark preparation ready until every requirement R-01–R-233 is classified
 3. external gate with accountable owner/evidence.
 
 A requirement may not disappear merely because it is absent from the first schema draft, command catalogue or screen inventory.
+
+
+## 13. Preparation-stage implementation task breakdown
+
+The task IDs below are planning identifiers, not GitHub issues, assignments or authorization to implement. They define the minimum vertical slices and evidence expected after a separate implementation approval. Estimates are intentionally omitted until engineering inspects the final P2–P4 contracts and runtime baseline.
+
+| Task | Epic | Scope / deliverable | Depends on | Acceptance evidence | Verification references | Accountable role |
+|---|---|---|---|---|---|---|
+| CA-01 | EP-01 | Reconcile remote Supabase schema, migration history, grants, RLS, functions and Storage against repository baseline | None; pre-implementation gate | Signed inventory; drift report; no unexplained remote objects | OPS-004 | Backend / platform |
+| CA-02 | EP-01 | Establish pinned disposable PostgreSQL/Supabase environment and repeatable reset procedure | CA-01 | Clean environment health evidence; documented versions and reset | MIG-001 | Backend / platform |
+| CA-03 | EP-01 | Finalize AthleteProfile identity and account-link invariants | P2 DB-01–DB-05; CA-01 | Approved schema/RPC contract; uniqueness and null-user lifecycle documented | ID-001–ID-003, ID-008–ID-010 | Product + backend |
+| CA-04 | EP-01 | Finalize explicit Coach Customer-to-Athlete mapping and privacy-safe discovery | CA-03; UX-01/UX-02 decisions | No implicit mapping; ownership/cardinality rules and anti-enumeration behavior testable | ID-004–ID-007, SEC-002 | Product + backend + security |
+| CA-05 | EP-01 | Implement/test capability-aware profile and preference contracts | CA-03; P2 DB-13/DB-23; P3 profile/preferences | Field allowlists, ownership and cross-device/local preference behavior verified | ID-008–ID-010, SEC-004 | Backend + Flutter |
+| CA-06 | EP-02 | Implement invitation persistence, token hashing, expiry and idempotent create/resend/revoke | CA-03/04; DB-02–DB-05; D-09 adapter contract | Seven-day server expiry; single-use token; no duplicate Pending mapping; delivery separate from business state | INV-001, INV-005, INV-009, NOT-001/002, IDEM-001/002 | Backend |
+| CA-07 | EP-02 | Implement atomic verified-email acceptance, profile link and competing-invite invalidation | CA-06; DB concurrency disposition | One Active relationship maximum; competing Pending invitations invalidated atomically | INV-002–INV-008, INV-010–INV-011 | Backend + security |
+| CA-08 | EP-02 | Implement relationship block, revoke, freeze and archive semantics | CA-07; D-01; DB-07/08 | Revocation terminal; in-progress executions frozen; former Coach denied; archive changes no permission | INV-012/013, REL-001–REL-005, EXE-019–021, SEC-002/003 | Backend + security |
+| CA-09 | EP-02 | Implement notification event routing and in-app inbox for relationship lifecycle | CA-06–08; P3 event contracts; DB-19/26 | Events emitted only after successful operation; recipient and content server-derived; deduplication | NOT-001–NOT-005, OPS-001/002 | Backend |
+| CA-10 | EP-03 | Finalize source codec compatibility corpus and loss-detection rules | P1 codec inventory; DB-06/12/24 | Historical fixtures cover current and legacy envelope; lossy/defaulted snapshot rejected or explicitly handled | PUB-003–PUB-005, MIG-003 | Backend + Flutter |
+| CA-11 | EP-03 | Implement publication snapshot mapper and completeness validation | CA-10; CA-08; P2 DB-06/12 | Snapshot is complete, immutable and independent of mutable Coach-owned source entities | PUB-001–PUB-005 | Backend |
+| CA-12 | EP-03 | Implement publication versioning, validity dates, withdrawal and supersession | CA-11; DB-06/07/09 | Concurrent republish serialized; old execution remains version-bound; new starts blocked as specified | PUB-006–PUB-010 | Backend |
+| CA-13 | EP-03 | Implement private immutable media revision and signed URL authorization contract | P2 media DB disposition; D-04; UX-03 | Exact revision retained; private bucket/object keys; authorization rechecked; expiry tested | MED-001–MED-006 | Backend + platform + security |
+| CA-14 | EP-04 | Implement relational execution start/resume and logical-session uniqueness | CA-12; DB-08/09 | Explicit start only; at most one InProgress; stable publication/session binding | EXE-001–EXE-005 | Backend |
+| CA-15 | EP-04 | Implement execution exercise/set capture and validation | CA-14; D-02/D-06; P2 execution contract | Completed/Skipped semantics; performed sets only; reps/load/unit/RPE constraints enforced | EXE-006–EXE-014 | Backend + Flutter |
+| CA-16 | EP-04 | Implement save, complete, abandon and immutable completed state | CA-15; DB execution invariants | Atomic completion; abandon terminal; retries safe; no direct mutation of completed data | EXE-004–EXE-007, EXE-015, IDEM-001–003 | Backend |
+| CA-17 | EP-04 | Implement append-only correction revisions and effective-value projection | CA-16; DB revision disposition | Original and revisions retained; target ownership enforced; statistics consume effective value | EXE-016–EXE-018, STAT-003 | Backend |
+| CA-18 | EP-05 | Implement relationship goals and immutable Achieved transition | CA-08; DB-14; P3 goal contract | Goal status transitions explicit; Achieved immutable; former Coach blocked | GOAL-001, GOAL-004/005 | Backend + Flutter |
+| CA-19 | EP-05 | Implement Athlete goal proposals and Coach decision history | CA-18 | Proposal separate from agreed goal; accept/reject auditable | GOAL-002/003 | Backend + Flutter |
+| CA-20 | EP-05 | Implement measurement events, units, provenance, correction and voiding | CA-08; DB-15; D-05 where retention applies | Append-only revisions; voided data excluded; no inferred units | MEAS-001–MEAS-005 | Backend + Flutter |
+| CA-21 | EP-06 | Implement deterministic statistics projections and time-window contracts | CA-16/17/20; DB-17 | Rebuildable calculations; explicit units/boundaries; missing vs zero; statistics failure does not block writes | STAT-001–STAT-006 | Backend |
+| CA-22 | EP-06 | Implement Coach/Athlete calendars and personal schedule isolation | CA-12/14; DB-18 | Date-only semantics; no auto-execution; personal schedule not shared or publication-mutating | CAL-001–CAL-004 | Backend + Flutter |
+| CA-23 | EP-06 | Implement context-scoped dashboards and search | CA-05/08/12/16/18/20/21/22 | Search and dashboard projections scoped by capability and authorization; stable pagination | SEC-002–004; relevant STAT/CAL cases | Backend + Flutter |
+| CA-24 | EP-07 | Implement export job, scoped package and authenticated download | P2 DB-16/25; D-05 | Own-data scope only; lifecycle states; no Coach-private or cross-Athlete data | EXP-001/002 | Backend + platform |
+| CA-25 | EP-07 | Implement deletion request orchestration, category disposition and restore reapplication | D-05; DB-16/25 | No unsupported retention promises; deletion decision survives restore; media/cache handled | DEL-001–003, OPS-003 | Backend + privacy/legal + platform |
+| CA-26 | EP-07 | Finalize email provider adapter, sender configuration, retry and rate limiting | D-09; CA-06 | Secrets server-side; at-least-once delivery with deduplication; provider failure isolated | NOT-001/002/004, OPS-001/002 | Platform / operations |
+| CA-27 | EP-08 | Implement capability-aware navigation and context-scoped route guards | CA-05/08; P4 route review | Deep links reauthorize; workspace switch does not cross-contaminate state | SEC-004, MIG-005 | Flutter + backend |
+| CA-28 | EP-08 | Implement Coach mapping, invitation, relationship and publication journeys | CA-04/06–13; P4 UX-02–08 | Screen-level acceptance in P4 met for loading/empty/error/conflict/denied states | ID/INV/REL/PUB/MED catalogue | Flutter |
+| CA-29 | EP-08 | Implement Athlete invitation, publication, execution and history journeys | CA-07–17; P4 UX-05/08–12 | Screen-level acceptance in P4 met; no false success on uncertain outcomes | INV/PUB/EXE/IDEM catalogue | Flutter |
+| CA-30 | EP-08 | Implement profile, goals, measurements, statistics, calendar, export and deletion journeys | CA-05, CA-18–25; P4 UX-14–21 | Field-level P4 criteria met; units/provenance/privacy and terminal states preserved | ID/GOAL/MEAS/STAT/CAL/EXP/DEL catalogue | Flutter |
+| CA-31 | EP-08 | Implement notification, search and dashboard surfaces | CA-09, CA-23; P4 UX-13/22 | Stale resource authorization, deduplication and context isolation verified | NOT-001–005; SEC-002–004 | Flutter + backend |
+| CA-32 | EP-09 | Implement feature activation and progressive rollout controls | CA-03–31; DB-20; D-07/D-10 where relevant | Disabled features denied server-side; environment separation; staged activation reversible | MIG-005, OPS-004 | Backend + platform |
+| CA-33 | EP-09 | Implement explicit legacy backfill and reconciliation tooling | CA-10/11; DB-20–24 | Idempotent runs; IDs preserved; ambiguous executions remain legacy; per-run audit | MIG-002–004 | Backend + data |
+| CA-34 | EP-09 | Execute full legacy regression and Coach workflow compatibility suite | CA-33; repository test baseline | Existing Customer, WorkoutPlan, codec and legacy execution tests pass with evidence | MIG-002/003; existing Flutter regression suites | QA + Flutter |
+| CA-35 | EP-09 | Complete security, concurrency, recovery, restore and release evidence | All prior tasks; D-05/D-07/D-09/D-10 gates | Independent-account RLS, concurrency, idempotency, backup restore, observability and release gates accepted | SEC, IDEM, OPS, DEL, MIG plus R-163–R-201 | QA + security + platform + product |
+
+### 13.1 Dependency graph
+
+The critical dependency chain is:
+
+`CA	ext{-}01 ightarrow CA	ext{-}02 ightarrow CA	ext{-}03 ightarrow CA	ext{-}04 ightarrow CA	ext{-}06 ightarrow CA	ext{-}07 ightarrow CA	ext{-}08`
+
+Then the main product verticals proceed:
+
+- Publication: `CA-10 → CA-11 → CA-12 → CA-13`
+- Execution: `CA-12 → CA-14 → CA-15 → CA-16 → CA-17`
+- Goals/measurements: `CA-08 → CA-18 → CA-19`; `CA-08 → CA-20`
+- Progress/calendar: `CA-16/17/20 → CA-21`; `CA-12/14 → CA-22`; relevant domains → `CA-23`
+- Privacy/communications: `CA-06–09 → CA-24–26`, with CA-25 gated by D-05
+- Flutter: backend contracts and P4 closure → `CA-27–31`
+- Rollout: all verticals → `CA-32–35`
+
+The graph is a dependency proposal, not a calendar or a promise of parallel execution. Exact sequencing must account for shared schema and migration dependencies.
+
+### 13.2 Cross-cutting gates and accountable roles
+
+| Gate | Accountable role | Evidence required | Current status |
+|---|---|---|---|
+| P2 DB-01–DB-26 disposition | Backend / database engineering | Each issue resolved with schema/RPC/RLS rationale and linked test | Open |
+| Remote Supabase parity | Platform / database engineering | Authorized remote inventory and drift reconciliation | Not verified |
+| Disposable DB runtime | Platform / database engineering | Pinned local runtime, clean migration replay and health evidence | Not verified |
+| Product ambiguity and UX-01–UX-06 | Product owner / privacy reviewer as applicable | Explicit decision record or accepted gate | Open |
+| R-01–R-59 source recovery | Product owner / business analyst | Original approved individual requirement text or controlled re-baseline | Open |
+| Row-level traceability | Business analyst + QA | Every requirement maps to story/design/test/component/dependency/classification | Partial; gaps recorded |
+| D-05 privacy/deletion | Privacy/legal owner | Approved category retention, legal basis, backup and restore policy | External gate |
+| D-07 SLO/recovery | Platform / operations | Numeric SLI/SLO, availability, RPO/RTO and restore evidence | External gate |
+| D-09 email | Platform / operations | Provider, sender domain, secrets, rate limits and delivery test | External gate |
+| D-10 capacity | Platform / operations | Workload assumptions and capacity validation | External gate |
+| Release acceptance | Product owner + QA + security + platform | Explicit sign-off against release gate | Not started |
+
+### 13.3 Task completion semantics
+
+- A task is **design-ready** only when its input contracts and acceptance criteria are approved.
+- A task is **implementation-complete** only when code, migrations (if any), automated tests and traceability updates exist.
+- A task is **verified** only when its required tests have actually run in the target isolated environment and evidence is recorded.
+- A task cannot close by replacing a failed test with a weaker assertion or by marking a test catalogue entry as passed.
+- No task in this table is assigned to an individual, estimated, scheduled or authorized by this document.
+
