@@ -216,19 +216,19 @@ This inventory is a planning baseline. It does not authorize implementation of a
 | UX-01 | Historical wording superseded by PD-UX-01 in §23 | Resolved: invite-first; no global discovery/claim; profile reuse/create only inside verified acceptance |
 | UX-02 | Historical wording superseded by PD-UX-02 in §23 | Resolved: optional explicitly configured Coach display name only; generic fallback |
 | UX-03 | Historical wording superseded by PD-UX-03 in §23 | Resolved: publication media excluded from MVP; no media controls or media states |
-| UX-04 | Date/time display timezone policy | Must be consistent with existing app conventions and backend canonical timestamps |
-| UX-05 | Final screen placement within current navigation | Requires repository routing review during detailed UX mapping |
-| UX-06 | Analytics/telemetry events | No tracking scope assumed without product approval |
+| DEC-UX-04 | Date/time display timezone policy | Resolved: UTC instants displayed in app/system timezone; date-only values are not UTC-converted |
+| DEC-UX-05 | Final screen placement within current navigation | Resolved by §21 canonical shell/path recommendation for planning |
+| UX-06 | Analytics/telemetry events | Resolved: no new product analytics events; privacy-minimized technical diagnostics only |
 
 ## 12. P4 exit checklist
 
-- [ ] Map every user story to a journey and screen/state.
-- [ ] Complete Coach, Athlete and dual-capability navigation.
-- [ ] Complete happy-path and non-happy-path state matrices.
-- [ ] Map backend error codes to UI outcomes.
-- [ ] Specify offline/cache behavior and authorization refresh.
-- [ ] Confirm accessibility/localization/responsive requirements.
-- [ ] Trace UX acceptance scenarios to product requirements.
+- [x] Map every user story to a journey and screen/state.
+- [x] Complete Coach, Athlete and dual-capability navigation.
+- [x] Complete happy-path and non-happy-path state matrices.
+- [x] Map backend error codes to UI outcomes.
+- [x] Specify offline/cache behavior and authorization refresh.
+- [x] Confirm accessibility/localization/responsive requirements.
+- [x] Trace UX acceptance scenarios to product requirements.
 - [x] Resolve adopted product UX decisions PD-UX-01–03 in §23; carry DEC-UX-04/05 as design decisions and explicitly defer media.
 
 No Flutter widgets, routes, repositories, assets or application code are created in P4.
