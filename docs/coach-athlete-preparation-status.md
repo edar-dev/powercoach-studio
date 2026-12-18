@@ -548,3 +548,17 @@ Official Supabase release and CLI documentation were checked to replace the earl
 Updated artifact: **docs/coach-athlete-ca02-disposable-runtime-verification-contract.md §12**.
 
 **CA-02 remains OPEN.** No CLI/runtime/config/test implementation or execution was performed. No Supabase project or branch was created and no remote mutation occurred.
+
+
+## 30. CA-02 execution-host limitation and next prerequisite — 2026-12-18
+
+The CA-02 specification was checked against current official Supabase CLI documentation. A preflight of the available execution host found no `supabase` executable, no Docker CLI/daemon and no mounted repository working tree. Therefore a local Supabase stack could not be started and no replay/test was attempted.
+
+The current CLI reference confirms:
+- `supabase db reset` resets/replays the local database;
+- `supabase migration repair [version] --status applied` inserts a migration-history record without replaying SQL, but is documented as remote history repair requiring a linked project;
+- `supabase migration list` compares local migration timestamps with remote history.
+
+The candidate waitlist command `supabase migration repair 20261012120000 --status applied` has not been executed. It must not be run against production without separate explicit authorization. A local synthetic SQL fixture can test ledger-only state transition semantics but cannot validate the CLI's hosted-target behavior. End-to-end command validation would require a separately approved throwaway hosted Supabase project and cost/target review.
+
+**CA-02 remains OPEN.** The runtime/test contract is complete; runtime evidence is unavailable in this execution host. No config, migration, test, workflow, project or branch was created. No production mutation occurred.
