@@ -653,3 +653,11 @@ If verified invitation acceptance resolves to an Athlete identity that already h
 This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
 
 **Acceptance command outcome:** Return a non-success conflict outcome; preserve the existing Active relationship; atomically invalidate all Pending invitations in the normalized-email group. No mapping/profile/relationship creation is permitted for the rejected acceptance.
+
+
+
+## 14. CA-03/CA-04 authoritative transaction contract
+
+The detailed implementation contract in **docs/coach-athlete-ca03-ca04-implementation-contract.md** is normative for invitation creation/acceptance ordering, Customer validation, Auth-user identity resolution, mapping reuse/reactivation, PD-UX-06/07 committed rejection outcomes, same-email competitor invalidation, idempotency and privacy-safe responses.
+
+It supersedes earlier provisional wording in §§5.1–5.2 wherever inconsistent. In particular: Customer ownership/state is validated before AthleteProfile resolution; an Active relationship is checked only after resolving an Auth-linked AthleteProfile; PD-UX-07 rejection invalidates the entire same-normalized-email Pending group atomically; and all related writes/outbox/audit intent share one transaction. Use the global lock order and concurrency guarantees in the implementation contract. Exact RPC signatures and PostgreSQL lock implementation remain subject to CA-01/CA-02 validation.
