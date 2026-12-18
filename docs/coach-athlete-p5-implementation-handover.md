@@ -239,12 +239,12 @@ The graph is a dependency proposal, not a calendar or a promise of parallel exec
 
 | Gate | Accountable role | Evidence required | Current status |
 |---|---|---|---|
-| P2 DB-01–DB-26 disposition | Backend / database engineering | Each issue resolved with schema/RPC/RLS rationale and linked test | Open |
+| P2 DB-01–DB-26 disposition | Backend / database engineering | Consolidated design dispositions in P2 data dictionary §12; technical proof remains | Planning baseline complete; runtime proof pending |
 | Remote Supabase parity | Platform / database engineering | Authorized remote inventory and drift reconciliation | Not verified |
 | Disposable DB runtime | Platform / database engineering | Pinned local runtime, clean migration replay and health evidence | Not verified |
-| Product ambiguity and UX-01–UX-06 | Product owner / privacy reviewer as applicable | Explicit decision record or accepted gate | Open |
-| R-01–R-59 source recovery | Product owner / business analyst | Original approved individual requirement text or controlled re-baseline | Open |
-| Row-level traceability | Business analyst + QA | Every requirement maps to story/design/test/component/dependency/classification | Partial; gaps recorded |
+| Product decisions PD-UX-01–03 and DEC-UX-04–06 | Product owner / privacy reviewer as applicable | Adopted decisions in P4 §§23–24; media deferred | Closed for MVP planning |
+| Early requirement re-baseline | Product owner / business analyst | BASE-001–BASE-106 adopted; legacy R-01–R-59 are historical/unrecoverable, not aliases | Closed for planning |
+| Requirement-level traceability | Business analyst + QA | R-60–R-233 and BASE rows linked; coarse links are explicitly coverage obligations and require concrete suite mapping at slice planning | Planning baseline complete; detailed slice mapping remains |
 | D-05 privacy/deletion | Privacy/legal owner | Approved category retention, legal basis, backup and restore policy | External gate |
 | D-07 SLO/recovery | Platform / operations | Numeric SLI/SLO, availability, RPO/RTO and restore evidence | External gate |
 | D-09 email | Platform / operations | Provider, sender domain, secrets, rate limits and delivery test | External gate |
@@ -271,11 +271,11 @@ The following tasks extend CA-01–CA-35. They are planning-only and do not auth
 
 | Task | Epic | Scope / deliverable | Depends on | Acceptance evidence | Verification references | Accountable role |
 |---|---|---|---|---|---|---|
-| CA-36 | EP-01 / EP-08 | Finalize CoachProfile, AthleteProfile and preference field allowlists/projections | CA-03/05; DB-13; R-141–R-150 | Separate aggregates, editable fields, privacy projections and account/context synced/local matrix approved | CPRO-001–004; PREF-001–007; NFR-001/002 | Product + backend + Flutter |
-| CA-37 | EP-05 | Finalize measurement type/unit/precision and custom-type catalogue | CA-20; DB-15; R-133–R-140 | Explicit type/unit compatibility, precision/range, provenance and correction/void semantics | MEAS-001–008; STAT-007/008 | Product + backend + QA |
-| CA-38 | EP-06 | Finalize descriptive metric catalogue and query acceptance vectors | CA-17/20/21; DB-17 | Every metric has formula, source timestamp, units, grouping, inclusion/exclusion, missing/zero/void semantics | STAT-001–008 | Backend + data + QA |
+| CA-36 | EP-01 / EP-08 | Finalize CoachProfile, AthleteProfile and preference field allowlists/projections | CA-03/05; DB-13; R-141–R-150 | Separate aggregates, editable fields, privacy projections and account/context synced/local matrix approved | CPRO-001–005; PREF-001–012; NFR-001/002 | Product + backend + Flutter |
+| CA-37 | EP-05 | Finalize measurement type/unit/precision and custom-type catalogue | CA-20; DB-15; R-133–R-140 | Explicit type/unit compatibility, precision/range, provenance and same-author correction/void semantics; cross-author mutation denied pending policy | MEAS-001–012; STAT-007/008 | Product + backend + QA |
+| CA-38 | EP-06 | Finalize descriptive metric catalogue and query acceptance vectors | CA-17/20/21; DB-17 | Every metric has formula, source timestamp, units, grouping, inclusion/exclusion, missing/zero/void semantics | STAT-001–010 | Backend + data + QA |
 | CA-39 | EP-08 | Implement recommended separate Athlete shell and canonical route map | CA-27; P4 §21; route ADR | Coach routes preserved; Athlete invite-first route; capability guards and cache isolation | ROUTE-001–010 | Flutter + backend |
-| CA-40 | EP-03 / EP-07 | Finalize media asset source/selection/upload contract and operational limits | CA-13; DB-12/24; D-04 | Source ownership, asset types, max size/dimensions, checksum, revision binding, failure states and signed URL policy approved | MED-001–007 | Product + platform + security |
+| CA-40 | Deferred future scope | No MVP deliverable. Reopen only through an approved scope change for media capability | Approved scope change | Not applicable to MVP; preserve future design constraints only | MED-001–007 (deferred) | Product + platform + security |
 | CA-41 | EP-07 / EP-09 | Finalize deletion category graph and restore reapplication procedure | CA-25; DB-10/16/25; D-05 | Category-by-category action, legal basis/hold, backup/cache/media/export behavior approved | DEL-001–004; OPS-003 | Privacy/legal + backend + platform |
 | CA-42 | EP-09 | Produce NFR verification and operational evidence plan | CA-01/02/34/35; R-163–R-201 | NFR-01–13 linked to concrete test level, owner, evidence artifact and environment | NFR-001–013; OPS/SEC/MIG | QA + platform + security |
 
@@ -305,15 +305,15 @@ The following tasks extend CA-01–CA-35. They are planning-only and do not auth
 ## 15. Dependency and estimation-input update
 
 Additional dependency edges:
-- CA-36 depends on CA-03/05 and approved UX-01/02 profile identity/disclosure decisions.
+- CA-36 depends on CA-03/05 and adopted PD-UX-01/02 profile identity/disclosure decisions; final field allowlists remain bounded by approved requirements.
 - CA-37 depends on CA-20 and the supported measurement type/unit/precision catalogue.
 - CA-38 depends on CA-17/20/21 and the effective-value/revision semantics.
-- CA-39 depends on CA-27, the P4 §21 route recommendation and UX-01 capability resolution.
-- CA-40 depends on CA-13 and the product-approved asset source/limits; media upload work must not start with invented limits.
+- CA-39 depends on CA-27 and the P4 §21 route recommendation; PD-UX-01 identity behavior is adopted.
+- CA-40 is Deferred — future scope; it has no MVP dependencies and must be excluded from MVP planning/estimates/acceptance.
 - CA-41 depends on D-05 privacy/legal approval and DB-10/16/25 category disposition.
 - CA-42 depends on CA-01/02/34/35 and the approved NFR verification environment.
 
-The dependency graph is updated conceptually: identity/profile resolution (CA-03/04/36) precedes invitation (CA-06/07); publication/media (CA-10–13/40) precedes execution; execution/measurement/statistics (CA-14–21/37/38) precedes progress/dashboard; route implementation (CA-27/39) consumes the approved capability model; privacy workflows (CA-24/25/41) remain D-05 gated; final NFR evidence (CA-42) aggregates CA-01/02/34/35.
+The dependency graph is updated conceptually: identity/profile resolution (CA-03/04/36) precedes invitation (CA-06/07); publication (CA-10–12) precedes execution; media tasks CA-13/40 are deferred; execution/measurement/statistics (CA-14–21/37/38) precedes progress/dashboard; route implementation (CA-27/39) consumes the approved capability model; privacy workflows (CA-24/25/41) remain D-05 gated; final NFR evidence (CA-42) aggregates CA-01/02/34/35.
 
 Estimation inputs required before engineering estimates are requested:
 - affected components and existing-code touchpoints;
@@ -345,10 +345,10 @@ The engineering team can estimate unaffected work while slice-specific gates are
 
 The implementation task table must also include the following newly specified cases:
 - CA-36: PROF-001/002, CPRO-001–004, PREF-001–010, SEC-002/004.
-- CA-37: MEAS-001–009, STAT-007/008.
+- CA-37: MEAS-001–012, STAT-007/008.
 - CA-38: STAT-001–010.
 - CA-39: ROUTE-001–010.
-- CA-40: MED-001–007, MEDIA-001.
+- CA-40: Deferred — future media scope; MED-001–007 and MEDIA-001 are not MVP acceptance obligations.
 - CA-41: DEL-001–005, EXP-003/006, OPS-003.
 - CA-42: NFR-001–013, OPS-001–005, SEC-001–009, MIG-001–006.
 
