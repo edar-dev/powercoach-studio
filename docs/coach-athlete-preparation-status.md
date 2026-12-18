@@ -562,3 +562,19 @@ The current CLI reference confirms:
 The candidate waitlist command `supabase migration repair 20261012120000 --status applied` has not been executed. It must not be run against production without separate explicit authorization. A local synthetic SQL fixture can test ledger-only state transition semantics but cannot validate the CLI's hosted-target behavior. End-to-end command validation would require a separately approved throwaway hosted Supabase project and cost/target review.
 
 **CA-02 remains OPEN.** The runtime/test contract is complete; runtime evidence is unavailable in this execution host. No config, migration, test, workflow, project or branch was created. No production mutation occurred.
+
+## 31. CA-02 constrained-environment disposition — 2026-12-18
+
+The Project Owner confirmed that neither a Docker-capable development host with a repository checkout nor a disposable hosted Supabase project/branch is available. The preparation plan has therefore been adjusted; neither facility is treated as a prerequisite to completing the documentation handover.
+
+**CA-02: PREPARATION COMPLETE — RUNTIME VERIFICATION DEFERRED TO AN AUTHORIZED IMPLEMENTATION ENVIRONMENT.**
+
+- The runtime, migration replay, catalog, RLS, Coach–Athlete and independent-session concurrency verification contract is documented in `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md`.
+- Runtime verification remains **Not run / Blocked**. No PostgreSQL replay, pgTAP, RLS or concurrency test is claimed as passed.
+- Implementation planning may proceed using the documented contract. Database changes must not be accepted as verified or released until the mandatory runtime suites have been executed in a suitable authorized environment and evidence retained.
+- Supabase CLI v3.7.0 remains a candidate only; it is not installed or adopted. No Docker/Supabase runtime, config, migration, test harness, CI workflow or hosted project/branch was created.
+- The production `access_waitlist` ledger discrepancy remains a separate CA-01 decision. Neither historical exception nor ledger-only production repair is selected; no repair command may be run without separate explicit authorization.
+
+This supersedes earlier status wording that treated obtaining a Docker host or disposable hosted project as the next prerequisite for completing preparation. It does not supersede the runtime evidence requirement for database change acceptance.
+
+No application implementation, migration, test execution, infrastructure creation or remote Supabase mutation occurred.
