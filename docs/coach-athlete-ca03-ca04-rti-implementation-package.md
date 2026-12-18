@@ -250,7 +250,7 @@ Hash collisions can only serialize unrelated operations; they cannot permit two 
 
 ### 6.2 Global order
 
-Every mutation follows this order; omit resource classes not used by that command:
+Every mutation follows this order; omit resource classes not used by that command. The block-pair key is exactly `pg_catalog.hashtextextended('coach-athlete:block:' || athlete_profile_id::text || ':' || coach_user_id::text, 0)` and is acquired with `pg_advisory_xact_lock`. All commands use this exact namespace, field order and seed; hash collisions may only over-serialize.
 1. Normalized recipient-email advisory lock.
 2. Auth-user advisory lock.
 3. Customer row lock(s), stable key order.
