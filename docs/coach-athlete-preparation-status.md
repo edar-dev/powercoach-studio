@@ -459,3 +459,23 @@ Repository-side preliminary inventory is complete and documented in **docs/coach
 Important schema finding: `coach_entities` uses composite PK `(user_id,type,id)`, soft-delete flag, and owner-authorized hard DELETE. PD-UX-06 requires Pending invitation context to survive hard Customer deletion; no cascading invitation FK is acceptable.
 
 A README architecture statement conflicts with migrations/AGENTS. This remains an explicit documentation decision, not an inferred product/architecture change. No database or production mutation has been performed.
+
+
+## 25. CA-01 remote Supabase inventory — 2026-12-18
+
+This section supersedes earlier statements in this document that remote Supabase access was unavailable or that CA-01 had not yet been inspected.
+
+The Project Owner confirmed project ref `owtkzvphhapjdfibmebl` as the PowerCoach Studio target. Supabase reports display name `gym-blog`, region `eu-central-1`, PostgreSQL 17.6.1.063 and status `ACTIVE_HEALTHY`.
+
+A read-only remote inventory has been completed and recorded in **docs/coach-athlete-ca01-ca02-environment-readiness.md**. Key findings:
+- Remote migration history has six entries versus seven tracked migration files. `access_waitlist` exists remotely without a corresponding migration-history record. `coach_entities_customer_maximal` has a remote version timestamp different from the tracked file.
+- JSONB `coach_entities` and populated normalized Coach tables coexist. Aggregate counts show data in both surfaces; source-of-truth, provenance and identity reconciliation are not established.
+- Supabase Security Advisor reports three Critical RLS-disabled public tables: `custom_exercises` (60 rows), `audit_events` (0) and `idempotency_records` (0). Both anon and authenticated roles have broad SQL privileges on these tables. No row contents were read and no remediation was performed.
+- Supabase reports a SECURITY DEFINER RPC exposure warning for `public.handle_new_user()`, two Auth security warnings, RLS policy performance warnings and index findings.
+- The private `user-backups` bucket and owner-folder policies are present. Seven active Edge Functions were inventoried; no Coach–Athlete invitation/acceptance functions or normalized Coach–Athlete tables were observed.
+
+**CA-01: OPEN — remote inventory performed, parity not established.** Migration ledger, object provenance, overlapping persistence models and Critical security findings remain unresolved.
+
+**CA-02: OPEN.** No pinned local Supabase CLI/PostgreSQL runtime, reset procedure, clean migration replay or executable RLS/concurrency suite has been evidenced. Remote PostgreSQL major 17 is known but is not a local runtime validation.
+
+All remote inspection was read-only. No DDL/DML, migration apply, database branch creation, project/Auth/Storage setting change, Edge Function deployment, production data mutation or application implementation occurred. The three Critical findings require a separate explicitly authorized remediation scope. PR #347 remains Open, Draft and unmerged.
