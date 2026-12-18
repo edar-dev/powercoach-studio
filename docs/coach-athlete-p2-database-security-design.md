@@ -533,3 +533,14 @@ The current consolidated disposition is in the P2 data dictionary §12 and super
 PD-UX-01 requires that a Pending invitation can exist before an AthleteProfile exists. The current SQL draft requires non-null `athlete_profile_id` on both the Customer mapping and invitation, with a composite FK between them. The current profile-first invitation lock order therefore cannot be assumed.
 
 The schema/RPC design must be revised against the approved CA-03/CA-04 product contracts documented in `coach-athlete-first-slice-preparation.md`: Pending invitation anchored to immutable Coach-owned Customer context; mapping created only during verified acceptance (PD-UX-05); acceptance-time profile binding; same-normalized-email competing invitation correlation (PD-UX-04); uniqueness and lock order. Until then, the current DDL and transaction table are not implementation-ready.
+
+
+### PD-UX-06 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If the Customer referenced by a Pending invitation has been deleted or is no longer owned by the inviting Coach when acceptance is attempted, acceptance must fail closed. The invitation must transition to `Invalidated` atomically. The failed attempt must create or link no AthleteProfile, create no Customer–Athlete mapping, activate no Coach–Athlete relationship, and leave no partial side effects. This rule applies even when the recipient's Auth email is verified and matches the immutable normalized invitation recipient.
+
+The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
+
+**Security implication:** Customer ownership is revalidated server-side inside the acceptance transaction. A client-supplied Customer ID or prior invitation-time ownership check is insufficient. Failure must not leak profile existence and must not leave partial writes.
