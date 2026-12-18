@@ -1,6 +1,6 @@
 # Coach–Athlete — CA-03/CA-04 RTI Implementation Package
 
-**Status:** Implementation specification prepared; Project Owner self-review/acceptance pending  
+**Status:** READY FOR IMPLEMENTATION — bounded CA-03/CA-04 identity and mapping foundation; NOT READY FOR MIGRATION or RELEASE  
 **Date:** 2026-12-18  
 **Scope:** Bounded identity, invite-first Customer mapping and invitation acceptance foundation  
 **Normative product sources:** `coach-athlete-experience.md` BASE-001–BASE-110 and PD-UX-01–PD-UX-08  
@@ -12,7 +12,7 @@
 
 This package converts the approved CA-03/CA-04 logical contract into a bounded implementation handover. It resolves the physical-design choices that can be determined from the approved product baseline and current repository/remote inventory. Runtime-dependent behavior remains an explicit implementation verification gate; it is not represented as passed.
 
-The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/mapping foundation after the Project Owner completes the self-review in §13. It is not READY FOR MIGRATION or READY FOR RELEASE.
+The bounded identity/mapping foundation is **READY FOR IMPLEMENTATION** following the completed Project Owner self-review and task estimation recorded in §13. It is not READY FOR MIGRATION or READY FOR RELEASE.
 
 ### 1.1 Included
 
@@ -451,7 +451,7 @@ Implement only the task explicitly selected by the Project Owner. Preserve the s
 This package supersedes earlier statements that CA-03/CA-04 physical design choices remain wholly open, where the exact dispositions are now specified here. It does not supersede any approved product requirement or waive runtime, security, privacy or release gates.
 
 
-## 14. Project Owner approval — physical design and RTI plan — 2026-12-18
+## 15. Project Owner approval — physical design and RTI plan — 2026-12-18
 
 The Project Owner explicitly approved the physical design target in §§3–10 and the RTI-01–RTI-10 task plan on 2026-12-18.
 
@@ -461,6 +461,6 @@ The Project Owner explicitly approved the physical design target in §§3–10 a
 - PD-UX-08 block-history persistence, block RPC and shared block-pair advisory-lock enforcement are included in the approved bounded scope.
 - MVP exclusions remain unchanged, including unblock behavior, block-list projection, account deletion and downstream CA-08/CA-09/CA-26 capabilities.
 
-**Approval boundary:** this approval accepts the design and task plan; it does not assert that the Project Owner has completed the full PR-diff self-review, selected task estimates from verified repository touchpoints, or authorized implementation to begin. Those owner-controlled steps remain outstanding and must be recorded separately before the package is labelled READY FOR IMPLEMENTATION.
+**Historical approval boundary:** when this approval entry was first recorded, it documented design/task-plan acceptance only and left the full PR-diff review and estimates outstanding. The Project Owner subsequently confirmed the complete PR-diff review and accepted it; initial estimates are now recorded in §11.1. The current readiness decision is in §13 and supersedes the earlier pending wording. This status update does not itself start implementation.
 
 **Readiness remains:** physical design and task plan approved; full owner self-review/estimation pending; NOT READY FOR MIGRATION; NOT READY FOR RELEASE. CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before database-change acceptance. No implementation, executable migration, test harness, CI workflow or remote Supabase mutation is authorized by this approval.
