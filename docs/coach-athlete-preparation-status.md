@@ -717,3 +717,51 @@ For each gate, the physical proposal must state: selected design, alternatives r
 **Current state: READY FOR IMPLEMENTATION PLANNING; NOT YET RTI FOR THE BOUNDED DATABASE IDENTITY/MAPPING SLICE.**
 
 The accepted `access_waitlist` exception removes one CA-01 decision blocker. It does not close PHY-01–PHY-08, create the CA-02 workflow, validate Supabase Auth behavior, or prove PostgreSQL/RLS/concurrency correctness. The next preparation work is physical-design closure and a task-level handover; no application implementation, migration, test harness, CI workflow or remote database change is part of this preparation update.
+
+## 37. Bounded identity/mapping RTI package — final preparation reconciliation — 2026-12-18
+
+This section supersedes §36 and earlier status statements only where they conflict with the current bounded RTI package. It does not claim runtime evidence or authorize implementation.
+
+### 37.1 Deliverables completed in documentation
+
+- CA-01 `access_waitlist` gap accepted as a historical exception for this bounded slice. No ledger repair, migration replay or production mutation is permitted.
+- CA-03/CA-04 logical contract remains normative and complete.
+- CA-03/CA-04 physical decisions PHY-01–PHY-08 are now specified in `docs/coach-athlete-ca03-ca04-physical-design-proposal.md` §11 and the detailed implementation package.
+- New authoritative task handover: `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`. It defines scope/non-goals, physical persistence, Auth and Customer locking, advisory locks, RPC contracts, RLS/grants, migration order, RTI-01–RTI-10 backlog, acceptance criteria and Cursor instructions.
+- First-slice and P5 handover documents now point to this package and distinguish implementation readiness from migration/release readiness.
+
+### 37.2 Bounded-slice status
+
+| Dimension | Status | Disposition |
+|---|---|---|
+| Product decisions PD-UX-01–07 | Complete | No open product behavior in the bounded invitation/identity lifecycle |
+| CA-01 ledger disposition | Closed by accepted exception | Exact remote ledger parity is not claimed; no repair/replay |
+| CA-01 Customer source boundary | Complete for this slice | Use current `coach_entities` key; preserve normalized tables and their ACL/RLS |
+| CA-01 normalized provenance | Open, separate | No dependency while this slice does not touch those tables |
+| CA-03/CA-04 logical design | Complete | Normative contract |
+| CA-03/CA-04 physical design | Specified | Owner review pending; PostgreSQL/Auth/Vault proof remains runtime work |
+| Task-level implementation handover | Complete | RTI-01–RTI-10 in the RTI package |
+| CA-02 runtime and tests | Not run | Required before DB change acceptance/deployment |
+| Project Owner self-review | Pending | Cannot be completed or attested by the assistant |
+| Migration readiness | Blocked | CA-02, Auth, Vault/pgcrypto, RLS/grants and concurrency evidence required |
+| Release readiness | Blocked | Applicable D-05/D-07/D-09/D-10 and security/operational gates |
+
+### 37.3 Explicit physical decisions now proposed for owner acceptance
+
+- AthleteProfile Auth link is NOT NULL and UNIQUE with `ON DELETE RESTRICT`; account deletion/recreation is excluded and remains D-05 gated.
+- Current verified email is read server-side from `auth.users`; comparison remains exactly `lower(btrim(email))`.
+- Recipient/Auth coordination uses transaction advisory locks with namespaced `hashtextextended` keys.
+- Customer locking during acceptance uses the invitation's immutable inviting Coach ID, not the accepting Athlete's `auth.uid()`; owner hard DELETE/soft-delete UPDATE serialize on the same row.
+- Dedicated Coach–Athlete audit/idempotency/outbox tables are used; existing Critical RLS tables are not reused.
+- Delivery token is stored only as encrypted server-only outbox material, never plaintext; Vault/pgcrypto behavior must be verified before activation.
+- Dedicated NOLOGIN function-owner role, FORCE RLS, narrow SECURITY DEFINER helpers/RPCs, fixed search_path and explicit grants form the target security boundary.
+
+These are technical design recommendations, not claims of runtime validation. Project Owner acceptance is required before implementation.
+
+### 37.4 Final readiness decision
+
+**RTI PACKAGE PREPARED — PROJECT OWNER ACCEPTANCE PENDING.**
+
+The documentation work for the bounded slice is complete enough for the Project Owner's final review. The assistant must not mark the slice unconditionally READY FOR IMPLEMENTATION while that owner review is outstanding. Once accepted, implementation can begin under RTI-01–RTI-10; database changes remain blocked from acceptance/deployment until CA-02 and all applicable runtime proof obligations pass.
+
+No application code, executable migration, test harness, CI workflow, remote Supabase change, production mutation or deployment was created or executed in this preparation work.
