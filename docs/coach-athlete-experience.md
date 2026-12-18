@@ -64,10 +64,9 @@ An invitation in `Pending` does not itself constitute a relationship. Expiration
 ### 3.3 Approved relationship decisions
 
 - At most one active relationship may exist per athlete.
-- Multiple Pending invitations from different Coaches may coexist for the same AthleteProfile while no relationship is Active.
-- The same Coach may have at most one Pending invitation for the same customer-to-athlete mapping.
-- The first successful acceptance creates the Active relationship and atomically invalidates all other Pending invitations for that AthleteProfile.
-- Invitation creation and acceptance are rejected while an Active relationship exists.
+- Multiple Pending invitations may coexist while no relationship is Active. Invitations with the same normalized recipient email are the competing group; the first successful acceptance invalidates every other Pending invitation in that group atomically. Different-address invitations are not presumed to belong to the same person.
+- The same Coach may have at most one Pending invitation for the same owned Customer context, even though no AthleteProfile mapping exists before acceptance.
+- An Active relationship blocks acceptance and any new invitation where the target identity is already established through an explicit mapping. Do not discover an AthleteProfile by email to perform this check; acceptance is the authoritative identity-resolution gate.
 - Self-relations are prohibited.
 - Either the coach or athlete can revoke an active relationship.
 - A revoked relationship is historical and cannot be reactivated using its old invitation.
@@ -529,7 +528,7 @@ The following names are conceptual and are not an approved final SQL schema:
 Technical design must define keys, foreign keys, uniqueness constraints, indexes, deletion semantics, transaction boundaries, and RLS policies. In particular:
 
 - Enforce one active coach per athlete.
-- Allow Pending invitations from different Coaches to coexist while no relationship is Active; prevent duplicate Pending invitations for the same Coach/mapping and invalidate competitors atomically on first acceptance.
+- Allow Pending invitations from different Coaches to coexist while no relationship is Active; enforce at most one Pending invitation per Coach/owned-Customer context; define competing invitations by the same normalized recipient email and invalidate that group atomically on successful acceptance.
 - Prevent self-relations.
 - Enforce one in-progress execution per athlete/publication/logical-session key.
 - Ensure invitation tokens are single-use and expiry is checked server-side.
@@ -1113,7 +1112,7 @@ For operations that must persist a terminal transition while returning a domain 
 
 | Command | Caller | Required input | Atomic effects / invariants | Principal errors |
 |---|---|---|---|---|
-| `accept_invitation` | Authenticated invitee with verified email | `invitation_id`, `raw_token`, `idempotency_key` | Lock AthleteProfile coordination row before invitation; verify token hash, normalized verified email, Pending state and server-side expiry; reject an already linked account, active relationship, self-relation or block; link account, accept invitation, create Active relationship and invalidate other Pending invitations atomically | `INVITATION_NOT_FOUND`, `INVALID_INVITATION_TOKEN`, `INVITATION_NOT_PENDING`, `INVITATION_EXPIRED`, `EMAIL_NOT_VERIFIED`, `RECIPIENT_EMAIL_MISMATCH`, `ATHLETE_ALREADY_LINKED`, `ATHLETE_ALREADY_HAS_ACTIVE_RELATIONSHIP`, `COACH_BLOCKED` |
+| `accept_invitation` | Authenticated invitee with verified email | `invitation_id`, `raw_token`, `idempotency_key` | Serialize by normalized recipient-email key then Auth-user/profile key; lock winning and same-email Pending invitations; verify token hash, current verified Auth email, Pending state and server-side expiry; reuse profile already linked to `auth.uid()` or create/link exactly one; reject active relationship, self-relation or block; bind winning Customer mapping, activate relationship, accept winner and invalidate same-email competitors atomically | `INVITATION_NOT_FOUND`, `INVALID_INVITATION_TOKEN`, `INVITATION_NOT_PENDING`, `INVITATION_EXPIRED`, `EMAIL_NOT_VERIFIED`, `RECIPIENT_EMAIL_MISMATCH`, `ATHLETE_ALREADY_LINKED`, `ATHLETE_ALREADY_HAS_ACTIVE_RELATIONSHIP`, `COACH_BLOCKED` |
 | `revoke_relationship` | Either participant | `relationship_id`, `idempotency_key` | Lock relationship then affected InProgress executions in deterministic order; set relationship Revoked and freeze its InProgress executions atomically; preserve execution lifecycle state and data | `RELATIONSHIP_NOT_FOUND`, `NOT_RELATIONSHIP_PARTICIPANT`, `RELATIONSHIP_NOT_ACTIVE` |
 | `publish_workout` | Coach owning source plan and mapping | `customer_mapping_id`, `source_plan_id`, optional validity dates, `idempotency_key` | Verify Active relationship and source ownership; read one consistent plan version; validate publication; allocate next version; create publication and immutable snapshot plus stable media references atomically | `CUSTOMER_MAPPING_NOT_FOUND`, `RELATIONSHIP_NOT_ACTIVE`, `PLAN_NOT_FOUND`, `PLAN_NOT_OWNED`, `PLAN_INVALID_FOR_PUBLICATION`, `INVALID_PUBLICATION_WINDOW`, `MEDIA_REFERENCE_INVALID` |
 | `withdraw_publication` | Publishing Coach | `publication_id`, `idempotency_key` | Lock publication; transition Published to Withdrawn; prevent new execution starts; do not mutate existing executions automatically | `PUBLICATION_NOT_FOUND`, `NOT_PUBLICATION_OWNER`, `PUBLICATION_NOT_WITHDRAWABLE` |
@@ -1169,12 +1168,12 @@ The following is a conceptual relational design to be validated against the repo
 
 ### 28.2 Invitations, relationships and blocks
 
-**`coach_athlete_invitations`**
-- UUID primary key; Coach Auth FK; mapping FK; AthleteProfile FK.
-- Normalized recipient email, unique token hash, status, immutable optional message.
+**`coach_athlete_invitations` — logical contract, physical schema still blocked**
+- UUID identity; Coach Auth ownership; immutable reference to the Coach-owned Customer context; immutable recipient email and normalized comparison value; unique token hash; status; immutable optional message.
+- The Pending invitation must not require a pre-existing mapping or AthleteProfile FK. Acceptance resolves/reuses the profile and creates/binds the winning Customer mapping.
 - `created_at`, `expires_at`, `responded_at`, `revoked_at`, `invalidated_at` timestamps.
 - Status values: `pending`, `accepted`, `rejected`, `revoked`, `expired`, `invalidated`.
-- At most one Pending invitation for the same Coach and Customer mapping; Pending invitations from different Coaches may coexist.
+- At most one Pending invitation per Coach and owned Customer context. Pending invitations from different Coaches may coexist; same-normalized-email invitations form the competing group and are invalidated atomically on successful acceptance.
 - Expiration is computed/enforced server-side; status transition to Expired may be materialized lazily or by a job, but expired invitations must never be accepted.
 
 **`coach_athlete_relationships`**
@@ -1383,8 +1382,8 @@ A publication version naturally scopes execution identity. A new publication has
 - Invitation acceptance must receive the raw single-use invitation token (or an equivalent unguessable secret), not only an invitation UUID. The database stores only a cryptographic hash; the RPC compares the supplied token hash in constant time where supported.
 - The verified email must be read from trusted Auth server state, including verification status, not accepted from request JSON or solely from a potentially stale client field.
 - The token and verified-email checks are both required: the token proves possession of the invitation; the verified email binds it to the intended identity.
-- Pending invitation uniqueness is enforced by a partial unique index on the Coach + Customer mapping for Pending state. Different Coaches may have Pending invitations for the same AthleteProfile.
-- An expired Pending invitation is unusable even if a background job has not yet materialized its status as Expired. Create-invitation must expire stale Pending rows for the same mapping before inserting a replacement; acceptance must persist Expired before returning the typed expiry result.
+- Pending invitation uniqueness is enforced per Coach + owned Customer context, not through a pre-existing Customer→Athlete mapping. Same-normalized-email invitations from different Coaches form the competing group.
+- An expired Pending invitation is unusable even if a background job has not yet materialized its status as Expired. Create-invitation must expire stale Pending rows for the same Coach/Customer context before inserting a replacement; acceptance must persist Expired before returning the typed expiry result.
 - Invitation rejection, cancellation, resend and block/unblock commands require explicit API contracts and tests. The current critical-command table is a baseline, not an exhaustive public API inventory.
 
 ### 31.5 Source ownership validation
@@ -1503,13 +1502,13 @@ Rationale: publication withdrawal prevents future use of a prescription without 
 
 ### 33.3 D-03 — Pending invitations when an Athlete has an Active relationship
 
-**Decision:** an Athlete with an Active relationship cannot accept another invitation. Pending invitations are invalidated atomically when any invitation is accepted and its relationship becomes Active.
+**Decision:** an Athlete with an Active relationship cannot accept another invitation. Under PD-UX-04, Pending invitations with the same normalized recipient email are competing invitations; successful acceptance invalidates all other Pending invitations in that group atomically.
 
-- While no relationship is Active, invitations from different Coaches may remain Pending concurrently, as already approved.
-- The first successful acceptance creates the Active relationship and invalidates every other Pending invitation for that AthleteProfile in the same transaction.
-- A stale Pending invitation presented while an Active relationship already exists returns ATHLETE_ALREADY_HAS_ACTIVE_RELATIONSHIP and is transitioned to Invalidated; it cannot become acceptable after the current relationship is later revoked.
+- While no relationship is Active, Pending invitations from different Coaches may coexist, including invitations to the same normalized recipient email.
+- A successful acceptance resolves the accepting Auth user's AthleteProfile, binds only the winning invitation's owned Customer context, creates one Active relationship, and invalidates every other Pending invitation with the same normalized recipient email in the same transaction.
+- A Pending invitation to a different email address is not assumed to belong to the same person. If later presented by an Auth user who already has an Active relationship, acceptance is rejected and cannot create a second relationship.
 - A new relationship after revocation requires a newly created invitation and token.
-- Invitation creation against an AthleteProfile that already has an Active relationship is rejected with the same typed conflict; it does not create a knowingly unusable Pending invitation.
+- Invitation creation may reject an Active relationship only where the target identity is already known through an explicit existing mapping. It must not search for an AthleteProfile by recipient email; verified acceptance is the authoritative identity-resolution gate.
 - A block remains an independent control: a blocked Coach cannot create or complete acceptance of an invitation.
 
 ### 33.4 D-04 — Immutable media versioning and retention
