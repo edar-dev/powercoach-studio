@@ -435,7 +435,7 @@ The CA-02 verification contract now records the current Supabase CLI compatibili
 - Latest stable release verified: Supabase CLI v3.7.0 (2026-12-17). This is a candidate pin only; v3.8.0 beta and v4.0.0 prerelease are excluded from the baseline.
 - PostgreSQL major remains 17.
 - Repository config is currently supabase/config.toml and has no legacy [inbucket] section. However, the CLI v3 breaking-change notice identifies config.jsonc as the new configuration format. The existing config cannot be presumed compatible with v3.7.0.
-- Before adopting the pin, perform a read-only config conversion mapping and validate preserved Auth redirect, API, Storage vector and Edge Function JWT settings in a disposable local stack. Do not push config to any linked project.
+- Before adopting the pin, validate the existing TOML and effective Auth redirect, API, Storage vector and Edge Function JWT settings in a disposable local stack. JSONC conversion is optional. Do not push config to any linked project.
 - CLI v3 changes local/remote command targeting. All destructive test commands must explicitly target local and verify loopback identity. Never use db reset --linked or a hosted target in CA-02.
 - The official migration-repair reference says mark-as-applied inserts a migration-history row without executing the migration SQL. It describes remote repair and requires a linked project. Exact v3.7.0 target flags/help must be captured before any attempt; do not assume repair can be tested locally.
 - If repair is remote-only, validate ledger-only semantics against a synthetic disposable database and require a separately approved throwaway hosted project for end-to-end CLI testing. No hosted project/branch or cost is authorized by this assessment.
