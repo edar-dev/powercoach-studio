@@ -149,14 +149,16 @@ Required constraints:
 
 Do not add an FK from invitation to mapping or profile. The relationship is the first point at which mapping/profile binding is persisted.
 
-### 3.5 `athlete_coach_blocks` — future-invitation restriction
+### 3.5 `athlete_coach_blocks` — active block history
 
-Retain the existing proposed surrogate-ID model:
-- AthleteProfile ID + Coach Auth ID;
-- created/removed timestamps;
-- one active block per pair via a partial unique index;
-- no Coach visibility into another party's block records;
-- block affects future invitations only and does not revoke an existing relationship.
+Include the block foundation in the bounded identity/invitation slice to implement approved PD-UX-08:
+- `id uuid PK`, `athlete_profile_id uuid NOT NULL`, `coach_user_id uuid NOT NULL`, `created_at timestamptz NOT NULL`, `removed_at timestamptz NULL`;
+- FKs to `athlete_profiles(id)` and `auth.users(id)` with `ON DELETE RESTRICT`;
+- partial UNIQUE `(athlete_profile_id, coach_user_id) WHERE removed_at IS NULL`; re-block after unblock creates a new history row;
+- Athlete-only `block_coach(relationship_id, idempotency_key)` and `unblock_coach(block_id, idempotency_key)` RPCs; actor/profile are derived from `auth.uid()`, Coach is derived from the authorized relationship;
+- shared namespaced transaction advisory lock for the `(athlete_profile_id, coach_user_id)` pair across block, unblock, mapped invitation creation and verified acceptance, preventing absent-row races;
+- no direct client table access and no Coach visibility into block existence;
+- a block prevents a new relationship but does not revoke an existing relationship.
 
 ## 4. Invitation state and timestamp contract
 
@@ -289,13 +291,14 @@ This section supersedes the earlier open-item disposition in §§8–10 where th
 | PHY-06 | No FK to JSONB Customer. Lock the exact `coach_entities(user_id,type,id)` row with `FOR UPDATE`; use invitation's immutable Coach ID during acceptance and `auth.uid()` for Coach commands. | Existing soft-delete UPDATE, owner transfer and hard DELETE serialize on the same row lock. Pending invitation survives Customer deletion; PD-UX-06 commits group invalidation if Customer is unavailable. | Verify helper behavior and concurrent delete/transfer/acceptance in disposable runtime. Do not change `coach_entities` policies/grants. |
 | PHY-07 | Use the composite/partial unique targets and matching relationship FKs defined in the RTI package. | Enforces same Coach/Customer/Profile identity across mapping, invitation and relationship without a pre-acceptance profile/mapping FK. | PostgreSQL catalog validation, duplicate fixtures and concurrent mapping/relationship insertion. |
 | PHY-08 | Use dedicated `coach_athlete_audit_events`, `operation_idempotency` and `notification_outbox`; encrypt delivery token in the server-only outbox using Vault-managed key + pgcrypto, never store plaintext token. | Avoid existing `audit_events`/`idempotency_records` with Critical RLS findings and unknown external consumers. Encrypted token permits same-token resend without plaintext persistence. | Verify Vault/pgcrypto behavior, key access/version handling and ciphertext clearing in local runtime; production key/provider remains separately provisioned. |
+| PHY-09 | Include `athlete_coach_blocks` with partial active-pair uniqueness and Athlete-only block/unblock RPCs. Use one namespaced transaction advisory lock for the Athlete/Coach pair in block, unblock, mapped invitation creation and verified acceptance. | Enforces PD-UX-08 without email-based profile discovery; blocks new relationship establishment but does not revoke an existing relationship. | Verify lock serialization for absent/present block rows, mapped invitation denial, blocked acceptance invalidation, privacy-safe outcomes and block/unblock RLS/grants. |
 
 ### 11.1 Scope correction
 
-The Athlete block table and block commands are not part of this bounded CA-03/CA-04/CA-06/CA-07 slice. They remain downstream CA-08 scope. Because block state cannot be resolved at invitation creation without prohibited email-based profile discovery, OPEN-PD-CA-01 must be approved and the selected block enforcement implemented before invitation create/accept is enabled. CA-08 implementation alone does not resolve the product conflict. The slice creates only the identity shell, mapping, invitation, relationship and transactional support required to establish the relationship safely.
+The block-history table and Athlete block/unblock commands required by PD-UX-08 are included in this bounded identity/invitation slice. Broader relationship revocation/freeze/archive behavior remains downstream CA-08 scope. For an exact existing mapping, check the block before invitation creation/delivery; without a mapping, do not perform email-based profile discovery and allow a Pending invitation. Verified acceptance checks the block after Auth-linked profile resolution and invalidates the same-email Pending group with no mapping/relationship writes when blocked.
 
 ### 11.2 RTI interpretation
 
-The physical design is specified sufficiently for owner review, but OPEN-PD-CA-01 remains a product blocker to enabling invitation create/accept. It is not PostgreSQL-validated, Auth-validated or migration-ready. CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before accepting or deploying executable database changes.
+The physical design, including PD-UX-08 block persistence and shared pair-lock behavior, is specified sufficiently for owner review. It is not PostgreSQL-validated, Auth-validated or migration-ready. CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before accepting or deploying executable database changes.
 
 **Current disposition:** physical implementation target prepared; Project Owner self-review pending. No code, executable migration, test harness, CI workflow or remote database change was created by this update.
