@@ -280,6 +280,7 @@ The physical proposal companion is **`docs/coach-athlete-ca03-ca04-physical-desi
 | Dimension | Current status |
 |---|---|
 | Product decisions PD-UX-01–07 | Complete |
+| OPEN-PD-CA-01 block/identity conflict | Open — Project Owner decision required | Invitation create/accept stays server-disabled until the blocked-recipient behavior is resolved without email-based profile lookup |
 | CA-01 bounded inventory and waitlist disposition | Complete for this slice; accepted historical exception, no repair/replay |
 | CA-01 normalized-table provenance | Separate open investigation; no dependency while non-interference boundary is preserved |
 | CA-03/CA-04 logical contract | Complete |
