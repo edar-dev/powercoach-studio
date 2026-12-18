@@ -624,6 +624,7 @@ The package includes CA-03/CA-04 and the identity-dependent invitation work CA-0
 - Unknown provenance/consumers of normalized legacy Coach tables remain a separate investigation. This slice must not touch those tables.
 - CA-02 runtime design and GitHub-hosted execution route are documented; the workflow and test harness have not been implemented or executed. Runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before database-change acceptance/deployment.
 - D-05/D-07/D-09/D-10 remain gates for their affected deletion, operations, email and rollout capabilities; they are not blanket blockers for unrelated work in this bounded slice.
+- OPEN-PD-CA-01 remains an unresolved product conflict: strict prevention of invitation creation for a blocked Athlete cannot be guaranteed for an unmapped recipient without prohibited email-based profile lookup. Invitation create/accept remains disabled until the Project Owner decides.
 - The Project Owner's self-review and acceptance of the physical choices remain pending. No estimate is fabricated.
 
 **Readiness:** Implementation package prepared for owner review. Do not mark the slice READY FOR IMPLEMENTATION until the owner completes the checklist in RTI package §13. READY FOR MIGRATION and READY FOR RELEASE remain separate evidence gates. This update authorizes no implementation, migration, CI workflow, test execution or remote Supabase mutation.
