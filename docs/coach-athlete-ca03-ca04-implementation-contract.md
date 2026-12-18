@@ -277,7 +277,7 @@ All cases are Designed — not run until implementation environment exists.
 | ID-038 | Direct block-table access or another Coach probes block state | Direct DML/read denied; no block existence, Athlete identity or block history disclosed to unrelated Coach |
 | ID-039 | Athlete blocks Coach from a verified Pending invitation | If an AthleteProfile already exists for `auth.uid()`, block derives Coach from invitation and invalidates same-Coach/same-email Pending invitations; if no profile exists, no profile/block row is created and rejection remains available |
 
-Existing INV-022 and INV-023 remain authoritative for PD-UX-06/07. ID-035–ID-038 cover PD-UX-08 block/privacy/concurrency enforcement and must be linked to BASE-110 in traceability. All cases remain Designed — not run.
+Existing INV-022 and INV-023 remain authoritative for PD-UX-06/07. ID-035–ID-039 cover PD-UX-08 block/privacy/concurrency enforcement and must be linked to BASE-110 in traceability. All cases remain Designed — not run.
 
 ## 10. CA-03/CA-04 acceptance criteria
 
