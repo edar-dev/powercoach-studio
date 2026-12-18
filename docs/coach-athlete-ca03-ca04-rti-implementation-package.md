@@ -392,6 +392,7 @@ The slice is functionally accepted only when all criteria below pass:
 - **AC-BLOCK-03:** Verified acceptance checks the active block after Auth-linked profile resolution and before mapping/relationship writes; blocked acceptance invalidates the same-email Pending group with `coach_blocked`.
 - **AC-BLOCK-04:** Block, mapped invitation creation and acceptance share the same pair advisory lock; concurrent outcomes follow lock acquisition order and cannot create a relationship after a committed block.
 - **AC-BLOCK-05:** Direct table access and cross-Coach block enumeration are denied.
+- **AC-BLOCK-06:** No unblock RPC, block-list projection or unblock UI is implemented in this slice; `removed_at` remains NULL and any future unblock behavior requires a separate product decision.
 - **AC-REG-01:** Existing `coach_entities` Flutter behavior and owner-only policy remain unchanged.
 
 ## 13. Project Owner self-review and RTI decision
