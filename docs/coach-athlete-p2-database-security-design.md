@@ -544,3 +544,14 @@ If the Customer referenced by a Pending invitation has been deleted or is no lon
 The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
 
 **Security implication:** Customer ownership is revalidated server-side inside the acceptance transaction. A client-supplied Customer ID or prior invitation-time ownership check is insufficient. Failure must not leak profile existence and must not leave partial writes.
+
+
+### PD-UX-07 — Existing active relationship blocks acceptance and invalidates same-email pending invitations
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If verified invitation acceptance resolves to an Athlete identity that already has an Active Coach–Athlete relationship, acceptance must be rejected. The existing Active relationship remains unchanged. No new AthleteProfile is created or linked, no Customer–Athlete mapping is created, and no new relationship is activated. As part of the same atomic outcome, every other Pending invitation in the same normalized-recipient-email group, including the attempted invitation, transitions to `Invalidated`.
+
+This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
+
+**Concurrency/security implication:** Resolve the Auth-linked Athlete identity without email-based profile discovery, serialize the active-relationship check against relationship creation/acceptance, and invalidate the same-email invitation group atomically. A concurrent acceptance must not produce two active relationships or partial invitation transitions.
