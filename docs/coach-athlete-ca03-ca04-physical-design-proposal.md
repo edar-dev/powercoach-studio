@@ -292,7 +292,7 @@ This section supersedes the earlier open-item disposition in §§8–10 where th
 
 ### 11.1 Scope correction
 
-The Athlete block table and block commands are not part of this bounded CA-03/CA-04/CA-06/CA-07 slice. They remain downstream CA-08 scope. The slice creates only the identity shell, mapping, invitation, relationship and transactional support required to establish the relationship safely.
+The Athlete block table and block commands are not part of this bounded CA-03/CA-04/CA-06/CA-07 slice. They remain downstream CA-08 scope. Because block state cannot be resolved at invitation creation without prohibited email-based profile discovery, invitation create/accept must remain server-disabled until CA-08 block enforcement is implemented and verified or the Project Owner explicitly approves a product change. The slice creates only the identity shell, mapping, invitation, relationship and transactional support required to establish the relationship safely.
 
 ### 11.2 RTI interpretation
 
