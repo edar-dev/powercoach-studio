@@ -542,3 +542,10 @@ This rule applies only after the accepting Auth user has been authoritatively re
 Before implementation, Cursor and the Project Owner must use **docs/coach-athlete-ca03-ca04-implementation-contract.md** as the normative contract. CA-03/CA-04 logical design is complete: identity anchoring, Pending invitation persistence, mapping lifecycle/cardinality, acceptance transaction, PD-UX-06/07 outcomes, global lock order, idempotency, privacy and verification cases are specified.
 
 CA-01 remote inventory and CA-02 pinned disposable runtime remain prerequisites for final DDL and executable migrations. Cursor must first inspect Customer deletion semantics and actual migration dependencies, reconcile the local and remote schema evidence, then propose DDL/RPC/RLS/grants and tests for Project Owner review. Do not implement or mutate remote Supabase as part of this preparation handover.
+
+
+## 14. CA-03/CA-04 implementation handover — finalized logical contract
+
+Before implementation, Cursor and the Project Owner must use **docs/coach-athlete-ca03-ca04-implementation-contract.md** as the normative contract. CA-03/CA-04 logical design is complete: identity anchoring, Pending invitation persistence, mapping lifecycle/cardinality, acceptance transaction, PD-UX-06/07 outcomes, global lock order, idempotency, privacy and verification cases are specified.
+
+CA-01 remote inventory and CA-02 pinned disposable runtime remain prerequisites for final DDL and executable migrations. Cursor must first inspect Customer deletion semantics and actual migration dependencies, reconcile local and remote schema evidence, then propose DDL/RPC/RLS/grants and tests for Project Owner review. Do not implement or mutate remote Supabase as part of this preparation handover.
