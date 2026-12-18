@@ -56,7 +56,7 @@ P4 COACH-01 and P3's mapping contract have been corrected to remove pre-invitati
 The Project Owner must approve one coherent model for all of the following before CA-03/CA-04 close:
 
 1. **Pending invitation target:** Which immutable fields bind a Pending invitation to the Coach-owned Customer context before an AthleteProfile exists?
-2. **Mapping creation timing:** Is the Customer mapping created as an unbound row when the invitation is sent, or created only during successful acceptance?
+2. **Mapping creation timing — APPROVED:** create the Customer→AthleteProfile mapping only during successful verified invitation acceptance. Do not create an unbound/provisional mapping when the invitation is sent.
 3. **Acceptance transaction:** How are profile reuse/create, mapping binding/creation, relationship activation, invitation consumption, audit and outbox intent committed atomically?
 4. **Competing invitations:** How are other Pending invitations for the same eventual AthleteProfile identified when the profile identity is resolved only at acceptance? Is verified recipient email sufficient, and what are the consequences of email changes or multiple pending addresses?
 5. **Uniqueness:** How are one active mapping per Coach/Athlete, one pending invitation per Coach/Customer, one active Coach per Athlete and mapping archive/reactivation enforced under the chosen lifecycle?
@@ -82,9 +82,9 @@ The exact Supabase Auth email canonicalization behavior must be confirmed agains
 
 ### 5.2 Remaining design work
 
-The approval resolves only the competing-invitation correlation rule. It does not choose the physical pending-invitation schema or close CA-03/CA-04. The remaining design must still define:
+The approved product decisions now define both same-normalized-email competing invitations (PD-UX-04) and acceptance-time mapping creation (PD-UX-05). They do not close CA-03/CA-04. The remaining design must still define:
 - the immutable Coach-owned Customer context stored by a Pending invitation;
-- mapping creation timing and archive/reactivation semantics;
+- archive/reactivation semantics and mapping cardinality after acceptance;
 - transaction-scoped coordination for the normalized-email key and Auth-user/profile key;
 - deterministic row-lock order, unique constraints and rollback behavior;
 - behavior when an Active relationship already exists, including stale Pending invitations;
@@ -92,9 +92,9 @@ The approval resolves only the competing-invitation correlation rule. It does no
 
 A viable technical direction is to serialize invitation acceptance by normalized recipient key, then by Auth user ID, resolve/create the profile under a unique Auth-user invariant, and invalidate the same-email Pending set in the same transaction. The exact PostgreSQL locking primitive and schema remain subject to CA-01/CA-02 environment evidence and design review.
 
-### 5.3 Recommended persistence lifecycle — proposal, not yet approved
+### 5.3 Approved persistence lifecycle — PD-UX-05 (2026-12-18)
 
-**Recommendation:** create the Customer→AthleteProfile mapping only during successful verified invitation acceptance. Do not create an unbound mapping row when the Coach sends an invitation.
+**Decision approved by the Project Owner:** create the Customer→AthleteProfile mapping only during successful verified invitation acceptance. Do not create an unbound/provisional mapping row when the Coach sends an invitation. This is a product lifecycle decision; the exact physical schema and SQL constraints remain technical design work.
 
 | Concern | Option A — mapping at acceptance (recommended) | Option B — unbound mapping at invitation |
 |---|---|---|
@@ -105,7 +105,7 @@ A viable technical direction is to serialize invitation acceptance by normalized
 | Constraints | Invitation uniqueness is per Coach/Customer; mapping uniqueness applies only after acceptance | Requires partial/conditional uniqueness and a second lifecycle for unbound mappings |
 | Main trade-off | Mapping and relationship become explicit only after verified acceptance; invitation must retain immutable Customer context | Reuses mapping as the pending aggregate anchor, but couples mapping lifecycle to invitation expiry/revocation |
 
-Option A is recommended because a mapping should represent an established identity association, not an unaccepted intention. It also avoids unbound mapping rows and prevents invitation expiry from leaving provisional mapping state. The Pending invitation is instead anchored to the immutable Coach-owned Customer context.
+**Option A is approved. Option B is rejected.** A mapping represents an established identity association, not an unaccepted intention. This avoids unbound mapping rows and prevents invitation expiry/revocation from leaving provisional mapping state. The Pending invitation is instead anchored to the immutable Coach-owned Customer context. The accepted invitation must preserve enough immutable Customer context to create the mapping only after verified acceptance.
 
 Under Option A, the acceptance transaction would conceptually:
 1. Verify the invitation token, Pending state, expiry and current verified Auth email.
@@ -173,6 +173,6 @@ Cursor's analysis must:
 
 **BLOCKED — NOT READY FOR IMPLEMENTATION.**
 
-The normalized-email competing-invitation rule is now approved, but CA-01/CA-02 evidence is absent and the pending-invitation schema, mapping lifecycle, transaction/lock order and active-relationship conflict behavior remain to be finalized. The current SQL identity model still conflicts with invite-first onboarding. The next valid work is design reconciliation and evidence collection, not coding or migration authoring.
+The normalized-email competing-invitation rule (PD-UX-04) and acceptance-time mapping creation (PD-UX-05) are approved. CA-01/CA-02 evidence is absent; the pending-invitation physical schema, mapping archive/reactivation/cardinality, transaction/lock order and active-relationship conflict behavior remain to be finalized. The current SQL identity model still conflicts with invite-first onboarding. The next valid work is design reconciliation and evidence collection, not coding or migration authoring.
 
 The overall preparation package remains **READY FOR IMPLEMENTATION PLANNING — SINGLE-OWNER MODEL**. This does not imply the first slice is implementation-ready, migration-ready or release-ready.
