@@ -372,6 +372,12 @@ The self-review covered all 18 changed files in PR #347, with detailed cross-che
 - P3's earlier mapping command accepted a Coach-supplied AthleteProfile ID. It has been corrected to state that profile resolution and mapping binding are acceptance-side effects, while the pending-invitation persistence contract remains unresolved.
 - P5 CA-04 has been corrected: it now covers invite-first mapping lifecycle and pending-invitation identity binding, not privacy-safe profile discovery.
 
+### Approved product decision — Customer mapping created only on verified acceptance (PD-UX-05, 2026-12-18)
+
+The Project Owner approved creating the explicit Customer→AthleteProfile mapping only inside successful verified invitation acceptance. Sending a Pending invitation creates no mapping row, including no unbound/provisional mapping. The Pending invitation is anchored to the immutable Coach-owned Customer context. After token, expiry, verified Auth email and Customer ownership/state checks, acceptance resolves/reuses or creates the AthleteProfile and creates the mapping as part of the same transaction that activates the relationship and transitions invitations. Option B (provisional mapping at invitation time) is rejected.
+
+This approves the product lifecycle, not the physical table/column/FK design. Mapping archive/reactivation/cardinality, invitation persistence, transaction lock order and active-relationship conflict handling remain open.
+
 ### Approved product decision — competing invitation correlation (2026-12-18)
 
 The Project Owner approved treating Pending invitations with the same normalized recipient email as competing invitations until acceptance. Canonical comparison is case-insensitive `lower(trim(email))`; provider-specific alias folding is prohibited. The issued recipient is immutable. A successful acceptance invalidates all other Pending invitations with the same normalized email atomically. Email is only a temporary invitation-correlation key; the Auth user ID and linked AthleteProfile remain the identity anchor after acceptance. An Auth email change before acceptance requires revoking/reissuing the invitation; later email changes do not alter an established mapping. Different-address invitations are not assumed to belong to the same person.
@@ -399,7 +405,7 @@ The first candidate remains **Identity and explicit Customer mapping foundation*
 CA-01 and CA-02 are evidence gates, not implementation tasks. CA-03 and CA-04 are design-finalization tasks. No application or migration implementation is part of this preparation slice.
 
 ### Current first-slice status
-**BLOCKED — REMAINING DESIGN RECONCILIATION AND ENVIRONMENT EVIDENCE REQUIRED.** The same-normalized-email competing-invitation rule is approved, but the current SQL schema draft must not be used as the basis for executable migrations. Pending-invitation persistence, mapping lifecycle, active-relationship conflict behavior and deterministic lock order remain open. Remote Supabase parity and disposable DB runtime are not verified; no database tests have run. The first implementation slice can be reconsidered only after CA-03/CA-04 design closure and CA-01/CA-02 evidence.
+**BLOCKED — REMAINING DESIGN RECONCILIATION AND ENVIRONMENT EVIDENCE REQUIRED.** The same-normalized-email competing-invitation rule is approved, but the current SQL schema draft must not be used as the basis for executable migrations. Pending-invitation physical persistence, mapping archive/reactivation/cardinality, active-relationship conflict behavior and deterministic lock order remain open. Remote Supabase parity and disposable DB runtime are not verified; no database tests have run. The first implementation slice can be reconsidered only after CA-03/CA-04 design closure and CA-01/CA-02 evidence.
 
 ### Self-review outcome
 The documentation package is suitable for continued implementation planning, but the first identity/mapping slice is not yet READY FOR IMPLEMENTATION. No requirements or product decisions have been changed by this review. No implementation, migration, remote Supabase mutation or test execution was performed.
