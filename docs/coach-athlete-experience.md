@@ -1258,6 +1258,20 @@ The following is a conceptual relational design to be validated against the repo
 - Cross-row invariants (single Active Coach, one InProgress execution, invitation acceptance, revocation serialization) require both database constraints and transactional server operations.
 - Never broaden existing `coach_entities` RLS to implement Athlete sharing.
 
+## 28.2 PD-UX-05 — Customer mapping created only on verified acceptance
+
+**Status:** Approved by the Project Owner — 2026-12-18.
+
+- Sending a Pending invitation does not create a Customer→AthleteProfile mapping, provisional mapping or unbound mapping row.
+- A Pending invitation is anchored to the immutable Coach-owned Customer context and recipient email; it does not require an AthleteProfile or mapping FK to exist.
+- Only after successful token, expiry and verified-email checks does the acceptance transaction resolve/reuse the AthleteProfile for the authenticated Auth user and create the explicit mapping for the invitation's Coach-owned Customer context.
+- Mapping creation, Auth-user/profile link (when a new profile is required), relationship activation, winning invitation acceptance, same-normalized-email competitor invalidation and audit/outbox intent must share one atomic transaction.
+- If any step fails, no partial profile link, mapping, relationship or invitation terminal transition may remain.
+- Option of creating an unbound/provisional mapping at invitation time is rejected.
+- Mapping archive/reactivation, historical mapping reuse and active uniqueness semantics remain technical design decisions; this approval does not prescribe a physical schema or migration.
+
+The Pending invitation must retain a stable reference to the Coach-owned Customer context and revalidate Customer existence, type, ownership and non-deleted state during acceptance. It must not use email to discover or claim an AthleteProfile.
+
 ## 28.1 PD-UX-04 — Competing invitation correlation by normalized recipient email
 
 **Status:** Approved by the Project Owner — 2026-12-18.
