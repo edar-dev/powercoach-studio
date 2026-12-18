@@ -1,6 +1,6 @@
 # Coach–Athlete — Preparation Roadmap
 
-**Status:** Preparation package and bounded RTI handover prepared; Project Owner acceptance pending  
+**Status:** Bounded CA-03/CA-04 identity and mapping foundation READY FOR IMPLEMENTATION; overall product, migration and release readiness remain bounded by their separate gates  
 **Scope:** Product and technical preparation only. No application implementation is authorized by this roadmap.  
 **Repository baseline:** `feature/coach-athlete-schema-draft`  
 **Related PR:** #347 (Draft)  
