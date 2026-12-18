@@ -118,7 +118,7 @@ Under Option A, the acceptance transaction would conceptually:
 
 The final physical model may keep accepted mapping/profile references on the invitation with state-dependent constraints, or represent the accepted association through a separate relationship record. This must be decided from the complete FK/uniqueness dependency map; simply making the current `athlete_profile_id` nullable is not a sufficient design.
 
-**Open behavior requiring explicit disposition:** if the Customer is deleted or no longer owned by the Coach after invitation creation but before acceptance, acceptance must fail without creating profile/mapping/relationship state. Whether the invitation is immediately Invalidated or remains Pending until expiry/revocation must be specified. Likewise, if an Active relationship is discovered at acceptance, define whether the same-email Pending group is invalidated as part of the rejected outcome.
+**Open behavior requiring explicit disposition:** if the Customer is deleted or no longer owned by the Coach after invitation creation but before acceptance, acceptance must fail without creating profile/mapping/relationship state. Decide whether the invitation is immediately Invalidated or remains Pending until expiry/revocation. If an Active relationship is discovered at acceptance, define whether the same-email Pending group is invalidated as part of the rejected outcome.
 
 ## 6. Proposed acceptance criteria for the slice
 
@@ -162,7 +162,7 @@ Cursor may be used to inspect repository source and propose alternatives for the
 
 Cursor's analysis must:
 1. Trace the current DDL, P2 constraints, P3 commands, P4 invite-first journeys and product rules.
-2. Present at least two viable pending-invitation/mapping lifecycle models.
+2. Design and compare physical persistence options that all honor PD-UX-04/PD-UX-05: Pending invitation anchored to immutable Coach-owned Customer context; no mapping/profile FK required while Pending; mapping created only during verified acceptance.
 3. For each model, explain schema changes, unique constraints, foreign keys, lock ordering, competing invitation behavior, idempotency, privacy implications and failure rollback.
 4. Identify which requirements/decisions each model satisfies or conflicts with.
 5. Recommend one model with explicit trade-offs, but leave adoption to the Project Owner.
@@ -173,6 +173,6 @@ Cursor's analysis must:
 
 **BLOCKED — NOT READY FOR IMPLEMENTATION.**
 
-The normalized-email competing-invitation rule (PD-UX-04) and acceptance-time mapping creation (PD-UX-05) are approved. CA-01/CA-02 evidence is absent; the pending-invitation physical schema, mapping archive/reactivation/cardinality, transaction/lock order and active-relationship conflict behavior remain to be finalized. The current SQL identity model still conflicts with invite-first onboarding. The next valid work is design reconciliation and evidence collection, not coding or migration authoring.
+The normalized-email competing-invitation rule (PD-UX-04) and acceptance-time mapping creation (PD-UX-05) are approved. CA-01/CA-02 evidence is absent; the pending-invitation physical schema, mapping archive/reactivation/cardinality, transaction/lock order and active-relationship conflict behavior remain to be finalized. The current SQL identity model still conflicts with the approved invite-first lifecycle and must be redesigned; the approved mapping timing is not reflected in the current draft. The next valid work is design reconciliation and evidence collection, not coding or migration authoring.
 
 The overall preparation package remains **READY FOR IMPLEMENTATION PLANNING — SINGLE-OWNER MODEL**. This does not imply the first slice is implementation-ready, migration-ready or release-ready.
