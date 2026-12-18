@@ -726,7 +726,7 @@ This section supersedes §36 and earlier status statements only where they confl
 
 - CA-01 `access_waitlist` gap accepted as a historical exception for this bounded slice. No ledger repair, migration replay or production mutation is permitted.
 - CA-03/CA-04 logical contract remains normative and complete.
-- CA-03/CA-04 physical decisions PHY-01–PHY-08 are now specified in `docs/coach-athlete-ca03-ca04-physical-design-proposal.md` §11 and the detailed implementation package.
+- CA-03/CA-04 physical decisions PHY-01–PHY-09 are now specified in `docs/coach-athlete-ca03-ca04-physical-design-proposal.md` §11 and the detailed implementation package, including Athlete block history and shared pair-lock behavior.
 - New authoritative task handover: `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`. It defines scope/non-goals, physical persistence, Auth and Customer locking, advisory locks, RPC contracts, RLS/grants, migration order, RTI-01–RTI-10 backlog, acceptance criteria and Cursor instructions.
 - First-slice and P5 handover documents now point to this package and distinguish implementation readiness from migration/release readiness.
 
@@ -734,13 +734,12 @@ This section supersedes §36 and earlier status statements only where they confl
 
 | Dimension | Status | Disposition |
 |---|---|---|
-| Product decisions PD-UX-01–07 | Complete | Approved lifecycle decisions are normative |
-| OPEN-PD-CA-01 block/identity conflict | Open — Project Owner decision required | Cannot guarantee both “no invitation to blocked Athlete” and “no email-based profile lookup” for an unmapped target; invitation capability stays server-disabled |
+| Product decisions PD-UX-01–08 | Complete | PD-UX-08 adopts acceptance-time block enforcement where identity is unknown; no email-based profile lookup |
 | CA-01 ledger disposition | Closed by accepted exception | Exact remote ledger parity is not claimed; no repair/replay |
 | CA-01 Customer source boundary | Complete for this slice | Use current `coach_entities` key; preserve normalized tables and their ACL/RLS |
 | CA-01 normalized provenance | Open, separate | No dependency while this slice does not touch those tables |
 | CA-03/CA-04 logical design | Complete | Normative contract |
-| CA-03/CA-04 physical design | Specified | Owner review pending; PostgreSQL/Auth/Vault proof remains runtime work |
+| CA-03/CA-04 physical design | Specified | Owner review pending; PostgreSQL/Auth/Vault/block-lock proof remains runtime work |
 | Task-level implementation handover | Complete | RTI-01–RTI-10 in the RTI package |
 | CA-02 runtime and tests | Not run | Required before DB change acceptance/deployment |
 | Project Owner self-review | Pending | Cannot be completed or attested by the assistant |
@@ -757,7 +756,7 @@ This section supersedes §36 and earlier status statements only where they confl
 - Delivery token is stored only as encrypted server-only outbox material, never plaintext; Vault/pgcrypto behavior must be verified before activation.
 - Dedicated NOLOGIN function-owner role, FORCE RLS, narrow SECURITY DEFINER helpers/RPCs, fixed search_path and explicit grants form the target security boundary.
 
-These are technical design recommendations, not claims of runtime validation. Project Owner acceptance is required before implementation. Invitation create/accept remains disabled until CA-08 block enforcement is complete or the Project Owner explicitly approves a product change.
+These are technical design recommendations, not claims of runtime validation. Project Owner acceptance is required before implementation. Invitation create/accept remains disabled until PD-UX-08 block history, shared pair-lock enforcement and all required security gates are implemented and verified.
 
 ### 37.4 Final readiness decision
 
