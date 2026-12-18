@@ -4,7 +4,7 @@
 **Date:** 2026-12-18  
 **Applies to:** CA-03, CA-04, CA-06 and CA-07  
 **Supersedes:** Open identity/mapping design questions in coach-athlete-first-slice-preparation.md and conflicting invite-first locking prose in earlier P2/P3/RPC drafts  
-**Normative decisions:** PD-UX-01–PD-UX-07; BASE-001–BASE-109  
+**Normative decisions:** PD-UX-01–PD-UX-08; BASE-001–BASE-110  
 **Mode:** Specification only. No code, executable migration, remote Supabase change or deployment is authorized.
 
 ## 1. Purpose and readiness boundary
@@ -274,7 +274,7 @@ All cases are Designed — not run until implementation environment exists.
 | ID-035 | Exact mapping identifies a blocked Athlete at invitation creation | Generic unavailable result; no invitation/outbox delivery; no block/profile disclosure |
 | ID-036 | Unmapped recipient is blocked Coach/Athlete at acceptance | Pending invite may exist; acceptance resolves Auth-linked profile, invalidates same-email group with `coach_blocked`; no mapping/relationship write |
 
-Existing INV-022 and INV-023 remain authoritative for PD-UX-06/07. Link new IDs to BASE-001–BASE-109 and CA-03/CA-04 in traceability before implementation acceptance.
+Existing INV-022 and INV-023 remain authoritative for PD-UX-06/07. ID-035/ID-036 cover PD-UX-08 block/privacy enforcement and must be linked to BASE-110 in traceability. All cases remain Designed — not run.
 
 ## 10. CA-03/CA-04 acceptance criteria
 
