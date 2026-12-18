@@ -638,3 +638,7 @@ The project constraints do not permit us to manufacture runtime evidence. Contin
 The first slice is explicitly bounded: AthleteProfile identity shell only; no profile personal attributes, CoachProfile persistence, normalized legacy-table changes, media, goals, measurements, calendar, export or deletion implementation. Existing `coach_entities` and normalized tables remain untouched.
 
 No application implementation, executable migration, test execution, infrastructure creation or remote Supabase mutation was performed.
+
+### Physical-design preparation artifact
+
+Added **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md`** as a non-executable physical design proposal for the first identity/mapping slice. It covers the identity shell, Customer mapping, invite-first invitation, relationship, blocks, constraints, RPCs, RLS/grants, migration order and PHY-01–PHY-08 open technical gates. It does not replace the normative logical contract or certify PostgreSQL/Auth behavior. The old SQL draft remains non-executable and is not a migration baseline.
