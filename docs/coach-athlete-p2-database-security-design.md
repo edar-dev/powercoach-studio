@@ -555,3 +555,11 @@ If verified invitation acceptance resolves to an Athlete identity that already h
 This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
 
 **Concurrency/security implication:** Resolve the Auth-linked Athlete identity without email-based profile discovery, serialize the active-relationship check against relationship creation/acceptance, and invalidate the same-email invitation group atomically. A concurrent acceptance must not produce two active relationships or partial invitation transitions.
+
+
+
+## 12. Identity and invite-first security contract update
+
+The authoritative CA-03/CA-04 contract is **docs/coach-athlete-ca03-ca04-implementation-contract.md**. Apply its Pending-invitation no-Profile/no-Mapping persistence model, immutable Coach/Customer/recipient context, acceptance-time Customer ownership validation, Auth-user-only profile resolution, mapping reuse/reactivation rules, same-email group invalidation and global transaction lock order.
+
+RLS/grants remain least-privilege defense in depth. Client direct DML remains denied for identity, mapping, invitation and relationship lifecycle. Customer/profile existence must not be disclosed through list, inbox or error projections. No RLS, grants, RPC or concurrency behavior is runtime-verified by this documentation update; CA-01/CA-02 remain mandatory.
