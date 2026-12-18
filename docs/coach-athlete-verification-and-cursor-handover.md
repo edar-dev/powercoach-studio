@@ -539,7 +539,7 @@ Concrete suites (ID, INV, REL, PUB, EXE, GOAL, MEAS, STAT, CAL, EXP, DEL, NOT, P
 | PREF-011 | Client attempts to set a preference key outside the allowlist | Rejected; no arbitrary key is persisted | API |
 | PREF-012 | Client attempts to use a preference to enable a disabled capability | Denied; feature flag and resource authorization remain server-side | API / security |
 | CPRO-005 | Athlete requests CoachProfile fields not explicitly approved for disclosure | No CoachProfile field is returned | API / RLS |
-| PUB-013 | Coach attempts to publish a plan with media-only dependency while media is excluded | Publication flow remains media-independent; no media command or policy is invoked | API / integration |
+| PUB-014 | Coach attempts to publish a plan with media-only dependency while media is excluded | Publication flow remains media-independent; no media command or policy is invoked | API / integration |
 | SEC-010 | Former Coach replays an idempotency key whose original response contained protected Athlete data | Replay reauthorizes; protected data is not disclosed after revocation | API / security |
 | NOT-009 | Stale notification is opened after relationship revocation | Notification may remain in history, but target access is denied | API / integration |
 | MIG-007 | Migration is interrupted and retried against synthetic disposable data | Retry is idempotent; no duplicate mapping/profile and report counts reconcile | Migration / integration |
