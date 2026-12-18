@@ -28,7 +28,7 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 ### 1.2 Explicitly excluded
 
 - AthleteProfile personal fields, CoachProfile, preferences and profile disclosure.
-- Athlete blocking, relationship revocation/freeze/archive and downstream execution effects (CA-08). Invitation create/accept capability must remain server-disabled until the block behavior is resolved and enforced; see §1.3.
+- Athlete blocking, relationship revocation/freeze/archive and downstream execution effects (CA-08). OPEN-PD-CA-01 in `coach-athlete-open-product-decision-recommendations.md` must be approved; implementing CA-08 alone does not resolve the identity-lookup conflict. Keep invitation create/accept server-disabled until the product decision and required block enforcement are complete.
 - Publication, execution, goals, measurements, statistics, calendar, media, export and deletion workflows.
 - Email-provider selection/provisioning and production delivery activation (D-09 / CA-26).
 - In-app notification routing beyond the business-event/outbox contract (CA-09).
@@ -44,7 +44,7 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 | CA-01 bounded inventory | Physical planning | Complete for the bounded source and accepted waitlist exception; exact migration-ledger parity is not claimed |
 | CA-01 normalized-table provenance | Any work touching normalized legacy tables | Open, explicitly outside this slice |
 | CA-02 disposable runtime | Accepting executable DDL/RPC/RLS or deploying DB changes | Not run; implement a GitHub Actions local-only stack and retain evidence |
-| CA-08 block enforcement | Enabling invitation create/accept | Block semantics are not in this slice; keep the invitation capability disabled until CA-08 is implemented and tested or the Project Owner explicitly approves a product change |
+| OPEN-PD-CA-01 block/identity conflict | Finalizing and enabling invitation create/accept | Project Owner must decide whether a blocked Athlete may receive an invitation when identity is unknown. CA-08 implementation alone does not resolve the conflict. Keep invitation capability disabled until decision and enforcement are complete |
 | Supabase Auth email semantics | Enabling acceptance | Runtime proof required before enabling acceptance |
 | D-05 | Account deletion/retention-sensitive behavior | External gate; account deletion is not implemented in this slice |
 | D-09 | Production invitation email | External provider/configuration gate; outbox may be exercised with a local test adapter |
@@ -68,7 +68,7 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 14. At most one non-archived mapping exists per Coach/AthleteProfile; at most one Active relationship exists per AthleteProfile across all Coaches.
 15. Mapping history is stable: same Coach/Customer cannot silently be rebound to a different AthleteProfile.
 16. Self-invitation is rejected when the authenticated accepting Auth user is the inviting Coach; no self-relationship can be created.
-17. Every mutation is server-authorized, idempotent and transactionally atomic. Client-supplied actor IDs and ownership claims are ignored.
+17. A known Coach/Athlete block is checked after Auth-linked profile resolution and before mapping/relationship writes. Whether an invitation may be created when the target identity is not yet known is OPEN-PD-CA-01.\n18. Every mutation is server-authorized, idempotent and transactionally atomic. Client-supplied actor IDs and ownership claims are ignored.
 
 ## 3. Physical persistence contract
 
@@ -373,7 +373,7 @@ The slice is functionally accepted only when all criteria below pass:
 - **AC-SEC-02:** No client can directly mutate lifecycle tables or execute helper/worker functions.
 - **AC-IDEM-01:** Same key/same hash returns the same logical outcome; same key/different hash conflicts; replay reauthorizes resource-bearing projections.
 - **AC-TX-01:** Any unexpected failure rolls back profile, mapping, relationship, invitation, idempotency, audit and outbox writes together.
-- **AC-INV-10:** Invitation create/accept remains server-disabled until CA-08 block behavior is implemented and verified; no email-based AthleteProfile lookup may be added to bypass the gate.
+- **AC-INV-10:** A known Coach/Athlete block is enforced at acceptance after Auth-linked profile resolution and before mapping/relationship writes. Invitation creation behavior for an unknown target follows the Project Owner's OPEN-PD-CA-01 decision. The feature remains server-disabled until that decision and the required enforcement are implemented and verified.
 - **AC-REG-01:** Existing `coach_entities` Flutter behavior and owner-only policy remain unchanged.
 
 ## 13. Project Owner self-review and RTI decision
@@ -390,7 +390,7 @@ Before changing the bounded slice status to **READY FOR IMPLEMENTATION**, the Pr
 ### Current readiness
 
 **Specification completeness:** prepared for owner review.  
-**Product ambiguity:** none identified within the bounded lifecycle contract.  
+**Product ambiguity:** OPEN-PD-CA-01 remains unresolved: block-at-invitation-creation semantics conflict with invite-first identity privacy. Project Owner decision required.  
 **Physical design:** specified as the implementation target in §§3–10; runtime-specific validation remains mandatory.  
 **Runtime evidence:** Not run; not represented as passed.  
 **Owner self-review:** pending.  
@@ -402,7 +402,7 @@ The package becomes **READY FOR IMPLEMENTATION** when the Project Owner records 
 
 Use this package and the normative logical contract as the source of truth. Before editing, perform RTI-01 and report exact repository files, migration dependencies, Customer soft/hard-delete call paths, Auth email/verification access, existing function roles and generated client impact. Do not use the normalized legacy tables or existing Critical RLS tables.
 
-Implement only the task explicitly selected by the Project Owner. Preserve the schema and RPC contracts in §§3–10. Do not invent product behavior, change email normalization, add profile discovery, weaken RLS, expose tokens, add unapproved retention periods or widen scope. Keep every migration additive and local-runtime validated. Stop if current source code, Supabase Auth behavior, Vault/pgcrypto behavior or existing schema conflicts with this package; report the exact conflict and propose a bounded resolution. Never run a hosted migration, link production, mutate remote Supabase, deploy or claim a test passed without retained evidence and explicit authorization.
+Implement only the task explicitly selected by the Project Owner. Preserve the schema and RPC contracts in §§3–10. Do not invent product behavior, change email normalization, add profile discovery, weaken RLS, expose tokens, add unapproved retention periods or widen scope. Keep every migration additive and local-runtime validated. Stop if OPEN-PD-CA-01 is unresolved for the selected activation scope, or if current source code, Supabase Auth behavior, Vault/pgcrypto behavior or existing schema conflicts with this package; report the exact conflict and propose a bounded resolution. Never run a hosted migration, link production, mutate remote Supabase, deploy or claim a test passed without retained evidence and explicit authorization.
 
 ## 15. Source of truth and supersession
 
