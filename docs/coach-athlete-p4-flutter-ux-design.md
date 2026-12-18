@@ -89,7 +89,8 @@ Athlete sees only invitations addressed to the verified email of the authenticat
 Actions:
 - Accept;
 - Reject;
-- Open details.
+- Open details;
+- Block Coach, only when an AthleteProfile is already linked to the authenticated Auth user. Blocking must not create an AthleteProfile; it invalidates Pending invitations for the same Coach and normalized recipient email. A first-time invitee without a profile may reject instead. No unblock action is included in MVP.
 
 States:
 - empty inbox;
@@ -636,7 +637,7 @@ The following is the authoritative acceptance summary for UX-01–UX-24. Detaile
 | UX-02 Customer–Athlete mapping | Only owned active Customer records can be explicitly mapped; no email/name inference; one active mapping per Coach/Athlete; archive/reactivation preserves history and is serialized | ID-004–ID-007, SEC-002 |
 | UX-03 Invitation composer | Coach selects an owned mapped Customer; recipient and optional message are validated; server determines expiry and enforces no-self/block/active-relationship/duplicate rules | INV-001, INV-009–INV-012 |
 | UX-04 Coach invitation list/detail | Pending invitation can be revoked or resent using same token/expiry; terminal invitations are read-only; delivery state is distinct from invitation state | INV-005, NOT-002 |
-| UX-05 Athlete invitation inbox/detail | Only verified matching recipient can inspect/accept; reject/accept is single-use; competing acceptance invalidates other pending invitations atomically; no profile-existence disclosure | ID-011–ID-015, INV-002–INV-008 |
+| UX-05 Athlete invitation inbox/detail | Only verified matching recipient can inspect/accept; reject/accept is single-use; an existing Auth-linked AthleteProfile may block the Coach from a Pending invitation without profile creation; block invalidates same-Coach/same-email Pending invitations; no profile/block-existence disclosure; no unblock UI in MVP | ID-011–ID-015, ID-035–ID-039, INV-002–INV-008 |
 | UX-06 Relationship detail | Revocation is terminal and freezes InProgress execution; archive is presentation-only; former Coach loses all Athlete personal/derived access | REL-001–REL-005, EXE-019–EXE-021 |
 | UX-07 Publication composer/preview | Preview is non-persisting; backend validates a complete snapshot; publish creates immutable version; republish creates a new version; no media UI or dependency | PUB-001–PUB-010 |
 | UX-08 Athlete publication list/detail/history | Athlete sees only assigned snapshots and permitted history; source edits never rewrite snapshots; withdrawn/superseded versions cannot start new sessions | PUB-002, PUB-007–PUB-010 |
