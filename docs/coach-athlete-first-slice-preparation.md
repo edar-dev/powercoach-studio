@@ -1,6 +1,6 @@
 # Coach–Athlete — First Slice Preparation: Identity and Customer Mapping
 
-**Status:** BLOCKED — remaining lifecycle design and environment evidence required  
+**Status:** RTI package prepared; Project Owner acceptance pending  
 **Date:** 2026-12-18  
 **Branch:** `feature/coach-athlete-schema-draft`  
 **PR:** #347 (Draft)  
