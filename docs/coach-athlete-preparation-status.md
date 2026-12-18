@@ -495,3 +495,22 @@ The current Flutter custom-exercise data path writes to `public.coach_entities`,
 **Remediation design: READY FOR IMPLEMENTATION IN A PINNED DISPOSABLE ENVIRONMENT.** The target grants/policies, migration shape, acceptance criteria, two-user RLS test matrix, data preservation checks and recovery constraints are documented.
 
 **Production apply: BLOCKED.** CA-01 migration-ledger reconciliation, CA-02 disposable runtime and clean replay, external backend consumer confirmation, and explicit production authorization remain mandatory. No migration/test/application code was created or run. No remote setting or data was changed.
+
+
+## 27. CA-01 / CA-02 closure preparation — 2026-12-18
+
+Two implementation-ready technical runbooks have been added:
+
+1. **`docs/coach-athlete-ca01-migration-ledger-reconciliation-runbook.md`** — exact evidence requirements and safe decision paths for the two migration-ledger discrepancies, including conditional ledger-only repair, provenance requirements and the separate JSONB/normalized persistence investigation.
+2. **`docs/coach-athlete-ca02-disposable-runtime-verification-contract.md`** — PostgreSQL 17 disposable runtime, exact CLI pinning procedure, clean replay, pgTAP/RLS/catalog tests, independent-session concurrency harness, CI contract and acceptance criteria.
+
+### Readiness decision
+
+- **CA-01:** inventory and reconciliation procedure complete; remote ledger reconciliation and persistence provenance remain OPEN. No production repair was executed or authorized.
+- **CA-02:** environment/test design complete; pinned runtime, reset/replay, executable tests and CI remain OPEN and not run.
+- **Critical RLS remediation:** bounded implementation contract remains ready for a pinned disposable environment; external consumer confirmation and all runtime gates remain outstanding.
+- **CA-03/CA-04:** logical implementation contract remains complete for implementation planning; physical schema and runtime proof are not certified.
+
+The runbooks deliberately do not invent migration provenance or an exact CLI version. The latter must be selected against current CLI compatibility and pinned identically for local and CI. Historical statements in earlier sections that remote Supabase access was unavailable are superseded by the read-only inventory in §25 and its follow-up evidence sections.
+
+**Overall status:** the remaining CA-01/CA-02 preparation and handover design is now documented. The project is not yet fully READY FOR IMPLEMENTATION because remote parity, disposable runtime proof, Auth behavior, external-consumer confirmation and the D-05/D-07/D-09/D-10 evidence gates remain unresolved. No application code, executable migration, test harness, CI workflow or remote database change was created or run.
