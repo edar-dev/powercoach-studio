@@ -275,11 +275,9 @@ For this project:
 The official CLI reference defines the command shape as supabase migration repair [version] --status applied and states that it inserts a migration-history row without running migration SQL. This is the intended operation for the missing access_waitlist history entry, not db push.
 
 Important distinction:
-- The official reference describes migration repair as repairing remote migration history and requires a linked project.
-- The v3 changelog explicitly changes local/remote defaults for several commands, but does not enumerate migration repair in the commands whose defaults changed.
-- Therefore, do not assume that migration repair can be safely exercised against the local stack, and do not assume its v3.7.0 target flags from older examples.
+- The official reference describes migration repair as repairing remote migration history and requires a linked project. The current CLI reference does not document a local target or a --db-url override for this command. The v3 migration guide changes local/remote defaults for several database commands, but does not list migration repair among them.
 
-The CA-02 experiment must first capture supabase migration repair --help and inspect the pinned v3.7.0 command behavior. If the command supports a local or explicit disposable database URL target, prove that target is loopback and use it. If it only operates against a linked hosted project, the CLI command itself cannot be tested in the local runtime: validate the intended ledger-row semantics with a controlled disposable PostgreSQL fixture, and require a separate throwaway hosted Supabase project for end-to-end CLI validation. Do not create a hosted project/branch or incur cost without the Project Owner's explicit cost/target decision.
+**Current evidence-based conclusion:** treat migration repair as a hosted-project mutation, not as a local-stack command. The local disposable runtime can validate the intended ledger-only state transition using a synthetic fixture, but cannot by itself prove the CLI's hosted command invocation. End-to-end CLI validation requires a separate throwaway hosted Supabase project linked as the target. Do not create a hosted project/branch or incur cost without the Project Owner's explicit cost/target decision. Capture v3.7.0 --help before any such test; do not guess target flags.
 
 ### 12.5 CA-01 waitlist repair candidate
 
@@ -299,15 +297,22 @@ Acceptance for the eventual isolated test:
 7. Confirm no application data, grants, RLS policies, functions, triggers or unrelated ledger rows changed.
 8. Repeat from a fresh fixture and retain command/version/output evidence.
 
-If the command cannot target a local disposable database, keep the command-level test blocked until an isolated hosted Supabase target is explicitly approved. The local fixture still validates the expected ledger-only state transition but does not prove the CLI invocation.
+Because the current official CLI reference describes this command as a remote-history repair requiring a linked project, keep command-level validation blocked until an isolated hosted Supabase target is explicitly approved. The local fixture validates the expected ledger-only state transition but does not prove the CLI invocation.
 
 ### 12.6 Current disposition
 
 - CLI v3.7.0 is the stable candidate, not yet adopted.
 - Existing config.toml remains supported by CLI v3; it has no legacy [inbucket] section. Validate it with the pinned CLI; JSONC conversion is optional and has not been performed.
 - PostgreSQL 17 remains the target major; exact local image and patch are not yet established.
-- The official repair command is confirmed to insert a ledger row without replaying SQL, but its exact v3.7.0 target semantics remain unverified.
+- The official repair command is confirmed to insert a remote ledger row without replaying SQL; the CLI reference requires a linked project and does not document local targeting. Exact v3.7.0 help/confirmation behavior remains unverified.
 - No Docker stack, runtime, CLI, test, migration or CI workflow has been created or executed.
 - No Supabase project or branch has been created and no cost has been incurred.
 
 **CA-02 remains OPEN.** The next implementation action, when separately authorized, is the v3.7.0 config/help smoke test and disposable local stack. The waitlist production ledger repair remains separately gated.
+
+
+**Official references checked**
+- [Supabase CLI v3.7.0 release](https://github.com/supabase/cli/releases/tag/v3.7.0)
+- [Supabase CLI v3 migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3)
+- [Supabase config file formats](https://supabase.com/docs/guides/local-development/cli/config-formats)
+- [Supabase migration repair CLI reference](https://supabase.com/docs/reference/cli/supabase-migration-repair)
