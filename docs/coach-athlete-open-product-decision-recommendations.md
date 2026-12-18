@@ -9,9 +9,17 @@
 | Gate | Recommended disposition | Approval state | Implementation consequence |
 |---|---|---|---|
 | R-01–R-59 traceability | Adopt the controlled re-baseline BASE-001–BASE-106 only if the original ID-to-statement register cannot be recovered after a bounded repository/history search. Preserve the old R identifiers as unresolved historical references; do not create aliases. | Open — product-owner approval required | No implementation task may claim R-01–R-59 coverage until the baseline and crosswalk are approved. |
-| UX-01 AthleteProfile identity and onboarding | Use an invite-first, explicit claim/create flow. No public/global athlete directory, no email/name-based auto-link, no silent merge. Ambiguous profile matches fail closed and enter a manual resolution path. | Open — product decision required | Identity, mapping and invitation flows remain blocked pending approved UX and edge cases. |
+| UX-01 AthleteProfile identity and onboarding | Adopt PD-UX-01 invite-first: Coach invites from an owned Customer without searching/selecting/creating/claiming AthleteProfile; acceptance reuses only a profile already linked to the accepting Auth user or creates/links one atomically. No unlinked-profile discovery, claim or auto-merge. | Resolved — superseded by approved PD-UX-01 | Do not implement the former explicit claim/manual-resolution flow. See `coach-athlete-experience.md` and first-slice preparation for remaining identity-binding design gates. |
 | UX-02 Coach identity disclosure | Disclose only the minimum identity necessary to recognize the inviting Coach. Recommended default: Coach display name only, and only if a verified, user-managed display name exists. Do not expose phone, bio, avatar, website, subscription or Customer data in invitation UI/email by default. | Open — privacy/product approval required | Invitation templates and projections must not be finalized until disclosure is approved. |
 | UX-03 Publication media | Support only Coach-supplied media explicitly attached to a publication; store private immutable object revisions and reference the exact revision from the publication snapshot. No public URL, arbitrary remote URL, or implicit import. Do not set MIME, size, dimension, count or duration limits without product and platform evidence. | Open — product/platform approval required | Media UX, validation, storage policy and operational sizing remain blocked until limits and supported media types are decided. |
+
+### UX-04 — Competing invitation correlation by normalized email
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+Pending invitations with the same normalized recipient email are competing invitations until acceptance. Compare case-insensitively using `lower(trim(email))`; do not fold provider-specific aliases. The issued recipient is immutable. A successful acceptance invalidates every other Pending invitation in the same normalized-email group atomically. Email is only a temporary invitation-correlation key; Auth user ID and the linked AthleteProfile are authoritative after acceptance. An Auth email change before acceptance requires revoke/reissue; later email changes do not alter the established mapping. Different-address invitations are not assumed to belong to the same person.
+
+The product comparison rule is approved. Supabase Auth canonicalization compatibility, persistence schema, mapping lifecycle and transaction/lock design remain technical gates; this decision does not authorize implementation.
 
 ## 2. R-01–R-59 controlled re-baseline
 
