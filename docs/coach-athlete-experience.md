@@ -1642,8 +1642,8 @@ The database test suite must additionally prove:
 
 - A Pending invitation older than seven days is transitioned to Expired during a replacement-invitation transaction, allowing a new token without relying on a scheduled worker.
 - Acceptance of an expired invitation persists the Expired state and does not link the AthleteProfile or create a relationship.
-- Concurrent create-invitation calls for the same Coach/mapping produce one Pending invitation; the profile-first lock order is respected.
-- Concurrent acceptance attempts from different Coaches produce exactly one Active relationship, and the losing invitation is Invalidated or returns the typed active-relationship conflict according to the transaction outcome.
+- Concurrent create-invitation calls for the same Coach/Customer context produce one Pending invitation. Concurrent invitation creation/acceptance for the same normalized recipient email serialize on that email coordination key; acceptance also serializes on Auth user/profile identity. The exact database lock primitive and final FK-driven order require CA-01/CA-02 validation.
+- Acceptance of one invitation invalidates all other Pending invitations with the same normalized recipient email atomically. Concurrent same-email acceptance attempts produce at most one Active relationship and one AthleteProfile per Auth user. Different-address invitations are not presumed to share identity; the Active-relationship invariant blocks a second relationship if one is later presented.
 - A worker crash after claiming an outbox row is recovered after lease expiry; the previous worker cannot acknowledge or reschedule the row with a stale lease token.
 - Repeated outbox delivery creates one logical in-app notification per recipient/event and does not duplicate email intent rows.
 - A Pending or Skipped execution exercise cannot contain performed sets; a Completed exercise may contain zero or more performed sets; all performed sets require positive repetitions.
@@ -1656,9 +1656,9 @@ This section records the integrated review of the product baseline, relational s
 ### 34.1 Resolved consistency corrections
 
 - Relationship and invitation states are separate. Relationship states are Active/Revoked; invitation states are Pending/Accepted/Rejected/Revoked/Expired/Invalidated.
-- Pending invitations from different Coaches may coexist while no Active relationship exists. The first successful acceptance invalidates all competing Pending invitations atomically.
+- Pending invitations from different Coaches may coexist while no Active relationship exists. Under PD-UX-04, invitations with the same normalized recipient email are the competing group; the first successful acceptance invalidates every other Pending invitation in that group atomically. Different-address invitations are not assumed to belong to the same person.
 - An expired Pending invitation must be transitioned to Expired before a replacement invitation for the same mapping is inserted. Expiry is evaluated server-side; a background expiry worker may update inbox presentation, but correctness must not depend on that worker running.
-- Invitation acceptance must lock the AthleteProfile coordination row before locking the invitation. Invitation creation must use the same profile-first lock order. This serializes competing acceptance and creation paths and avoids lock-order inversion.
+- Invitation creation/acceptance must serialize by normalized recipient-email coordination key; acceptance additionally serializes by Auth-user/profile key before mutating invitation, Customer, mapping and relationship rows. The exact PostgreSQL lock primitive and final FK-driven row order remain CA-03/CA-04 design work and must be validated on the pinned CA-01/CA-02 environment. The former AthleteProfile-first lock order is incompatible with invitation creation before profile resolution.
 - Publication withdrawal and supersession block new execution starts but do not invalidate an existing InProgress execution while the relationship remains Active. Relationship revocation freezes it using `frozen_at`; Frozen is not an execution lifecycle status.
 - The notification outbox requires an explicit lease/claim contract. A dispatcher claims work atomically, records a lease expiry and claim token/worker identity, and may acknowledge/retry only while it owns the current lease. Inbox insertion remains idempotent on `(recipient_user_id, event_id)`.
 
