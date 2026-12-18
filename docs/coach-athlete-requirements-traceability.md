@@ -448,3 +448,14 @@ The early decision references are reconciled by decision identifier and canonica
 | D-02 | Extra exercises follow the same Completed/Skipped and performed-set validation as prescribed exercises. | `coach-athlete-experience.md` §33.2; execution narrative §6.6 | P2 §6; P3 execution save/complete contracts; P4 session execution | EXE-011–EXE-019; EXE-022–EXE-027 | EP-04; CA-14–17 |
 | D-03 | First successful invitation acceptance activates one relationship and invalidates competing Pending invitations; Active relationship blocks new invitations/acceptance. | `coach-athlete-experience.md` §33.3; BASE-003–BASE-007, BASE-029–BASE-030 | P2 §§3–4, 8; P3 invitation/relationship transaction contracts; P4 invitation inbox/acceptance | ID-001–ID-015; INV-001–INV-012; REL-001–REL-005; IDEM-001–IDEM-003 | EP-01/02; CA-01–09, CA-36 |
 
+## 6. Traceability quality and final interpretation (2026-12-18)
+
+The current register contains one source row per R-60–R-233 and BASE-001–BASE-106, with design, journey, verification-suite and implementation-workstream references. This is a requirement-level traceability baseline, not proof that every row has a unique executable test or that all acceptance behavior has been independently reviewed.
+
+- REQ-060–REQ-233 are coverage obligations; concrete domain suite IDs are the executable test design units. Where a requirement maps only to a broad suite/range, the mapping is coarse and must be decomposed at implementation-slice planning.
+- BASE-001–BASE-106 remain the adopted canonical early requirement inventory. Legacy R-01–R-59 remain unrecoverable/superseded; no alias mapping is asserted.
+- NFR-001–NFR-013 are individual verification obligations. Each requires a measurable target or an explicit external gate; numeric SLO/RPO/RTO/capacity values remain D-07/D-10 operational inputs.
+- Media-related requirements/tests are deferred from MVP under PD-UX-03; existing backup Storage behavior remains a separate regression obligation.
+- Status is **Designed — not run** for all test obligations. No CI/runtime execution is claimed.
+
+A traceability row is complete for planning only when it identifies: canonical source statement, MVP/deferred/external classification, journey/screen, design contract, concrete verification IDs, affected component/workstream, dependency/gate and acceptance evidence. The engineering team must preserve these links in the implementation backlog.
