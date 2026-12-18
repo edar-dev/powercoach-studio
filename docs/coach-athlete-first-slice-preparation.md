@@ -176,3 +176,14 @@ Cursor's analysis must:
 The normalized-email competing-invitation rule (PD-UX-04) and acceptance-time mapping creation (PD-UX-05) are approved. CA-01/CA-02 evidence is absent; the pending-invitation physical schema, mapping archive/reactivation/cardinality, transaction/lock order and active-relationship conflict behavior remain to be finalized. The current SQL identity model still conflicts with the approved invite-first lifecycle and must be redesigned; the approved mapping timing is not reflected in the current draft. The next valid work is design reconciliation and evidence collection, not coding or migration authoring.
 
 The overall preparation package remains **READY FOR IMPLEMENTATION PLANNING — SINGLE-OWNER MODEL**. This does not imply the first slice is implementation-ready, migration-ready or release-ready.
+
+
+### PD-UX-06 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If the Customer referenced by a Pending invitation has been deleted or is no longer owned by the inviting Coach when acceptance is attempted, acceptance must fail closed. The invitation must transition to `Invalidated` atomically. The failed attempt must create or link no AthleteProfile, create no Customer–Athlete mapping, activate no Coach–Athlete relationship, and leave no partial side effects. This rule applies even when the recipient's Auth email is verified and matches the immutable normalized invitation recipient.
+
+The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
+
+**CA-04 consequence:** Acceptance must revalidate that the invitation's Customer still exists and remains owned by the inviting Coach. If not, invalidate the invitation atomically and perform no identity, mapping or relationship writes.
