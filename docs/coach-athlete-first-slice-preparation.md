@@ -250,3 +250,6 @@ This section supersedes earlier status statements in §§1–12 where they descr
 - **CA-03/CA-04:** logical design complete. The physical DDL/RPC/grants package remains a non-executable design task; the existing SQL draft is incompatible and must not be used as migration baseline.
 
 **Readiness:** Ready for implementation planning and detailed physical-design work. Not yet Ready for database implementation, migration or release. No implementation or remote mutation is authorized by this status.
+
+
+Physical-design handover: `docs/coach-athlete-ca03-ca04-physical-design-proposal.md`. It is a non-executable proposal for owner review; the old SQL draft remains blocked and must not be used as a migration baseline.
