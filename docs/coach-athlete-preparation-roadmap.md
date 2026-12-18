@@ -372,3 +372,14 @@ The self-review identified a blocking mismatch between PD-UX-01 and the current 
 The first candidate is the Identity and explicit Customer mapping foundation (CA-01–CA-04). The Project Owner has approved same-normalized-email Pending invitations as the competing-invitation group (PD-UX-04), with atomic invalidation on successful acceptance; email is not a permanent identity and alias folding is prohibited. The Project Owner has also approved creating the Customer→AthleteProfile mapping only during verified acceptance (PD-UX-05); Pending invitations retain the owned Customer context and create no provisional mapping. CA-01 remote Supabase parity and CA-02 disposable database/runtime are evidence gates. CA-03/CA-04 remain design-finalization tasks for pending-invitation physical persistence, mapping archive/reactivation/cardinality, active-relationship conflict behavior, uniqueness and deterministic lock order. The slice remains **BLOCKED** until those contracts and CA-01/CA-02 evidence are complete.
 
 No implementation, executable migration, remote mutation or test execution is authorized by this roadmap.
+
+
+### PD-UX-06 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If the Customer referenced by a Pending invitation has been deleted or is no longer owned by the inviting Coach when acceptance is attempted, acceptance must fail closed. The invitation must transition to `Invalidated` atomically. The failed attempt must create or link no AthleteProfile, create no Customer–Athlete mapping, activate no Coach–Athlete relationship, and leave no partial side effects. This rule applies even when the recipient's Auth email is verified and matches the immutable normalized invitation recipient.
+
+The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
+
+**Roadmap effect:** Include the acceptance-time Customer existence/ownership revalidation and atomic invalidation behavior in CA-04 design finalization and its verification cases. Do not treat this approval as implementation or migration authorization.
