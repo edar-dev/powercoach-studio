@@ -365,8 +365,8 @@ The repository-side consumer review confirms that the current inspected Flutter 
 **Current disposition:**
 - Security contract: complete for implementation planning.
 - External consumer inventory: open; must be confirmed before restricting operational tables to service-role access.
-- CA-02 runtime/replay/RLS tests: Not run / Blocked under the confirmed project constraints.
+- CA-02 runtime/replay/RLS tests: Not run; the GitHub Actions local-runtime route is documented, but its dedicated workflow and test harness have not yet been implemented or executed.
 - Production apply: blocked. No SQL or migration may be applied to production under this preparation work.
 - Release: blocked until the three Critical findings are remediated and verified, with Security Advisor and regression evidence retained.
 
-The waitlist historical exception is not a reason to block the RLS remediation plan, but the absence of an authorized runtime and unresolved external consumers remain hard stop gates. No remote query or mutation was performed by this documentation update.
+The waitlist historical exception is not a reason to block the RLS remediation plan. The GitHub Actions route removes the need for a local Docker host or hosted Supabase project, but the dedicated workflow/runtime evidence and external-consumer confirmation remain hard stop gates. No remote query or mutation was performed by this documentation update.
