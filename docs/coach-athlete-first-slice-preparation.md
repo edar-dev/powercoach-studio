@@ -221,3 +221,20 @@ The repository-side preliminary inventory is recorded in **docs/coach-athlete-ca
 The same assessment records a README architecture wording discrepancy: README says Supabase is Auth-only, while migrations and AGENTS describe remote Coach entities, billing and backup Storage. Do not silently choose an architecture narrative; resolve against the approved architecture baseline.
 
 Next step requires connecting Supabase and confirming project/environment. First remote operation must be read-only inventory. No remote mutation or migration is authorized.
+
+
+## 12. CA-01 remote Supabase inventory update — 2026-12-18
+
+This section supersedes prior CA-01 statements in §§5–10 that remote Supabase access was unavailable or that the remote inventory remained wholly uninspected.
+
+The Project Owner confirmed Supabase project ref `owtkzvphhapjdfibmebl`. A read-only remote inventory is documented in **docs/coach-athlete-ca01-ca02-environment-readiness.md**.
+
+CA-01 inventory has been performed, but parity remains OPEN:
+- Remote migration history has six entries versus seven tracked migrations. The `access_waitlist` table exists without a corresponding remote migration-history record; the `coach_entities_customer_maximal` migration has a timestamp mismatch.
+- Both JSONB `coach_entities` and normalized Coach persistence tables contain data. Current source-of-truth and cross-model identity mapping are not proven.
+- Three Critical RLS findings affect `public.custom_exercises`, `public.audit_events` and `public.idempotency_records`. The first contains 60 rows. No records were read and no remediation was applied.
+- The remote schema contains no Coach–Athlete invitation, profile, mapping or relationship tables/functions. This remains expected for the documentation-only slice.
+
+CA-02 remains OPEN: no pinned disposable local Supabase/PostgreSQL runtime, reset procedure, clean replay or executable RLS/concurrency proof has been produced.
+
+The security findings must be handled through a separate explicit remediation scope. This inventory did not execute DDL/DML, apply migrations, create database branches, change project/Auth/Storage settings, deploy functions or alter production data. The existing CA-03/CA-04 logical contract remains unchanged; its physical schema and data-source assumptions must be reconciled with the newly observed remote persistence surfaces before executable migration design.
