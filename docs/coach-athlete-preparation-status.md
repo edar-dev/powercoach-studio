@@ -765,3 +765,17 @@ These are technical design recommendations, not claims of runtime validation. Pr
 The documentation work for the bounded slice is complete enough for the Project Owner's final review. The assistant must not mark the slice unconditionally READY FOR IMPLEMENTATION while that owner review is outstanding. Once accepted, implementation can begin under RTI-01–RTI-10; database changes remain blocked from acceptance/deployment until CA-02 and all applicable runtime proof obligations pass.
 
 No application code, executable migration, test harness, CI workflow, remote Supabase change, production mutation or deployment was created or executed in this preparation work.
+
+
+## 38. Project Owner approval — physical design and RTI plan — 2026-12-18
+
+The Project Owner explicitly approved the bounded physical design target in RTI package §§3–10 and the RTI-01–RTI-10 task plan.
+
+- **Physical design:** approved for the bounded identity/invite-first mapping/acceptance slice.
+- **Task plan:** RTI-01–RTI-10 approved as the implementation handover sequence.
+- **PD-UX-08:** block-history persistence, block RPC and shared block-pair advisory-lock enforcement remain in scope.
+- **MVP exclusions:** unblock, block-list projection, account deletion and downstream capabilities remain excluded unless separately approved.
+
+This approval is not evidence that the full PR diff self-review or repository-touchpoint-based task estimates have been completed. Those owner-controlled steps remain pending. The bounded slice therefore remains **PHYSICAL DESIGN AND RTI PLAN APPROVED — FULL OWNER SELF-REVIEW/ESTIMATION PENDING**; do not mark it READY FOR IMPLEMENTATION until those remaining steps are recorded.
+
+**READY FOR MIGRATION** remains blocked on CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence. **READY FOR RELEASE** remains blocked on applicable D-05/D-07/D-09/D-10 and security/operational gates. No implementation, executable migration, test harness, CI workflow or remote Supabase mutation was authorized or performed.
