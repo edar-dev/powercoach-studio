@@ -233,3 +233,81 @@ CA-02 is closed only when:
 - [ ] No test has been represented as passing unless its execution evidence is retained.
 
 **Current result:** the runtime and verification design is complete enough to begin implementation. CA-02 remains OPEN until the runtime, migrations, tests and CI are actually created and executed. No runtime, migration, test or workflow has been created or run as part of this document.
+
+## 12. Current CLI compatibility and migration-repair findings — 2026-12-18
+
+This section records a documentation/release-note check performed after CA-01 established the exact remaining ledger discrepancy. It supersedes the earlier instruction to choose an unspecified CLI version, but it does not claim that a runtime has been installed or tested.
+
+### 12.1 Candidate CLI pin
+
+The latest stable release verified for this assessment is **Supabase CLI v3.7.0**, released 2026-12-17. Do not select the v3.8.0 beta or v4.0.0 prerelease for the baseline runtime.
+
+Candidate pin for the disposable-runtime experiment:
+- Supabase CLI: **3.7.0 stable** (candidate; pin only after local compatibility smoke test).
+- PostgreSQL major: **17**, matching the remote project's reported PostgreSQL 17.6.1.063.
+- Docker-compatible local container runtime: exact version to be captured from the actual implementation host.
+- Local PostgreSQL image tag/digest and actual server_version: capture from the running stack; do not infer them from the remote patch version.
+
+The official release page reports v3.7.0 as stable and the 2026-12-17 release. The v3.8.0 and v4.0.0 tracks visible on the same release page are prereleases and are not candidates for this baseline.
+
+### 12.2 CLI v3 migration/configuration blocker
+
+The tracked repository currently contains supabase/config.toml, with project ref, Auth redirect URLs, API enablement, Storage vector setting and Edge Function JWT settings. It has no [inbucket] section, so the specific legacy-inbucket failure called out in the CLI v3 changelog is not present.
+
+However, the Supabase CLI v3 breaking-change notice states that the configuration format changed from config.toml to config.jsonc. The current tracked file therefore cannot be assumed compatible with v3.7.0 merely because it lacks [inbucket].
+
+**Required before pin adoption:** perform a read-only config conversion analysis against the v3.7.0 config schema, preserve the current Auth/API/Storage/Edge Function semantics, and validate the converted configuration in a disposable local stack. Do not push config to any linked project. Do not convert the tracked repository config as part of this preparation-only step.
+
+### 12.3 CLI v3 target semantics
+
+The CLI v3 changelog states that database commands now default to the local stack and hosted operations require explicit remote targeting/confirmation. It specifically calls out changes to db push, db pull, db dump, migration list, type generation and Storage commands.
+
+For this project:
+- All reset/replay/test commands must explicitly target local.
+- No supabase link is required for the local clean-replay phase.
+- The implementation harness must reject any target that is not loopback/local before destructive commands.
+- Do not use db reset --linked or any remote-target equivalent in CA-02.
+- Do not rely on CLI defaults. Capture exact v3.7.0 --help output for every command in the evidence bundle.
+- The local config's project_id string is not proof of a remote connection, but should be treated as a sensitive routing hint in scripts; destructive tests must still assert the actual database host/target.
+
+### 12.4 migration repair semantics and testability
+
+The official CLI reference defines the command shape as supabase migration repair [version] --status applied and states that it inserts a migration-history row without running migration SQL. This is the intended operation for the missing access_waitlist history entry, not db push.
+
+Important distinction:
+- The official reference describes migration repair as repairing remote migration history and requires a linked project.
+- The v3 changelog explicitly changes local/remote defaults for several commands, but does not enumerate migration repair in the commands whose defaults changed.
+- Therefore, do not assume that migration repair can be safely exercised against the local stack, and do not assume its v3.7.0 target flags from older examples.
+
+The CA-02 experiment must first capture supabase migration repair --help and inspect the pinned v3.7.0 command behavior. If the command supports a local or explicit disposable database URL target, prove that target is loopback and use it. If it only operates against a linked hosted project, the CLI command itself cannot be tested in the local runtime: validate the intended ledger-row semantics with a controlled disposable PostgreSQL fixture, and require a separate throwaway hosted Supabase project for end-to-end CLI validation. Do not create a hosted project/branch or incur cost without the Project Owner's explicit cost/target decision.
+
+### 12.5 CA-01 waitlist repair candidate
+
+Candidate command shape from the official CLI reference (not approved to run):
+
+    supabase migration repair 20261012120000 --status applied
+
+The actual v3.7.0 target flags, confirmation behavior and link requirements must be verified from its own help output. Do not append guessed flags. Do not run it against project owtkzvphhapjdfibmebl without separate explicit authorization.
+
+Acceptance for the eventual isolated test:
+1. Start from a disposable database whose public.access_waitlist schema already matches the migration's post-state.
+2. Confirm its migration history lacks 20261012120000.
+3. Capture a schema/catalog fingerprint before repair.
+4. Execute the supported repair operation only against the isolated target.
+5. Confirm the ledger row is added with the intended version/name and no migration SQL is executed.
+6. Compare the post-repair catalog fingerprint with the pre-repair fingerprint; it must be identical.
+7. Confirm no application data, grants, RLS policies, functions, triggers or unrelated ledger rows changed.
+8. Repeat from a fresh fixture and retain command/version/output evidence.
+
+If the command cannot target a local disposable database, keep the command-level test blocked until an isolated hosted Supabase target is explicitly approved. The local fixture still validates the expected ledger-only state transition but does not prove the CLI invocation.
+
+### 12.6 Current disposition
+
+- CLI v3.7.0 is the stable candidate, not yet adopted.
+- Current config.toml requires v3 format compatibility analysis; no config migration has been performed.
+- PostgreSQL 17 remains the target major; exact local image and patch are not yet established.
+- The official repair command is confirmed to insert a ledger row without replaying SQL, but its exact v3.7.0 target semantics remain unverified.
+- No Docker stack, runtime, CLI, test, migration or CI workflow has been created or executed.
+- No Supabase project or branch has been created and no cost has been incurred.
+
+**CA-02 remains OPEN.** The next implementation action, when separately authorized, is the v3.7.0 config/help smoke test and disposable local stack. The waitlist production ledger repair remains separately gated.
