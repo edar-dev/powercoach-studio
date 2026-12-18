@@ -649,7 +649,7 @@ The following is the authoritative acceptance summary for UX-01–UX-24. Detaile
 | UX-16 Goal proposal review | Athlete proposal does not mutate agreed goal; Coach decision is single-winner and acceptance applies approved change atomically | GOAL-002/003 |
 | UX-17 Measurement list/detail/editor | Every value has supported type/unit/provenance; measured and recorded timestamps differ; correction is append-only; void is auditable; cross-author correction/void is blocked | MEAS-001–MEAS-012 |
 | UX-18 Statistics/progress | Metrics are descriptive, unit-compatible, time-window explicit and derived from effective non-voided data; missing is not zero; no clinical inference or cross-athlete comparison | STAT-001–STAT-010 |
-| UX-19 Calendar | Published and personal schedules are visually distinct; date-only semantics survive timezone/DST; no automatic execution/skip; unsupported timed/delete actions are absent | CAL-001–CAL-008 |
+| UX-19 Calendar | Published and personal schedules are visually distinct; date-only semantics survive timezone/DST; no automatic execution/skip; unsupported timed/delete actions are absent | CAL-001–CAL-008, CAL-009/010 |
 | UX-20 Data export | Export is own-data only, excludes Customer/other-Athlete data, exposes explicit job states and reauthorizes download | EXP-001–EXP-003/006 |
 | UX-21 Deletion request | Request state is accurately represented; Requested is not Completed; no fixed retention promise before D-05 approval | DEL-001–DEL-005 |
 | UX-22 Context-specific search/dashboard | Search is workspace-scoped and server-authorized; no global Athlete directory; direct IDs are reauthorized | ID-005, REL-005, SEC-002–SEC-004 |
