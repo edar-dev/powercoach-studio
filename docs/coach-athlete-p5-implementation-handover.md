@@ -598,3 +598,32 @@ The earlier CA-02 handover assumed a local Docker host or a disposable hosted Su
 - The dedicated database workflow, CLI pin, pgTAP/catalog/RLS tests and independent-session concurrency harness have **not** been created or run.
 
 This makes CA-02 execution feasible within the existing platform, but does not produce runtime evidence by itself. A separate implementation phase must create and execute the workflow before migrations can be accepted or deployed. The exact workflow contract and safety guards are in CA-02 §15.
+
+## 22. Bounded identity/mapping RTI package — 2026-12-18
+
+This section supersedes the earlier first-slice readiness descriptions in §§21 and prior CA-03/CA-04 handover notes where they conflict with the current package.
+
+The bounded **Identity, invite-first Customer mapping and invitation acceptance foundation** now has a consolidated implementation specification in **`docs/coach-athlete-ca03-ca04-rti-implementation-package.md`**. The physical design dispositions are recorded in **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md` §11**.
+
+The package defines:
+- physical table/column/key/constraint targets and composite relationship integrity;
+- Auth deletion fail-closed behavior, current verified-email source and Customer row-lock semantics;
+- advisory-lock derivation and deterministic global lock order;
+- invitation lifecycle truth table and exact RPC inputs/outputs/typed outcomes;
+- transactional audit/idempotency/outbox contract, including encrypted delivery-token handling;
+- least-privilege RLS/grants/function-owner model;
+- migration sequence, RTI-01–RTI-10 task breakdown, acceptance criteria and Cursor execution instructions.
+
+### Scope boundary
+
+The package includes CA-03/CA-04 and the identity-dependent invitation work CA-06/CA-07. It excludes Athlete blocking and relationship revoke/freeze/archive behavior (CA-08), in-app notification routing (CA-09), email-provider provisioning/production delivery (CA-26), deletion workflows and all downstream product domains. CA-13/CA-40 remain deferred.
+
+### Gate disposition
+
+- CA-01 is closed for this bounded slice by the Project Owner's accepted `access_waitlist` historical exception. No repair or replay is permitted.
+- Unknown provenance/consumers of normalized legacy Coach tables remain a separate investigation. This slice must not touch those tables.
+- CA-02 runtime design and GitHub-hosted execution route are documented; the workflow and test harness have not been implemented or executed. Runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before database-change acceptance/deployment.
+- D-05/D-07/D-09/D-10 remain gates for their affected deletion, operations, email and rollout capabilities; they are not blanket blockers for unrelated work in this bounded slice.
+- The Project Owner's self-review and acceptance of the physical choices remain pending. No estimate is fabricated.
+
+**Readiness:** Implementation package prepared for owner review. Do not mark the slice READY FOR IMPLEMENTATION until the owner completes the checklist in RTI package §13. READY FOR MIGRATION and READY FOR RELEASE remain separate evidence gates. This update authorizes no implementation, migration, CI workflow, test execution or remote Supabase mutation.
