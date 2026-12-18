@@ -561,3 +561,20 @@ All new cases are **Designed — not run**. Add their exact links to the require
 - Capture test runner, commit SHA, environment/runtime version, test ID, result, timestamp and sanitized artifact reference.
 - A failed test remains failed until the defect is fixed and the test rerun; weakening an assertion does not close it.
 - Deferred media tests MED-001–007 and MEDIA-001 are **Deferred — future scope**, not Not run MVP obligations. Existing backup Storage regression tests remain applicable and separate.
+
+### INV-022 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Designed — not run.
+
+Given a Pending invitation whose Customer is deleted or transferred away from the inviting Coach before acceptance, attempt acceptance with the correctly authenticated user and verified matching recipient email.
+
+Assertions:
+- Acceptance is rejected.
+- Invitation transitions to `Invalidated` atomically.
+- No AthleteProfile is created or linked.
+- No Customer–Athlete mapping is created.
+- No Coach–Athlete relationship is activated.
+- No partial acceptance/audit/outbox side effects remain.
+- The response does not disclose unrelated AthleteProfile existence or data.
+
+Cover both deletion and ownership-transfer variants, plus a control case where the Customer remains owned by the inviting Coach.
