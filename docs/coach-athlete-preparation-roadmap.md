@@ -301,7 +301,7 @@ P2 §20, P3 §20, P4 §23, P5 §18 and verification §17 contain the adopted con
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
 
-## 17. Final consolidated readiness path (2026-12-18)
+## 17. Historical consolidated readiness path — superseded by §18
 
 This section is the current roadmap status and supersedes earlier historical progress paragraphs that still described R-01–R-59 or PD-UX-01–03 as unresolved product decisions.
 
