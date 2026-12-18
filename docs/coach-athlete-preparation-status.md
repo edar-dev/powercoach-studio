@@ -254,7 +254,7 @@ The source/history review confirms that legacy R-01–R-59 cannot be reconstruct
 
 
 
-## 22. Product decisions adopted and readiness reassessment — 2026-12-17
+## 22. Historical readiness and ownership assessment — superseded by §23
 
 This section supersedes earlier status statements in this file that describe R-01–R-59, PD-UX-01, PD-UX-02 or PD-UX-03 as awaiting Product Owner decisions.
 
