@@ -328,3 +328,40 @@ Before CA-03/CA-04 physical schema or data migration design:
 - The three Critical findings are documented, not remediated.
 - PR #347 must remain Open, Draft and unmerged.
 - This report is evidence for preparation and risk disposition; it is not an implementation authorization, migration baseline or release approval.
+
+
+## 9. Critical RLS remediation contract — 2026-12-18
+
+The detailed implementation contract is now recorded in **docs/supabase-critical-rls-remediation-plan.md**. This section supplements §3.6 and supersedes the earlier statement in §7 that the target access model for the three affected tables had not yet been assessed.
+
+### Confirmed table-specific findings
+
+| Table | RLS | API role grants | Additional evidence |
+|---|---|---|---|
+| `custom_exercises` | Disabled | anon/authenticated have all table privileges | 60 rows, all with non-null `user_id`, one distinct owner; parent self-FK and `customer_exercise_records` FK |
+| `audit_events` | Disabled | anon/authenticated have all table privileges | 0 rows; nullable `user_id`; no FK, trigger or policy |
+| `idempotency_records` | Disabled | anon/authenticated have all table privileges | 0 rows; unique `(user_id,client_key,scope)`; no FK, trigger or policy |
+
+The broad ACL includes TRUNCATE, REFERENCES, TRIGGER and MAINTAIN in addition to CRUD. Existing `service_role` full privileges are present and must be preserved. No grants were observed for the PostgreSQL PUBLIC pseudo-role.
+
+### Current repository compatibility assessment
+
+The current Flutter `CustomExerciseRepository` uses `OfflineRepositorySupport` and `CoachEntitiesRemote`; the remote table used by this code path is `public.coach_entities`, not normalized `public.custom_exercises`. The current `coach_entities` contract remains authenticated owner-scoped CRUD. The current repository and tracked Edge Functions inspected for this assessment contain no call sites for `audit_events` or `idempotency_records`. The normalized tables' external provenance and any deployed external backend consumers remain unknown.
+
+### Target remediation design
+
+- `custom_exercises`: enable RLS; revoke all from PUBLIC and anon; grant authenticated only SELECT/INSERT/UPDATE/DELETE; add an authenticated owner policy with both USING and WITH CHECK on `(select auth.uid()) = user_id`. Preserve existing data, FKs, indexes and service-role access. This retains a potential legacy authenticated-owner CRUD contract while closing anonymous access.
+- `audit_events` and `idempotency_records`: enable RLS, revoke all table privileges from PUBLIC/anon/authenticated, add no client policies, preserve service-role and postgres-owner access. Before deployment, verify any external backend uses a trusted server-side credential/connection; migrate it first if it currently relies on API-role table access.
+- Do not disable RLS or restore broad client grants as rollback. If compatibility fails, adjust the narrow owner/server policy while keeping RLS enabled.
+
+### Readiness
+
+The migration shape, acceptance criteria, catalog assertions, two-user RLS matrix, data-preservation checks, deployment gates and safe recovery rules are specified in **docs/supabase-critical-rls-remediation-plan.md**.
+
+The remediation contract is **READY FOR IMPLEMENTATION IN A PINNED DISPOSABLE ENVIRONMENT**. Production apply remains blocked by:
+1. CA-01 migration-ledger reconciliation and target schema preflight;
+2. CA-02 pinned local Supabase CLI/PostgreSQL 17 runtime, clean replay and executable RLS tests;
+3. confirmation that external backends do not depend on anon/authenticated access to the two operational tables;
+4. separate explicit production authorization.
+
+No migration or test file was created, and no remote grant, policy, RLS setting, row or project setting was modified.
