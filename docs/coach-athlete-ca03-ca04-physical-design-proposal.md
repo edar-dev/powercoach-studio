@@ -1,6 +1,6 @@
 # Coach–Athlete CA-03/CA-04 — Physical Schema and RPC Design Proposal
 
-**Status:** Non-executable physical design proposal; owner review and runtime validation pending  
+**Status:** Non-executable physical implementation target prepared; owner review and runtime validation pending  
 **Date:** 2026-12-18  
 **Normative logical contract:** `docs/coach-athlete-ca03-ca04-implementation-contract.md`  
 **Related evidence:** CA-01 migration ledger runbook; CA-01/CA-02 environment readiness; CA-02 disposable runtime verification contract  
