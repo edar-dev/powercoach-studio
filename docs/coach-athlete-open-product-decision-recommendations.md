@@ -10,8 +10,8 @@
 |---|---|---|---|
 | R-01–R-59 traceability | Adopt the controlled re-baseline BASE-001–BASE-106 only if the original ID-to-statement register cannot be recovered after a bounded repository/history search. Preserve the old R identifiers as unresolved historical references; do not create aliases. | Open — product-owner approval required | No implementation task may claim R-01–R-59 coverage until the baseline and crosswalk are approved. |
 | UX-01 AthleteProfile identity and onboarding | Adopt PD-UX-01 invite-first: Coach invites from an owned Customer without searching/selecting/creating/claiming AthleteProfile; acceptance reuses only a profile already linked to the accepting Auth user or creates/links one atomically. No unlinked-profile discovery, claim or auto-merge. | Resolved — superseded by approved PD-UX-01 | Do not implement the former explicit claim/manual-resolution flow. See `coach-athlete-experience.md` and first-slice preparation for remaining identity-binding design gates. |
-| UX-02 Coach identity disclosure | Disclose only the minimum identity necessary to recognize the inviting Coach. Recommended default: Coach display name only, and only if a verified, user-managed display name exists. Do not expose phone, bio, avatar, website, subscription or Customer data in invitation UI/email by default. | Open — privacy/product approval required | Invitation templates and projections must not be finalized until disclosure is approved. |
-| UX-03 Publication media | Support only Coach-supplied media explicitly attached to a publication; store private immutable object revisions and reference the exact revision from the publication snapshot. No public URL, arbitrary remote URL, or implicit import. Do not set MIME, size, dimension, count or duration limits without product and platform evidence. | Open — product/platform approval required | Media UX, validation, storage policy and operational sizing remain blocked until limits and supported media types are decided. |
+| UX-02 Coach identity disclosure | Invitation shows only an optional explicitly configured Coach display name; otherwise use generic fallback. Never expose Auth email, phone, bio, avatar, website, subscription or Customer data. | Resolved — approved PD-UX-02 | Invitation projection and email template must follow the allowlist; D-05 legal/privacy gate remains separate. |
+| UX-03 Publication media | Exclude publication media from MVP. CA-13/CA-40 and media-specific tests are deferred; CA-28 and no-media publication flow have no media dependency. Existing user-backup Storage is unaffected. | Resolved — approved PD-UX-03 | Reopen only through an approved scope change; preserve unrelated existing Storage behavior. |
 
 ### UX-04 — Competing invitation correlation by normalized email
 
@@ -45,31 +45,25 @@ This gate blocks a defensible claim of complete requirements traceability. It ne
 
 ## 3. UX-01 — AthleteProfile identity and onboarding
 
-### Recommended product behavior
-- Invitation remains the entry point for Coach–Athlete collaboration.
-- The Coach selects an existing Customer record and provides the invitation recipient email; this does not create or expose a global athlete directory.
-- A pre-existing AthleteProfile may be linked only through an explicit, server-validated claim/acceptance process.
-- If no profile exists for the verified recipient, create the AthleteProfile as part of the same atomic acceptance flow.
-- If exactly one eligible unclaimed profile is identified by a trusted, non-email identity proof, present an explicit claim step; do not silently attach it.
-- If zero or multiple candidate profiles exist, fail closed. Do not merge, select by name, or use email equality as proof of identity. Route to a documented support/manual resolution process that does not disclose other profiles.
-- Auth account linking must be unique and atomic. A profile must not be linked to two Auth users.
-- Customer-to-AthleteProfile mapping remains explicit, Coach-scoped and separate from the global AthleteProfile.
-- Duplicate detection may generate a private warning for an authorized operator, but consolidation remains a separate explicit operation with audit history.
+**Status: Resolved — superseded by approved PD-UX-01 invite-first onboarding.**
 
-### Important boundary
-The current product baseline establishes that AthleteProfile may exist without an Auth account and that acceptance must not create duplicates. It does not define a safe global identity proof or profile-discovery mechanism. The recommendation deliberately avoids inventing one.
+- Coach starts from a Customer record owned by that Coach and supplies the invitation recipient email.
+- Coach does not search, browse, select, create or claim an AthleteProfile.
+- The invitee must authenticate and verify the invited email before acceptance.
+- Acceptance reuses only an AthleteProfile already linked to the accepting Auth user; otherwise it creates and links one atomically with relationship activation.
+- No unlinked historical profile is exposed, claimed, selected or auto-merged. Email/name equality is not identity proof.
+- Customer-to-AthleteProfile mapping remains explicit, Coach-scoped and separate from the Auth identity.
+- Auth account linking is unique and atomic; a profile cannot be linked to two Auth users.
+- Duplicate detection or consolidation of unlinked historical profiles is outside this onboarding flow and requires a separately authorized process.
 
-### Acceptance criteria for approval
-- Given a valid invitation and no existing profile, acceptance creates exactly one profile and one relationship atomically.
-- Given an existing profile already linked to the accepting Auth user, acceptance reuses it without duplication.
-- Given a candidate profile not linked to the accepting Auth user, the system never links it solely because email or name matches.
-- Given ambiguous candidate profiles, acceptance does not disclose candidate data and does not create a speculative mapping.
-- Given a profile linked to another Auth user, acceptance fails without revealing the other user's identity.
-- All profile claim/link actions are auditable and idempotent.
-- Customer data remains private to its owning Coach and is never exposed through profile matching.
+The former recommendation for an explicit pre-acceptance profile claim/manual-resolution flow is superseded and must not be implemented.
 
-### Open sub-decision
-The trusted proof required to claim an existing unlinked AthleteProfile is not established by the current baseline. Recommended MVP fallback: do not support claiming an arbitrary pre-existing unlinked profile unless the invitation can be bound to that profile through a verified, non-ambiguous server-side process. Otherwise create a new profile and leave duplicate resolution to a separately authorized workflow.
+**Acceptance evidence**
+- A valid invitation with no profile creates exactly one profile and relationship atomically.
+- An existing profile already linked to the accepting Auth user is reused.
+- An unlinked profile is never linked solely because email or name matches.
+- No response discloses candidate or unrelated profile data.
+- A profile linked to another Auth user cannot be claimed by the accepting user.
 
 ## 4. UX-02 — Coach identity disclosure
 
