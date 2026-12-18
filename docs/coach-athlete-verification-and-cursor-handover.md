@@ -610,3 +610,22 @@ All new and existing cases are **Designed — not run**. Each must be linked to 
 The authoritative CA-03/CA-04 logical contract is **docs/coach-athlete-ca03-ca04-implementation-contract.md**. It adds ID-016–ID-034 for Pending invite persistence, Customer deletion/ownership transfer, mapping reactivation/conflicts, PD-UX-07 rejection, concurrency, email changes, idempotency, expiry, DML denial and enumeration resistance. Existing INV-022 and INV-023 remain canonical product-decision verification cases.
 
 All new and existing cases are **Designed — not run**. Each must be linked to exact BASE requirements and executed on the pinned disposable PostgreSQL/Supabase environment with independent sessions for race tests. Do not count requirement rows as executed tests or infer remote parity from local inventory.
+
+## 14. Current implementation-design handover — 2026-12-18
+
+For the bounded identity/mapping foundation, Cursor must use:
+- `docs/coach-athlete-ca03-ca04-implementation-contract.md` as the normative logical contract;
+- `docs/coach-athlete-ca03-ca04-physical-design-proposal.md` as the non-executable physical design proposal;
+- `docs/coach-athlete-ca01-migration-ledger-reconciliation-runbook.md` for the accepted waitlist historical exception and repository persistence-consumer evidence;
+- `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` for the mandatory runtime verification plan.
+
+The current state is **Ready for implementation planning and detailed physical-design review, not RTI for database implementation**. The existing `docs/sql/coach-athlete-schema-review.sql` remains incompatible/non-executable until reconciled with the physical proposal. Do not copy it into a migration.
+
+Hard stops:
+1. Do not create executable migrations or deploy SQL without CA-02 clean replay, PostgreSQL constraint/catalog, Auth canonicalization, RLS/grant and independent-session concurrency evidence.
+2. Do not change normalized Coach tables or their ACL/RLS; external consumers and provenance are unknown.
+3. Do not repair or replay `20261012120000_access_waitlist`; the Project Owner accepted the missing ledger row as a historical exception.
+4. Do not claim tests passed without execution artifacts.
+5. Do not expand the first slice into profile attributes, media, goals, measurements, calendar, export or deletion workflows.
+
+This handover is documentation-only. No application implementation, migration, test execution or remote mutation is authorized.
