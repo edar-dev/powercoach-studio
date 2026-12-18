@@ -300,3 +300,39 @@ No application code, executable migration, remote Supabase mutation, test execut
 
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
+
+## 23. Current authoritative status (2026-12-18)
+
+This section supersedes historical readiness statements in §§1–22 wherever they conflict with the adopted decisions and consolidated dispositions below.
+
+### Phase status
+| Area | Current status | Evidence / boundary |
+|---|---|---|
+| Product baseline and early requirement re-baseline | Complete for planning | BASE-001–BASE-106 adopted; R-01–R-59 are historical/unrecoverable, not aliases |
+| PD-UX-01/02/03 | Adopted | Invite-first identity; minimal Coach disclosure; media deferred from MVP |
+| P2 Database/security design | Design baseline complete for planning | DB-01–DB-26 dispositions consolidated; no runtime/physical schema certification |
+| P3 Backend/integration design | Design baseline complete for planning | Command/query and conservative behavior contracts consolidated; exact RPC/types and technical proof remain engineering work |
+| P4 Flutter/UX | Design complete for planning | UX-01–UX-24 acceptance summary in P4 §24; no Flutter implementation or accessibility test execution |
+| P5 handover/backlog | Planning package complete, team acceptance pending | CA-01–CA-42; CA-13/40 deferred; ownership and estimates require Engineering |
+| Traceability and verification | Design baseline complete for planning | R-60–R-233 and BASE rows linked; REQ/NFR are coverage obligations; concrete suites designed, not run |
+
+### Explicit unresolved evidence gates
+- Engineering Lead acceptance, accountable implementers, estimates and sprint sequencing.
+- Authorized remote Supabase schema/migration/grant/RLS/function/Storage parity inventory.
+- Pinned disposable PostgreSQL/Supabase environment, clean migration replay, catalog/grant/RLS/RPC and concurrency evidence.
+- D-05 Privacy/Legal approval before deletion/retention-sensitive activation and production release.
+- D-07 numeric SLO/availability/RPO/RTO before production operations commitment.
+- D-09 provider/account/domain/sender/secrets before production invitation email.
+- D-10 workload/capacity evidence before production rollout.
+- Exact profile field allowlists, supported measurement catalogue and any cross-author measurement policy must remain bounded by approved requirements; unsupported behavior fails closed.
+
+### Verification semantics
+- All test catalog entries remain Designed — not run unless a future CI/runtime artifact proves execution.
+- REQ-060–REQ-233 and NFR-001–NFR-013 are requirement-level verification obligations, not standalone passing test cases.
+- Media-specific verification is Deferred — future scope under PD-UX-03; existing user-backup Storage regression remains separate.
+- Static documentation QA does not prove PostgreSQL validity, Supabase parity, RLS, concurrency, performance, accessibility or release readiness.
+
+### Final readiness decision
+**READY FOR IMPLEMENTATION PLANNING.** This is not unconditional authorization to begin implementation, not sprint commitment, not migration readiness and not release readiness. Engineering acceptance and estimates are team-owned; pre-migration and release gates remain assigned to the responsible roles.
+
+**Authorization boundary:** this PR work is documentation-only. No application code, executable migration, remote Supabase mutation, runtime test, merge or Draft-state change is included.
