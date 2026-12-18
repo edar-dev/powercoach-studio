@@ -300,3 +300,32 @@ P2 §20, P3 §20, P4 §23, P5 §18 and verification §17 contain the adopted con
 
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
+
+## 17. Final consolidated readiness path (2026-12-18)
+
+This section is the current roadmap status and supersedes earlier historical progress paragraphs that still described R-01–R-59 or PD-UX-01–03 as unresolved product decisions.
+
+### Completed for implementation planning
+- Product decisions: BASE-001–BASE-106 adopted; PD-UX-01/02/03 adopted; media excluded from MVP.
+- P2: DB-01–DB-26 have consolidated design dispositions in the data dictionary §12. DB-12/24 are deferred; remaining technical and external evidence is classified, not marked passed.
+- P3: command/query, transaction, lock, error, event, outbox, measurement author and personal-schedule boundaries consolidated in §22.
+- P4: UX-01–UX-24 acceptance outcomes and verification references reconciled in §24; historical UX-01/02/03 open-question wording is superseded.
+- P5: CA-01–CA-42 retained as planning backlog; CA-13/CA-40 deferred; CA-28 independent of CA-13.
+- Verification/traceability: R-60–R-233 and BASE-001–BASE-106 have source rows; REQ/NFR entries are coverage obligations, not executable or passed tests. Domain suites remain Designed — not run.
+
+### Remaining gates and owners
+| Gate | Owner | Evidence | Timing |
+|---|---|---|---|
+| Engineering handover acceptance, owners, estimates and sequencing | Engineering Lead / workstream leads | Written acceptance and estimates | Before sprint commitment |
+| Physical schema/RPC review and DB proof | Platform/Database + Backend | PostgreSQL-valid design, grants/RLS, migration replay, independent-account and concurrency tests | Before executable migration is considered deployable |
+| Remote Supabase parity | Platform/Database | Authorized remote inventory and drift report | Before migration finalization |
+| Disposable database runtime | Platform/Database | Pinned runtime and repeatable clean replay | Before DB validation |
+| D-05 | Privacy/Legal | Retention/deletion/legal hold/backup policy | Before deletion activation and production release |
+| D-07 | Platform/Operations | Numeric SLO/availability/RPO/RTO and restore proof | Before production commitment |
+| D-09 | Platform/Operations | Provider/account/domain/sender/secrets and delivery evidence | Before production invitation email |
+| D-10 | Platform/Operations | Workload model and capacity evidence | Before production rollout |
+
+### Phase exit
+F1–F5 document reconciliation and planning baseline are complete in this branch subject to independent review of the generated diffs. F6 requires engineering participation; F7 requires the authorized disposable/remote technical evidence above. No application code, executable migration, remote Supabase mutation, runtime test, merge or PR Draft-state change is authorized or claimed.
+
+**Current status: READY FOR IMPLEMENTATION PLANNING; NOT READY FOR SPRINT COMMITMENT OR MIGRATION DEPLOYMENT until the corresponding gates are met.**
