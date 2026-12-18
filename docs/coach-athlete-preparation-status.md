@@ -532,3 +532,19 @@ The waitlist SQL must not be replayed against production. The only candidate rep
 The customer-maximal filename alignment is a repository-only correction; no remote migration history or schema was changed. JSONB/normalized persistence provenance and Critical RLS remediation remain independent open gates.
 
 **CA-01 remains OPEN.** Migration identity for customerMaximal is reconciled; waitlist ledger disposition and persistence-provenance scope remain open. No remote mutation, migration replay, DDL/DML, push, reset or deployment was performed. PR #347 remains Draft, open and unmerged.
+
+
+## 29. CA-02 current CLI and repair-command preflight — 2026-12-18
+
+Official Supabase release and CLI documentation were checked to replace the earlier unspecified-version assumption.
+
+- Supabase CLI v3.7.0 (stable, released 2026-12-17) is the candidate pin. The v3.8.0 beta and v4.0.0 prerelease are not selected.
+- PostgreSQL 17 remains the target major.
+- The repository currently tracks supabase/config.toml and has no [inbucket] section. CLI v3's breaking-change notice says config.jsonc replaces the old TOML configuration, so v3.7.0 compatibility requires a config mapping and local smoke test before pin adoption.
+- CLI v3 changed command target defaults. Reset/replay/test operations must be explicitly local and guarded by a loopback target check. Do not use linked/remote reset or production credentials.
+- Official migration-repair documentation confirms that marking a version applied inserts a migration-history row without executing migration SQL. It describes remote history repair and requires a linked project. The exact v3.7.0 help/target semantics are not yet verified.
+- If migration repair cannot target a local database, local synthetic-ledger tests can prove the row-only state transition, but command-level validation requires a separately approved throwaway hosted project. No project/branch creation or cost is authorized.
+
+Updated artifact: **docs/coach-athlete-ca02-disposable-runtime-verification-contract.md §12**.
+
+**CA-02 remains OPEN.** No CLI/runtime/config/test implementation or execution was performed. No Supabase project or branch was created and no remote mutation occurred.
