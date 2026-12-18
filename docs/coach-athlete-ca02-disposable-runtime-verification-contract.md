@@ -411,3 +411,60 @@ If no suitable authorized execution environment becomes available, the database 
 The missing `access_waitlist` migration-history row is not resolved by this CA-02 disposition. The Project Owner must still decide between a formally documented historical exception and a separately authorized ledger-only production repair. Neither option is selected here. The migration SQL must not be replayed against production.
 
 No runtime, CLI, configuration, migration, test, workflow, project or branch was created or executed by this disposition. No Supabase remote mutation occurred.
+
+## 15. GitHub-hosted disposable runtime — viable execution route — 2026-12-18
+
+This section supersedes the earlier assumption in §§13–14 that CA-02 runtime execution necessarily requires the Project Owner's local Docker host or a separately created hosted Supabase project.
+
+### 15.1 Evidence that the route is available
+
+Repository inspection confirms:
+- The repository is public (`private = false`).
+- Existing `.github/workflows/flutter-ci.yml` already uses `runs-on: ubuntu-latest`.
+- GitHub Actions has executed PR #347's existing Flutter CI workflow; Actions is enabled for this repository.
+- GitHub documents that a job using `ubuntu-latest` receives a fresh GitHub-hosted VM and that standard runners for public repositories are free and unlimited.
+- Supabase officially documents running database tests in GitHub Actions using a local Supabase stack, the CLI and `supabase test db`.
+- Supabase local development uses a container runtime; the GitHub-hosted runner supplies the ephemeral execution host. Supabase recommends at least 7 GB RAM for the full local stack; the documented standard `ubuntu-latest` runner has 16 GB RAM.
+
+Official references:
+- GitHub-hosted runners: https://docs.github.com/en/actions/how-tos/manage-runners/github-hosted-runners/use-github-hosted-runners
+- GitHub-hosted runner specifications: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+- Supabase automated testing with GitHub Actions: https://supabase.com/docs/guides/deployment/ci/testing
+- Supabase local development: https://supabase.com/docs/guides/local-development
+- Supabase testing and linting: https://supabase.com/docs/guides/local-development/cli/testing-and-linting
+
+### 15.2 Proposed execution model
+
+Use a dedicated database-verification GitHub Actions workflow on `ubuntu-latest`:
+1. Checkout the exact PR commit and record its SHA.
+2. Install the exact pinned Supabase CLI candidate after validating v3.7.0 compatibility and command help.
+3. Assert that no hosted project link, production URL or production secret is present.
+4. Start the local Supabase stack only; do not pass remote flags or link a project.
+5. Capture local target identity and PostgreSQL server version.
+6. Run a clean migration reset/replay against the local stack.
+7. Run catalog, grant, RLS and pgTAP suites.
+8. Run the independent-session concurrency harness against the same local PostgreSQL instance.
+9. Upload redacted logs, test summary and catalog evidence.
+10. Stop the local stack; GitHub decommissions the VM after the job.
+
+No Supabase hosted project, branch, project reference, service-role secret or production credential is required. The accepted `access_waitlist` historical exception removes the need to test or execute hosted `migration repair`; the local replay simply applies the tracked migration to a clean disposable database.
+
+### 15.3 Safety and scope controls
+
+- The workflow must never run `supabase link`, `--remote`, `db push`, `migration repair` or any command targeting a hosted project.
+- Do not provide production Supabase secrets to the job.
+- Assert the database target is loopback/local before reset, migration replay or tests.
+- Use only synthetic Auth users and synthetic fixtures.
+- Do not include production data or secrets in artifacts.
+- Keep this workflow separate from Flutter CI initially; do not make its check required until stable and intentionally adopted.
+- Keep independent-session concurrency tests as a distinct mandatory suite; pgTAP alone is not a concurrency proof.
+
+### 15.4 Current status and authorization boundary
+
+**Execution route identified and documented; workflow not created; runtime tests not run.**
+
+This removes the infrastructure-design blocker: a local disposable Supabase runtime can be hosted on the existing GitHub Actions platform without a local Docker installation or hosted Supabase project. The remaining CA-02 execution blocker is that the dedicated workflow and test harness have not been implemented or run.
+
+Creating the workflow, pinning the CLI, adding executable database tests and adding a concurrency harness are CI/test-infrastructure implementation tasks. They are outside this documentation-only preparation PR and require a separately started implementation phase. Until that work is authorized and executed, all runtime checks remain `Not run`, not `Verified`.
+
+No workflow, CLI pin, test, migration, hosted resource or remote database change was created or executed by this proposal.
