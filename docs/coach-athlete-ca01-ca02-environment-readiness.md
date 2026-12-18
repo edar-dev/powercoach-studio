@@ -403,7 +403,7 @@ The CA-01 runbook has been updated with direct evidence from the remote migratio
 
 ### Migration identity
 
-- The remote `coach_entities_customer_maximal` record is `20261020122505`, with `created_by = edoardo@arlati.dev` and one stored SQL statement.
+- The remote `coach_entities_customer_maximal` record is `20261020122505`, with `created_by = a non-null creator identity` and one stored SQL statement.
 - Its operative DDL matches the tracked migration and the current remote `coach_entities_type_check`.
 - The source commit `f5e21917c4272ebdc2c0251a106f6c332f96fc6b` was created at `2026-10-20T12:24:53Z`, consistent with the remote ledger timestamp 12 seconds later.
 - The repository migration file has been renamed from `20261020085353_...` to `20261020122505_coach_entities_customer_maximal.sql`; its SQL body is unchanged. The data-catalog and Dart row-contract references were updated. This prevents a future CLI from treating the same logical migration as an unmatched local pending version.
