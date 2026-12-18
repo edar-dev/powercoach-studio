@@ -28,7 +28,7 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 ### 1.2 Explicitly excluded
 
 - AthleteProfile personal fields, CoachProfile, preferences and profile disclosure.
-- Athlete blocking, relationship revocation/freeze/archive and downstream execution effects (CA-08).
+- Athlete blocking, relationship revocation/freeze/archive and downstream execution effects (CA-08). Invitation create/accept capability must remain server-disabled until the block behavior is resolved and enforced; see §1.3.
 - Publication, execution, goals, measurements, statistics, calendar, media, export and deletion workflows.
 - Email-provider selection/provisioning and production delivery activation (D-09 / CA-26).
 - In-app notification routing beyond the business-event/outbox contract (CA-09).
@@ -43,7 +43,7 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 | Product and logical contract | Implementation | Complete; PD-UX-01–07 and CA-03/CA-04 contract are normative |
 | CA-01 bounded inventory | Physical planning | Complete for the bounded source and accepted waitlist exception; exact migration-ledger parity is not claimed |
 | CA-01 normalized-table provenance | Any work touching normalized legacy tables | Open, explicitly outside this slice |
-| CA-02 disposable runtime | Accepting executable DDL/RPC/RLS or deploying DB changes | Not run; implement a GitHub Actions local-only stack and retain evidence |
+| CA-02 disposable runtime | Accepting executable DDL/RPC/RLS or deploying DB changes | Not run; implement a GitHub Actions local-only stack and retain evidence |\n| CA-08 block enforcement | Enabling invitation create/accept | Block semantics are not in this slice; keep the invitation capability disabled until CA-08 is implemented and tested or the Project Owner explicitly approves a product change |
 | Supabase Auth email semantics | Enabling acceptance | Runtime proof required before enabling acceptance |
 | D-05 | Account deletion/retention-sensitive behavior | External gate; account deletion is not implemented in this slice |
 | D-09 | Production invitation email | External provider/configuration gate; outbox may be exercised with a local test adapter |
@@ -193,7 +193,7 @@ Use dedicated Coach–Athlete tables. Do not reuse the existing remote `public.a
 **`notification_outbox`**
 - Store `id`, `event_id`, `channel`, `resource_type`, `resource_id`, `template_key`, non-sensitive `payload jsonb`, `secret_payload_ciphertext bytea`, `secret_key_version`, `status`, `attempt_count`, `next_attempt_at`, `claimed_by`, `lease_token`, `lease_expires_at`, `created_at`, `sent_at`, `last_error_code`.
 - Unique `(event_id, channel, resource_type, resource_id)`. Do not duplicate recipient email in the outbox; the trusted worker resolves it from the referenced invitation immediately before delivery.
-- Invitation token is random and high entropy; store only SHA-256 in the invitation row. The delivery token is stored only as authenticated encryption ciphertext in the server-only outbox, never plaintext. Use a Vault-managed secret and `pgcrypto` PGP symmetric encryption; persist a key-version identifier. Decrypt only in the trusted delivery worker. Before delivery, re-read the referenced invitation and require it is still Pending and unexpired; resolve the recipient from that invitation, not from a duplicated outbox email. Clear ciphertext when the invitation becomes terminal or expires. Retain the active key version while any Pending invitation depends on it.
+- Invitation token is random and high entropy; store only SHA-256 in the invitation row. The delivery token is stored only as integrity-protected encrypted ciphertext in the server-only outbox, never plaintext. Use a Vault-managed secret and `pgcrypto` PGP symmetric encryption with AES-256; persist a key-version identifier. Decrypt only in the trusted delivery worker. Before delivery, re-read the referenced invitation and require it is still Pending and unexpired; resolve the recipient from that invitation, not from a duplicated outbox email. Clear ciphertext when the invitation becomes terminal or expires. Retain the active key version while any Pending invitation depends on it.
 - This is the technical mechanism that preserves same-token resend without persisting a plaintext token. It requires local-runtime verification of Vault/pgcrypto behavior and a production secret provisioned separately; no production secret is created by this preparation work.
 - Email provider, sender, domain, retry policy and production activation remain D-09/CA-26 gates. No email provider call occurs inside a database transaction.
 
@@ -372,7 +372,7 @@ The slice is functionally accepted only when all criteria below pass:
 - **AC-SEC-02:** No client can directly mutate lifecycle tables or execute helper/worker functions.
 - **AC-IDEM-01:** Same key/same hash returns the same logical outcome; same key/different hash conflicts; replay reauthorizes resource-bearing projections.
 - **AC-TX-01:** Any unexpected failure rolls back profile, mapping, relationship, invitation, idempotency, audit and outbox writes together.
-- **AC-REG-01:** Existing `coach_entities` Flutter behavior and owner-only policy remain unchanged.
+- **AC-INV-10:** Invitation create/accept remains server-disabled until CA-08 block behavior is implemented and verified; no email-based AthleteProfile lookup may be added to bypass the gate.\n- **AC-REG-01:** Existing `coach_entities` Flutter behavior and owner-only policy remain unchanged.
 
 ## 13. Project Owner self-review and RTI decision
 
