@@ -5,7 +5,7 @@
 
 ## 1. Purpose
 
-P5 assembles the reviewed product, database/security, backend/integration and Flutter/UX specifications into a traceable package that can be handed to an engineering workflow (including Cursor). It must prevent implementation agents from inventing product behavior, silently weakening security or treating design drafts as executed evidence.
+P5 assembles the reviewed product, database/security, backend/integration and Flutter/UX specifications into a traceable package for the Project Owner's planning, self-review and Cursor-assisted implementation workflow. It must prevent implementation agents from inventing product behavior, silently weakening security or treating design drafts as executed evidence.
 
 ## 2. Required source documents
 
@@ -15,8 +15,8 @@ P5 assembles the reviewed product, database/security, backend/integration and Fl
 | `coach-athlete-m0-technical-baseline.md` | Repository/architecture evidence | Complete |
 | `coach-athlete-m1-preparation.md` | Migration, Storage, functions, codec and legacy execution inventory | Repository preparation complete |
 | `coach-athlete-p2-database-security-design.md` | Data/security design | Planning baseline; identity-binding and physical proof remain open |
-| `coach-athlete-p3-backend-integration-design.md` | Backend command/event contracts | Draft; aggregate command/query coverage expanded, reconciliation open |
-| `coach-athlete-p4-flutter-ux-design.md` | UX and client behavior | Draft |
+| `coach-athlete-p3-backend-integration-design.md` | Backend command/event contracts | Planning baseline; invite-first identity-binding mismatch documented; exact RPC/types and runtime proof pending |
+| `coach-athlete-p4-flutter-ux-design.md` | UX and client behavior | Planning baseline; COACH-01 aligned with invite-first; no Flutter implementation |
 | `coach-athlete-technical-implementation-plan.md` | Future implementation sequencing proposal | Historical planning draft; not the preparation roadmap |
 | `sql/coach-athlete-schema-review.sql` | Proposed relational DDL | Review draft only |
 | `sql/coach-athlete-security-rpc-review.md` | RLS/RPC/transaction design | Review draft only |
