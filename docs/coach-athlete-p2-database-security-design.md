@@ -571,7 +571,7 @@ The authoritative CA-03/CA-04 contract is **docs/coach-athlete-ca03-ca04-impleme
 
 RLS/grants remain least-privilege defense in depth. Client direct DML remains denied for identity, mapping, invitation and relationship lifecycle. Customer/profile existence must not be disclosed through list, inbox or error projections. No RLS, grants, RPC or concurrency behavior is runtime-verified by this documentation update; CA-01/CA-02 remain mandatory.
 
-## 20. Bounded identity/mapping physical-design closure — 2026-12-18
+## 23. Bounded identity/mapping physical-design closure — 2026-12-18
 
 This section supersedes earlier DB-01–DB-05, DB-21–DB-23 and DB-26 recommendations only for the bounded CA-03/CA-04/CA-06/CA-07 slice. It does not mark the wider P2 database design complete.
 
