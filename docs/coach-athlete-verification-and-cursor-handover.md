@@ -629,3 +629,9 @@ Hard stops:
 5. Do not expand the first slice into profile attributes, media, goals, measurements, calendar, export or deletion workflows.
 
 This handover is documentation-only. No application implementation, migration, test execution or remote mutation is authorized.
+
+## 15. CA-02 execution host update — GitHub Actions
+
+Use the repository's existing GitHub Actions platform as the planned disposable execution host. A dedicated workflow can start a local Supabase stack on an ephemeral `ubuntu-latest` runner and run the pinned migration/catalog/RLS/concurrency suites without local Docker or a hosted Supabase project.
+
+This is an identified execution route, not execution evidence. The workflow, CLI pin, executable database tests and concurrency harness remain future implementation tasks. Until those tasks are authorized, completed and run, CA-02 checks remain **Not run**. Apply the local-only/no-production-secret guards in CA-02 §15.
