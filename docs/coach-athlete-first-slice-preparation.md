@@ -238,3 +238,15 @@ CA-01 inventory has been performed, but parity remains OPEN:
 CA-02 remains OPEN: no pinned disposable local Supabase/PostgreSQL runtime, reset procedure, clean replay or executable RLS/concurrency proof has been produced.
 
 The security findings must be handled through a separate explicit remediation scope. This inventory did not execute DDL/DML, apply migrations, create database branches, change project/Auth/Storage settings, deploy functions or alter production data. The existing CA-03/CA-04 logical contract remains unchanged; its physical schema and data-source assumptions must be reconciled with the newly observed remote persistence surfaces before executable migration design.
+
+## 13. Current first-slice readiness — 2026-12-18
+
+This section supersedes earlier status statements in §§1–12 where they describe unresolved CA-03/CA-04 product design or claim that the remote inventory has not been performed.
+
+- **Product decisions:** PD-UX-01–PD-UX-07 approved; use `docs/coach-athlete-ca03-ca04-implementation-contract.md` as the normative lifecycle contract.
+- **CA-01 waitlist ledger:** missing `20261012120000` row accepted as a historical exception by the Project Owner. No `migration repair`, SQL replay or production mutation.
+- **CA-01 persistence path:** current inspected Flutter repositories use `coach_entities` as cloud SoT with Drift as cache. Normalized tables coexist remotely, but their provenance/external consumers are unknown. Preserve them; do not mutate their data or grants/RLS as part of this slice.
+- **CA-02:** runtime/test design complete; runtime replay, RLS and concurrency tests remain Not run / Blocked and are mandatory before migration acceptance/deployment.
+- **CA-03/CA-04:** logical design complete. The physical DDL/RPC/grants package remains a non-executable design task; the existing SQL draft is incompatible and must not be used as migration baseline.
+
+**Readiness:** Ready for implementation planning and detailed physical-design work. Not yet Ready for database implementation, migration or release. No implementation or remote mutation is authorized by this status.
