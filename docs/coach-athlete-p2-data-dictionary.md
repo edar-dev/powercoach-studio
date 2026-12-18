@@ -47,7 +47,7 @@ The following lists the current draft columns, not a validation that their const
 | Relation / field | Meaning | Owner / sensitivity | Contract and review |
 |---|---|---|---|
 | `coach_athlete_invitations.id` | Invitation identity | System / S0 | Stable reference |
-| `coach_user_id`, `mapping_id`, `athlete_profile_id` | Invitation ownership and target | Relationship / S1–S2 | Composite integrity must prevent cross-mapping/profile binding |
+| `coach_user_id`, `mapping_id`, `athlete_profile_id` (current SQL draft) | Invitation ownership and target | Relationship / S1–S2 | Current non-null profile binding is incompatible with PD-UX-01 for first-time invitees; final pending-invitation target fields and composite integrity are blocked pending CA-03/CA-04 |
 | `recipient_email`, `recipient_email_normalized` | Delivery/acceptance address | Recipient + System / S2 | Immutable after issue; normalization must match Auth comparison; no alias folding |
 | `token_hash` | One-time token verifier | System / S3 | Never returned to client or logged; raw token exists only in controlled delivery flow |
 | `status` | Pending/Accepted/Rejected/Revoked/Expired/Invalidated | System / S0 | Only transition RPC; terminal timestamp consistency DB-21 |
@@ -389,3 +389,8 @@ This section supersedes the initial blanket Open wording in §5. It distinguishe
 - **Resolved by runtime evidence:** none. No DB item is represented as PostgreSQL/Supabase/RLS/concurrency verified.
 
 P2 is complete for **implementation planning** only when the physical-design task breakdown preserves these dispositions, identifies the named technical owners, and carries the explicit proof obligations into engineering. The current SQL draft remains non-executable review material.
+
+
+### 12.2 Invite-first identity-binding compatibility blocker
+
+The current draft field inventory for `coach_customer_athlete_mappings` and `coach_athlete_invitations` assumes that `athlete_profile_id` is available before invitation creation. PD-UX-01 makes that assumption invalid for first-time invitees. The final physical model must support a Pending invitation bound to an owned Customer context without forcing Coach-driven profile discovery or pre-acceptance profile creation. The relationship/mapping profile identity is resolved or created during verified acceptance. Exact pending-invitation fields, mapping creation timing, competing-invitation correlation and lock order remain open under CA-03/CA-04. This is a design blocker, not a request to simply make the existing columns nullable.
