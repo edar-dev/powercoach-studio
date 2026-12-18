@@ -182,7 +182,7 @@ Reject acceptance when the authenticated identity resolves to an Athlete who alr
 
 ## 9. OPEN-PD-CA-01 — Athlete block versus invite-first identity privacy
 
-**Status:** Open — Project Owner decision required before invitation capability activation.  
+**Status:** Approved — Option A adopted by the Project Owner under the standing instruction to proceed with the recommended solution (2026-12-18).  
 **Conflict:** The product baseline says an Athlete block prevents a Coach from creating a new invitation and from completing acceptance. The approved invite-first contract deliberately prevents resolving an AthleteProfile from recipient email at invitation creation. A block is stored against the explicit Coach/Auth-user and AthleteProfile identities. For a first-time or differently addressed invite, the server cannot know whether the recipient is the blocked Athlete without performing the prohibited email-based profile lookup.
 
 ### Options
@@ -208,4 +208,4 @@ Adopt **Option A** if the product owner accepts the distinction between *creatin
 - API responses do not disclose the existence of a block or blocked AthleteProfile to an unrelated Coach.
 - The requirements baseline, P2/P3/P4 contracts, verification catalogue, RTI package and feature-activation gate are updated consistently.
 
-Until this decision is approved, invitation create/accept must remain server-disabled. This is a genuine product-policy conflict, not a missing SQL or runtime detail.
+The product-policy conflict is closed by PD-UX-08. Invitation activation still depends on implementing and verifying the block table/checks and the other CA-02/Auth/security gates. This is no longer an open product decision.
