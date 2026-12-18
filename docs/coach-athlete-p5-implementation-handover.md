@@ -599,7 +599,7 @@ The earlier CA-02 handover assumed a local Docker host or a disposable hosted Su
 
 This makes CA-02 execution feasible within the existing platform, but does not produce runtime evidence by itself. A separate implementation phase must create and execute the workflow before migrations can be accepted or deployed. The exact workflow contract and safety guards are in CA-02 §15.
 
-## 22. Bounded identity/mapping RTI package — 2026-12-18
+## 24. Bounded identity/mapping RTI package — 2026-12-18
 
 This section supersedes the earlier first-slice readiness descriptions in §§21 and prior CA-03/CA-04 handover notes where they conflict with the current package.
 
