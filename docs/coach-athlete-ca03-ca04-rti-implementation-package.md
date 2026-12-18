@@ -219,11 +219,11 @@ Customer key in the current repository/remote model is `(user_id, type, id)`; Cu
 
 Every create/accept/archive/reactivate command validates the Customer in the same transaction:
 1. Acquire the required email/Auth coordination locks first, following §6.
-2. Lock the exact `coach_entities` Customer row with `SELECT ... FOR UPDATE` using `user_id = auth.uid()`, `type = 'customer'`, `id = customer_id`.
+2. Lock the exact `coach_entities` Customer row with `SELECT ... FOR UPDATE` using the immutable inviting Coach ID from the invitation, `user_id = invitation.coach_user_id`, `type = 'customer'`, `id = invitation.customer_id`. For invitation creation/archive/reactivation, the Coach ID is derived from `auth.uid()`; for acceptance/rejection, it is read from the locked invitation and is not the accepting Athlete's Auth ID.
 3. Re-read `user_id`, `type`, `id` and `deleted` after the lock.
 4. If missing, wrong type, soft-deleted or no longer Coach-owned, return the approved typed outcome; acceptance invalidates the same-email Pending group with no identity side effects.
 
-The existing owner hard DELETE and soft-delete UPDATE acquire a row lock on the same row. If deletion commits first, acceptance finds no valid Customer and invalidates. If acceptance locks first, deletion waits until acceptance commits; the acceptance is ordered before the later deletion. This serializes the race without adding a Customer FK or changing `coach_entities` grants/RLS.
+The existing owner hard DELETE and soft-delete UPDATE acquire a row lock on the same row. If deletion or ownership transfer commits first, acceptance finds no row under the invitation's immutable Coach ID and invalidates. If acceptance locks first, deletion/transfer waits until acceptance commits; the acceptance is ordered before the later mutation. This serializes the race without adding a Customer FK or changing `coach_entities` grants/RLS.
 
 **Non-interference:** do not change the existing Customer delete implementation, table, policies, grants or JSONB payload in this slice. A post-acceptance Customer deletion does not cascade or rewrite mapping/relationship history. Any future policy that archives a mapping or revokes a relationship on Customer deletion is a separate product decision and is not inferred here.
 
@@ -305,7 +305,7 @@ Do not expose whether another Coach has an invitation, whether an unlinked Athle
 - Sensitive reads use narrow RPC projections; no direct invitation SELECT by recipient email.
 - AthleteProfile own-row SELECT may be granted through a strict `user_id = auth.uid()` policy; no client profile insert or Auth-link update.
 - Create a dedicated `NOLOGIN NOBYPASSRLS` function-owner role for the new tables. Use SECURITY DEFINER only for narrowly scoped RPCs, fixed search_path, fully qualified object references, explicit actor checks and explicit EXECUTE grants.
-- The Customer row-lock and Auth email helper are separately owned, narrowly scoped SECURITY DEFINER helpers; execute is granted only to the function-owner role, never directly to anon/authenticated.
+- The Customer row-lock helper accepts an explicit immutable Coach ID only from the locked invitation context (or `auth.uid()` for Coach-initiated commands); it must not trust a client-supplied owner ID. The Auth email helper resolves only `auth.uid()`. Both helpers are separately owned, narrowly scoped SECURITY DEFINER helpers; execute is granted only to the function-owner role, never directly to anon/authenticated.
 - Revoke function EXECUTE from PUBLIC by default. Grant authenticated only the user-facing RPCs. Worker-only outbox functions are not exposed to authenticated.
 - Do not change RLS/grants on `coach_entities`, normalized legacy tables, `audit_events`, `idempotency_records` or any unrelated object.
 - No service-role key is embedded in Flutter or returned from any RPC.
