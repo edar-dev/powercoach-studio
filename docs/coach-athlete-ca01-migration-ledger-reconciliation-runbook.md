@@ -256,3 +256,42 @@ The migration ledger contains no stored SQL for this table. Therefore the databa
 - No DDL, DML, migration repair, migration apply, push, reset, branch creation, deployment or production mutation was performed.
 - The remote schema and ledger may change after the capture; take a fresh snapshot immediately before any separately authorized repair.
 - CA-02 must validate the exact CLI repair behavior. Do not infer CLI flags or use a production-target command from this document alone.
+
+
+## 12. Superseding reconciliation summary — 2026-12-18
+
+This section supersedes contradictory preliminary wording in §§2, 5 and 6. The evidence follow-up in §11 is authoritative.
+
+### Canonical migration set
+
+The repository branch now contains seven tracked migrations with the following versions:
+
+- `20260709143000`
+- `20260716220000`
+- `20260719220000`
+- `20260808220000`
+- `20261003200000`
+- `20261012120000`
+- `20261020122505`
+
+The last file is `20261020122505_coach_entities_customer_maximal.sql`. Its SQL body was preserved while its timestamp was aligned with the proven remote ledger identity. The shared catalog documentation and Dart row-contract comment were updated to reference the canonical filename.
+
+### Final migration dispositions
+
+| Migration | Remote ledger/catalog evidence | Repository disposition |
+|---|---|---|
+| First five versions | Exact version/name match | No change |
+| `20261020122505` customer maximal | Remote row and stored SQL match the tracked DDL; remote CHECK matches | Canonical filename aligned |
+| `20261012120000` access waitlist | No remote ledger row; remote catalog matches migration post-state | Do not replay; ledger-only repair candidate pending isolated command validation and explicit production authorization |
+
+The previous §6 wording suggesting a second timestamp mismatch is superseded: after repository alignment, there is no separate `20261020085353` tracked migration. The canonical remote version is `20261020122505`.
+
+### CA-01 closure boundary
+
+The migration-file/ledger comparison has one remaining discrepancy: `access_waitlist`. Its original execution channel is unknown, so catalog parity must not be overstated as proof of deployment provenance.
+
+CA-01 can be closed for the bounded Coach–Athlete implementation slice only after one of these explicit outcomes:
+1. a separately authorized ledger-only repair is validated and verified; or
+2. the Project Owner formally accepts the missing history row as a documented historical exception, with an explicit rule that no production replay occurs.
+
+The broader JSONB/normalized persistence provenance remains a separate architecture investigation. For the Coach–Athlete slice, preserve both representations and do not infer data equivalence or deprecation.
