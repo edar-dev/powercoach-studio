@@ -637,3 +637,10 @@ The package includes CA-03/CA-04 and the identity-dependent invitation work CA-0
 The Project Owner approved the physical design target in RTI package §§3–10 and the RTI-01–RTI-10 task plan.
 
 This accepts the bounded technical design and implementation handover, including PD-UX-08 block persistence and enforcement. It does not record completion of the full PR-diff self-review or task estimates derived from actual repository touchpoints; both remain owner-controlled outstanding steps. Do not mark the slice READY FOR IMPLEMENTATION until they are recorded. Migration and release readiness remain separate evidence gates. No implementation or database mutation is authorized by this approval.
+
+
+## 25. Bounded slice readiness and initial estimates — 2026-12-18
+
+The Project Owner confirmed the full PR #347 diff review is complete and acceptable. Physical design §§3–10 and RTI-01–RTI-10 were previously approved. Initial task estimates, their repository evidence and assumptions are recorded in RTI package §11.1.
+
+**Bounded CA-03/CA-04 identity and mapping foundation: READY FOR IMPLEMENTATION.** This is a bounded implementation handover status, not migration readiness or release readiness. RTI-01 is the first execution task and must confirm the complete Customer CRUD/delete consumer surface, particularly the difference between the currently inspected Flutter soft-delete path and the SQL-level authenticated DELETE grant. CA-02 runtime/Auth/Vault/RLS/concurrency evidence remains mandatory before database-change acceptance/deployment. No implementation or database mutation was performed by this documentation update.
