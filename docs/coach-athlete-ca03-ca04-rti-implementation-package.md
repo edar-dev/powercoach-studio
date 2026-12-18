@@ -68,7 +68,8 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 14. At most one non-archived mapping exists per Coach/AthleteProfile; at most one Active relationship exists per AthleteProfile across all Coaches.
 15. Mapping history is stable: same Coach/Customer cannot silently be rebound to a different AthleteProfile.
 16. Self-invitation is rejected when the authenticated accepting Auth user is the inviting Coach; no self-relationship can be created.
-17. A known Coach/Athlete block is checked after Auth-linked profile resolution and before mapping/relationship writes. Whether an invitation may be created when the target identity is not yet known is OPEN-PD-CA-01.\n18. Every mutation is server-authorized, idempotent and transactionally atomic. Client-supplied actor IDs and ownership claims are ignored.
+17. A known Coach/Athlete block is checked after Auth-linked profile resolution and before mapping/relationship writes. Whether an invitation may be created when the target identity is not yet known is OPEN-PD-CA-01.
+18. Every mutation is server-authorized, idempotent and transactionally atomic. Client-supplied actor IDs and ownership claims are ignored.
 
 ## 3. Physical persistence contract
 
