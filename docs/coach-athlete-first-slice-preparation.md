@@ -198,3 +198,13 @@ If verified invitation acceptance resolves to an Athlete identity that already h
 This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
 
 **CA-04 consequence:** An already Active relationship for the resolved Athlete is a rejected acceptance outcome. Atomically invalidate the full same-normalized-email Pending group; preserve the existing relationship and create no mapping/profile/relationship side effects.
+
+
+
+## 11. CA-03/CA-04 logical design closure (2026-12-18)
+
+The authoritative logical implementation contract is now **docs/coach-athlete-ca03-ca04-implementation-contract.md**. It supersedes the open design questions and provisional recommendations in §§5–10 wherever they conflict. In particular, it closes the Customer-context persistence behavior, mapping archive/reactivation/cardinality, PD-UX-06/07 acceptance outcomes, transaction ordering, idempotency, privacy and verification design.
+
+**Updated readiness:** logical design complete; CA-01 remote Supabase inventory and CA-02 disposable pinned PostgreSQL/Supabase runtime remain evidence gates. Do not mark the slice migration-ready or release-ready until those gates and the contract's runtime proof obligations pass. No code, executable migration or remote mutation is authorized by this document update.
+
+The implementation contract specifies a transaction-scoped lock protocol and typed committed rejection outcomes. Exact DDL, FK representation for Customer deletion, lock primitive/hash implementation, grants/RLS and RPC signatures must be validated against the repository and pinned environment before implementation.
