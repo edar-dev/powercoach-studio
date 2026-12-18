@@ -372,12 +372,18 @@ The self-review covered all 18 changed files in PR #347, with detailed cross-che
 - P3's earlier mapping command accepted a Coach-supplied AthleteProfile ID. It has been corrected to state that profile resolution and mapping binding are acceptance-side effects, while the pending-invitation persistence contract remains unresolved.
 - P5 CA-04 has been corrected: it now covers invite-first mapping lifecycle and pending-invitation identity binding, not privacy-safe profile discovery.
 
+### Approved product decision — competing invitation correlation (2026-12-18)
+
+The Project Owner approved treating Pending invitations with the same normalized recipient email as competing invitations until acceptance. Canonical comparison is case-insensitive `lower(trim(email))`; provider-specific alias folding is prohibited. The issued recipient is immutable. A successful acceptance invalidates all other Pending invitations with the same normalized email atomically. Email is only a temporary invitation-correlation key; the Auth user ID and linked AthleteProfile remain the identity anchor after acceptance. An Auth email change before acceptance requires revoking/reissuing the invitation; later email changes do not alter an established mapping. Different-address invitations are not assumed to belong to the same person.
+
+The product rule is adopted. Supabase Auth normalization compatibility, physical persistence, mapping lifecycle, active-relationship conflict behavior and lock/uniqueness strategy remain design/validation work; no SQL schema or implementation is approved by this decision.
+
 ### Required design resolution — no implementation assumption
 Before CA-03/CA-04 can be marked design-complete, the Project Owner must approve a coherent contract for:
 1. What immutable Coach-owned Customer context a Pending invitation stores before AthleteProfile exists.
 2. Whether the mapping row is created at invitation time in an unbound state or only during acceptance.
 3. How a verified acceptance binds the resolved/reused-or-created AthleteProfile to the Customer and invitation atomically.
-4. How competing Pending invitations are identified and invalidated when the shared AthleteProfile identity is only resolved at acceptance.
+4. How the approved same-normalized-email Pending invitation group is serialized and invalidated atomically, including independent-session races; different-address invitations must not be assumed to share identity.
 5. Which uniqueness constraints and lock order serialize invitation creation, acceptance, mapping binding and concurrent acceptance without exposing profile existence.
 6. How archived mapping reactivation and the one-active-mapping-per-Coach/Athlete rule behave under the revised lifecycle.
 
@@ -393,7 +399,7 @@ The first candidate remains **Identity and explicit Customer mapping foundation*
 CA-01 and CA-02 are evidence gates, not implementation tasks. CA-03 and CA-04 are design-finalization tasks. No application or migration implementation is part of this preparation slice.
 
 ### Current first-slice status
-**BLOCKED — DESIGN RECONCILIATION AND ENVIRONMENT EVIDENCE REQUIRED.** The current SQL schema draft must not be used as the basis for executable migrations. Remote Supabase parity and disposable DB runtime are not verified; no database tests have run. The first implementation slice can be reconsidered only after the identity-binding contract is approved and the CA-01/CA-02 evidence is recorded.
+**BLOCKED — REMAINING DESIGN RECONCILIATION AND ENVIRONMENT EVIDENCE REQUIRED.** The same-normalized-email competing-invitation rule is approved, but the current SQL schema draft must not be used as the basis for executable migrations. Pending-invitation persistence, mapping lifecycle, active-relationship conflict behavior and deterministic lock order remain open. Remote Supabase parity and disposable DB runtime are not verified; no database tests have run. The first implementation slice can be reconsidered only after CA-03/CA-04 design closure and CA-01/CA-02 evidence.
 
 ### Self-review outcome
 The documentation package is suitable for continued implementation planning, but the first identity/mapping slice is not yet READY FOR IMPLEMENTATION. No requirements or product decisions have been changed by this review. No implementation, migration, remote Supabase mutation or test execution was performed.
