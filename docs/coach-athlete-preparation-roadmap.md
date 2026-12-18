@@ -410,3 +410,26 @@ CA-03/CA-04 logical design deliverable is complete and documented in **docs/coac
 ## 9. CA-01/CA-02 evidence sequence
 
 Repository inventory is captured in **docs/coach-athlete-ca01-ca02-environment-readiness.md**. CA-01 remote parity is blocked on Supabase connection and Project Owner confirmation of the target environment. CA-02 is blocked on pinning Supabase CLI/PostgreSQL versions and establishing a disposable reset/replay harness. Do not mark either gate passed based on repository-only inspection. The first connected Supabase operation is read-only inventory; no migration, DDL, DML, branch creation or settings mutation is included in that authorization.
+
+## 10. Current RTI readiness decision — 2026-12-18
+
+This section supersedes earlier roadmap status where it conflicts with the latest CA-01/CA-02 evidence and the authoritative CA-03/CA-04 contract.
+
+### First-slice readiness
+- PD-UX-01–PD-UX-07 are approved; the logical identity/invitation/mapping/relationship contract is complete.
+- CA-01 remote inventory is complete. The `access_waitlist` ledger gap is closed by accepted historical exception; no repair or replay is permitted.
+- Repository evidence confirms current Flutter Customer/measurement/workout/note/maximal/custom-exercise persistence uses `coach_entities` with Drift as cache. Normalized tables remain preserved; external consumers/provenance remain unknown and are outside the first-slice write scope.
+- CA-02 runtime contract is complete, but replay, PostgreSQL, RLS and independent-session concurrency tests are Not run / Blocked.
+- Physical DDL, exact RPC signatures and grants/RLS remain a non-executable design task. Existing SQL draft is not a migration baseline.
+
+### Readiness matrix
+| Level | Status | Exit condition |
+|---|---|---|
+| Product/requirements | Ready | Approved decisions and traceability retained |
+| Logical design | Ready | CA-03/CA-04 contract |
+| Implementation planning | Ready | Bounded scope, dependencies, task AC and Cursor handover |
+| Physical DB implementation | Blocked | Physical design review plus authorized runtime/Auth evidence |
+| Migration | Blocked | Clean replay, catalog, grants/RLS and concurrency proof |
+| Release | Blocked | Applicable security, privacy, email, operations and capacity evidence |
+
+**Current decision:** The first slice is ready for implementation design and task breakdown, but not RTI for database implementation. The overall Coach–Athlete program must not be labelled RTI until the affected slice's physical design and evidence gates are closed. No implementation or remote mutation is authorized by this roadmap update.
