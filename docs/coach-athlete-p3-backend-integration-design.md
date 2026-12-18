@@ -680,6 +680,6 @@ The RTI package resolves the physical contract for:
 - dedicated idempotency/audit/outbox tables and encrypted delivery-token handling;
 - narrow RPC signatures, RLS/grants and function-owner security boundary.
 
-The bounded slice includes the block table and block/unblock commands required by PD-UX-08. Broader relationship revoke/freeze/archive behavior remains CA-08; in-app notification routing remains CA-09; email provider provisioning remains CA-26; deletion workflow remains D-05/CA-25. Email outbox intent is transactional; production provider delivery remains disabled until D-09 is satisfied.
+The bounded slice includes the block table and Athlete block command required by PD-UX-08; unblock behavior remains outside MVP scope pending a separate product decision. Broader relationship revoke/freeze/archive behavior remains CA-08; in-app notification routing remains CA-09; email provider provisioning remains CA-26; deletion workflow remains D-05/CA-25. Email outbox intent is transactional; production provider delivery remains disabled until D-09 is satisfied.
 
 **Readiness:** Backend integration contract for the bounded identity/mapping slice is prepared for Project Owner review. The owner must accept the physical choices in RTI package §13 before the slice is marked READY FOR IMPLEMENTATION. Runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency proof remain mandatory before database-change acceptance/deployment. No implementation or runtime execution is claimed.
