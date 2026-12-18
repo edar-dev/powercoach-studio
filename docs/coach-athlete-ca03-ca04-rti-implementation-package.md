@@ -43,7 +43,8 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 | Product and logical contract | Implementation | Complete; PD-UX-01–07 and CA-03/CA-04 contract are normative |
 | CA-01 bounded inventory | Physical planning | Complete for the bounded source and accepted waitlist exception; exact migration-ledger parity is not claimed |
 | CA-01 normalized-table provenance | Any work touching normalized legacy tables | Open, explicitly outside this slice |
-| CA-02 disposable runtime | Accepting executable DDL/RPC/RLS or deploying DB changes | Not run; implement a GitHub Actions local-only stack and retain evidence |\n| CA-08 block enforcement | Enabling invitation create/accept | Block semantics are not in this slice; keep the invitation capability disabled until CA-08 is implemented and tested or the Project Owner explicitly approves a product change |
+| CA-02 disposable runtime | Accepting executable DDL/RPC/RLS or deploying DB changes | Not run; implement a GitHub Actions local-only stack and retain evidence |
+| CA-08 block enforcement | Enabling invitation create/accept | Block semantics are not in this slice; keep the invitation capability disabled until CA-08 is implemented and tested or the Project Owner explicitly approves a product change |
 | Supabase Auth email semantics | Enabling acceptance | Runtime proof required before enabling acceptance |
 | D-05 | Account deletion/retention-sensitive behavior | External gate; account deletion is not implemented in this slice |
 | D-09 | Production invitation email | External provider/configuration gate; outbox may be exercised with a local test adapter |
@@ -372,7 +373,8 @@ The slice is functionally accepted only when all criteria below pass:
 - **AC-SEC-02:** No client can directly mutate lifecycle tables or execute helper/worker functions.
 - **AC-IDEM-01:** Same key/same hash returns the same logical outcome; same key/different hash conflicts; replay reauthorizes resource-bearing projections.
 - **AC-TX-01:** Any unexpected failure rolls back profile, mapping, relationship, invitation, idempotency, audit and outbox writes together.
-- **AC-INV-10:** Invitation create/accept remains server-disabled until CA-08 block behavior is implemented and verified; no email-based AthleteProfile lookup may be added to bypass the gate.\n- **AC-REG-01:** Existing `coach_entities` Flutter behavior and owner-only policy remain unchanged.
+- **AC-INV-10:** Invitation create/accept remains server-disabled until CA-08 block behavior is implemented and verified; no email-based AthleteProfile lookup may be added to bypass the gate.
+- **AC-REG-01:** Existing `coach_entities` Flutter behavior and owner-only policy remain unchanged.
 
 ## 13. Project Owner self-review and RTI decision
 
