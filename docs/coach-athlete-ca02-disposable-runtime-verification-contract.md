@@ -252,11 +252,11 @@ The official release page reports v3.7.0 as stable and the 2026-12-17 release. T
 
 ### 12.2 CLI v3 migration/configuration blocker
 
-The tracked repository currently contains supabase/config.toml, with project ref, Auth redirect URLs, API enablement, Storage vector setting and Edge Function JWT settings. It has no [inbucket] section, so the specific legacy-inbucket failure called out in the CLI v3 changelog is not present.
+The tracked repository currently contains supabase/config.toml, with project ref, Auth redirect URLs, API enablement, Storage vector setting and Edge Function JWT settings. It has no [inbucket] section, so the specific legacy-inbucket failure called out in the CLI v3 migration guide is not present.
 
-However, the Supabase CLI v3 breaking-change notice states that the configuration format changed from config.toml to config.jsonc. The current tracked file therefore cannot be assumed compatible with v3.7.0 merely because it lacks [inbucket].
+The current official Config file formats documentation clarifies that existing config.toml projects continue to work in CLI v3; config.jsonc is the default created by supabase init from CLI 3.4.0 onward, not a mandatory replacement. CLI 3.1.0+ reads both formats, and CLI 3.2.0+ provides config validate and config convert.
 
-**Required before pin adoption:** perform a read-only config conversion analysis against the v3.7.0 config schema, preserve the current Auth/API/Storage/Edge Function semantics, and validate the converted configuration in a disposable local stack. Do not push config to any linked project. Do not convert the tracked repository config as part of this preparation-only step.
+**Required before pin adoption:** validate the existing TOML with the selected CLI's config validate command and compare effective local settings against the tracked file. Conversion to JSONC is optional and is not required for v3.7.0. If conversion is chosen later, preserve Auth/API/Storage/Edge Function semantics and review the diff. Do not push config to any linked project as part of this preflight.
 
 ### 12.3 CLI v3 target semantics
 
@@ -304,7 +304,7 @@ If the command cannot target a local disposable database, keep the command-level
 ### 12.6 Current disposition
 
 - CLI v3.7.0 is the stable candidate, not yet adopted.
-- Current config.toml requires v3 format compatibility analysis; no config migration has been performed.
+- Existing config.toml remains supported by CLI v3; it has no legacy [inbucket] section. Validate it with the pinned CLI; JSONC conversion is optional and has not been performed.
 - PostgreSQL 17 remains the target major; exact local image and patch are not yet established.
 - The official repair command is confirmed to insert a ledger row without replaying SQL, but its exact v3.7.0 target semantics remain unverified.
 - No Docker stack, runtime, CLI, test, migration or CI workflow has been created or executed.
