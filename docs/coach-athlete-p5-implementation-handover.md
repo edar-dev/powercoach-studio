@@ -190,7 +190,7 @@ The task IDs below are planning identifiers, not GitHub issues, assignments or a
 | CA-05 | EP-01 | Implement/test capability-aware profile and preference contracts | CA-03; P2 DB-13/DB-23; P3 profile/preferences | Field allowlists, ownership and cross-device/local preference behavior verified | ID-008–ID-010, SEC-004 | Backend + Flutter |
 | CA-06 | EP-02 | Implement invitation persistence, token hashing, expiry and idempotent create/resend/revoke | CA-03/04; DB-02–DB-05; D-09 adapter contract | Seven-day server expiry; single-use token; at most one Pending invitation per Coach/Customer context; immutable recipient and normalized-email correlation; delivery separate from business state | INV-001, INV-005, INV-009, NOT-001/002, IDEM-001/002 | Backend |
 | CA-07 | EP-02 | Implement atomic verified-email acceptance, profile link and competing-invite invalidation | CA-06; DB concurrency disposition | One Active relationship maximum; all other Pending invitations with the same normalized recipient email are invalidated atomically; different-address invitations are not falsely correlated | INV-002–INV-008, INV-010–INV-011 | Project Owner (single owner) |
-| CA-08 | EP-02 | Implement relationship block, revoke, freeze and archive semantics | CA-07; D-01; DB-07/08 | Revocation terminal; in-progress executions frozen; former Coach denied; archive changes no permission | INV-012/013, REL-001–REL-005, EXE-019–021, SEC-002/003 | Backend + security |
+| CA-08 | EP-02 | Implement relationship revoke, freeze and archive semantics; Athlete block foundation is delivered in CA-03/04/06/07 | CA-07; D-01; DB-07/08 | Revocation terminal; in-progress executions frozen; former Coach denied; archive changes no permission; existing block history remains effective | INV-012/013, REL-001–REL-005, EXE-019–021, SEC-002/003 | Backend + security |
 | CA-09 | EP-02 | Implement notification event routing and in-app inbox for relationship lifecycle | CA-06–08; P3 event contracts; DB-19/26 | Events emitted only after successful operation; recipient and content server-derived; deduplication | NOT-001–NOT-005, OPS-001/002 | Backend |
 | CA-10 | EP-03 | Finalize source codec compatibility corpus and loss-detection rules | P1 codec inventory; DB-06/12/24 | Historical fixtures cover current and legacy envelope; lossy/defaulted snapshot rejected or explicitly handled | PUB-003–PUB-005, MIG-003 | Backend + Flutter |
 | CA-11 | EP-03 | Implement publication snapshot mapper and completeness validation | CA-10; CA-08; P2 DB-06/12 | Snapshot is complete, immutable and independent of mutable Coach-owned source entities | PUB-001–PUB-005 | Backend |
@@ -426,7 +426,7 @@ CA-28 no longer depends on CA-13. CA-13 and CA-40 remain in the catalogue for fu
 - R-60–R-233: 174/174 unique requirement rows remain present.
 - Verification catalogue: 384 table rows; no duplicate test identifiers after the identity/disclosure additions.
 - D-01–D-03: crosswalk added to canonical decision sections and verification/workstream references; no old R-ID alias is fabricated.
-- UX decision identifiers: product gates use PD-UX-01–PD-UX-03, distinct from P4 screen IDs UX-01–UX-24.
+- UX decision identifiers: product gates use PD-UX-01–PD-UX-08, distinct from P4 screen IDs UX-01–UX-24.
 - Media scope: CA-13/CA-40 are future-scope; CA-28 no longer depends on CA-13.
 - Verification status: test cases are designed only; none is represented as executed or passed.
 
@@ -557,7 +557,7 @@ CA-01 remote inventory and CA-02 pinned disposable runtime remain prerequisites 
 This section supersedes the older first-slice open-design wording in §21 and earlier CA-03/CA-04 handover notes where they conflict with the current authoritative contract and CA-01/CA-02 evidence records.
 
 ### Closed preparation items
-- PD-UX-01–PD-UX-07 are approved and incorporated into `docs/coach-athlete-ca03-ca04-implementation-contract.md`.
+- PD-UX-01–PD-UX-08 are approved and incorporated into `docs/coach-athlete-ca03-ca04-implementation-contract.md`.
 - CA-03/CA-04 logical identity, invite-first persistence, Customer validation, mapping lifecycle/cardinality, relationship conflict, transaction order, idempotency, privacy and verification contract is complete.
 - CA-01 remote inventory is documented. The `access_waitlist` missing ledger row is accepted as a historical exception; no repair or replay is permitted.
 - Repository evidence confirms the current inspected Flutter persistence path uses `coach_entities`; normalized tables are preserved and remain outside the first-slice write scope.
@@ -577,7 +577,7 @@ Explicit exclusions: profile personal attributes and CoachProfile field persiste
 ### RTI assessment
 | Readiness level | Status | Reason |
 |---|---|---|
-| Product/requirements ready | Ready | PD-UX-01–07 approved; no unresolved first-slice product behavior |
+| Product/requirements ready | Ready | PD-UX-01–08 approved; no unresolved first-slice product behavior |
 | Logical design ready | Ready | CA-03/CA-04 contract complete |
 | Implementation planning ready | Ready | Bounded scope, dependencies, acceptance cases and Cursor handover exist |
 | Physical database implementation ready | Blocked | DDL/RPC/grants still require physical design and CA-02/Auth validation |
@@ -618,7 +618,7 @@ The package defines:
 
 ### Scope boundary
 
-The package includes CA-03/CA-04 and the identity-dependent invitation work CA-06/CA-07. It excludes Athlete blocking and relationship revoke/freeze/archive behavior (CA-08), in-app notification routing (CA-09), email-provider provisioning/production delivery (CA-26), deletion workflows and all downstream product domains. CA-13/CA-40 remain deferred. Invitation create/accept must remain server-disabled until CA-08 block enforcement is implemented and verified, because resolving block state at invitation creation cannot use the prohibited email-based AthleteProfile lookup.
+The package includes CA-03/CA-04 and the identity-dependent invitation work CA-06/CA-07, including the PD-UX-08 Athlete block-history foundation and block/unblock commands. It excludes relationship revoke/freeze/archive behavior (CA-08), in-app notification routing (CA-09), email-provider provisioning/production delivery (CA-26), deletion workflows and all downstream product domains. CA-13/CA-40 remain deferred. Invitation activation requires the block table, shared block-pair lock and checks to be implemented and verified.
 
 ### Gate disposition
 
@@ -626,7 +626,7 @@ The package includes CA-03/CA-04 and the identity-dependent invitation work CA-0
 - Unknown provenance/consumers of normalized legacy Coach tables remain a separate investigation. This slice must not touch those tables.
 - CA-02 runtime design and GitHub-hosted execution route are documented; the workflow and test harness have not been implemented or executed. Runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before database-change acceptance/deployment.
 - D-05/D-07/D-09/D-10 remain gates for their affected deletion, operations, email and rollout capabilities; they are not blanket blockers for unrelated work in this bounded slice.
-- OPEN-PD-CA-01 remains an unresolved product conflict: strict prevention of invitation creation for a blocked Athlete cannot be guaranteed for an unmapped recipient without prohibited email-based profile lookup. Invitation create/accept remains disabled until the Project Owner decides.
+- PD-UX-08 is adopted: mapped blocked recipients are rejected before invitation creation/delivery; unmapped recipients may receive a Pending invitation without email-based profile lookup; verified acceptance checks the block and invalidates the same-email Pending group before any mapping/relationship write.
 - The Project Owner's self-review and acceptance of the physical choices remain pending. No estimate is fabricated.
 
-**Readiness:** Implementation package prepared for owner review. Do not mark the slice READY FOR IMPLEMENTATION until the owner completes the checklist in RTI package §13. READY FOR MIGRATION and READY FOR RELEASE remain separate evidence gates. This update authorizes no implementation, migration, CI workflow, test execution or remote Supabase mutation.
+**Readiness:** Implementation package prepared for final Project Owner review. The only remaining readiness action is owner acceptance of the physical target and checklist in RTI package §13; CA-02 runtime evidence remains a later database-change gate. READY FOR MIGRATION and READY FOR RELEASE remain separate evidence gates. This update authorizes no implementation, migration, CI workflow, test execution or remote Supabase mutation.
