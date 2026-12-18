@@ -603,3 +603,10 @@ Assertions:
 The authoritative CA-03/CA-04 logical contract is **docs/coach-athlete-ca03-ca04-implementation-contract.md**. It adds ID-016–ID-034 for Pending invite persistence, Customer deletion/ownership transfer, mapping reactivation/conflicts, PD-UX-07 rejection, concurrency, email changes, idempotency, expiry, DML denial and enumeration resistance. Existing INV-022 and INV-023 remain canonical product-decision verification cases.
 
 All new and existing cases are **Designed — not run**. Each must be linked to exact BASE requirements and executed on the pinned disposable PostgreSQL/Supabase environment with independent sessions for race tests. Do not count requirement rows as executed tests or infer remote parity from local inventory.
+
+
+## 19. CA-03/CA-04 verification additions
+
+The authoritative CA-03/CA-04 logical contract is **docs/coach-athlete-ca03-ca04-implementation-contract.md**. It adds ID-016–ID-034 for Pending invite persistence, Customer deletion/ownership transfer, mapping reactivation/conflicts, PD-UX-07 rejection, concurrency, email changes, idempotency, expiry, DML denial and enumeration resistance. Existing INV-022 and INV-023 remain canonical product-decision verification cases.
+
+All new and existing cases are **Designed — not run**. Each must be linked to exact BASE requirements and executed on the pinned disposable PostgreSQL/Supabase environment with independent sessions for race tests. Do not count requirement rows as executed tests or infer remote parity from local inventory.
