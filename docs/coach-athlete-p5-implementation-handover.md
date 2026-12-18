@@ -11,7 +11,9 @@ P5 assembles the reviewed product, database/security, backend/integration and Fl
 
 | Artifact | Purpose | Current status |
 |---|---|---|
-| `coach-athlete-experience.md` | Product baseline, R-01–R-233, D-01–D-10 | Product refinement complete |\n| `coach-athlete-p2-data-dictionary.md` | Field inventory, ownership/sensitivity and DB issue dispositions | Planning baseline; DB-01–DB-26 dispositions recorded; invite-first identity-binding design partially resolved: PD-UX-04/05 approved; physical schema and lock design open |\n| `coach-athlete-sql-draft-cross-review.md` | Static schema/RPC cross-review | Findings recorded; no runtime validation |
+| `coach-athlete-experience.md` | Product baseline, R-01–R-233, D-01–D-10 | Product refinement complete |
+| `coach-athlete-p2-data-dictionary.md` | Field inventory, ownership/sensitivity and DB issue dispositions | Planning baseline; DB-01–DB-26 dispositions recorded; invite-first identity-binding design partially resolved: PD-UX-04/05 approved; physical schema and lock design open |
+| `coach-athlete-sql-draft-cross-review.md` | Static schema/RPC cross-review | Findings recorded; no runtime validation |
 | `coach-athlete-m0-technical-baseline.md` | Repository/architecture evidence | Complete |
 | `coach-athlete-m1-preparation.md` | Migration, Storage, functions, codec and legacy execution inventory | Repository preparation complete |
 | `coach-athlete-p2-database-security-design.md` | Data/security design | Planning baseline; identity-binding and physical proof remain open |
