@@ -534,3 +534,11 @@ If verified invitation acceptance resolves to an Athlete identity that already h
 This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
 
 **Required evidence:** Test an existing Active relationship and assert attempted acceptance is rejected, all same-normalized-email Pending invitations (including the attempted one) become `Invalidated`, the existing relationship is unchanged, and no new profile link, mapping, relationship or partial side effect is committed. Include concurrent acceptance attempts.
+
+
+
+## 14. CA-03/CA-04 implementation handover — finalized logical contract
+
+Before implementation, Cursor and the Project Owner must use **docs/coach-athlete-ca03-ca04-implementation-contract.md** as the normative contract. CA-03/CA-04 logical design is complete: identity anchoring, Pending invitation persistence, mapping lifecycle/cardinality, acceptance transaction, PD-UX-06/07 outcomes, global lock order, idempotency, privacy and verification cases are specified.
+
+CA-01 remote inventory and CA-02 pinned disposable runtime remain prerequisites for final DDL and executable migrations. Cursor must first inspect Customer deletion semantics and actual migration dependencies, reconcile the local and remote schema evidence, then propose DDL/RPC/RLS/grants and tests for Project Owner review. Do not implement or mutate remote Supabase as part of this preparation handover.
