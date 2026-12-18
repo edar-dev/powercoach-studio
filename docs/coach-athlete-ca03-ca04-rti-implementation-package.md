@@ -268,13 +268,14 @@ The idempotency unique-key claim is made only after coordination locks and befor
 - **Create invitation:** recipient-email lock → Auth-user lock for Coach actor → Customer row lock → existing Pending invitation rows → read exact mapping locator; if present lock its AthleteProfile then mapping and block row → check existing Active relationship → idempotency receipt → invitation/audit/outbox writes. If no mapping exists, do not resolve the recipient by email and proceed without a block lookup.
 - **Accept invitation:** read invitation only as an untrusted locator → recipient-email lock → Auth-user lock for accepting Athlete → inviting Coach's Customer row lock → all same-email Pending invitation rows in UUID order → current Auth email/verification check → idempotency receipt claim → AthleteProfile row or insert → exact mapping locator/row lock if present → block row check → if blocked invalidate same-email group with `coach_blocked`; otherwise resolve/create/reactivate mapping → Active relationship check/insert → invitation transitions, audit/outbox writes and receipt completion.
 - **Reject/revoke/resend invitation:** untrusted locator → recipient-email lock → Auth-user lock for actor → invitation rows → idempotency receipt claim → transition or delivery-intent write, audit and receipt completion. These commands do not require a Customer row to remain present.
-- **Archive mapping:** Auth-user lock for Coach → mapping row → prove no Active relationship references it → idempotency receipt claim → archive/audit. Archival remains possible if the historical Customer row has already been deleted.
+- **Archive mapping:** Auth-user lock for Coach → read mapping locator → AthleteProfile row → mapping row → prove no Active relationship references it → idempotency receipt claim → archive/audit. Archival remains possible if the historical Customer row has already been deleted.
 - **Reactivate mapping:** Auth-user lock for Coach → Customer row lock → AthleteProfile row → mapping row → block row check → prove exact tuple and no conflicting non-archived mapping → idempotency receipt claim → reactivate/audit.
+- **Block/unblock Coach:** Auth-user lock for Athlete → AthleteProfile row for `auth.uid()` → block row → idempotency receipt claim → insert a new active block history row or set `removed_at`; never mutate the relationship.
 
 ### 6.4 Transaction outcomes
 
 - Success commits profile, mapping, relationship, invitation group transitions, idempotency receipt, audit and outbox intent together.
-- PD-UX-06/07 outcomes intentionally commit invalidation and a minimal idempotency/audit receipt before returning a typed non-success result.
+- PD-UX-06/07/08 outcomes intentionally commit invalidation and a minimal idempotency/audit receipt before returning a typed non-success result.
 - Expiry materialization commits `expired` before returning `invitation_expired`.
 - Mapping/customer conflict and unexpected database errors roll back all writes.
 - External email provider calls are never made while transaction locks are held.
