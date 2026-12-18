@@ -680,6 +680,6 @@ The RTI package resolves the physical contract for:
 - dedicated idempotency/audit/outbox tables and encrypted delivery-token handling;
 - narrow RPC signatures, RLS/grants and function-owner security boundary.
 
-The first slice does not include Athlete block/revoke/freeze behavior (CA-08), in-app notification routing (CA-09), email provider provisioning (CA-26), or deletion workflow (D-05/CA-25). Email outbox intent is transactional; production provider delivery remains disabled until D-09 is satisfied.
+The first slice does not include Athlete block/revoke/freeze behavior (CA-08), in-app notification routing (CA-09), email provider provisioning (CA-26), or deletion workflow (D-05/CA-25). Email outbox intent is transactional; production provider delivery remains disabled until D-09 is satisfied. OPEN-PD-CA-01 must also be resolved before invitation create/accept is enabled: block-at-creation behavior conflicts with the prohibition on email-based AthleteProfile lookup.
 
 **Readiness:** Backend integration contract for the bounded identity/mapping slice is prepared for Project Owner review. The owner must accept the physical choices in RTI package §13 before the slice is marked READY FOR IMPLEMENTATION. Runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency proof remain mandatory before database-change acceptance/deployment. No implementation or runtime execution is claimed.
