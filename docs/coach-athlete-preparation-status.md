@@ -777,3 +777,37 @@ The Project Owner explicitly approved the bounded physical design target in RTI 
 This approval is not evidence that the full PR diff self-review or repository-touchpoint-based task estimates have been completed. Those owner-controlled steps remain pending. The bounded slice therefore remains **PHYSICAL DESIGN AND RTI PLAN APPROVED — FULL OWNER SELF-REVIEW/ESTIMATION PENDING**; do not mark it READY FOR IMPLEMENTATION until those remaining steps are recorded.
 
 **READY FOR MIGRATION** remains blocked on CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence. **READY FOR RELEASE** remains blocked on applicable D-05/D-07/D-09/D-10 and security/operational gates. No implementation, executable migration, test harness, CI workflow or remote Supabase mutation was authorized or performed.
+
+
+## 39. Bounded slice RTI decision and estimate baseline — 2026-12-18
+
+The Project Owner confirmed that the full PR #347 diff review is complete and acceptable. Combined with the prior approval of physical design §§3–10 and RTI-01–RTI-10, the owner-controlled RTI review conditions are now satisfied. Initial task estimates have been added to the authoritative RTI package §11.1.
+
+**Bounded-slice status: READY FOR IMPLEMENTATION — CA-03/CA-04 IDENTITY & MAPPING FOUNDATION.**
+
+This status applies only to the bounded implementation scope defined by RTI package §§1–12. It is not a declaration that database changes are migration-ready or that the product is release-ready. CA-02 disposable Supabase/PostgreSQL replay, Auth semantics, Vault/pgcrypto, RLS/grants and independent-session concurrency remain mandatory proof gates before accepting or deploying database changes. D-05/D-07/D-09/D-10 remain gates for their affected capabilities.
+
+### Initial effort estimate
+
+| Task | Estimate |
+|---|---:|
+| RTI-01 Repository preflight | 1.0–1.5 person-days |
+| RTI-02 Migration/runtime harness | 2.5–4.0 |
+| RTI-03 Identity, mapping and block schema | 2.0–3.0 |
+| RTI-04 Invitation schema | 1.5–2.5 |
+| RTI-05 Transactional support schema | 2.0–3.0 |
+| RTI-06 RPC security boundary | 3.0–5.0 |
+| RTI-07 Invitation and block commands | 4.0–6.0 |
+| RTI-08 Verified acceptance and block enforcement | 3.0–5.0 |
+| RTI-09 Mapping lifecycle | 1.0–2.0 |
+| RTI-10 End-to-end verification and handover | 3.0–5.0 |
+| **Base effort** | **23–37.5 person-days** |
+| **Planning envelope including 15–20% contingency** | **approximately 27–45 person-days** |
+
+Estimates are initial engineering effort for one experienced engineer, not elapsed calendar commitments. The estimate basis, exact inspected source paths and assumptions are recorded in RTI package §11.1. RTI-01 remains the first execution task and must validate the full set of Customer consumers and any external hard-delete path before implementation details are frozen.
+
+### Repository preflight observation
+
+The inspected Flutter Customer delete path is a soft delete: CustomerRepository delegates to OfflineRepositorySupport.markDeleted, which writes a deleted=true tombstone through CoachEntitiesRemote.softDelete. The tracked coach_entities migration also grants authenticated row-level DELETE under the owner policy, but no Flutter Customer hard-delete call path was found in the inspected repository paths. This distinction is explicitly assigned to RTI-01 for confirmation; it does not change the approved immutable Customer-reference design or authorize modifying existing Customer persistence.
+
+No application implementation, executable migration, test harness, CI workflow, remote Supabase mutation or deployment was performed as part of this estimate update. CA-02 evidence remains Not run.
