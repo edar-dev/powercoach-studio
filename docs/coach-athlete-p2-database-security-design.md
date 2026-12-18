@@ -565,7 +565,7 @@ The authoritative CA-03/CA-04 contract is **docs/coach-athlete-ca03-ca04-impleme
 RLS/grants remain least-privilege defense in depth. Client direct DML remains denied for identity, mapping, invitation and relationship lifecycle. Customer/profile existence must not be disclosed through list, inbox or error projections. No RLS, grants, RPC or concurrency behavior is runtime-verified by this documentation update; CA-01/CA-02 remain mandatory.
 
 
-## 12. Identity and invite-first security contract update
+## Historical addendum — Identity and invite-first security contract update
 
 The authoritative CA-03/CA-04 contract is **docs/coach-athlete-ca03-ca04-implementation-contract.md**. Apply its Pending-invitation no-Profile/no-Mapping persistence model, immutable Coach/Customer/recipient context, acceptance-time Customer ownership validation, Auth-user-only profile resolution, mapping reuse/reactivation rules, same-email group invalidation and global transaction lock order.
 
