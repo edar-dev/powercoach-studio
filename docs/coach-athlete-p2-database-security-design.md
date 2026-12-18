@@ -54,7 +54,7 @@ The table names above are proposal names from the current DDL draft, not deploye
 
 ## 4. Invitation invariants
 
-- Acceptance requires an authenticated user with verified email matching the normalized recipient email, case-insensitively.
+- Acceptance requires an authenticated user with a currently verified email whose canonical value (`lower(trim(email))`) matches the immutable normalized invitation recipient.
 - Expiry is enforced server-side at seven days.
 - Coach may revoke a Pending invitation; the token becomes invalid immediately.
 - Athlete may reject a Pending invitation.
@@ -63,9 +63,23 @@ The table names above are proposal names from the current DDL draft, not deploye
 - A stale Pending invitation must be transitioned to Expired before a replacement is created.
 - An Active relationship blocks new invitation creation and acceptance once the target Athlete identity is resolved; stale competing Pending invitations are invalidated.
 - A Pending invitation must not require an AthleteProfile ID before acceptance. The current SQL draft violates this invariant and is blocked.
-- The mechanism for correlating and invalidating all invitations for the same eventual AthleteProfile when that profile is resolved only at acceptance remains an explicit design decision.
+- **Approved Project Owner decision (2026-12-18):** Pending invitations with the same normalized recipient email are competing invitations. A successful acceptance atomically invalidates all other Pending invitations in that normalized-email group. Email is only a pre-acceptance invitation-correlation key, never a permanent Athlete identity or profile lookup key; no plus-tag, dot or other alias folding is allowed.
+- The invitation recipient is immutable after issue. If the Auth user's verified email changes before acceptance, the old invitation no longer matches and must be revoked/reissued to the new address. After acceptance, Auth user ID/profile linkage is authoritative and later email changes do not change the mapping.
+- Pending invitations sent to different normalized email addresses are not correlated as competitors before acceptance. The Active-relationship uniqueness rule must still prevent a second relationship if a different-address invitation is later accepted.
 - A revoked relationship does not revive an old invitation.
 - Token material must never be returned in general list/read queries or written to logs; only a cryptographic token hash is persisted.
+
+### 4.1 Approved competing-invitation correlation
+
+The normalized recipient email is the coordination key for Pending invitations before AthleteProfile resolution:
+- Invitation creation persists both the delivery recipient and its immutable normalized comparison value.
+- All Pending invitations sharing the same normalized value belong to one competing-invitation group, including invitations issued by different Coaches.
+- Acceptance is allowed only when the authenticated user's current email is verified and normalizes to the stored invitation value.
+- The successful acceptance transaction invalidates every other Pending invitation in that group. The winning invitation is Accepted; the others become Invalidated.
+- This grouping does not prove that two different email addresses belong to the same person. Different-address invitations remain separate until presented by an authenticated user; the one-Active-Coach-per-Athlete invariant remains the final identity-based backstop.
+- Email normalization must not be used to find, expose, claim or merge an unlinked AthleteProfile.
+
+The transaction design must serialize operations on the normalized-email coordination key and the accepting Auth-user/profile key before mutating invitation, profile, mapping and relationship rows. The concrete lock primitive, lock ordering across Customer/mapping rows and behavior when an Active relationship already exists remain CA-03/CA-04 design work. Do not infer that the existing profile-first lock order can be retained unchanged.
 
 ## 5. Publication invariants
 
@@ -244,7 +258,7 @@ The draft has status checks but does not fully constrain lifecycle timestamp com
 The draft stores a response payload under actor/operation/key. Specify retention and replay behavior. A replay must not disclose resource data after relationship revocation or permission change. Either persist a non-sensitive operation receipt and re-authorize resource reads, or revalidate current authorization before returning any resource-bearing response. Reusing the same key with a different request hash must conflict.
 
 ### DB-23 — Invitation email normalization and identity
-The generated recipient email uses lower(trim(email)); define canonicalization rules consistently with the Auth provider and acceptance comparison. Do not apply provider-specific alias folding (dots/plus tags) or use email as global identity. Ensure recipient changes cannot mutate an already-issued invitation's target.
+**Product rule approved:** use case-insensitive `lower(trim(email))` comparison for invitation correlation and verified-email acceptance; do not apply provider-specific alias folding (dots/plus tags), and do not use email as permanent/global Athlete identity. The issued invitation recipient and normalized comparison value are immutable. An Auth email change before acceptance requires revoke/reissue; after acceptance the Auth user ID/profile link remains authoritative. **Validation still required:** confirm exact Supabase Auth normalization behavior on the pinned runtime and prove the same-email Pending-set invalidation under independent concurrent sessions.
 
 ### DB-24 — Media asset contract
 The approved direction requires immutable private object revisions. Define asset owner, upload authorization, object key generation, media type/size constraints, checksum/metadata, source-to-publication binding, retention/deletion linkage, and signed URL authorization. Existing `user-backups` must not be reused. No permanent public URL.
