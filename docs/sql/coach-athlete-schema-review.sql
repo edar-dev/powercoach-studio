@@ -2,12 +2,14 @@
 -- REVIEW DRAFT ONLY. Not applied to Supabase. RLS/RPC intentionally separate.
 -- BLOCKING DESIGN ISSUE: current mapping/invitation DDL requires athlete_profile_id
 -- before invitation acceptance, which conflicts with PD-UX-01 (resolve/create profile
--- only during verified acceptance). The Project Owner approved same-normalized-email
--- Pending invitations as competing invitations (lower(trim(email)), no alias folding),
--- with atomic invalidation on successful acceptance. This does NOT resolve the physical
--- pending-invitation association, mapping lifecycle, constraints or lock-order design.
--- Do not use this draft as a migration baseline until those items are reconciled and
--- CA-01/CA-02 environment evidence is available.
+-- only during verified acceptance). Approved PD-UX-05 requires that no mapping row be
+-- created while an invitation is Pending; the invitation must retain immutable
+-- Coach-owned Customer context and acceptance creates the mapping atomically.
+-- Approved PD-UX-04 groups Pending invitations by lower(trim(recipient_email)), with
+-- no alias folding and atomic invalidation on successful acceptance. This draft does
+-- NOT represent the approved lifecycle and is NOT a migration baseline. Reconcile
+-- pending-invitation persistence, mapping constraints and lock order, then collect
+-- CA-01/CA-02 environment evidence before authoring executable migrations.
 -- Existing public.coach_entities remains unchanged and owner-only.
 
 begin;
