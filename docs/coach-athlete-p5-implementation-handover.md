@@ -1,6 +1,6 @@
 # Coach–Athlete — P5 Implementation Handover & Readiness
 
-**Status:** Handover framework draft  
+**Status:** Handover framework; ready for implementation planning, engineering acceptance pending  
 **Scope:** Preparation outputs and future implementation planning only. No implementation is authorized.
 
 ## 1. Purpose
@@ -329,10 +329,10 @@ No story points, person-days or dates are invented in this preparation package.
 
 | Gate | Owner role | Evidence | Classification |
 |---|---|---|---|
-| R-01–R-59 recovery/re-baseline | Product owner + BA | Original approved register or signed re-baseline/supersession map | Full readiness blocker |
-| UX-01 identity resolution | Product owner + privacy + backend | Invite-first profile claim/create and unlinked-profile duplicate policy | Identity slice blocker |
-| UX-02 Coach disclosure | Product owner + privacy | Approved invitation/profile field allowlist | Invitation UX blocker |
-| UX-03 media contract | Product owner + platform + security | Source, type, size/dimension, checksum, revision and fallback contract | Media slice blocker |
+| Early requirement baseline | Product owner + BA | BASE-001–BASE-106 adopted; legacy R-01–R-59 recorded as unrecoverable/superseded with no alias mapping | Closed for planning; preserve provenance |
+| PD-UX-01 identity | Product owner + privacy + backend | Adopted invite-first reuse-or-create contract in P4 §23 | Closed product decision; technical proof remains in ID-011–015 |
+| PD-UX-02 disclosure | Product owner + privacy | Optional configured Coach display name only; generic fallback in P4 §23 | Closed product decision; privacy/legal release review remains D-05 |
+| PD-UX-03 media | Product owner | Publication media excluded from MVP | Deferred future scope; not an MVP blocker |
 | Remote Supabase parity | Platform/database | Authorized drift inventory | Pre-migration gate |
 | Disposable DB runtime | Platform/database | Pinned runtime, clean migration replay and catalog/RLS test evidence | Pre-migration gate |
 | D-05 | Privacy/legal | Approved category retention/deletion/backup matrix | Deletion/release gate |
@@ -354,7 +354,7 @@ The implementation task table must also include the following newly specified ca
 
 ## 17. Early requirement source recovery artifact
 
-Added `docs/coach-athlete-requirement-rebaseline-proposal.md`. It extracts 106 normative statements from Sections 2–9 as proposed BASE-001–BASE-106, with source section and line references. These identifiers are not approved and are not mapped to legacy R-01–R-59. The readiness gate remains: recover the original approved register or obtain product-owner approval for a controlled re-baseline and update the D-01–D-03 crosswalk before implementation readiness.
+Added `docs/coach-athlete-requirement-rebaseline-proposal.md`. It extracts 106 normative statements from Sections 2–9 as proposed BASE-001–BASE-106, with source section and line references. These identifiers are not approved and are not mapped to legacy R-01–R-59. The Product Owner adopted the controlled BASE re-baseline on 2026-12-17. BASE-001–BASE-106 are canonical for this early requirement scope; R-01–R-59 remain historical/unrecoverable and are not aliases. The remaining work is to preserve this crosswalk and its source provenance, not to recover or recreate old IDs.
 
 
 
