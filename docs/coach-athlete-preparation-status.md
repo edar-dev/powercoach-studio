@@ -522,7 +522,7 @@ A further read-only reconciliation inspected all remote migration history rows, 
 
 ### Evidence and repository changes
 
-- `coach_entities_customer_maximal`: remote ledger row `20261020122505`, created by `edoardo@arlati.dev`, stores the same operative DDL as the tracked migration. The remote CHECK constraint matches. Git history places the source commit 12 seconds before the remote ledger timestamp. The tracked migration file was renamed to `20261020122505_coach_entities_customer_maximal.sql` without changing its SQL body. The data-catalog and shared Dart row-contract references were aligned.
+- `coach_entities_customer_maximal`: remote ledger row `20261020122505`, created by `a non-null creator identity`, stores the same operative DDL as the tracked migration. The remote CHECK constraint matches. Git history places the source commit 12 seconds before the remote ledger timestamp. The tracked migration file was renamed to `20261020122505_coach_entities_customer_maximal.sql` without changing its SQL body. The data-catalog and shared Dart row-contract references were aligned.
 - `access_waitlist`: the tracked migration and feature origin are present in commit `6bab414ed257f525367fd299c008b5e67a2408f3`. The complete remote migration history contains no corresponding version or stored SQL statement. The live table's columns, generated normalization expression, constraints, indexes, RLS state, lack of policies and client ACL match the migration's intended post-state. The exact execution channel remains unknown.
 
 ### Decision boundary
