@@ -433,3 +433,18 @@ Implement only the task explicitly selected by the Project Owner. Preserve the s
 - Task sequencing: this document §11; broader roadmap remains in `coach-athlete-p5-implementation-handover.md`.
 
 This package supersedes earlier statements that CA-03/CA-04 physical design choices remain wholly open, where the exact dispositions are now specified here. It does not supersede any approved product requirement or waive runtime, security, privacy or release gates.
+
+
+## 14. Project Owner approval — physical design and RTI plan — 2026-12-18
+
+The Project Owner explicitly approved the physical design target in §§3–10 and the RTI-01–RTI-10 task plan on 2026-12-18.
+
+**Approval recorded:**
+- Physical design target §§3–10 accepted for the bounded identity, invite-first mapping and invitation acceptance slice.
+- RTI-01–RTI-10 accepted as the implementation task plan and handover sequence.
+- PD-UX-08 block-history persistence, block RPC and shared block-pair advisory-lock enforcement are included in the approved bounded scope.
+- MVP exclusions remain unchanged, including unblock behavior, block-list projection, account deletion and downstream CA-08/CA-09/CA-26 capabilities.
+
+**Approval boundary:** this approval accepts the design and task plan; it does not assert that the Project Owner has completed the full PR-diff self-review, selected task estimates from verified repository touchpoints, or authorized implementation to begin. Those owner-controlled steps remain outstanding and must be recorded separately before the package is labelled READY FOR IMPLEMENTATION.
+
+**Readiness remains:** physical design and task plan approved; full owner self-review/estimation pending; NOT READY FOR MIGRATION; NOT READY FOR RELEASE. CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before database-change acceptance. No implementation, executable migration, test harness, CI workflow or remote Supabase mutation is authorized by this approval.
