@@ -274,3 +274,28 @@ None of these open items permits changing product behavior. If an item cannot be
 The proposal is ready for Project Owner review and task refinement. It is not PostgreSQL-validated, Auth-validated, migration-ready, or release-ready. CA-02 runtime evidence is still Not run. A GitHub Actions local-runtime route is documented in CA-02 §15; the dedicated workflow and test harness have not yet been implemented or executed.
 
 No code, migration, test, CI workflow, Supabase project/branch or remote database change was created or executed.
+
+## 11. RTI physical-design disposition — 2026-12-18
+
+This section supersedes the earlier open-item disposition in §§8–10 where the exact physical target is now defined. The complete implementation contract, including columns, keys, RPC signatures, security boundary, transaction order and acceptance criteria, is in **`docs/coach-athlete-ca03-ca04-rti-implementation-package.md`**. That package is the implementation target; this proposal remains a design companion and is not executable SQL.
+
+| ID | Physical decision | Rationale / boundary | Remaining proof |
+|---|---|---|---|
+| PHY-01 | `athlete_profiles.user_id` is NOT NULL, UNIQUE and references `auth.users(id) ON DELETE RESTRICT`. No unlinked profile is created by this slice. | No legacy Coach–Athlete profile table exists in the inspected remote schema. RESTRICT prevents silent unlink/cascade. Account deletion/recreation is outside this slice and remains D-05 gated. | Verify FK behavior and deletion failure mode on the pinned local Supabase runtime. |
+| PHY-02 | Acceptance reads current `auth.users.email` and `email_confirmed_at` for `auth.uid()`; require verified email and exact `lower(btrim(email))` equality. | Prevent stale client/JWT email and preserve approved canonicalization without alias folding. | Verify Auth columns and behavior on pinned runtime; no acceptance activation before proof. |
+| PHY-03 | Use `pg_advisory_xact_lock(pg_catalog.hashtextextended(namespace || ':' || canonical_value, 0))` for recipient-email and Auth-user keys. | Deterministic within the database runtime; collisions only over-serialize; transaction scope removes cleanup. | Independent-session same-email and same-Auth races on PostgreSQL 17. |
+| PHY-04 | Implement the full six-state invitation/timestamp truth table in CHECK constraints; enforce legal transitions and immutable fields in server-only RPCs. | CHECKs enforce row consistency; transition legality remains transactional server behavior. | Valid/invalid state matrix and direct-DML denial tests. |
+| PHY-05 | Dedicated `NOLOGIN NOBYPASSRLS` function-owner role; FORCE RLS on new tables; narrowly scoped SECURITY DEFINER RPCs/helpers, fixed search_path, fully qualified objects and explicit EXECUTE grants. | Avoid broad client DML and avoid reusing existing Critical RLS tables. The Customer helper uses the invitation's immutable Coach ID, not the accepting Athlete's `auth.uid()`. | Catalog, privilege and anon/two-user/worker role matrix. |
+| PHY-06 | No FK to JSONB Customer. Lock the exact `coach_entities(user_id,type,id)` row with `FOR UPDATE`; use invitation's immutable Coach ID during acceptance and `auth.uid()` for Coach commands. | Existing soft-delete UPDATE, owner transfer and hard DELETE serialize on the same row lock. Pending invitation survives Customer deletion; PD-UX-06 commits group invalidation if Customer is unavailable. | Verify helper behavior and concurrent delete/transfer/acceptance in disposable runtime. Do not change `coach_entities` policies/grants. |
+| PHY-07 | Use the composite/partial unique targets and matching relationship FKs defined in the RTI package. | Enforces same Coach/Customer/Profile identity across mapping, invitation and relationship without a pre-acceptance profile/mapping FK. | PostgreSQL catalog validation, duplicate fixtures and concurrent mapping/relationship insertion. |
+| PHY-08 | Use dedicated `coach_athlete_audit_events`, `operation_idempotency` and `notification_outbox`; encrypt delivery token in the server-only outbox using Vault-managed key + pgcrypto, never store plaintext token. | Avoid existing `audit_events`/`idempotency_records` with Critical RLS findings and unknown external consumers. Encrypted token permits same-token resend without plaintext persistence. | Verify Vault/pgcrypto behavior, key access/version handling and ciphertext clearing in local runtime; production key/provider remains separately provisioned. |
+
+### 11.1 Scope correction
+
+The Athlete block table and block commands are not part of this bounded CA-03/CA-04/CA-06/CA-07 slice. They remain downstream CA-08 scope. The slice creates only the identity shell, mapping, invitation, relationship and transactional support required to establish the relationship safely.
+
+### 11.2 RTI interpretation
+
+The physical design is now specified sufficiently for owner review and implementation planning. It is not PostgreSQL-validated, Auth-validated or migration-ready. CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before accepting or deploying executable database changes.
+
+**Current disposition:** physical implementation target prepared; Project Owner self-review pending. No code, executable migration, test harness, CI workflow or remote database change was created by this update.
