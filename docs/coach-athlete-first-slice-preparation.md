@@ -1,6 +1,6 @@
 # Coach–Athlete — First Slice Preparation: Identity and Customer Mapping
 
-**Status:** RTI package prepared; Project Owner acceptance pending  
+**Status:** Bounded CA-03/CA-04 identity and mapping foundation READY FOR IMPLEMENTATION; see §17 for estimate and gate boundaries  
 **Date:** 2026-12-18  
 **Branch:** `feature/coach-athlete-schema-draft`  
 **PR:** #347 (Draft)  
