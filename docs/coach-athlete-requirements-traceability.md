@@ -471,3 +471,14 @@ If the Customer referenced by a Pending invitation has been deleted or is no lon
 The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
 
 | BASE-108 | A Pending invitation can be accepted only while its referenced Customer still exists and remains owned by the inviting Coach; otherwise acceptance atomically invalidates the invitation and creates no profile link, mapping or relationship. | PD-UX-06; `coach-athlete-experience.md` | P2 identity/mapping and security design; P3 acceptance transaction; P5 handover | INV-022 | CA-04 | Designed — not run |
+
+
+### PD-UX-07 — Existing active relationship blocks acceptance and invalidates same-email pending invitations
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If verified invitation acceptance resolves to an Athlete identity that already has an Active Coach–Athlete relationship, acceptance must be rejected. The existing Active relationship remains unchanged. No new AthleteProfile is created or linked, no Customer–Athlete mapping is created, and no new relationship is activated. As part of the same atomic outcome, every other Pending invitation in the same normalized-recipient-email group, including the attempted invitation, transitions to `Invalidated`.
+
+This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
+
+| BASE-109 | If verified acceptance resolves to an Athlete with an existing Active Coach–Athlete relationship, reject acceptance, preserve that relationship, and atomically invalidate all Pending invitations with the same normalized recipient email without creating a mapping or relationship. | PD-UX-07; `coach-athlete-experience.md` | P2 identity/security; P3 acceptance transaction; P5 handover | INV-023 | CA-04 | Designed — not run |
