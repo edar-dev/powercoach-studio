@@ -306,8 +306,9 @@ All mutating RPCs derive actor from `auth.uid()`, validate ownership server-side
 | `accept_coach_athlete_invitation` | `invitation_id uuid, raw_token text, idempotency_key text` | Apply §6 order; verify token/Auth/Customer; reject self-invite; resolve/create profile; check block; if blocked invalidate same-email group; otherwise reuse/reactivate/create mapping and relationship; accept winner and invalidate same-email competitors atomically | Minimal relationship ID/status; never Customer ID or token |
 | `archive_coach_customer_athlete_mapping` | `mapping_id uuid, idempotency_key text` | Coach owner; Customer lock; reject while Active relationship exists; archive same row | Mapping ID/status |
 | `reactivate_coach_customer_athlete_mapping` | `mapping_id uuid, idempotency_key text` | Coach owner; Customer valid; exact tuple; no active block; no conflicting active mapping; reactivate same row | Mapping ID/status |
+| `list_my_coach_blocks` | `cursor_created_at timestamptz nullable, cursor_id uuid nullable, page_size int` | Athlete-only keyset pagination; resolve profile only from `auth.uid()`; list own active blocks only; optional explicitly configured Coach display name with generic fallback | Block ID, created time and approved display label; no Coach ID/email |
 | `block_coach` | `invitation_id uuid, idempotency_key text` | Verified invitee with an existing Auth-linked AthleteProfile; derive Coach from immutable invitation; create block history; invalidate same-Coach/same-email Pending invitations; do not create a profile or revoke a relationship | Generic success; no block/profile disclosure |
-| `unblock_coach` | `block_id uuid, idempotency_key text` | Athlete owner; remove own active block; preserve block history | Block ID/status |
+| `unblock_coach` | `block_id uuid, idempotency_key text` | Athlete owner; remove own active block; preserve block history; invalidated invitations remain invalidated | Block ID/status |
 
 Typed outcomes include: `invitation_unavailable`, `block_unavailable` (no existing Auth-linked AthleteProfile), `verified_email_required`, `recipient_email_mismatch`, `invitation_expired`, `customer_unavailable`, `active_relationship_exists`, `mapping_conflict`, `active_mapping_exists`, `relationship_must_be_revoked_first`, `self_invite_not_allowed`, `invitation_unavailable`, `idempotency_conflict`, `rate_limited`, `dependency_unavailable`.
 
@@ -339,7 +340,7 @@ Keep the implementation in reviewable dependency-ordered migrations. Exact filen
 5. Create relationship table and composite invitation/mapping FKs.
 6. Create block-history, audit, idempotency and encrypted outbox tables.
 7. Enable/FORCE RLS, policies and grants for every new table.
-8. Create Auth/Customer/block coordination helpers and narrow lifecycle RPCs, including `block_coach` and `unblock_coach`.
+8. Create Auth/Customer/block coordination helpers and narrow lifecycle RPCs, including `list_my_coach_blocks`, `block_coach` and `unblock_coach`.
 9. Add catalog, constraint, grant/RLS, Auth, acceptance and independent-session concurrency tests.
 10. Add local-only GitHub Actions runtime workflow and retain evidence. Do not add a remote deployment step.
 
