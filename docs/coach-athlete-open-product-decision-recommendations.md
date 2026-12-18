@@ -179,3 +179,33 @@ At acceptance time, if the referenced Customer no longer exists or is no longer 
 **Status:** Resolved — approved by the Project Owner on 2026-12-18 (PD-UX-07).
 
 Reject acceptance when the authenticated identity resolves to an Athlete who already has an Active Coach–Athlete relationship. Preserve that relationship, create no profile link/mapping/new relationship, and atomically invalidate every Pending invitation in the same normalized-email group, including the attempted invitation. Identity resolution must use the Auth-linked Athlete identity; email alone must not discover or claim an unlinked profile. Technical concurrency, schema and transaction proof remain open.
+
+## 9. OPEN-PD-CA-01 — Athlete block versus invite-first identity privacy
+
+**Status:** Open — Project Owner decision required before invitation capability activation.  
+**Conflict:** The product baseline says an Athlete block prevents a Coach from creating a new invitation and from completing acceptance. The approved invite-first contract deliberately prevents resolving an AthleteProfile from recipient email at invitation creation. A block is stored against the explicit Coach/Auth-user and AthleteProfile identities. For a first-time or differently addressed invite, the server cannot know whether the recipient is the blocked Athlete without performing the prohibited email-based profile lookup.
+
+### Options
+
+| Option | Behavior | Benefits | Trade-off |
+|---|---|---|---|
+| A — Acceptance-time block only (recommended) | Permit creation/delivery of a Pending invitation when the target identity is unknown. At acceptance, resolve the authenticated Auth-linked AthleteProfile, check the Coach/Athlete block, and reject without creating mapping/relationship if blocked. When an exact existing mapping already identifies the Athlete, reject invitation creation immediately. | Preserves invite-first privacy and Auth-user identity rules; no email-based profile lookup; block always prevents a new relationship. | A blocked Athlete may still receive an invitation email for an unmapped Customer; this does not meet the literal “cannot create invitation” wording. |
+| B — Email-based block lookup | Resolve the recipient email to Auth user/Profile at invitation creation and check the block table. | Can prevent delivery to a known blocked recipient. | Conflicts with the approved no-email-based AthleteProfile lookup/privacy boundary; risks identity enumeration and stale-email behavior. Not recommended. |
+| C — Email-address block list | Store a normalized recipient-email block key and check it at invitation creation. | Can prevent invitations to the exact blocked address without resolving a profile. | Changes block identity from AthleteProfile to an email address; email changes/aliases bypass it and it conflicts with Auth-user identity semantics. Requires a product redesign. |
+| D — Keep invitation capability disabled until another identity-safe design is approved | Do not expose create/resend/accept until the block rule can be enforced without violating identity privacy. | Preserves all approved requirements without weakening either side. | Delays the invitation capability; does not itself resolve the product rule. |
+
+### Recommendation
+
+Adopt **Option A** if the product owner accepts the distinction between *creating an invitation* and *establishing a relationship*: block is an authorization barrier to acceptance/relationship creation, while a pending invitation may be created when identity is not yet known. For an exact existing mapping, the block can be checked at invitation creation. If the literal no-invitation behavior must remain absolute for every possible recipient, choose Option D until a new identity-safe product model is approved. Do not implement Option B or C without an explicit product/privacy change.
+
+### Acceptance criteria after decision
+
+- The decision explicitly states whether a blocked Athlete may receive a Pending invitation when no explicit mapping exists.
+- No implementation resolves an AthleteProfile by recipient email, name or phone.
+- A blocked Coach cannot establish a new relationship.
+- If Option A is selected, acceptance checks the block only after Auth-user-linked profile resolution and creates no mapping/relationship on rejection.
+- If an exact existing mapping identifies the target Athlete at invitation creation, the server checks the block before enqueueing email.
+- API responses do not disclose the existence of a block or blocked AthleteProfile to an unrelated Coach.
+- The requirements baseline, P2/P3/P4 contracts, verification catalogue, RTI package and feature-activation gate are updated consistently.
+
+Until this decision is approved, invitation create/accept must remain server-disabled. This is a genuine product-policy conflict, not a missing SQL or runtime detail.
