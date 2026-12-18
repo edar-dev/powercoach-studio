@@ -14,7 +14,7 @@ The Flutter client is untrusted. It may request an operation but cannot establis
 | Domain | Command/query | Actor | Required behavior |
 |---|---|---|---|
 | Identity | Bind explicit Customer→AthleteProfile mapping during verified invitation acceptance | Backend transaction | Resolve/reuse or create AthleteProfile for authenticated verified recipient; bind only the Coach-owned Customer context; no Coach-supplied profile ID or profile discovery. Pending-invitation persistence and mapping lifecycle remain design blockers; same-normalized-email competition is approved |
-| Invitations | Create invitation | Coach | Verify mapping, no self-relation, no active relationship, no block; seven-day expiry; idempotent |
+| Invitations | Create invitation | Coach | Verify ownership and active state of the selected Customer; persist immutable recipient/normalized email; enforce one Pending invitation per Coach/Customer context; apply no-self/block checks where identity is knowable; seven-day expiry; idempotent |
 | Invitations | List Coach invitations | Coach | Return only own invitations; never expose token |
 | Invitations | List Athlete invitations | Authenticated Athlete | Return only invitations whose immutable normalized recipient matches the authenticated user's currently verified normalized email |
 | Invitations | Accept invitation | Verified recipient | Recheck email, expiry and state; atomically activate relationship and invalidate competing Pending invitations |
@@ -350,7 +350,7 @@ Time-range queries must define the event timestamp used and use explicit half-op
 
 The following order is the current design baseline and must be reconciled against actual FK access and all mutation paths before implementation:
 
-1. Invitation creation/acceptance: AthleteProfile coordination row → invitation row → relationship/mapping dependent checks.
+1. Invitation creation/acceptance: normalized recipient-email coordination key → (for acceptance) Auth-user/profile coordination key → invitation rows in deterministic ID order → Customer/mapping/relationship rows in deterministic ID order. Invitation creation must also serialize the Coach/Customer pending-invitation uniqueness key. The exact PostgreSQL lock primitive, lock-key collision properties and final FK-driven order require CA-01/CA-02 validation; do not retain the old AthleteProfile-first order because a profile may not exist when an invitation is created.
 2. Relationship revocation: relationship row → execution rows in deterministic ID order; execution mutation must acquire relationship authorization/coordination before execution row to serialize against revocation.
 3. Publication: relationship row → stable source-plan/Athlete version coordination key → current publication row(s) in deterministic order.
 4. Execution start/resume: relationship row → publication row → canonical InProgress execution lookup/insert.
@@ -434,7 +434,7 @@ This section makes critical commands testable without choosing deployed RPC name
 | Revoke invitation | Invitation ID, expected version, idempotency key | Coach owner; Pending only; revoke and invalidate token atomically; event for account-associated recipient | Revoked state; invitation_not_pending, version_conflict |
 | List Coach invitations | Cursor, page size, optional lifecycle filter | Coach-only projection; stable sort/cursor; no raw token/hash | Paginated records |
 | List Athlete inbox | Cursor, page size | Verified Auth email read server-side; exact normalized recipient match; no broad email query; no token hash | Minimal paginated inbox |
-| Accept invitation | Invitation ID, idempotency key | Verified Auth user/email; lock AthleteProfile coordination row then invitation; verify Pending/unexpired/email match/no Active relationship; create/link profile only once; create Active relationship; accept winner; invalidate competing Pending invites; atomic audit/event | Relationship ID/state; verified_email_required, recipient_email_mismatch, invitation_expired, invitation_not_pending, active_relationship_exists |
+| Accept invitation | Invitation ID, idempotency key | Verified Auth user/email; serialize by normalized recipient email then Auth user ID; lock winning and same-normalized-email Pending invitations in deterministic order; verify Pending/unexpired/email match/no Active relationship; create/link profile only once; bind winning Customer mapping; activate relationship; accept winner and invalidate same-email competitors atomically; audit/event | Relationship ID/state; verified_email_required, recipient_email_mismatch, invitation_expired, invitation_not_pending, active_relationship_exists |
 | Reject invitation | Invitation ID, idempotency key | Verified recipient; Pending/unexpired; transition terminal and notify Coach atomically | Rejected state |
 | Block Coach | Coach identifier, idempotency key | Athlete-owned block; no disclosure of existing block; does not revoke current relationship | Block state |
 | Revoke relationship | Relationship ID, expected version, idempotency key | Either party; lock relationship before executions; serialize against execution writes; set Revoked actor/time and freeze every InProgress execution; notify counterparty only if associated | Revoked state/frozen count; forbidden, version_conflict |
