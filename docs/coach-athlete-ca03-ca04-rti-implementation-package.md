@@ -184,7 +184,7 @@ Use dedicated Coach–Athlete tables. Do not reuse the existing remote `public.a
 **`athlete_coach_blocks`** (block foundation included; relationship revocation remains CA-08)
 - `id uuid PK`, `athlete_profile_id uuid NOT NULL FK athlete_profiles ON DELETE RESTRICT`, `coach_user_id uuid NOT NULL FK auth.users ON DELETE RESTRICT`, `created_at timestamptz NOT NULL`, `removed_at timestamptz NULL`.
 - Partial UNIQUE `(athlete_profile_id, coach_user_id) WHERE removed_at IS NULL`; a later re-block after unblock creates a new history row.
-- Block is Athlete-controlled through `block_coach(invitation_id, idempotency_key)` and `unblock_coach(block_id, idempotency_key)`. The block command derives the AthleteProfile from `auth.uid()` and the Coach from the immutable invitation after verifying the current confirmed Auth email; no client-supplied actor, profile or Coach ID is trusted.
+- Block is Athlete-controlled through `block_coach(invitation_id, idempotency_key)` and `unblock_coach(block_id, idempotency_key)`. The block command requires an existing AthleteProfile linked to `auth.uid()` and derives the Coach from the immutable invitation after verifying the current confirmed Auth email; it never creates a profile. No client-supplied actor, profile or Coach ID is trusted.
 - A block does not revoke an existing relationship. It prevents a new relationship. Direct client table access is denied; the Athlete sees only their own block projection through a narrow RPC.
 
 **`coach_athlete_audit_events`**
@@ -425,7 +425,7 @@ Implement only the task explicitly selected by the Project Owner. Preserve the s
 
 ## 15. Source of truth and supersession
 
-- Product: `docs/coach-athlete-experience.md` BASE-001–BASE-109, PD-UX-01–PD-UX-07.
+- Product: `docs/coach-athlete-experience.md` BASE-001–BASE-110, PD-UX-01–PD-UX-08.
 - Logical lifecycle: `docs/coach-athlete-ca03-ca04-implementation-contract.md`.
 - Physical implementation target: this document §§3–10.
 - Runtime verification: `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md`.
