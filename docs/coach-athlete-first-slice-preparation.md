@@ -297,3 +297,12 @@ The physical proposal companion is **`docs/coach-athlete-ca03-ca04-physical-desi
 The Project Owner approved the physical design target in docs/coach-athlete-ca03-ca04-rti-implementation-package.md §§3–10 and its RTI-01–RTI-10 task plan.
 
 The design and task plan are accepted for the bounded slice. Full PR-diff self-review and task-level estimates based on actual repository touchpoints remain outstanding; until recorded, the slice is not labelled READY FOR IMPLEMENTATION. CA-02 runtime and applicable Auth/security evidence remain mandatory before database-change acceptance. No implementation, migration, test/CI workflow or remote Supabase mutation is authorized by this approval.
+
+
+## 17. Owner review complete, estimates recorded and bounded RTI status — 2026-12-18
+
+The Project Owner confirmed that the complete PR #347 diff review is complete and acceptable. Together with the previously recorded approval of physical design §§3–10 and RTI-01–RTI-10, the owner review conditions are satisfied. Initial estimates and their repository evidence are recorded in RTI package §11.1.
+
+**Bounded CA-03/CA-04 identity and mapping foundation: READY FOR IMPLEMENTATION.** The estimated base effort is 23–37.5 person-days; the planning envelope including 15–20% contingency is approximately 27–45 person-days. RTI-01 is the first task and must validate Customer CRUD/delete consumers, including the observed Flutter soft-delete path and whether any external hard-delete path exists.
+
+CA-02 runtime/Auth/Vault/RLS/concurrency evidence remains mandatory before database-change acceptance or deployment. Migration and release readiness remain blocked by their separate evidence gates. This status does not authorize or represent that implementation, migrations, tests or CI workflows have started.
