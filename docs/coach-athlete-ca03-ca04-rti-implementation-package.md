@@ -66,7 +66,7 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 13. First successful acceptance wins across the same normalized-email Pending group. Different addresses are not presumed to identify the same person.
 14. At most one non-archived mapping exists per Coach/AthleteProfile; at most one Active relationship exists per AthleteProfile across all Coaches.
 15. Mapping history is stable: same Coach/Customer cannot silently be rebound to a different AthleteProfile.
-16. Every mutation is server-authorized, idempotent and transactionally atomic. Client-supplied actor IDs and ownership claims are ignored.
+16. Self-invitation is rejected when the authenticated accepting Auth user is the inviting Coach; no self-relationship can be created.\n17. Every mutation is server-authorized, idempotent and transactionally atomic. Client-supplied actor IDs and ownership claims are ignored.
 
 ## 3. Physical persistence contract
 
@@ -127,7 +127,7 @@ Lifecycle:
 | `status` | text | NOT NULL; lowercase values listed below |
 | `message` | text | NULL; maximum 4,000 characters, subject to existing input validation |
 | `created_at` | timestamptz | NOT NULL, server-generated |
-| `expires_at` | timestamptz | NOT NULL, exactly seven days after creation |
+| `expires_at` | timestamptz | NOT NULL, exactly seven days after creation; CHECK equals `created_at + interval '7 days'` |
 | `responded_at` | timestamptz | NULL except Accepted/Rejected |
 | `revoked_at` | timestamptz | NULL except Revoked |
 | `expired_at` | timestamptz | NULL except Expired |
@@ -141,7 +141,7 @@ Required constraints/indexes:
 - UNIQUE composite target `(id, coach_user_id, customer_id)`.
 - Partial UNIQUE `(coach_user_id, customer_id) WHERE status = 'pending'`.
 - Index `(recipient_email_normalized, status, expires_at, id)`.
-- CHECK `expires_at > created_at`.
+- CHECK `expires_at = created_at + interval '7 days'`.
 - State/timestamp CHECK implements §4.
 - No `athlete_profile_id`, no `mapping_id`, no FK to either.
 - No FK to Customer; Customer ID remains immutable after hard deletion.
@@ -192,7 +192,7 @@ Use dedicated Coach–Athlete tables. Do not reuse the existing remote `public.a
 **`notification_outbox`**
 - Store `id`, `event_id`, `channel`, `recipient`, `template_key`, non-sensitive `payload jsonb`, `secret_payload_ciphertext bytea`, `secret_key_version`, `status`, `attempt_count`, `next_attempt_at`, `claimed_by`, `lease_token`, `lease_expires_at`, `created_at`, `sent_at`, `last_error_code`.
 - Unique `(event_id, channel, recipient)`.
-- Invitation token is random and high entropy; store only SHA-256 in the invitation row. The delivery token is stored only as authenticated encryption ciphertext in the server-only outbox, never plaintext. Use a Vault-managed secret and `pgcrypto` PGP symmetric encryption; persist a key-version identifier. Decrypt only in the trusted delivery worker. Clear ciphertext when the invitation becomes terminal or expires. Retain the active key version while any Pending invitation depends on it.
+- Invitation token is random and high entropy; store only SHA-256 in the invitation row. The delivery token is stored only as authenticated encryption ciphertext in the server-only outbox, never plaintext. Use a Vault-managed secret and `pgcrypto` PGP symmetric encryption; persist a key-version identifier. Decrypt only in the trusted delivery worker. Before delivery, re-read the referenced invitation and require it is still Pending and unexpired; resolve the recipient from that invitation, not from a duplicated outbox email. Clear ciphertext when the invitation becomes terminal or expires. Retain the active key version while any Pending invitation depends on it.
 - This is the technical mechanism that preserves same-token resend without persisting a plaintext token. It requires local-runtime verification of Vault/pgcrypto behavior and a production secret provisioned separately; no production secret is created by this preparation work.
 - Email provider, sender, domain, retry policy and production activation remain D-09/CA-26 gates. No email provider call occurs inside a database transaction.
 
@@ -289,11 +289,11 @@ All mutating RPCs derive actor from `auth.uid()`, validate ownership server-side
 | `resend_coach_athlete_invitation` | `invitation_id uuid, idempotency_key text` | Coach owner; Pending and unexpired; reuse same token/expiry; enqueue delivery attempt; no recipient/token mutation | Delivery queued/previous status |
 | `revoke_coach_athlete_invitation` | `invitation_id uuid, idempotency_key text` | Coach owner; Pending only; terminal Revoked; clear encrypted delivery token; audit | Revoked state |
 | `reject_coach_athlete_invitation` | `invitation_id uuid, idempotency_key text` | Verified recipient; Pending/unexpired; terminal Rejected; clear encrypted delivery token; notify Coach via outbox | Rejected state |
-| `accept_coach_athlete_invitation` | `invitation_id uuid, raw_token text, idempotency_key text` | Apply §6 order; verify token/Auth/Customer; resolve/create profile; reuse/reactivate/create mapping; create relationship; accept winner and invalidate same-email competitors atomically | Minimal relationship ID/status; never Customer ID or token |
+| `accept_coach_athlete_invitation` | `invitation_id uuid, raw_token text, idempotency_key text` | Apply §6 order; verify token/Auth/Customer; reject self-invite; resolve/create profile; reuse/reactivate/create mapping; create relationship; accept winner and invalidate same-email competitors atomically | Minimal relationship ID/status; never Customer ID or token |
 | `archive_coach_customer_athlete_mapping` | `mapping_id uuid, idempotency_key text` | Coach owner; Customer lock; reject while Active relationship exists; archive same row | Mapping ID/status |
 | `reactivate_coach_customer_athlete_mapping` | `mapping_id uuid, idempotency_key text` | Coach owner; Customer valid; exact tuple; no conflicting active mapping; reactivate same row | Mapping ID/status |
 
-Typed outcomes include: `invitation_unavailable`, `verified_email_required`, `recipient_email_mismatch`, `invitation_expired`, `customer_unavailable`, `active_relationship_exists`, `mapping_conflict`, `active_mapping_exists`, `relationship_must_be_revoked_first`, `idempotency_conflict`, `rate_limited`, `dependency_unavailable`.
+Typed outcomes include: `invitation_unavailable`, `verified_email_required`, `recipient_email_mismatch`, `invitation_expired`, `customer_unavailable`, `active_relationship_exists`, `mapping_conflict`, `active_mapping_exists`, `relationship_must_be_revoked_first`, `self_invite_not_allowed`, `idempotency_conflict`, `rate_limited`, `dependency_unavailable`.
 
 Do not expose whether another Coach has an invitation, whether an unlinked AthleteProfile exists, the Customer ID, token hash, Auth email or mapping conflict details that identify another account.
 
@@ -361,7 +361,7 @@ The slice is functionally accepted only when all criteria below pass:
 - **AC-INV-01:** Pending invitation contains no AthleteProfile or mapping reference.
 - **AC-INV-02:** At most one Pending invitation exists per Coach/Customer; resend preserves recipient, token and expiry.
 - **AC-INV-03:** Invitation token hash is 32-byte SHA-256; plaintext token is absent from database rows/logs; delivery ciphertext is accessible only to the trusted worker.
-- **AC-INV-04:** Verified Auth email uses current server Auth state and exact lower(trim(email)) comparison.
+- **AC-INV-04:** Verified Auth email uses current server Auth state and exact lower(trim(email)) comparison; self-invitation is rejected.
 - **AC-INV-05:** Customer is locked/revalidated before profile lookup; hard-delete/soft-delete races serialize correctly.
 - **AC-INV-06:** PD-UX-06 invalidates the same-email Pending group without profile/mapping/relationship side effects.
 - **AC-INV-07:** PD-UX-07 preserves existing Active relationship and invalidates the same-email Pending group without new side effects.
