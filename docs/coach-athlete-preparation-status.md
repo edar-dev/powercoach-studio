@@ -387,7 +387,7 @@ The product rule is adopted. Supabase Auth normalization compatibility, physical
 ### Required design resolution — no implementation assumption
 Before CA-03/CA-04 can be marked design-complete, the Project Owner must approve a coherent contract for:
 1. What immutable Coach-owned Customer context a Pending invitation stores before AthleteProfile exists.
-2. Whether the mapping row is created at invitation time in an unbound state or only during acceptance.
+2. How the Pending invitation stores the immutable Coach-owned Customer context without a mapping/Profile FK, and how acceptance creates the mapping atomically.
 3. How a verified acceptance binds the resolved/reused-or-created AthleteProfile to the Customer and invitation atomically.
 4. How the approved same-normalized-email Pending invitation group is serialized and invalidated atomically, including independent-session races; different-address invitations must not be assumed to share identity.
 5. Which uniqueness constraints and lock order serialize invitation creation, acceptance, mapping binding and concurrent acceptance without exposing profile existence.
