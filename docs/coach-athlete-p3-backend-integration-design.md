@@ -13,10 +13,10 @@ The Flutter client is untrusted. It may request an operation but cannot establis
 
 | Domain | Command/query | Actor | Required behavior |
 |---|---|---|---|
-| Identity | Bind explicit Customer→AthleteProfile mapping during verified invitation acceptance | Backend transaction | Resolve/reuse or create AthleteProfile for authenticated verified recipient; bind only the Coach-owned Customer context; no Coach-supplied profile ID or profile discovery. Pending invitation persistence and competing-invitation correlation remain an explicit design blocker |
+| Identity | Bind explicit Customer→AthleteProfile mapping during verified invitation acceptance | Backend transaction | Resolve/reuse or create AthleteProfile for authenticated verified recipient; bind only the Coach-owned Customer context; no Coach-supplied profile ID or profile discovery. Pending-invitation persistence and mapping lifecycle remain design blockers; same-normalized-email competition is approved |
 | Invitations | Create invitation | Coach | Verify mapping, no self-relation, no active relationship, no block; seven-day expiry; idempotent |
 | Invitations | List Coach invitations | Coach | Return only own invitations; never expose token |
-| Invitations | List Athlete invitations | Authenticated Athlete | Return only invitations whose normalized recipient email matches verified Auth email |
+| Invitations | List Athlete invitations | Authenticated Athlete | Return only invitations whose immutable normalized recipient matches the authenticated user's currently verified normalized email |
 | Invitations | Accept invitation | Verified recipient | Recheck email, expiry and state; atomically activate relationship and invalidate competing Pending invitations |
 | Invitations | Reject invitation | Verified recipient | Transition Pending→Rejected; no relationship created |
 | Invitations | Revoke invitation | Inviting Coach | Transition Pending→Revoked; token immediately unusable |
@@ -80,10 +80,19 @@ Codes are proposed stable domain semantics. HTTP/PostgREST mapping and exact ser
 ## 5. Transaction boundaries
 
 ### Invitation creation
-The product flow starts from a Coach-owned Customer and must not require a pre-existing AthleteProfile. The exact persistence model for a Pending invitation before profile resolution is currently blocked: the SQL draft requires a mapping/profile tuple that does not exist for a first-time invitee. Until CA-03/CA-04 resolve that mismatch, do not treat the current transaction description or DDL as implementable. The final contract must define Customer ownership checks, no-self/block/Active-relationship checks where identity is knowable, pending-invitation uniqueness, stable lock ordering, audit and email outbox intent. Email delivery remains asynchronous and outside the database transaction.
+The product flow starts from a Coach-owned Customer and must not require a pre-existing AthleteProfile. A Pending invitation stores the immutable Coach-owned Customer context and recipient email; it does not require an AthleteProfile ID. The current SQL draft still cannot represent this lifecycle and is not implementable. The final contract must define Customer ownership checks, recipient canonicalization, no-self/block/Active-relationship checks where identity is knowable, one-Pending-per-Coach/Customer behavior, stable coordination/lock ordering, audit and email outbox intent. A transaction-scoped coordination lock for the normalized recipient key is required to serialize competing invitation creation/acceptance; the exact PostgreSQL primitive and additional Customer-key locking remain design inputs. Email delivery remains asynchronous and outside the database transaction.
 
 ### Invitation acceptance
-One transaction locks AthleteProfile coordination row before invitation row; revalidates Pending status, expiry, verified Auth email and no Active relationship; creates exactly one Active relationship; accepts the winning invitation; invalidates all other Pending invitations; records audit event. Any competing acceptance must fail safely without partial activation.
+The accepted product rule defines competing invitations by immutable normalized recipient email (`lower(trim(email))`, case-insensitive; no alias folding). Acceptance must:
+1. Require an authenticated user whose current Auth email is verified and normalizes to the invitation recipient.
+2. Serialize on the normalized recipient-email key, then on the accepting Auth-user/profile key; the final lock order for invitation, Customer, mapping and relationship rows must be deterministic and documented.
+3. Re-read and lock the winning invitation and every Pending invitation with the same normalized recipient value in deterministic order; recheck token, status and expiry.
+4. Reuse only the AthleteProfile already linked to `auth.uid()`, or create and link exactly one profile under a unique Auth-user invariant. Email must never be used to locate an unlinked profile.
+5. Bind/create the Customer mapping for the winning invitation and activate the relationship, subject to one-active-Coach-per-Athlete.
+6. Mark the winning invitation Accepted and all other Pending invitations in the same normalized-email group Invalidated, with audit/outbox intent, in the same transaction.
+7. Roll back profile creation/link, mapping, relationship and invitation transitions together on any failure.
+
+Invitations sent to different normalized email addresses are not correlated before acceptance. The one-active-relationship invariant remains the backstop if a different-address invitation is later presented by the same Auth user. Behavior when an Active relationship already exists, and whether such a failed acceptance also invalidates its same-email Pending group, remains an explicit CA-03/CA-04 decision. The exact Supabase Auth normalization behavior must be verified on the pinned runtime before implementation.
 
 ### Relationship revocation
 One transaction serializes against execution writes, marks relationship Revoked and sets `frozen_at` on all InProgress executions. The operation must have a documented lock order shared by execution mutations to avoid races/deadlocks.
@@ -154,7 +163,7 @@ Numeric SLOs remain deferred to D-07 and workload/infrastructure evidence.
 - A client cannot spoof actor identity by supplying another user ID.
 - Invitation creation and acceptance are idempotent and safe under concurrent requests.
 - Expired/revoked/rejected/invalidated invitations cannot be accepted.
-- First successful acceptance invalidates competing Pending invitations atomically.
+- First successful acceptance invalidates all other Pending invitations with the same normalized recipient email atomically; different-address invitations are not assumed to belong to the same person.
 - Revocation freezes InProgress execution and wins against racing writes according to transaction ordering.
 - Withdrawal/supersession blocks new execution starts but allows existing InProgress continuation while relationship Active.
 - Duplicate execution starts resolve to one canonical InProgress execution.
