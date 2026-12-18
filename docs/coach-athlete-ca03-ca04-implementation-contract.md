@@ -360,3 +360,9 @@ No implementation, migration, test execution or remote mutation is authorized by
 ### Physical design handover
 
 The non-executable physical design proposal is now documented in **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md`**. It translates the logical aggregates into proposed tables, constraints, RPC boundaries, RLS/grants and migration order, while preserving unresolved Auth deletion and runtime-specific items as explicit gates. It supersedes the obsolete first-draft table shape only as a review proposal; it is not final DDL or permission to implement.
+
+## 15. CA-02 execution route update — 2026-12-18
+
+The earlier local-host/hosted-project limitation is superseded by the GitHub Actions route in CA-02 §15. The repository's existing GitHub Actions platform can host an ephemeral local Supabase stack without local Docker or a hosted Supabase project.
+
+CA-02 runtime tests remain **Not run** because the dedicated database workflow, CLI pin, executable suites and concurrency harness have not yet been implemented. This is now a CI/test-infrastructure implementation prerequisite rather than a need for additional hosted infrastructure. The database migration gate remains closed until the workflow produces clean replay, Auth, RLS and independent-session concurrency evidence.
