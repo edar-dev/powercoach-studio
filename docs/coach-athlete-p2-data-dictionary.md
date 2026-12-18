@@ -191,7 +191,7 @@ Canonical source remains executions + append-only revisions + void markers and m
 
 ## 5. DB-01–DB-26 disposition register
 
-All items remain **Open — design disposition required** unless a later evidence-backed review explicitly changes the status. The actions below narrow the work; they do not claim resolution.
+Historical register wording: all DB items were initially Open. The current disposition is governed by §12 below. A design disposition is not runtime verification; media-specific DB-12/DB-24 are deferred from MVP.
 
 | ID | Topic | Current disposition | Required evidence / closure artifact |
 |---|---|---|---|
@@ -206,7 +206,7 @@ All items remain **Open — design disposition required** unless a later evidenc
 | DB-09 | Outbox terminal/retry semantics | Open | Bounded retry policy, terminal Failed, dead-letter and authorized redrive |
 | DB-10 | Privacy classification/deletion graph | Open | Approved category data map, access/retention/legal disposition; D-05 dependency |
 | DB-11 | In-app notification scope | Open | R-71 event/recipient/payload matrix plus stale-resource reauthorization |
-| DB-12 | Media source/attachment contract | Open | Asset types/sizes/source selection/upload ownership/revision binding; no public URLs |
+| DB-12 | Media source/attachment contract | Deferred — future scope (PD-UX-03) | Reopen only through approved scope change; no MVP media table, upload, resolution or Storage policy |
 | DB-13 | Athlete profile persistence | Open | Attribute-level dictionary, visibility/edit/export/deletion policy |
 | DB-14 | Goals/proposals | Open | Goal/proposal schema, transitions, immutable achieved state and decision concurrency |
 | DB-15 | Measurements/revisions/voiding | Open | Value/unit/provenance model, correction sequence and effective-value query |
@@ -218,7 +218,7 @@ All items remain **Open — design disposition required** unless a later evidenc
 | DB-21 | State/timestamp integrity | Open | Full status-to-timestamp truth tables and cross-row enforcement plan |
 | DB-22 | Idempotency replay authorization | Open | Non-sensitive receipt or reauthorization strategy, payload-hash conflict and retention |
 | DB-23 | Invitation email normalization | Open | Auth-consistent canonicalization; no alias folding; immutable recipient |
-| DB-24 | Media asset contract | Open | Private immutable storage metadata, object key lifecycle, type/size/checksum and deletion |
+| DB-24 | Media asset contract | Deferred — future scope (PD-UX-03) | Reopen only through approved scope change; existing user-backup Storage remains unchanged |
 | DB-25 | Post-revocation access | Open | Complete resource/channel/cache/export/media access matrix |
 | DB-26 | Outbox delivery | Open | Lease fencing/renewal, retry bounds, dead-letter, redrive and delivery projection |
 
@@ -347,3 +347,45 @@ These are logical constraints for the eventual schema review; no SQL names or ty
 - **Deletion ledger:** each category/resource disposition is idempotent and survives restore; a restored object remains inaccessible until the ledger has been reapplied and reconciliation completed.
 - **Feature assignments:** environment and feature key are part of the uniqueness scope; missing assignment defaults disabled; no client DML; operator changes are audited.
 - **Media assets:** object keys are server-generated and non-reused; immutable revision metadata is separate from the backup bucket; MIME/type/size limits are policy inputs still pending UX-03.
+
+## 12. Consolidated DB-01–DB-26 disposition for MVP planning (2026-12-18)
+
+This section supersedes the initial blanket Open wording in §5. It distinguishes adopted design direction, design work that remains to be made concrete in physical schema/RPC artifacts, external evidence gates and deferred scope. No row below claims PostgreSQL validity, remote parity, RLS correctness or test execution.
+
+| ID | Current MVP disposition | Required planning treatment / closure evidence |
+|---|---|---|
+| DB-01 | Design direction adopted | Stable mapping identity; archive/reactivate same row; serialized reactivation and audit. Physical uniqueness and concurrency proof remain implementation validation. |
+| DB-02 | Design direction adopted | At most one non-archived mapping per Coach/Athlete, even across multiple Customer rows. Physical constraint/RPC proof remains. |
+| DB-03 | External lifecycle gate | No email-based relinking or automatic recreation. Auth deletion/recreation and legal retention consequences require D-05 policy and Platform review; no automatic identity recovery. |
+| DB-04 | Design direction adopted | Retain only uniqueness/FK structures consumed by actual composite FKs; remove redundant uniqueness only after dependency inventory and PostgreSQL validation. |
+| DB-05 | Design direction adopted | Frozen InProgress remains the unique InProgress execution for the same Athlete/publication/session key. Verify relationship-generation semantics against publication identity. |
+| DB-06 | Design direction adopted | Published snapshot/recipient/source/version/validity are immutable; only narrow lifecycle transitions through authorized server command. |
+| DB-07 | RPC contract baseline adopted | Parent-locking mutation contract; Pending/Skipped exercises cannot have performed sets; all child rows must belong to same execution. |
+| DB-08 | Recommended field-path allowlist recorded | Use P2 §20 allowlist for execution exercise and performed-set corrections; preserve explicit null/void semantics; confirm against final domain model before physical approval. |
+| DB-09 | Operational contract baseline adopted | Bounded configurable retry, lease fencing, terminal failure/dead-letter and audited authorized redrive; numeric retry/backoff policy requires operational input. |
+| DB-10 | External D-05 gate | Category classification/deletion/retention/legal hold/backup restore policy requires Privacy/Legal approval; do not invent periods or destructive behavior. |
+| DB-11 | Cross-document contract adopted | R-71 is the sole event routing source; event and in-app/outbox intent atomic; recipient dedup and target reauthorization required. |
+| DB-12 | Deferred — future media scope | No Coach–Athlete media aggregate, upload, resolve, signed URL or Storage policy in MVP. Existing backup Storage unaffected. |
+| DB-13 | Field contract constrained; exact allowlist pending | AthleteProfile identity shell is separate from Customer/CoachProfile; only approved Athlete-editable attributes may persist. No candidate-field inference. |
+| DB-14 | Domain contract baseline adopted | Relationship-scoped goals/proposals; status transition table; Achieved immutable; proposal decision single-winner and atomic. |
+| DB-15 | Domain contract baseline adopted with bounded ambiguity | Explicit type/value/unit/provenance and append-only revision/void. Same-author correction/void only until cross-author policy is explicitly approved. Type/unit/precision catalogue must be enumerated from R-134 before schema freeze. |
+| DB-16 | Domain contract baseline adopted; D-05 gated | Export job is requester-scoped and excludes Customer/other-Athlete data. Deletion category actions/retention remain disabled until D-05 approval. |
+| DB-17 | Query contract baseline adopted | Deterministic descriptive metrics from canonical/effective sources; missing distinct from zero; explicit units/time windows; cache only if rebuildable. Formula/query vectors require test specification. |
+| DB-18 | Constrained by R-123 | Publication calendar and private Athlete personal schedule remain distinct. No personal-entry delete, timed entry or free-text notes without an approved requirement. |
+| DB-19 | Cross-document contract adopted | R-71 event matrix is authoritative; atomic event intent, recipient resolution, stable dedup and revocation-safe target opening. |
+| DB-20 | Design direction adopted; platform inventory pending | Environment-scoped, default-deny, server-evaluated feature assignment; never reuse billing entitlements. Platform must identify configuration source/operator controls. |
+| DB-21 | Design baseline documented | Per-aggregate lifecycle truth tables and mutually consistent timestamps/actors; implement with constraints and transition commands, then test contradictory states. |
+| DB-22 | Design baseline documented | Same actor/operation/key + canonical payload hash; changed payload conflicts; resource-bearing replay reauthorizes and returns current permitted projection. |
+| DB-23 | Conservative normalization rule adopted; Auth evidence pending | Trim/case normalization only where confirmed consistent with Supabase Auth; preserve plus/dot aliases; recipient immutable after token issue. |
+| DB-24 | Deferred — future media scope | No Coach–Athlete media asset contract in MVP. Existing backup Storage unaffected. |
+| DB-25 | Authorization baseline adopted | Revocation denies former Coach access to all Athlete personal/derived projections, notification targets, exports and future media URLs; Coach-owned source records remain separately owned. |
+| DB-26 | Operational contract baseline adopted | Lease fencing, bounded retry, terminal failure/dead-letter and authorized audited redrive; provider-specific numeric policy remains operational. |
+
+### 12.1 Readiness interpretation
+- **Design direction sufficiently established for planning:** DB-01/02/04/05/06/07/08/09/11/14/17/19/21/22/25/26.
+- **Constrained field/domain details still required in the implementation design pack:** DB-13/15/18/23. Their conservative behavior is specified above; unsupported operations/values must fail closed.
+- **External or platform evidence gates:** DB-03/10/16/20/23. D-05 and Supabase Auth semantics must not be inferred.
+- **Deferred from MVP:** DB-12/24 under PD-UX-03.
+- **Resolved by runtime evidence:** none. No DB item is represented as PostgreSQL/Supabase/RLS/concurrency verified.
+
+P2 is complete for **implementation planning** only when the physical-design task breakdown preserves these dispositions, identifies the named technical owners, and carries the explicit proof obligations into engineering. The current SQL draft remains non-executable review material.
