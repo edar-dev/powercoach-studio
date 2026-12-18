@@ -59,9 +59,11 @@ The table names above are proposal names from the current DDL draft, not deploye
 - Coach may revoke a Pending invitation; the token becomes invalid immediately.
 - Athlete may reject a Pending invitation.
 - Multiple Pending invitations from different Coaches may coexist while no Active relationship exists.
-- A Coach/mapping pair may have at most one Pending invitation.
+- A Coach/Customer invitation context may have at most one Pending invitation; the exact physical key is pending CA-03/CA-04 identity-binding reconciliation.
 - A stale Pending invitation must be transitioned to Expired before a replacement is created.
-- An Active relationship blocks new invitation creation and acceptance; stale competing Pending invitations are invalidated.
+- An Active relationship blocks new invitation creation and acceptance once the target Athlete identity is resolved; stale competing Pending invitations are invalidated.
+- A Pending invitation must not require an AthleteProfile ID before acceptance. The current SQL draft violates this invariant and is blocked.
+- The mechanism for correlating and invalidating all invitations for the same eventual AthleteProfile when that profile is resolved only at acceptance remains an explicit design decision.
 - A revoked relationship does not revive an old invitation.
 - Token material must never be returned in general list/read queries or written to logs; only a cryptographic token hash is persisted.
 
@@ -113,8 +115,8 @@ This matrix is the intended policy contract. Exact SQL policies and grants remai
 
 | Operation | Coordination strategy required | Atomic effects |
 |---|---|---|
-| Create invitation | Lock AthleteProfile first; expire stale Pending; check Active relationship/block; enforce one Pending per mapping | Invitation + audit + email outbox intent |
-| Accept invitation | Lock AthleteProfile before invitation; revalidate Auth identity/email/expiry | Accept invitation, create relationship, invalidate competing Pending, audit |
+| Create invitation | Stable coordination key and lock order are unresolved until pending-invitation identity binding is designed; do not assume an AthleteProfile row exists | Invitation + audit + email outbox intent |
+| Accept invitation | Resolve/create profile under the unique Auth-user coordination rule; lock invitation/mapping/relationship rows in a documented deterministic order | Accept invitation, bind/create mapping, create relationship, invalidate competing Pending invitations, audit/outbox intent; exact atomic sequence is blocked pending CA-03/CA-04 |
 | Revoke relationship | Serialize against execution writes using relationship-first coordination | Revoke relationship and freeze all InProgress executions |
 | Publish/re-publish | Lock stable relationship + source-plan coordination key | Allocate version, insert snapshot, supersede prior, enqueue notification |
 | Start/resume execution | Lock publication/relationship and enforce partial unique invariant | Create or return one InProgress execution |
@@ -510,3 +512,10 @@ The current consolidated disposition is in the P2 data dictionary §12 and super
 - CoachProfile and AthleteProfile remain separate aggregates. No local profile field is automatically migrated or disclosed; exact allowlists must be explicitly approved before persistence/projection.
 
 **P2 assessment: design baseline complete enough for implementation planning, subject to physical schema/RPC design and engineering validation.** This does not close runtime validation, approve executable SQL, or certify the target Supabase project. All DB-01–DB-26 implementation proof obligations remain traceable; deferred media is not an MVP blocker.
+
+
+## 22. Invite-first identity-binding blocker (2026-12-18)
+
+PD-UX-01 requires that a Pending invitation can exist before an AthleteProfile exists. The current SQL draft requires non-null `athlete_profile_id` on both the Customer mapping and invitation, with a composite FK between them. The current profile-first invitation lock order therefore cannot be assumed.
+
+The schema/RPC design must be revised only after the Project Owner resolves the CA-03/CA-04 questions documented in `coach-athlete-first-slice-preparation.md`: pending invitation association, mapping creation timing, acceptance-time profile binding, competing invitation correlation, uniqueness and lock order. Until then, the current DDL and transaction table are not implementation-ready.
