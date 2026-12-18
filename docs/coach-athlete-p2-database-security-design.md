@@ -79,7 +79,7 @@ The normalized recipient email is the coordination key for Pending invitations b
 - This grouping does not prove that two different email addresses belong to the same person. Different-address invitations remain separate until presented by an authenticated user; the one-Active-Coach-per-Athlete invariant remains the final identity-based backstop.
 - Email normalization must not be used to find, expose, claim or merge an unlinked AthleteProfile.
 
-The transaction design must serialize operations on the normalized-email coordination key and the accepting Auth-user/profile key before mutating invitation, profile, mapping and relationship rows. The concrete lock primitive, lock ordering across Customer/mapping rows and behavior when an Active relationship already exists remain CA-03/CA-04 design work. Do not infer that the existing profile-first lock order can be retained unchanged.
+The transaction design must serialize operations on the normalized-email coordination key and the accepting Auth-user/profile key before mutating invitation, profile, mapping and relationship rows. Under approved PD-UX-05, no mapping row exists while an invitation is Pending; the acceptance transaction creates/binds the mapping only after Customer ownership/state and verified identity checks. The concrete lock primitive, lock ordering across Customer/mapping rows and behavior when an Active relationship already exists remain CA-03/CA-04 design work. Do not infer that the existing profile-first lock order can be retained unchanged.
 
 ## 5. Publication invariants
 
@@ -532,4 +532,4 @@ The current consolidated disposition is in the P2 data dictionary §12 and super
 
 PD-UX-01 requires that a Pending invitation can exist before an AthleteProfile exists. The current SQL draft requires non-null `athlete_profile_id` on both the Customer mapping and invitation, with a composite FK between them. The current profile-first invitation lock order therefore cannot be assumed.
 
-The schema/RPC design must be revised only after the Project Owner resolves the CA-03/CA-04 questions documented in `coach-athlete-first-slice-preparation.md`: pending invitation association, mapping creation timing, acceptance-time profile binding, competing invitation correlation, uniqueness and lock order. Until then, the current DDL and transaction table are not implementation-ready.
+The schema/RPC design must be revised against the approved CA-03/CA-04 product contracts documented in `coach-athlete-first-slice-preparation.md`: Pending invitation anchored to immutable Coach-owned Customer context; mapping created only during verified acceptance (PD-UX-05); acceptance-time profile binding; same-normalized-email competing invitation correlation (PD-UX-04); uniqueness and lock order. Until then, the current DDL and transaction table are not implementation-ready.
