@@ -13,7 +13,7 @@ The Flutter client is untrusted. It may request an operation but cannot establis
 
 | Domain | Command/query | Actor | Required behavior |
 |---|---|---|---|
-| Identity | Create/update explicit Customer→AthleteProfile mapping | Coach | Verify Customer is owned, type=Customer and not deleted; never infer from email |
+| Identity | Bind explicit Customer→AthleteProfile mapping during verified invitation acceptance | Backend transaction | Resolve/reuse or create AthleteProfile for authenticated verified recipient; bind only the Coach-owned Customer context; no Coach-supplied profile ID or profile discovery. Pending invitation persistence and competing-invitation correlation remain an explicit design blocker |
 | Invitations | Create invitation | Coach | Verify mapping, no self-relation, no active relationship, no block; seven-day expiry; idempotent |
 | Invitations | List Coach invitations | Coach | Return only own invitations; never expose token |
 | Invitations | List Athlete invitations | Authenticated Athlete | Return only invitations whose normalized recipient email matches verified Auth email |
@@ -80,7 +80,7 @@ Codes are proposed stable domain semantics. HTTP/PostgREST mapping and exact ser
 ## 5. Transaction boundaries
 
 ### Invitation creation
-One transaction validates actor, Customer ownership, mapping, no-self, block and Active relationship; expires stale Pending invitation for that Coach/mapping; inserts invitation, audit event and email outbox intent. Email delivery is asynchronous and must not be part of the transaction.
+The product flow starts from a Coach-owned Customer and must not require a pre-existing AthleteProfile. The exact persistence model for a Pending invitation before profile resolution is currently blocked: the SQL draft requires a mapping/profile tuple that does not exist for a first-time invitee. Until CA-03/CA-04 resolve that mismatch, do not treat the current transaction description or DDL as implementable. The final contract must define Customer ownership checks, no-self/block/Active-relationship checks where identity is knowable, pending-invitation uniqueness, stable lock ordering, audit and email outbox intent. Email delivery remains asynchronous and outside the database transaction.
 
 ### Invitation acceptance
 One transaction locks AthleteProfile coordination row before invitation row; revalidates Pending status, expiry, verified Auth email and no Active relationship; creates exactly one Active relationship; accepts the winning invitation; invalidates all other Pending invitations; records audit event. Any competing acceptance must fail safely without partial activation.
