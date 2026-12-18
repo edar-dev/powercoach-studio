@@ -1,6 +1,8 @@
 -- DESIGN WARNING (2026-12-18): NON-EXECUTABLE REVIEW DRAFT.
 -- Normative invite-first identity/mapping contract:
 --   docs/coach-athlete-ca03-ca04-implementation-contract.md
+-- Current non-executable physical design proposal:
+--   docs/coach-athlete-ca03-ca04-physical-design-proposal.md
 -- This draft still contains pre-acceptance AthleteProfile/Mapping dependencies and MUST NOT
 -- be used as a migration baseline. Reconcile all FKs, unique indexes, Customer deletion
 -- behavior, lock ordering and RLS against CA-01/CA-02 evidence before producing executable DDL.
