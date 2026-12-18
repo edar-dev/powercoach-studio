@@ -608,3 +608,33 @@ This confirms the current inspected Flutter persistence path, but it does not id
 **Required boundary:** preserve both persistence surfaces; do not delete, consolidate or migrate data; do not change normalized-table grants/RLS until external consumers and the required role matrix are confirmed. The three Critical RLS findings remain open pending consumer analysis and executable security evidence.
 
 **CA-01 remains partially open:** the `access_waitlist` ledger discrepancy is closed by accepted historical exception; normalized persistence provenance and Critical RLS/security disposition remain open. No remote query or mutation was performed for this repository-side review.
+
+## 34. Current RTI readiness decision — 2026-12-18
+
+This is the current authoritative readiness summary and supersedes older status statements in this file where they conflict with the latest CA-01/CA-02 and CA-03/CA-04 evidence.
+
+### First slice: Identity and explicit Customer mapping foundation
+
+| Readiness dimension | Status | Current evidence / boundary |
+|---|---|---|
+| Product decisions | Ready | PD-UX-01–PD-UX-07 approved |
+| Logical design | Ready | CA-03/CA-04 normative contract complete |
+| CA-01 waitlist ledger | Closed by accepted exception | Project Owner decision recorded; no repair/replay |
+| CA-01 Flutter persistence path | Confirmed | Inspected repositories use `coach_entities`; Drift is cache |
+| CA-01 normalized external consumers/provenance | Open, isolated | Preserve normalized tables; no data or ACL/RLS mutation |
+| CA-02 runtime design | Complete | Replay, catalog, RLS, concurrency and evidence contract documented |
+| CA-02 runtime execution | Not run / Blocked | No Docker-capable checkout environment or disposable hosted target |
+| Physical DDL/RPC/grants | Not final | Existing SQL draft is non-executable and conflicts with invite-first lifecycle |
+| Auth email canonicalization proof | Not run | Required before enabling invitation acceptance |
+| Migration readiness | Blocked | No clean replay or PostgreSQL/RLS/concurrency evidence |
+| Release readiness | Blocked | Applicable Critical RLS, D-05/D-07/D-09/D-10 gates remain |
+
+### Decision
+
+**Ready for implementation planning and detailed physical-design work. Not yet RTI for database implementation.**
+
+The project constraints do not permit us to manufacture runtime evidence. Continue closing documentation and physical-design gaps, but do not claim a migration, RLS policy, RPC or concurrency contract as validated until the required execution evidence exists.
+
+The first slice is explicitly bounded: AthleteProfile identity shell only; no profile personal attributes, CoachProfile persistence, normalized legacy-table changes, media, goals, measurements, calendar, export or deletion implementation. Existing `coach_entities` and normalized tables remain untouched.
+
+No application implementation, executable migration, test execution, infrastructure creation or remote Supabase mutation was performed.
