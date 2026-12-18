@@ -348,20 +348,36 @@ Migration must be additive. Do not rename/drop/change existing Coach tables, nor
 
 The following tasks are the bounded RTI backlog. They are planning units, not GitHub issues or estimates.
 
-| Task | Deliverable | Dependencies | Acceptance criteria | Verification |
-|---|---|---|---|---|
-| RTI-01 Repository preflight | Exact source/migration references for Customer CRUD/delete, Supabase config, Auth usage, current schema and generated clients | None | No unreviewed assumption about Customer key, soft/hard delete or Auth columns; no normalized legacy table dependency | Static repository review; CA-01 inventory |
-| RTI-02 Migration/runtime harness | Local-only GitHub Actions job, pinned CLI and PostgreSQL 17 stack, target guard | RTI-01 | Clean local replay from empty DB; no hosted link/secret/remote command; retained version and catalog evidence | MIG-001; CA-02 suites |
-| RTI-03 Identity, mapping and block schema | AthleteProfile + mapping + block-history tables and constraints | RTI-01/02 | NOT NULL unique Auth link; RESTRICT deletion; immutable mapping tuple; active block-pair partial uniqueness; required composite/partial unique constraints | ID-001–ID-010, ID-035–ID-039; catalog tests |
-| RTI-04 Invitation schema | Invite-first invitation table and full state truth table | RTI-03 | No profile/mapping FK; immutable Coach/Customer/recipient/token fields; one Pending per Coach/Customer; state CHECK matrix | ID-011–ID-018; constraint tests |
-| RTI-05 Transactional support schema | Dedicated audit/idempotency/outbox tables; encrypted token delivery payload | RTI-02 | No reuse of Critical RLS tables; idempotency receipt is minimal; plaintext token absent from stored rows; ciphertext is worker-only | IDEM-001–003; catalog/security tests |
-| RTI-06 RPC security boundary | Dedicated owner role, Auth/Customer/block helpers, fixed search_path and grants | RTI-03–05 | No direct client DML; actor from auth.uid; shared block-pair lock used by mapped create/accept/block; helpers not executable by clients; no unrelated policy changes | SEC-001–009, ID-035–ID-039; privilege matrix |
-| RTI-07 Invitation and block commands | Create/list/inbox/resend/revoke/reject and `block_coach` RPCs | RTI-04–06 | Seven-day expiry; immutable recipient; same token/expiry on resend; block requires existing Auth-linked profile, invalidates same-Coach/same-email Pending group and creates no profile; privacy-safe projections | INV-001–INV-021; ID-039; IDEM tests |
-| RTI-08 Verified acceptance and block enforcement | Acceptance RPC, profile resolution, block check, mapping, relationship, same-email invalidation | RTI-03–07 | PD-UX-06/07/08; blocked acceptance commits same-email invalidation before mapping/relationship writes; one profile/Auth; one active mapping Coach/Athlete; one active relationship/Athlete; all writes atomic | ID-016–ID-039; INV-022/023 |
-| RTI-09 Mapping lifecycle | Archive/reactivate RPCs | RTI-03/06/08 | Archive blocked while relationship Active; reactivation requires valid Customer and uniqueness; stable mapping ID retained | Mapping lifecycle and concurrency tests |
-| RTI-10 End-to-end verification and handover | Full test evidence, traceability update, rollback/forward-repair notes, owner review package | RTI-02–09 | All mandatory suites, including ID-035–ID-039 block/privacy/concurrency cases, pass in local disposable runtime; no Critical regression; evidence references exact commit/runtime/test IDs | CA-02; ID/INV/SEC/IDEM suites |
+| Task | Deliverable | Dependencies | Acceptance criteria | Verification | Estimate (person-days) |
+|---|---|---|---|---|---:|
+| RTI-01 Repository preflight | Exact source/migration references for Customer CRUD/delete, Supabase config, Auth usage, current schema and generated clients | None | No unreviewed assumption about Customer key, soft/hard delete or Auth columns; no normalized legacy table dependency | Static repository review; CA-01 inventory | 1.0–1.5 |
+| RTI-02 Migration/runtime harness | Local-only GitHub Actions job, pinned CLI and PostgreSQL 17 stack, target guard | RTI-01 | Clean local replay from empty DB; no hosted link/secret/remote command; retained version and catalog evidence | MIG-001; CA-02 suites | 2.5–4.0 |
+| RTI-03 Identity, mapping and block schema | AthleteProfile + mapping + block-history tables and constraints | RTI-01/02 | NOT NULL unique Auth link; RESTRICT deletion; immutable mapping tuple; active block-pair partial uniqueness; required composite/partial unique constraints | ID-001–ID-010, ID-035–ID-039; catalog tests | 2.0–3.0 |
+| RTI-04 Invitation schema | Invite-first invitation table and full state truth table | RTI-03 | No profile/mapping FK; immutable Coach/Customer/recipient/token fields; one Pending per Coach/Customer; state CHECK matrix | ID-011–ID-018; constraint tests | 1.5–2.5 |
+| RTI-05 Transactional support schema | Dedicated audit/idempotency/outbox tables; encrypted token delivery payload | RTI-02 | No reuse of Critical RLS tables; idempotency receipt is minimal; plaintext token absent from stored rows; ciphertext is worker-only | IDEM-001–003; catalog/security tests | 2.0–3.0 |
+| RTI-06 RPC security boundary | Dedicated owner role, Auth/Customer/block helpers, fixed search_path and grants | RTI-03–05 | No direct client DML; actor from auth.uid; shared block-pair lock used by mapped create/accept/block; helpers not executable by clients; no unrelated policy changes | SEC-001–009, ID-035–ID-039; privilege matrix | 3.0–5.0 |
+| RTI-07 Invitation and block commands | Create/list/inbox/resend/revoke/reject and `block_coach` RPCs | RTI-04–06 | Seven-day expiry; immutable recipient; same token/expiry on resend; block requires existing Auth-linked profile, invalidates same-Coach/same-email Pending group and creates no profile; privacy-safe projections | INV-001–INV-021; ID-039; IDEM tests | 4.0–6.0 |
+| RTI-08 Verified acceptance and block enforcement | Acceptance RPC, profile resolution, block check, mapping, relationship, same-email invalidation | RTI-03–07 | PD-UX-06/07/08; blocked acceptance commits same-email invalidation before mapping/relationship writes; one profile/Auth; one active mapping Coach/Athlete; one active relationship/Athlete; all writes atomic | ID-016–ID-039; INV-022/023 | 3.0–5.0 |
+| RTI-09 Mapping lifecycle | Archive/reactivate RPCs | RTI-03/06/08 | Archive blocked while relationship Active; reactivation requires valid Customer and uniqueness; stable mapping ID retained | Mapping lifecycle and concurrency tests | 1.0–2.0 |
+| RTI-10 End-to-end verification and handover | Full test evidence, traceability update, rollback/forward-repair notes, owner review package | RTI-02–09 | All mandatory suites, including ID-035–ID-039 block/privacy/concurrency cases, pass in local disposable runtime; no Critical regression; evidence references exact commit/runtime/test IDs | CA-02; ID/INV/SEC/IDEM suites | 3.0–5.0 |
 
-No estimates are included. The Project Owner supplies estimates after RTI-01 identifies exact source files and migration touchpoints.
+**Estimated engineering effort:** 23–37.5 person-days for RTI-01–RTI-10, plus a 15–20% implementation/integration contingency, giving a planning envelope of approximately **27–45 person-days**. This is effort, not elapsed calendar time. It assumes one experienced engineer, one bounded implementation branch, reuse of the current Flutter/Supabase conventions, no scope expansion, and that disposable GitHub Actions runners are available. It excludes external waiting time, production provisioning, legal/privacy decisions, release operations and remediation of the unrelated Critical RLS findings.
+
+#### 11.1 Estimate basis and inspected repository touchpoints
+
+The estimate is based on a read-only inspection of branch `feature/coach-athlete-schema-draft` and the following existing files and surfaces:
+
+- Customer persistence and lifecycle: `lib/features/customers/data/customer_repository.dart`, `lib/features/customers/data/models/customer.dart`, `lib/features/customers/presentation/customer_detail_delete_handler.dart`, `lib/core/sync/offline_repository_support.dart`, `lib/core/storage/offline_local_store.dart`.
+- Current remote persistence and Auth: `lib/core/remote/coach_entities_remote.dart`, `lib/core/remote/coach_entities_sync_coordinator.dart`, `lib/core/remote/coach_entities_migration_service.dart`, `lib/core/auth/supabase_bootstrap.dart`, `lib/core/data_catalog/coach_entity_row_contract.dart`.
+- Database/configuration baseline: `supabase/config.toml`, seven tracked files under `supabase/migrations/`, including `20261003200000_coach_entities.sql` and `20261020122505_coach_entities_customer_maximal.sql`.
+- Existing automated verification: `test/features/customers/customer_repository_test.dart`, `test/customer_row_version_test.dart`, `test/local_only/local_only_repositories_smoke_test.dart`, `.github/workflows/flutter-ci.yml`. The current Flutter workflow does not provide a Supabase/PostgreSQL migration replay or database-security test harness.
+- Repository constraints: `AGENTS.md` and `pubspec.yaml` establish the Flutter/Dart conventions, Supabase client dependency and existing test workflow.
+
+**Important preflight finding:** the inspected Flutter Customer delete path is a soft delete: `CustomerRepository.delete()` delegates to `OfflineRepositorySupport.markDeleted()`, which writes a `deleted = true` tombstone through `CoachEntitiesRemote.softDelete()`. The tracked `coach_entities` migration also grants authenticated users row-level DELETE under the owner policy, but no Flutter Customer hard-delete call path was found in the inspected repository paths. RTI-01 must confirm whether any external/admin/other-client hard-delete path exists before treating hard-delete race behavior as an observed application flow. This does not change the approved immutable Customer-reference design or authorize changes to existing Customer persistence.
+
+The largest estimate ranges are RTI-06–RTI-08 because they combine PostgreSQL function ownership, least-privilege grants/RLS, Auth verification, transaction and advisory-lock ordering, privacy-safe RPC projections, and competing invitation/block concurrency. RTI-02 and RTI-10 include first-time database-specific CI setup and retained evidence; the existing Flutter CI is not a substitute.
+
+These are initial planning estimates from inspected touchpoints, not task commitments. RTI-01 may refine the remaining ranges if it discovers additional Customer consumers, external delete paths, schema dependencies or incompatible Supabase runtime behavior.
 
 ## 12. Acceptance criteria for the bounded slice
 
@@ -400,11 +416,11 @@ The slice is functionally accepted only when all criteria below pass:
 The Project Owner is the sole Product Owner, Engineering Owner and implementer. This document cannot mark the owner's self-review complete on their behalf.
 
 Before changing the bounded slice status to **READY FOR IMPLEMENTATION**, the Project Owner must:
-- review the complete PR diff and confirm BASE/PD-UX decisions and MVP exclusions are intact;
+- **Completed 2026-12-18:** review the complete PR diff and confirm BASE/PD-UX decisions and MVP exclusions are intact (Project Owner confirmation);
 - **Completed 2026-12-18:** accept the physical design target in §§3–10, including Auth deletion RESTRICT and encrypted outbox token handling;
-- **Completed 2026-12-18:** approve/select the RTI-01–RTI-10 task sequence; record task estimates from actual repository touchpoints (still pending);
-- confirm no unresolved product behavior remains in the selected slice;
-- confirm the runtime/auth/security gates are explicit and will be executed before database-change acceptance.
+- **Completed 2026-12-18:** approve/select the RTI-01–RTI-10 task sequence;
+- **Completed 2026-12-18:** record initial task estimates from inspected repository touchpoints in §11.1;
+- **Completed 2026-12-18:** confirm no unresolved product behavior remains in the bounded slice and that runtime/auth/security gates remain mandatory before database-change acceptance.
 
 ### Current readiness
 
@@ -412,10 +428,10 @@ Before changing the bounded slice status to **READY FOR IMPLEMENTATION**, the Pr
 **Product ambiguity:** none identified within the bounded lifecycle contract; PD-UX-08 resolves the block/identity conflict.  
 **Physical design:** §§3–10 approved by the Project Owner on 2026-12-18; runtime-specific validation remains mandatory.  
 **Runtime evidence:** Not run; not represented as passed.  
-**Owner self-review:** physical design and RTI-01–RTI-10 plan approved; full PR-diff self-review and task-level estimates remain pending.  
+**Owner self-review:** completed per Project Owner confirmation on 2026-12-18; physical design and RTI-01–RTI-10 plan approved; initial task estimates recorded in §11.1.  
 **Migration/release readiness:** blocked by CA-02 and applicable external/security gates.
 
-The package becomes **READY FOR IMPLEMENTATION** when the Project Owner records the remaining full PR-diff self-review and task-level estimates from actual repository touchpoints. PD-UX-08 block persistence, RPCs and shared advisory-lock enforcement are part of the bounded slice and must be included in that review. It remains **NOT READY FOR MIGRATION** until CA-02 produces clean replay, catalog, Auth, RLS/grant and independent-session concurrency evidence. It remains **NOT READY FOR RELEASE** until D-05/D-07/D-09/D-10 and applicable security/operational gates are accepted.
+**Bounded slice status: READY FOR IMPLEMENTATION.** The Project Owner confirmed completion of the full PR-diff self-review and approved the physical design/task plan; initial estimates are recorded in §11.1. This readiness applies only to the bounded CA-03/CA-04 identity and mapping foundation. PD-UX-08 block persistence, RPCs and shared advisory-lock enforcement are included. It remains **NOT READY FOR MIGRATION** until CA-02 produces clean replay, catalog, Auth, RLS/grant and independent-session concurrency evidence. It remains **NOT READY FOR RELEASE** until D-05/D-07/D-09/D-10 and applicable security/operational gates are accepted.
 
 ## 14. Cursor handover prompt
 
