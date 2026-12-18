@@ -13,6 +13,12 @@
 | UX-02 Coach identity disclosure | Invitation shows only an optional explicitly configured Coach display name; otherwise use generic fallback. Never expose Auth email, phone, bio, avatar, website, subscription or Customer data. | Resolved — approved PD-UX-02 | Invitation projection and email template must follow the allowlist; D-05 legal/privacy gate remains separate. |
 | UX-03 Publication media | Exclude publication media from MVP. CA-13/CA-40 and media-specific tests are deferred; CA-28 and no-media publication flow have no media dependency. Existing user-backup Storage is unaffected. | Resolved — approved PD-UX-03 | Reopen only through an approved scope change; preserve unrelated existing Storage behavior. |
 
+### UX-05 — Customer mapping creation timing
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+Create the Customer→AthleteProfile mapping only during successful verified invitation acceptance. Do not create an unbound/provisional mapping when sending an invitation. The Pending invitation is anchored to the Coach-owned Customer context. Acceptance revalidates Customer ownership/state, resolves/reuses or creates the AthleteProfile for the authenticated user, then creates the mapping and activates the relationship atomically with invitation state transitions. This decision rejects provisional mapping at invitation time. Physical schema, FK design and mapping archive/reactivation/cardinality remain technical design work.
+
 ### UX-04 — Competing invitation correlation by normalized email
 
 **Status:** Approved by the Project Owner on 2026-12-18.
