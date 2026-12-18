@@ -310,3 +310,11 @@ A frozen InProgress execution is never returned as resumable. It is returned onl
 - Revocation is represented by relationship status Revoked plus execution `frozen_at`; Frozen is not an execution status.
 - Outbox Processing requires a claim owner, unique lease token and lease expiry. A worker can acknowledge or reschedule only with its current lease token; expired leases can be reclaimed.
 - Tests must cover replacement invitation after expiry, concurrent invite creation/acceptance, worker crash after claim, lease expiry/reclaim and stale worker acknowledgement rejection.
+
+
+
+## 12. CA-03/CA-04 RPC contract supersession
+
+For invitation create/accept, AthleteProfile resolution, mapping lifecycle, lock ordering, idempotency and PD-UX-06/07 outcomes, **docs/coach-athlete-ca03-ca04-implementation-contract.md** is the normative specification and supersedes earlier provisional details in §§4.1 and 10.4 where they conflict.
+
+Important corrections: Customer existence/type/deletion/ownership is validated before profile resolution; same-email Pending invitations are invalidated atomically both on successful acceptance and on the PD-UX-06/PD-UX-07 committed rejection outcomes; PD-UX-07 Active-relationship detection occurs only after resolving the Auth-linked AthleteProfile; Pending invitations do not reference mapping/Profile rows. The contract's global lock order is mandatory for all lifecycle commands. The SQL/RPC draft remains non-executable and unverified pending CA-01/CA-02.
