@@ -459,3 +459,17 @@ The candidate command for `access_waitlist` is `supabase migration repair 202610
 Official docs: [db reset](https://supabase.com/docs/reference/cli/supabase-db-reset), [migration repair](https://supabase.com/docs/reference/cli/supabase-migration-repair), [migration list](https://supabase.com/docs/reference/cli/supabase-migration-list), [local workflow](https://supabase.com/docs/guides/local-development/cli-workflows).
 
 **CA-02 remains OPEN.** The next prerequisite is access to a Docker-compatible development environment with the repository checkout and selected CLI, or explicit approval for an isolated hosted test target. No production mutation or hosted resource creation was performed.
+
+## 15. CA-02 constrained-environment disposition — 2026-12-18
+
+The Project Owner confirmed that neither a Docker-capable development host with a repository checkout nor a disposable hosted Supabase project/branch is available. The preparation handover must therefore be completed without either facility; no infrastructure or cost is to be assumed.
+
+- **Preparation:** complete. The CA-02 runtime/test contract is documented and handed over for implementation planning.
+- **Execution:** not run / blocked. The current execution host cannot run Supabase CLI or Docker and has no repository checkout. No migration replay, pgTAP, catalog, RLS or concurrency evidence exists.
+- **Implementation gate:** database implementation may use the CA-02 contract as its verification specification, but database changes remain unverified and must not be accepted/released until mandatory suites have been run in a suitable authorized environment.
+- **CLI:** v3.7.0 remains a candidate, not an adopted pin.
+- **Waitlist ledger:** the missing `20261012120000` history row remains a separate CA-01 decision. Historical exception versus separately authorized ledger-only production repair remains unresolved. Do not replay the migration SQL or run repair against production without explicit authorization.
+
+This supersedes prior wording that obtaining a Docker host or disposable hosted project is required to finish the preparation documentation. It does not waive runtime verification as a database change acceptance gate.
+
+No runtime, CLI, project, branch, migration, test, workflow or remote database change was created or executed.
