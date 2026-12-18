@@ -642,3 +642,19 @@ No application implementation, executable migration, test execution, infrastruct
 ### Physical-design preparation artifact
 
 Added **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md`** as a non-executable physical design proposal for the first identity/mapping slice. It covers the identity shell, Customer mapping, invite-first invitation, relationship, blocks, constraints, RPCs, RLS/grants, migration order and PHY-01–PHY-08 open technical gates. It does not replace the normative logical contract or certify PostgreSQL/Auth behavior. The old SQL draft remains non-executable and is not a migration baseline.
+
+## 35. CA-02 GitHub Actions execution route identified — 2026-12-18
+
+This section supersedes earlier wording that CA-02 runtime execution is blocked because no local Docker host or disposable hosted Supabase project is available.
+
+**New finding:** the repository is public, GitHub Actions is enabled, and existing workflows already use `ubuntu-latest`. GitHub-hosted standard runners for public repositories are documented as free and unlimited. Supabase officially documents running its local stack and database tests from GitHub Actions. Therefore the project can run an ephemeral local Supabase/PostgreSQL stack in CI without local Docker or a hosted Supabase project.
+
+- **Execution route:** available — GitHub-hosted `ubuntu-latest` runner, local-only Supabase stack.
+- **Workflow:** not created; the existing Flutter CI has no database job.
+- **Runtime/replay/tests:** not run. No PostgreSQL, RLS, pgTAP or concurrency result is claimed as passed.
+- **Next implementation prerequisite:** separately authorize creation of a dedicated database-verification workflow, CLI pin, executable test suites and independent-session concurrency harness.
+- **Safety:** no `supabase link`, remote flags, production secrets, hosted project, migration repair or production mutation. The accepted `access_waitlist` exception means no hosted repair test is required.
+
+**CA-02 status:** PREPARATION COMPLETE — GITHUB ACTIONS EXECUTION ROUTE DOCUMENTED; RUNTIME VERIFICATION NOT RUN. The infrastructure availability issue is resolved for planning; execution remains pending CI/test-infrastructure implementation and evidence.
+
+References are recorded in `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §15. No workflow or test infrastructure was created by this documentation update.
