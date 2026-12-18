@@ -499,3 +499,14 @@ These are product/design dispositions. They do not prove deployed schema parity,
 
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
+
+## 21. Final P2 planning disposition and evidence boundary (2026-12-18)
+
+The current consolidated disposition is in the P2 data dictionary §12 and supersedes earlier blanket Open wording where a later design recommendation exists. For MVP planning:
+- DB-01–DB-11 and DB-13–DB-23/25–26 carry the design directions and conservative constraints recorded in the dictionary and this document.
+- DB-12 and DB-24 are deferred with publication media under PD-UX-03. Do not create Coach–Athlete media tables, upload/resolve RPCs, signed URL issuance or media Storage policies for MVP. Existing user-backups remains unchanged.
+- DB-03, DB-10, DB-16 and the relevant portions of DB-20/23 remain dependent on authorized platform/Auth or Privacy/Legal evidence. D-05 blocks deletion/retention-sensitive production activation, not unrelated implementation planning.
+- Same-author measurement correction/void is the conservative MVP contract until an explicit cross-author policy is approved. R-123 does not authorize personal-schedule deletion or timed-entry behavior.
+- CoachProfile and AthleteProfile remain separate aggregates. No local profile field is automatically migrated or disclosed; exact allowlists must be explicitly approved before persistence/projection.
+
+**P2 assessment: design baseline complete enough for implementation planning, subject to physical schema/RPC design and engineering validation.** This does not close runtime validation, approve executable SQL, or certify the target Supabase project. All DB-01–DB-26 implementation proof obligations remain traceable; deferred media is not an MVP blocker.
