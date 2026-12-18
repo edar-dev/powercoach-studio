@@ -549,3 +549,37 @@ CA-01 remote inventory and CA-02 pinned disposable runtime remain prerequisites 
 Before implementation, Cursor and the Project Owner must use **docs/coach-athlete-ca03-ca04-implementation-contract.md** as the normative contract. CA-03/CA-04 logical design is complete: identity anchoring, Pending invitation persistence, mapping lifecycle/cardinality, acceptance transaction, PD-UX-06/07 outcomes, global lock order, idempotency, privacy and verification cases are specified.
 
 CA-01 remote inventory and CA-02 pinned disposable runtime remain prerequisites for final DDL and executable migrations. Cursor must first inspect Customer deletion semantics and actual migration dependencies, reconcile local and remote schema evidence, then propose DDL/RPC/RLS/grants and tests for Project Owner review. Do not implement or mutate remote Supabase as part of this preparation handover.
+
+## 22. First-slice readiness reconciliation — 2026-12-18
+
+This section supersedes the older first-slice open-design wording in §21 and earlier CA-03/CA-04 handover notes where they conflict with the current authoritative contract and CA-01/CA-02 evidence records.
+
+### Closed preparation items
+- PD-UX-01–PD-UX-07 are approved and incorporated into `docs/coach-athlete-ca03-ca04-implementation-contract.md`.
+- CA-03/CA-04 logical identity, invite-first persistence, Customer validation, mapping lifecycle/cardinality, relationship conflict, transaction order, idempotency, privacy and verification contract is complete.
+- CA-01 remote inventory is documented. The `access_waitlist` missing ledger row is accepted as a historical exception; no repair or replay is permitted.
+- Repository evidence confirms the current inspected Flutter persistence path uses `coach_entities`; normalized tables are preserved and remain outside the first-slice write scope.
+- CA-02 test/runtime contract is complete and handed over. Execution is Not run / Blocked because the project has no Docker-capable checkout environment or disposable hosted target.
+
+### Bounded first-slice scope
+**Identity and explicit Customer mapping foundation (CA-03/CA-04 logical scope):**
+- AthleteProfile identity shell linked only by authenticated Auth user ID.
+- Customer context resolved from the Coach-owned `coach_entities` record.
+- Pending invitation without AthleteProfile or mapping FK.
+- Mapping created/reactivated only during verified acceptance.
+- Active relationship cardinality and PD-UX-06/07 committed outcomes.
+- Narrow server-side RPC, RLS/grants and transaction/idempotency behavior as specified by the normative contract.
+
+Explicit exclusions: profile personal attributes and CoachProfile field persistence; normalized legacy tables; media; goals/measurements/calendar/export/deletion; production email-provider activation; all unrelated Coach Flutter behavior.
+
+### RTI assessment
+| Readiness level | Status | Reason |
+|---|---|---|
+| Product/requirements ready | Ready | PD-UX-01–07 approved; no unresolved first-slice product behavior |
+| Logical design ready | Ready | CA-03/CA-04 contract complete |
+| Implementation planning ready | Ready | Bounded scope, dependencies, acceptance cases and Cursor handover exist |
+| Physical database implementation ready | Blocked | DDL/RPC/grants still require physical design and CA-02/Auth validation |
+| Migration ready | Blocked | No clean replay or PostgreSQL/RLS/concurrency evidence |
+| Release ready | Blocked | Runtime plus applicable D-05/D-07/D-09/D-10 and security gates remain |
+
+**Decision:** The first slice is ready for implementation design and task breakdown, but is **not yet RTI for database implementation**. Do not mark the overall Coach–Athlete package RTI by treating unavailable runtime evidence as passed. This is a preparation status, not authorization to begin implementation or modify Supabase.
