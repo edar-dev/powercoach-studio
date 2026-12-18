@@ -150,8 +150,10 @@ Every command touching this lifecycle follows this order:
 4. Invitation rows, ascending immutable invitation ID order.
 5. AthleteProfile row for Auth user; create/link only after Customer validation.
 6. Mapping rows in stable (coach_user_id, customer_id, athlete_profile_id) order.
-7. Active relationship rows/check and relationship insert.
-8. Invitation transitions, audit and outbox intents in the same transaction.
+7. AthleteProfile row, then mapping row(s) in stable tuple order.
+8. Athlete/Coach block row(s), stable primary-key order.
+9. Active relationship rows/check and relationship insert.
+10. Invitation transitions, audit and outbox intents in the same transaction.
 
 No command may acquire a later resource class and then request an earlier class. For multiple rows of one class, sort by stable primary key. Re-read state after locks. Any exception requires documented deadlock/concurrency proof before coding.
 
@@ -163,7 +165,7 @@ No command may acquire a later resource class and then request an earlier class.
 4. Lock and revalidate Customer; require exists, correct entity type, not deleted and owned by authenticated Coach.
 5. Lock any Pending invitation for the same Coach/Customer context in stable ID order.
 6. Enforce one Pending invitation per Coach/Customer. Same-recipient retry returns the safe canonical existing state. A different-recipient replacement requires explicit revoke followed by create; never silently overwrite recipient/token. Materialize stale expiry before replacement.
-7. Persist immutable invitation Customer context and recipient values. Do not read/create profile or mapping.
+7. If an exact existing Coach/Customer mapping exists, lock its AthleteProfile then mapping and check the block/Active-relationship state before creating an invitation. If blocked or already Active, return a generic unavailable outcome. If no mapping exists, do not resolve a profile by recipient email; continue without profile/block lookup. Persist immutable invitation Customer context and recipient values; do not create a profile or mapping.
 8. Persist audit and delivery outbox intent atomically. Email is asynchronous after commit.
 9. Return invitation ID and raw token only to controlled delivery path; never expose token hash.
 
@@ -175,9 +177,9 @@ No command may acquire a later resource class and then request an earlier class.
 4. Lock the winning invitation's Customer row; lock the winning invitation and all same-normalized-email Pending invitations in ascending invitation ID order. Re-read token hash, Pending state, expiry, recipient and immutable context.
 5. Verify current Auth email is verified and normalizes to invitation recipient. Mismatch fails without profile lookup or group disclosure.
 6. Verify Customer exists, is correct type, not deleted and still owned by inviting Coach. If not, invalidate the same-email Pending group, persist minimal audit intent, commit, return typed customer_unavailable. Do not resolve/create/link a profile.
-7. Resolve AthleteProfile only by authenticated Auth user ID. Never query unlinked profiles by email/name/phone.
-8. If linked profile has an Active relationship, invalidate all same-email Pending invitations, preserve relationship and mapping, persist audit intent, commit, return active_relationship_exists. Do not create/link profile, mapping or relationship.
-9. If no linked profile exists, create/link exactly one under unique Auth-user invariant. This occurs only after Customer validation.
+7. Resolve AthleteProfile only by authenticated Auth user ID. Never query unlinked profiles by email/name/phone. If no linked profile exists, create/link exactly one after Customer validation; a newly created profile cannot have a prior Athlete/Coach block.
+8. Check an active block for the resolved AthleteProfile and inviting Coach before mapping or relationship writes. If blocked, invalidate every same-email Pending invitation with reason `coach_blocked`, persist minimal audit/idempotency receipt, commit and return generic `invitation_unavailable`. No mapping or relationship is created.
+9. If linked profile has an Active relationship, invalidate all same-email Pending invitations, preserve relationship and mapping, persist audit intent, commit, return active_relationship_exists. Do not create a mapping or relationship.
 10. Resolve exact Coach/Customer/Profile mapping. Reuse active exact mapping; reactivate archived exact mapping; create if absent. Fail closed on conflicting Customer or Coach/Athlete mapping.
 11. Insert one Active relationship. Partial unique Active relationship constraint is final concurrency guard.
 12. Mark winner Accepted and all other same-email Pending invitations Invalidated. Persist audit and outbox intent for successful relationship event.
@@ -192,6 +194,7 @@ No command may acquire a later resource class and then request an earlier class.
 - Two invitations for the same Coach/Customer serialize on Customer row and invitation state.
 - Mapping create/reactivation is protected by unique constraints and stable mapping locks.
 - Relationship insertion is protected by unique Active relationship constraint.
+- Block creation and invitation/acceptance checks serialize on the same AthleteProfile/block rows; a block cannot be bypassed by a concurrent acceptance.
 - Known constraint conflicts map to stable typed domain outcomes; unknown violations remain server errors and roll back.
 - Concurrency tests use independent DB sessions and real pinned PostgreSQL/Supabase behavior, not mocks or a single transaction.
 
@@ -268,6 +271,8 @@ All cases are Designed — not run until implementation environment exists.
 | ID-032 | Mapping archive/reactivation race | One canonical mapping row; no duplicate active mapping |
 | ID-033 | Direct client DML against protected tables | Denied by grants/RLS |
 | ID-034 | Error/list/inbox enumeration attempts | No unrelated/unlinked profile, Customer or invitation existence disclosed |
+| ID-035 | Exact mapping identifies a blocked Athlete at invitation creation | Generic unavailable result; no invitation/outbox delivery; no block/profile disclosure |
+| ID-036 | Unmapped recipient is blocked Coach/Athlete at acceptance | Pending invite may exist; acceptance resolves Auth-linked profile, invalidates same-email group with `coach_blocked`; no mapping/relationship write |
 
 Existing INV-022 and INV-023 remain authoritative for PD-UX-06/07. Link new IDs to BASE-001–BASE-109 and CA-03/CA-04 in traceability before implementation acceptance.
 
@@ -286,6 +291,7 @@ CA-04 complete when:
 - [ ] PD-UX-05 mapping creation timing is implemented.
 - [ ] PD-UX-06 Customer failure invalidates same-email Pending group without identity side effects.
 - [ ] PD-UX-07 Active relationship rejects acceptance and invalidates same-email group without new profile/mapping/relationship.
+- [ ] PD-UX-08 mapped blocked targets are denied at invitation creation; unmapped targets are checked after Auth-linked profile resolution at acceptance; no email-based profile lookup is used.
 - [ ] Mapping archive/reactivation/cardinality rules are represented in physical design.
 - [ ] Lock order, idempotency and typed committed rejection outcomes are specified and tested.
 - [ ] Privacy-safe inbox, errors, RLS and grants are specified and tested.
@@ -332,7 +338,7 @@ This section supersedes readiness wording in §§1, 11 and 12 only where it conf
 - Remote inventory confirmed the current `coach_entities` JSONB surface and the coexistence of normalized Coach tables.
 - Repository review confirms the inspected Flutter Customer, workout, measurement, note, maximal and custom-exercise paths use `CoachEntitiesRemote` / `coach_entities`; the tracked migration set does not define the normalized tables.
 - The normalized tables' external consumers and provenance remain unknown. The first Coach–Athlete slice must preserve both persistence surfaces and must not read/write, migrate, delete, consolidate or alter their grants/RLS.
-- PD-UX-01–PD-UX-07 are the normative approved product behavior. The logical invitation, identity, mapping, relationship, transaction, lock-order, idempotency, privacy and verification contract in §§2–10 is complete.
+- PD-UX-01–PD-UX-08 are the normative approved product behavior. The logical invitation, identity, mapping, block, relationship, transaction, lock-order, idempotency, privacy and verification contract in §§2–10 is complete.
 
 ### Explicit first-slice scope boundary
 
@@ -344,7 +350,7 @@ The existing Customer is resolved through the authenticated Coach's `coach_entit
 
 | Dimension | Current status | Decision |
 |---|---|---|
-| Product decisions PD-UX-01–07 | Approved | No remaining product ambiguity for this lifecycle |
+| Product decisions PD-UX-01–08 | Approved | No remaining product ambiguity for this lifecycle |
 | CA-03/CA-04 logical contract | Complete | Normative implementation specification |
 | CA-01 waitlist ledger disposition | Closed by accepted exception | No remote repair; no SQL replay |
 | CA-01 current Flutter persistence path | Confirmed in repository | Use `coach_entities`; preserve normalized tables |
@@ -381,3 +387,8 @@ The RTI package specifies:
 - migration sequence, bounded RTI-01–RTI-10 backlog, acceptance criteria and Cursor handover.
 
 **Readiness:** The implementation specification is prepared for Project Owner review. The Project Owner must accept the physical choices and complete the self-review in RTI package §13 before the bounded slice is labelled READY FOR IMPLEMENTATION. CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before database-change acceptance/deployment. No executable SQL or runtime proof is included in this package.
+## 17. PD-UX-08 block enforcement
+
+PD-UX-08 is approved and normative. A block prevents a new relationship but does not revoke an existing relationship. If an exact Coach/Customer mapping identifies the target AthleteProfile, invitation creation checks the block before creating/delivering the invitation and returns a generic unavailable outcome when blocked. If no mapping exists, the server must not resolve an AthleteProfile by recipient email; a Pending invitation may be created. Verified acceptance resolves the profile only by Auth user ID, checks the block before mapping/relationship writes, and invalidates the same-email Pending group with reason `coach_blocked` if blocked. No block existence or profile identity is disclosed to the Coach.
+
+Block persistence and block/unblock commands are part of the bounded implementation package in `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`. Relationship revocation/freeze/archive remains downstream CA-08 scope.
