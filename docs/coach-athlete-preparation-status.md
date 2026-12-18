@@ -734,7 +734,8 @@ This section supersedes §36 and earlier status statements only where they confl
 
 | Dimension | Status | Disposition |
 |---|---|---|
-| Product decisions PD-UX-01–07 | Complete | No open product behavior in the bounded invitation/identity lifecycle |
+| Product decisions PD-UX-01–07 | Complete | Approved lifecycle decisions are normative |
+| OPEN-PD-CA-01 block/identity conflict | Open — Project Owner decision required | Cannot guarantee both “no invitation to blocked Athlete” and “no email-based profile lookup” for an unmapped target; invitation capability stays server-disabled |
 | CA-01 ledger disposition | Closed by accepted exception | Exact remote ledger parity is not claimed; no repair/replay |
 | CA-01 Customer source boundary | Complete for this slice | Use current `coach_entities` key; preserve normalized tables and their ACL/RLS |
 | CA-01 normalized provenance | Open, separate | No dependency while this slice does not touch those tables |
