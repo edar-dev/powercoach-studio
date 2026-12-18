@@ -431,3 +431,11 @@ If verified invitation acceptance resolves to an Athlete identity that already h
 This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
 
 **Readiness effect:** PD-UX-07 closes this product rule only. CA-03/CA-04 schema, transaction, lock-order and runtime concurrency evidence remain open.
+
+
+
+## 9. Status update — CA-03/CA-04 design closure (2026-12-18)
+
+**Logical design:** COMPLETE for implementation planning. The authoritative contract is **docs/coach-athlete-ca03-ca04-implementation-contract.md**. It closes the invite-first Pending invitation representation, Customer validation order, mapping reuse/reactivation/cardinality, PD-UX-06/07 outcomes, concurrency/lock order, idempotency, privacy and verification design.
+
+**Implementation readiness:** NOT YET GRANTED. CA-01 remote Supabase inventory, CA-02 pinned disposable PostgreSQL/Supabase runtime, Supabase Auth canonicalization proof and the applicable D-05/D-07/D-09/D-10 evidence gates remain outstanding. The existing SQL remains a non-executable review draft. No runtime tests are claimed as passed. No implementation, executable migration or remote mutation has been performed or authorized.
