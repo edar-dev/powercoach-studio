@@ -1,6 +1,6 @@
 # Coach–Athlete — Requirements Traceability Baseline
 
-**Status:** Initial range-level traceability; row-level verification remains open  
+**Status:** Requirement-level traceability baseline; REQ/NFR are coverage obligations, concrete suites designed — not run  
 **Product source:** `coach-athlete-experience.md`  
 **Scope:** Preparation-only. This matrix does not claim implementation or executed tests.
 
