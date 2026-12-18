@@ -630,3 +630,10 @@ The package includes CA-03/CA-04 and the identity-dependent invitation work CA-0
 - The Project Owner's self-review and acceptance of the physical choices remain pending. No estimate is fabricated.
 
 **Readiness:** Implementation package prepared for final Project Owner review. The only remaining readiness action is owner acceptance of the physical target and checklist in RTI package §13; CA-02 runtime evidence remains a later database-change gate. READY FOR MIGRATION and READY FOR RELEASE remain separate evidence gates. This update authorizes no implementation, migration, CI workflow, test execution or remote Supabase mutation.
+
+
+## 24. Project Owner approval — physical design and RTI task plan — 2026-12-18
+
+The Project Owner approved the physical design target in RTI package §§3–10 and the RTI-01–RTI-10 task plan.
+
+This accepts the bounded technical design and implementation handover, including PD-UX-08 block persistence and enforcement. It does not record completion of the full PR-diff self-review or task estimates derived from actual repository touchpoints; both remain owner-controlled outstanding steps. Do not mark the slice READY FOR IMPLEMENTATION until they are recorded. Migration and release readiness remain separate evidence gates. No implementation or database mutation is authorized by this approval.
