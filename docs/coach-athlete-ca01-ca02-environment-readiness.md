@@ -473,3 +473,15 @@ The Project Owner confirmed that neither a Docker-capable development host with 
 This supersedes prior wording that obtaining a Docker host or disposable hosted project is required to finish the preparation documentation. It does not waive runtime verification as a database change acceptance gate.
 
 No runtime, CLI, project, branch, migration, test, workflow or remote database change was created or executed.
+
+## 16. Project Owner decision — `access_waitlist` accepted historical exception — 2026-12-18
+
+The Project Owner explicitly selected the historical-exception path for the missing remote migration-history row `20261012120000`.
+
+- The remote `public.access_waitlist` catalog matches the tracked migration's intended post-state, but the complete inspected remote migration history contains no matching ledger row or stored SQL.
+- The original execution channel remains unknown. Catalog parity is not represented as provenance proof.
+- **Disposition:** accept and retain the missing ledger row as a documented historical exception for the bounded Coach–Athlete preparation scope.
+- **Prohibited under this decision:** no production `migration repair`, `db push`, replay, DDL/DML or other mutation to backfill the row. Do not rewrite/delete the tracked historical migration to simulate parity.
+- The migration-ledger discrepancy is **closed by accepted exception**, not by exact ledger parity or remote repair.
+
+This decision closes only the waitlist ledger disposition. The JSONB/normalized persistence provenance investigation, Critical RLS remediation findings, CA-02 runtime evidence, Auth canonicalization and physical schema/RPC validation remain separate gates. No remote command or database mutation was executed.
