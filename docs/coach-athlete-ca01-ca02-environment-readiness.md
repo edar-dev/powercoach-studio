@@ -485,3 +485,26 @@ The Project Owner explicitly selected the historical-exception path for the miss
 - The migration-ledger discrepancy is **closed by accepted exception**, not by exact ledger parity or remote repair.
 
 This decision closes only the waitlist ledger disposition. The JSONB/normalized persistence provenance investigation, Critical RLS remediation findings, CA-02 runtime evidence, Auth canonicalization and physical schema/RPC validation remain separate gates. No remote command or database mutation was executed.
+
+## 17. Repository-side Coach persistence consumer review — 2026-12-18
+
+A review of tracked repository files was performed to narrow the JSONB-versus-normalized persistence question.
+
+**Confirmed repository evidence**
+- `AGENTS.md` and `docs/data-catalog.md` declare `public.coach_entities` as cloud source of truth and Drift as a per-user cache.
+- `lib/core/remote/coach_entities_remote.dart` targets only `coach_entities` for entity list/upsert/soft-delete.
+- `lib/core/sync/offline_repository_support.dart` implements remote-first writes and cache replacement from the `coach_entities` pull.
+- The inspected Customer, measurement, maximal, workout-plan, note and custom-exercise repositories use `CoachEntitiesRemote` through `OfflineRepositorySupport`.
+- The tracked SQL migration directory contains no CREATE/ALTER migration for the remote normalized tables `customers`, `workout_plans`, `customer_measurements`, `customer_exercise_records` or `custom_exercises`.
+
+**Not established**
+- Whether deployed Edge Functions, SQL functions, scheduled jobs, reporting/BI tools, legacy app versions or third-party clients consume the normalized tables.
+- The origin/owner of those tables and rows, or equivalence between normalized rows and JSONB payloads.
+
+**Disposition**
+- Treat `coach_entities` as the confirmed current Flutter persistence path for the inspected entities.
+- Preserve all normalized tables and data. Do not delete, consolidate, migrate or infer equivalence.
+- Keep normalized persistence provenance and external-consumer inventory open.
+- Do not change normalized-table grants/RLS until external consumers and the required role matrix are confirmed. The three Critical RLS findings remain open pending consumer analysis and executable security evidence.
+
+This repository review narrows but does not close CA-01's broader persistence/security investigation. It does not involve remote database queries or mutations.
