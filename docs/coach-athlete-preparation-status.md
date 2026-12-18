@@ -1,6 +1,6 @@
 # Coach–Athlete — Preparation Status & Readiness Assessment
 
-**Assessment date:** 2026-12-17  
+**Assessment date:** 2026-12-18  
 **Branch:** `feature/coach-athlete-schema-draft`  
 **PR:** #347 — Open, Draft  
 **Authorization boundary:** Documentation/design only. No feature implementation.
