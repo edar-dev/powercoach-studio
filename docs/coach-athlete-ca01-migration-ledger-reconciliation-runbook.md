@@ -321,3 +321,36 @@ The broader JSONB/normalized persistence provenance remains a separate architect
 This decision closes only the `access_waitlist` migration-history disposition. It does not close the separate JSONB-versus-normalized persistence provenance investigation, the three Critical RLS findings, CA-02 runtime verification, Supabase Auth canonicalization proof, physical schema/RPC validation or any operational/privacy/capacity gate.
 
 **Execution evidence:** decision recorded from Project Owner approval on 2026-12-18. No remote command, ledger repair, DDL/DML, migration apply, deployment or database mutation was executed as part of this decision.
+
+## 14. Repository consumer evidence — JSONB and normalized Coach persistence — 2026-12-18
+
+A repository-side consumer review was performed after the Project Owner accepted the `access_waitlist` ledger exception. This review is limited to tracked repository evidence; it does not inspect third-party clients, deployed SQL outside the repository, Edge Function runtime behavior or other external consumers.
+
+### Confirmed tracked Flutter data path
+
+The repository's declared architecture and implementation identify `public.coach_entities` as the cloud source of truth and Drift `LocalEntities` as a per-user cache:
+
+- `AGENTS.md` declares Coach business entities in `public.coach_entities` JSONB, Drift as cache, authenticated user JWT access, and owner-scoped RLS.
+- `docs/data-catalog.md` identifies `coach_entities` as the cloud SoT and lists the supported entity types, including customer, workoutPlan, measurement, customExercise, customerNote and customerMaximal.
+- `lib/core/remote/coach_entities_remote.dart` defines `tableName = 'coach_entities'`; its list/upsert/soft-delete operations target that table.
+- `lib/core/sync/offline_repository_support.dart` performs remote upsert before updating the Drift cache and replaces the local cache from pulled `coach_entities` rows.
+- The tracked Customer, measurement, maximal, workout-plan, note and custom-exercise repositories instantiate `OfflineRepositorySupport(remote: CoachEntitiesRemote())`; the inspected implementations therefore use the JSONB path rather than direct PostgREST operations against the similarly named normalized tables.
+
+### Migration inventory evidence
+
+The tracked SQL migration directory contains seven migration files covering billing entitlements, promo codes, Storage backups, `coach_entities`, `access_waitlist` and the `customerMaximal` type extension. It contains no tracked CREATE/ALTER migrations for the remote normalized tables `customers`, `workout_plans`, `customer_measurements`, `customer_exercise_records` or `custom_exercises`.
+
+### What this evidence does and does not establish
+
+**Established:** the inspected current Flutter repository path uses `coach_entities` for the relevant Coach customer, workout, measurement and custom-exercise entities. The repository does not contain tracked SQL migrations that explain the origin of the normalized tables found in the remote inventory.
+
+**Not established:** whether deployed Edge Functions, scheduled jobs, SQL functions, reporting/BI tools, legacy app versions, external integrations or other clients read/write the normalized tables; who created/populated them; whether they are still operationally required; or whether they contain records equivalent to JSONB entities.
+
+### Required disposition
+
+1. Preserve `coach_entities` and every normalized table. No table deletion, data migration, consolidation or equivalence assumption is authorized.
+2. Keep normalized-table provenance and external-consumer inventory as a separate architecture/security investigation.
+3. Before any normalized-table ACL/RLS change, identify all deployed functions, jobs, clients and external consumers, then validate the exact required role/privilege matrix.
+4. The three Critical RLS findings remain open until their remediation plan's consumer preconditions and runtime security tests are satisfied. Repository-side absence of direct Flutter table access is not proof that no external consumer exists.
+
+**CA-01 implication:** repository-side evidence narrows the active Flutter path to `coach_entities`, but does not close the broader persistence-provenance or Critical RLS gates. The accepted `access_waitlist` historical exception remains a separate, closed ledger disposition. No remote query or mutation was performed for this repository-side review.
