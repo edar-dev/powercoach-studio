@@ -436,3 +436,11 @@ This section supersedes earlier roadmap status where it conflicts with the lates
 
 
 Physical-design handover: `docs/coach-athlete-ca03-ca04-physical-design-proposal.md`. This is a non-executable proposal for owner review, not final DDL or migration approval.
+
+## 11. CA-02 GitHub Actions runtime route — 2026-12-18
+
+The lack of local Docker and a disposable hosted Supabase project does not prevent a disposable runtime from being created. The repository already uses GitHub Actions on `ubuntu-latest`; official Supabase documentation supports running the local stack and database tests from GitHub Actions. The repository is public and standard GitHub-hosted runners for public repositories are documented as free and unlimited.
+
+**Route:** dedicated GitHub Actions job → ephemeral `ubuntu-latest` runner → local-only Supabase stack → clean migration replay → pgTAP/catalog/RLS suites → independent-session concurrency harness → redacted evidence artifacts.
+
+No hosted project, production credentials or local Docker is required. The dedicated workflow/test harness is not yet created or executed; this is a future implementation task, not current test evidence. See CA-02 §15.
