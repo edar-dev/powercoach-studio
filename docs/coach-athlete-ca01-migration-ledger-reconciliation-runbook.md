@@ -295,3 +295,29 @@ CA-01 can be closed for the bounded Coach–Athlete implementation slice only af
 2. the Project Owner formally accepts the missing history row as a documented historical exception, with an explicit rule that no production replay occurs.
 
 The broader JSONB/normalized persistence provenance remains a separate architecture investigation. For the Coach–Athlete slice, preserve both representations and do not infer data equivalence or deprecation.
+
+## 13. Project Owner decision — accept `access_waitlist` ledger gap as historical exception — 2026-12-18
+
+**Decision:** The Project Owner explicitly accepts the missing remote migration-history row for `20261012120000_access_waitlist` as a documented historical exception. This decision selects the exception path in §12; it does not authorize or request a production ledger repair.
+
+### Accepted facts and rationale
+
+- The remote `public.access_waitlist` table exists and its inspected columns, generated normalization expression, primary/check constraints, indexes, RLS state, policy absence and client grants match the tracked migration's intended post-state.
+- The complete inspected remote migration history and stored migration statements contain no corresponding `20261012120000` row or SQL.
+- The original execution channel/provenance remains unknown. Catalog parity is not treated as proof of when, by whom or through which channel the table was created.
+- The repository migration remains tracked as historical source context. Its SQL must not be replayed against production to resolve the missing ledger row.
+
+### Binding disposition
+
+1. Record `20261012120000` as an **accepted historical ledger exception** in repository readiness and migration reconciliation records.
+2. Do not execute `supabase migration repair`, `db push`, migration replay or any other production mutation to backfill the row under this decision.
+3. Do not delete, rename, rewrite or otherwise alter the migration SQL solely to make the ledger appear aligned.
+4. Preserve the observed remote catalog state; any future schema change must be a separately reviewed migration with its own forward-only rollout and verification.
+5. If future evidence materially changes the provenance assessment, reopen this exception through an explicit Project Owner decision; do not silently repair history.
+6. Treat the migration-ledger discrepancy as **closed by accepted exception for the bounded Coach–Athlete preparation scope**, not as exact ledger parity.
+
+### Scope boundary
+
+This decision closes only the `access_waitlist` migration-history disposition. It does not close the separate JSONB-versus-normalized persistence provenance investigation, the three Critical RLS findings, CA-02 runtime verification, Supabase Auth canonicalization proof, physical schema/RPC validation or any operational/privacy/capacity gate.
+
+**Execution evidence:** decision recorded from Project Owner approval on 2026-12-18. No remote command, ledger repair, DDL/DML, migration apply, deployment or database mutation was executed as part of this decision.
