@@ -22,13 +22,14 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 - Invitation create, list, inbox, resend, revoke and reject commands.
 - Verified invitation acceptance, profile resolution/creation, mapping create/reuse/reactivation and relationship activation in one transaction.
 - Mapping archive/reactivation commands and cardinality.
+- Athlete/Coach block history and enforcement at invitation creation when identity is already mapped, and at verified acceptance after Auth-linked profile resolution (PD-UX-08).
 - Idempotency receipts, minimal audit events and encrypted invitation-delivery outbox intent.
 - RLS, grants, narrow RPC boundary and verification contract.
 
 ### 1.2 Explicitly excluded
 
 - AthleteProfile personal fields, CoachProfile, preferences and profile disclosure.
-- Athlete blocking, relationship revocation/freeze/archive and downstream execution effects (CA-08). OPEN-PD-CA-01 in `coach-athlete-open-product-decision-recommendations.md` must be approved; implementing CA-08 alone does not resolve the identity-lookup conflict. Keep invitation create/accept server-disabled until the product decision and required block enforcement are complete.
+- Relationship revocation/freeze/archive and downstream execution effects (CA-08). Block persistence and checks required by PD-UX-08 are included in this slice; broader relationship revocation/freeze remains deferred.
 - Publication, execution, goals, measurements, statistics, calendar, media, export and deletion workflows.
 - Email-provider selection/provisioning and production delivery activation (D-09 / CA-26).
 - In-app notification routing beyond the business-event/outbox contract (CA-09).
@@ -40,11 +41,11 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 
 | Gate | Required before | Status / treatment |
 |---|---|---|
-| Product and logical contract | Implementation | Complete; PD-UX-01–07 and CA-03/CA-04 contract are normative |
+| Product and logical contract | Implementation | Complete; PD-UX-01–08 and CA-03/CA-04 contract are normative |
 | CA-01 bounded inventory | Physical planning | Complete for the bounded source and accepted waitlist exception; exact migration-ledger parity is not claimed |
 | CA-01 normalized-table provenance | Any work touching normalized legacy tables | Open, explicitly outside this slice |
 | CA-02 disposable runtime | Accepting executable DDL/RPC/RLS or deploying DB changes | Not run; implement a GitHub Actions local-only stack and retain evidence |
-| OPEN-PD-CA-01 block/identity conflict | Finalizing and enabling invitation create/accept | Project Owner must decide whether a blocked Athlete may receive an invitation when identity is unknown. CA-08 implementation alone does not resolve the conflict. Keep invitation capability disabled until decision and enforcement are complete |
+| PD-UX-08 block enforcement | Enabling invitation create/accept | Decision adopted. Implement block history/checks in this slice; mapped targets are blocked at creation, unmapped targets are checked after Auth-linked profile resolution at acceptance |
 | Supabase Auth email semantics | Enabling acceptance | Runtime proof required before enabling acceptance |
 | D-05 | Account deletion/retention-sensitive behavior | External gate; account deletion is not implemented in this slice |
 | D-09 | Production invitation email | External provider/configuration gate; outbox may be exercised with a local test adapter |
@@ -68,7 +69,7 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 14. At most one non-archived mapping exists per Coach/AthleteProfile; at most one Active relationship exists per AthleteProfile across all Coaches.
 15. Mapping history is stable: same Coach/Customer cannot silently be rebound to a different AthleteProfile.
 16. Self-invitation is rejected when the authenticated accepting Auth user is the inviting Coach; no self-relationship can be created.
-17. A known Coach/Athlete block is checked after Auth-linked profile resolution and before mapping/relationship writes. Whether an invitation may be created when the target identity is not yet known is OPEN-PD-CA-01.
+17. A block prevents a new relationship but does not revoke an existing relationship. If an exact Coach/Customer mapping identifies the target Athlete, invitation creation checks the block and rejects generically. If no mapping exists, do not look up a profile by email; allow the Pending invitation. Acceptance checks the block after Auth-linked profile resolution and, if blocked, invalidates the same-email Pending group with reason `coach_blocked` and creates no mapping/relationship (PD-UX-08).
 18. Every mutation is server-authorized, idempotent and transactionally atomic. Client-supplied actor IDs and ownership claims are ignored.
 
 ## 3. Physical persistence contract
@@ -179,6 +180,13 @@ Required integrity:
 
 Use dedicated Coach–Athlete tables. Do not reuse the existing remote `public.audit_events` or `public.idempotency_records` because their RLS/grant findings and external consumers are not resolved.
 
+
+**`athlete_coach_blocks`** (block foundation included; relationship revocation remains CA-08)
+- `id uuid PK`, `athlete_profile_id uuid NOT NULL FK athlete_profiles ON DELETE RESTRICT`, `coach_user_id uuid NOT NULL FK auth.users ON DELETE RESTRICT`, `created_at timestamptz NOT NULL`, `removed_at timestamptz NULL`.
+- Partial UNIQUE `(athlete_profile_id, coach_user_id) WHERE removed_at IS NULL`; a later re-block after unblock creates a new history row.
+- Block is Athlete-controlled through `block_coach(relationship_id, idempotency_key)` and `unblock_coach(block_id, idempotency_key)`. The command derives the AthleteProfile from `auth.uid()` and the Coach from an authorized relationship; no client-supplied actor or profile ID is trusted.
+- A block does not revoke an existing relationship. It prevents a new relationship. Direct client table access is denied; the Athlete sees only their own block projection through a narrow RPC.
+
 **`coach_athlete_audit_events`**
 - `id uuid PK`, `event_id uuid UNIQUE NOT NULL`, `actor_user_id uuid NULL`, `event_type text NOT NULL`, `resource_type text NOT NULL`, `resource_id uuid NULL`, `outcome text NOT NULL`, `metadata jsonb NOT NULL DEFAULT '{}'`, `created_at timestamptz NOT NULL`.
 - Append-only. Metadata is allowlisted and non-sensitive. No invitation token, email address, Customer payload, personal notes or raw error text.
@@ -212,7 +220,7 @@ The database uses lowercase status values. Exactly one terminal timestamp is per
 | `expired` | expired_at | responded_at, revoked_at, invalidated_at, invalidated_reason |
 | `invalidated` | invalidated_at and allowlisted invalidated_reason | responded_at, revoked_at, expired_at |
 
-Allowed invalidation reasons: `customer_unavailable`, `active_relationship_exists`. Add a new reason only with a linked approved requirement.
+Allowed invalidation reasons: `customer_unavailable`, `active_relationship_exists`, `coach_blocked`. The latter is authorized by PD-UX-08.
 
 CHECK constraints enforce row-state consistency. RPCs enforce legal transitions and immutable columns. No client table DML is granted.
 
@@ -249,18 +257,19 @@ Every mutation follows this order; omit resource classes not used by that comman
 4. Invitation row locks, ascending invitation UUID.
 5. AthleteProfile row.
 6. Mapping row locks, stable tuple/UUID order.
-7. Relationship row/check and insert.
-8. Idempotency receipt completion, audit append and outbox intent.
+7. Block row/check, where applicable.
+8. Relationship row/check and insert.
+9. Idempotency receipt completion, audit append and outbox intent.
 
 The idempotency unique-key claim is made only after coordination locks and before business writes. No command may acquire a later resource class and then request an earlier class. Re-read mutable state after locks. Use one database transaction per business command.
 
 ### 6.3 Command-specific order
 
-- **Create invitation:** recipient-email lock → Auth-user lock for Coach actor → Customer row lock → existing Pending invitation rows → idempotency receipt → invitation/audit/outbox writes.
-- **Accept invitation:** read invitation only as an untrusted locator → recipient-email lock → Auth-user lock for accepting Athlete → inviting Coach's Customer row lock → all same-email Pending invitation rows in UUID order → current Auth email/verification check → idempotency receipt claim → AthleteProfile row or insert → mapping row/unique checks → Active relationship check/insert → invitation transitions, audit/outbox writes and receipt completion.
+- **Create invitation:** recipient-email lock → Auth-user lock for Coach actor → Customer row lock → existing Pending invitation rows → read exact mapping locator; if present lock its AthleteProfile then mapping and block row → check existing Active relationship → idempotency receipt → invitation/audit/outbox writes. If no mapping exists, do not resolve the recipient by email and proceed without a block lookup.
+- **Accept invitation:** read invitation only as an untrusted locator → recipient-email lock → Auth-user lock for accepting Athlete → inviting Coach's Customer row lock → all same-email Pending invitation rows in UUID order → current Auth email/verification check → idempotency receipt claim → AthleteProfile row or insert → exact mapping locator/row lock if present → block row check → if blocked invalidate same-email group with `coach_blocked`; otherwise resolve/create/reactivate mapping → Active relationship check/insert → invitation transitions, audit/outbox writes and receipt completion.
 - **Reject/revoke/resend invitation:** untrusted locator → recipient-email lock → Auth-user lock for actor → invitation rows → idempotency receipt claim → transition or delivery-intent write, audit and receipt completion. These commands do not require a Customer row to remain present.
 - **Archive mapping:** Auth-user lock for Coach → mapping row → prove no Active relationship references it → idempotency receipt claim → archive/audit. Archival remains possible if the historical Customer row has already been deleted.
-- **Reactivate mapping:** Auth-user lock for Coach → Customer row lock → AthleteProfile row → mapping row → prove exact tuple and no conflicting non-archived mapping → idempotency receipt claim → reactivate/audit.
+- **Reactivate mapping:** Auth-user lock for Coach → Customer row lock → AthleteProfile row → mapping row → block row check → prove exact tuple and no conflicting non-archived mapping → idempotency receipt claim → reactivate/audit.
 
 ### 6.4 Transaction outcomes
 
@@ -292,11 +301,13 @@ All mutating RPCs derive actor from `auth.uid()`, validate ownership server-side
 | `resend_coach_athlete_invitation` | `invitation_id uuid, idempotency_key text` | Coach owner; Pending and unexpired; reuse same token/expiry; enqueue delivery attempt; no recipient/token mutation | Delivery queued/previous status |
 | `revoke_coach_athlete_invitation` | `invitation_id uuid, idempotency_key text` | Coach owner; Pending only; terminal Revoked; clear encrypted delivery token; audit | Revoked state |
 | `reject_coach_athlete_invitation` | `invitation_id uuid, idempotency_key text` | Verified recipient; Pending/unexpired; terminal Rejected; clear encrypted delivery token; notify Coach via outbox | Rejected state |
-| `accept_coach_athlete_invitation` | `invitation_id uuid, raw_token text, idempotency_key text` | Apply §6 order; verify token/Auth/Customer; reject self-invite; resolve/create profile; reuse/reactivate/create mapping; create relationship; accept winner and invalidate same-email competitors atomically | Minimal relationship ID/status; never Customer ID or token |
+| `accept_coach_athlete_invitation` | `invitation_id uuid, raw_token text, idempotency_key text` | Apply §6 order; verify token/Auth/Customer; reject self-invite; resolve/create profile; check block; if blocked invalidate same-email group; otherwise reuse/reactivate/create mapping and relationship; accept winner and invalidate same-email competitors atomically | Minimal relationship ID/status; never Customer ID or token |
 | `archive_coach_customer_athlete_mapping` | `mapping_id uuid, idempotency_key text` | Coach owner; Customer lock; reject while Active relationship exists; archive same row | Mapping ID/status |
-| `reactivate_coach_customer_athlete_mapping` | `mapping_id uuid, idempotency_key text` | Coach owner; Customer valid; exact tuple; no conflicting active mapping; reactivate same row | Mapping ID/status |
+| `reactivate_coach_customer_athlete_mapping` | `mapping_id uuid, idempotency_key text` | Coach owner; Customer valid; exact tuple; no active block; no conflicting active mapping; reactivate same row | Mapping ID/status |
+| `block_coach` | `relationship_id uuid, idempotency_key text` | Athlete owner; resolve own Auth-linked profile; derive Coach from relationship; create active block history row; do not revoke relationship | Block ID/status only |
+| `unblock_coach` | `block_id uuid, idempotency_key text` | Athlete owner; remove own active block; preserve block history | Block ID/status |
 
-Typed outcomes include: `invitation_unavailable`, `verified_email_required`, `recipient_email_mismatch`, `invitation_expired`, `customer_unavailable`, `active_relationship_exists`, `mapping_conflict`, `active_mapping_exists`, `relationship_must_be_revoked_first`, `self_invite_not_allowed`, `idempotency_conflict`, `rate_limited`, `dependency_unavailable`.
+Typed outcomes include: `invitation_unavailable`, `verified_email_required`, `recipient_email_mismatch`, `invitation_expired`, `customer_unavailable`, `active_relationship_exists`, `mapping_conflict`, `active_mapping_exists`, `relationship_must_be_revoked_first`, `self_invite_not_allowed`, `invitation_unavailable`, `idempotency_conflict`, `rate_limited`, `dependency_unavailable`.
 
 Do not expose whether another Coach has an invitation, whether an unlinked AthleteProfile exists, the Customer ID, token hash, Auth email or mapping conflict details that identify another account.
 
@@ -374,7 +385,7 @@ The slice is functionally accepted only when all criteria below pass:
 - **AC-SEC-02:** No client can directly mutate lifecycle tables or execute helper/worker functions.
 - **AC-IDEM-01:** Same key/same hash returns the same logical outcome; same key/different hash conflicts; replay reauthorizes resource-bearing projections.
 - **AC-TX-01:** Any unexpected failure rolls back profile, mapping, relationship, invitation, idempotency, audit and outbox writes together.
-- **AC-INV-10:** A known Coach/Athlete block is enforced at acceptance after Auth-linked profile resolution and before mapping/relationship writes. Invitation creation behavior for an unknown target follows the Project Owner's OPEN-PD-CA-01 decision. The feature remains server-disabled until that decision and the required enforcement are implemented and verified.
+- **AC-INV-10:** A mapped blocked target cannot receive a new invitation; an unmapped target may receive a Pending invitation without email-based profile lookup; blocked acceptance invalidates the same-email group with no mapping/relationship writes. Block/unblock history is Athlete-controlled and does not revoke an existing relationship.
 - **AC-REG-01:** Existing `coach_entities` Flutter behavior and owner-only policy remain unchanged.
 
 ## 13. Project Owner self-review and RTI decision
@@ -391,7 +402,7 @@ Before changing the bounded slice status to **READY FOR IMPLEMENTATION**, the Pr
 ### Current readiness
 
 **Specification completeness:** prepared for owner review.  
-**Product ambiguity:** OPEN-PD-CA-01 remains unresolved: block-at-invitation-creation semantics conflict with invite-first identity privacy. Project Owner decision required.  
+**Product ambiguity:** none identified within the bounded lifecycle contract; PD-UX-08 resolves the block/identity conflict.  
 **Physical design:** specified as the implementation target in §§3–10; runtime-specific validation remains mandatory.  
 **Runtime evidence:** Not run; not represented as passed.  
 **Owner self-review:** pending.  
@@ -403,7 +414,7 @@ The package becomes **READY FOR IMPLEMENTATION** when the Project Owner records 
 
 Use this package and the normative logical contract as the source of truth. Before editing, perform RTI-01 and report exact repository files, migration dependencies, Customer soft/hard-delete call paths, Auth email/verification access, existing function roles and generated client impact. Do not use the normalized legacy tables or existing Critical RLS tables.
 
-Implement only the task explicitly selected by the Project Owner. Preserve the schema and RPC contracts in §§3–10. Do not invent product behavior, change email normalization, add profile discovery, weaken RLS, expose tokens, add unapproved retention periods or widen scope. Keep every migration additive and local-runtime validated. Stop if OPEN-PD-CA-01 is unresolved for the selected activation scope, or if current source code, Supabase Auth behavior, Vault/pgcrypto behavior or existing schema conflicts with this package; report the exact conflict and propose a bounded resolution. Never run a hosted migration, link production, mutate remote Supabase, deploy or claim a test passed without retained evidence and explicit authorization.
+Implement only the task explicitly selected by the Project Owner. Preserve the schema and RPC contracts in §§3–10. Do not invent product behavior, change email normalization, add profile discovery, weaken RLS, expose tokens, add unapproved retention periods or widen scope. Keep every migration additive and local-runtime validated. Stop if current source code, Supabase Auth behavior, Vault/pgcrypto behavior or existing schema conflicts with this package; report the exact conflict and propose a bounded resolution. Never run a hosted migration, link production, mutate remote Supabase, deploy or claim a test passed without retained evidence and explicit authorization.
 
 ## 15. Source of truth and supersession
 
