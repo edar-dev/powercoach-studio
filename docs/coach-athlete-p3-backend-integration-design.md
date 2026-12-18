@@ -676,7 +676,7 @@ The RTI package resolves the physical contract for:
 - Customer row lock using immutable inviting Coach ID during acceptance;
 - current verified Auth email source and exact `lower(btrim(email))` comparison;
 - namespaced transaction advisory locks and deterministic command order;
-- typed PD-UX-06/07 committed rejection outcomes;
+- typed PD-UX-06/07/08 committed rejection outcomes, including `coach_blocked` same-email group invalidation;
 - dedicated idempotency/audit/outbox tables and encrypted delivery-token handling;
 - narrow RPC signatures, RLS/grants and function-owner security boundary.
 
