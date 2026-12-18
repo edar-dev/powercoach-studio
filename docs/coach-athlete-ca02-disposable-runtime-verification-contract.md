@@ -366,3 +366,48 @@ A local synthetic test may independently validate the expected ledger-only row i
 - No production credentials were read or used.
 
 **CA-02 remains OPEN.** The contract is specified, but runtime evidence cannot be generated in the current execution host. The next actionable prerequisite is a development environment with Docker-compatible runtime, the repository checkout and the selected Supabase CLI; alternatively, an explicitly approved isolated hosted test project may be used for the remote-only migration-repair command test.
+
+## 14. Constrained-environment disposition and implementation handover — 2026-12-18
+
+This section supersedes the statements in §§11–13 that make access to a Docker host or a separately approved hosted test project the next prerequisite for continuing the **preparation** work.
+
+### 14.1 Confirmed project constraint
+
+The Project Owner has confirmed that neither of the previously proposed execution options is available:
+- no separate development host with Docker-compatible runtime, repository checkout and Supabase CLI;
+- no separately approved disposable hosted Supabase project/branch, including any associated cost.
+
+Do not continue requesting or assuming either facility as a prerequisite to completing this documentation handover. Do not install tools, create infrastructure, create a hosted project/branch or incur costs.
+
+### 14.2 Revised CA-02 disposition
+
+| Area | Disposition | Meaning |
+|---|---|---|
+| Runtime/test design | Complete | The required versions, replay contract, test suites, safety controls, CI expectations and evidence package are specified in this document. |
+| Host preflight | Blocked by project constraints | The available host cannot run Docker/Supabase CLI and has no repository checkout. |
+| Runtime execution | Not run | No replay, pgTAP, catalog, RLS or independent-session concurrency result exists. |
+| Implementation handover | Ready with an explicit execution gate | Implementation planning may proceed; this document is the test contract. |
+| Database change acceptance | Blocked pending evidence | No new database migration/schema change may be accepted as verified or released until the applicable runtime suites have been executed in a suitable authorized environment and evidence retained. |
+| Hosted migration repair | Not validated / not authorized | Do not run the waitlist repair command against production. The historical-exception versus ledger-repair decision remains open under CA-01. |
+
+**CA-02 status: PREPARATION COMPLETE — RUNTIME VERIFICATION DEFERRED TO AN AUTHORIZED IMPLEMENTATION ENVIRONMENT.**
+
+This status does not mean runtime tests passed, that PostgreSQL compatibility was demonstrated, or that the migration set is replayable. Use the explicit statuses `Designed`, `Not run`, `Blocked` and `Verified` in downstream reports; never promote a designed or blocked check to Verified.
+
+### 14.3 Handover requirements
+
+The implementation owner must treat §§2–10 and the verification cases referenced by CA-03/CA-04 as the acceptance contract. When an authorized execution environment becomes available as part of implementation:
+1. Check out the exact PR commit and record its SHA.
+2. Select and pin the CLI only after validating the candidate v3.7.0 against the repository's existing config and supported command help. The candidate is not an adopted pin.
+3. Run only against an explicitly local disposable stack for reset/replay, catalog, RLS and concurrency suites. Verify target identity before every destructive command.
+4. Retain the CLI/runtime version manifest, command/exit-code log, replay result, catalog comparison, complete test summary and redacted concurrency evidence.
+5. Keep the database change blocked if the clean replay, mandatory suites or target-safety checks cannot be completed.
+6. Treat any hosted `migration repair` test as a separate authorization decision. No production repair is implied by successful local tests.
+
+If no suitable authorized execution environment becomes available, the database runtime gate remains visibly open; the team must not waive it by assertion or substitute static review for execution evidence.
+
+### 14.4 CA-01 dependency remains separate
+
+The missing `access_waitlist` migration-history row is not resolved by this CA-02 disposition. The Project Owner must still decide between a formally documented historical exception and a separately authorized ledger-only production repair. Neither option is selected here. The migration SQL must not be replayed against production.
+
+No runtime, CLI, configuration, migration, test, workflow, project or branch was created or executed by this disposition. No Supabase remote mutation occurred.
