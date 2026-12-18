@@ -446,3 +446,16 @@ This rule applies only after the accepting Auth user has been authoritatively re
 **Logical design:** COMPLETE for implementation planning. The authoritative contract is **docs/coach-athlete-ca03-ca04-implementation-contract.md**. It closes the invite-first Pending invitation representation, Customer validation order, mapping reuse/reactivation/cardinality, PD-UX-06/07 outcomes, concurrency/lock order, idempotency, privacy and verification design.
 
 **Implementation readiness:** NOT YET GRANTED. CA-01 remote Supabase inventory, CA-02 pinned disposable PostgreSQL/Supabase runtime, Supabase Auth canonicalization proof and applicable D-05/D-07/D-09/D-10 evidence gates remain outstanding. Existing SQL remains a non-executable review draft. No runtime tests are claimed as passed. No implementation, executable migration or remote mutation has been performed or authorized.
+
+
+## 10. CA-01/CA-02 evidence update (2026-12-18)
+
+Repository-side preliminary inventory is complete and documented in **docs/coach-athlete-ca01-ca02-environment-readiness.md**. Findings: seven tracked Supabase migrations; one commented/manual RLS SQL checklist; eight Edge Function directories; project reference in config matches the env URL; no Supabase CLI/PostgreSQL version pin, local DB runtime manifest, reproducible reset procedure, automated migration replay or independent-session concurrency harness was found in the inspected repository.
+
+**CA-01: OPEN — remote evidence unavailable.** Supabase is not connected. Remote applied migration history, catalog, grants, RLS, functions, Storage and drift remain uninspected.
+
+**CA-02: OPEN — runtime evidence unavailable.** No disposable pinned runtime or clean migration replay is evidenced.
+
+Important schema finding: `coach_entities` uses composite PK `(user_id,type,id)`, soft-delete flag, and owner-authorized hard DELETE. PD-UX-06 requires Pending invitation context to survive hard Customer deletion; no cascading invitation FK is acceptable.
+
+A README architecture statement conflicts with migrations/AGENTS. This remains an explicit documentation decision, not an inferred product/architecture change. No database or production mutation has been performed.
