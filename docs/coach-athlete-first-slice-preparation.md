@@ -259,3 +259,34 @@ Physical-design handover: `docs/coach-athlete-ca03-ca04-physical-design-proposal
 A viable runtime host is now identified: the repository's existing GitHub Actions platform can run a local-only Supabase stack on an ephemeral `ubuntu-latest` runner. This requires neither local Docker on the Project Owner's machine nor a hosted Supabase project. The dedicated database workflow and executable test harness are not yet created or run.
 
 CA-02 remains **Not run** until that workflow is implemented and its migration replay, catalog, RLS and independent-session concurrency suites produce retained evidence. See `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §15.
+
+## 15. RTI implementation package and current disposition — 2026-12-18
+
+This section supersedes the earlier BLOCKED/NOT READY wording in §§1, 7, 10 and 13 where the remaining logical and physical design work is now consolidated.
+
+The authoritative implementation handover is **`docs/coach-athlete-ca03-ca04-rti-implementation-package.md`**. It contains:
+- bounded scope and exclusions;
+- physical persistence target for AthleteProfile, mapping, invitation, relationship, audit, idempotency and encrypted outbox;
+- Auth deletion disposition, verified-email contract and Customer row-lock/delete-race protocol;
+- exact advisory-lock derivation and global lock order;
+- RPC input/behavior/result contracts;
+- RLS, grants and function-owner security boundary;
+- migration sequence, implementation task breakdown, acceptance criteria and Cursor handover prompt.
+
+The physical proposal companion is **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md` §11**. It closes PHY-01–PHY-08 as design dispositions while preserving runtime proof as a mandatory gate.
+
+### Readiness reconciliation
+
+| Dimension | Current status |
+|---|---|
+| Product decisions PD-UX-01–07 | Complete |
+| CA-01 bounded inventory and waitlist disposition | Complete for this slice; accepted historical exception, no repair/replay |
+| CA-01 normalized-table provenance | Separate open investigation; no dependency while non-interference boundary is preserved |
+| CA-03/CA-04 logical contract | Complete |
+| CA-03/CA-04 physical implementation target | Prepared for Project Owner review |
+| Task-level implementation backlog | Defined in RTI package §11 |
+| CA-02 runtime/Auth/Vault/RLS/concurrency evidence | Not run; mandatory before accepting/deploying DB changes |
+| Project Owner self-review/acceptance | Pending |
+| Migration/release readiness | Not ready; separate gates remain |
+
+**Current disposition:** READY FOR IMPLEMENTATION PACKAGE REVIEW; not yet marked READY FOR IMPLEMENTATION until the Project Owner accepts the physical decisions and completes the self-review in the RTI package §13. No application implementation, migration, test/CI workflow or remote Supabase mutation is authorized by this document update.
