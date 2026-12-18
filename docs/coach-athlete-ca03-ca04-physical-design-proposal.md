@@ -292,10 +292,10 @@ This section supersedes the earlier open-item disposition in §§8–10 where th
 
 ### 11.1 Scope correction
 
-The Athlete block table and block commands are not part of this bounded CA-03/CA-04/CA-06/CA-07 slice. They remain downstream CA-08 scope. Because block state cannot be resolved at invitation creation without prohibited email-based profile discovery, invitation create/accept must remain server-disabled until CA-08 block enforcement is implemented and verified or the Project Owner explicitly approves a product change. The slice creates only the identity shell, mapping, invitation, relationship and transactional support required to establish the relationship safely.
+The Athlete block table and block commands are not part of this bounded CA-03/CA-04/CA-06/CA-07 slice. They remain downstream CA-08 scope. Because block state cannot be resolved at invitation creation without prohibited email-based profile discovery, OPEN-PD-CA-01 must be approved and the selected block enforcement implemented before invitation create/accept is enabled. CA-08 implementation alone does not resolve the product conflict. The slice creates only the identity shell, mapping, invitation, relationship and transactional support required to establish the relationship safely.
 
 ### 11.2 RTI interpretation
 
-The physical design is now specified sufficiently for owner review and implementation planning. It is not PostgreSQL-validated, Auth-validated or migration-ready. CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before accepting or deploying executable database changes.
+The physical design is specified sufficiently for owner review, but OPEN-PD-CA-01 remains a product blocker to enabling invitation create/accept. It is not PostgreSQL-validated, Auth-validated or migration-ready. CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before accepting or deploying executable database changes.
 
 **Current disposition:** physical implementation target prepared; Project Owner self-review pending. No code, executable migration, test harness, CI workflow or remote database change was created by this update.
