@@ -253,3 +253,9 @@ This section supersedes earlier status statements in §§1–12 where they descr
 
 
 Physical-design handover: `docs/coach-athlete-ca03-ca04-physical-design-proposal.md`. It is a non-executable proposal for owner review; the old SQL draft remains blocked and must not be used as a migration baseline.
+
+## 14. CA-02 execution route update — 2026-12-18
+
+A viable runtime host is now identified: the repository's existing GitHub Actions platform can run a local-only Supabase stack on an ephemeral `ubuntu-latest` runner. This requires neither local Docker on the Project Owner's machine nor a hosted Supabase project. The dedicated database workflow and executable test harness are not yet created or run.
+
+CA-02 remains **Not run** until that workflow is implemented and its migration replay, catalog, RLS and independent-session concurrency suites produce retained evidence. See `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §15.
