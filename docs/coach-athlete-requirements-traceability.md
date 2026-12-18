@@ -482,6 +482,7 @@ If verified invitation acceptance resolves to an Athlete identity that already h
 This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
 
 | BASE-109 | If verified acceptance resolves to an Athlete with an existing Active Coach–Athlete relationship, reject acceptance, preserve that relationship, and atomically invalidate all Pending invitations with the same normalized recipient email without creating a mapping or relationship. | PD-UX-07; `coach-athlete-experience.md` | P2 identity/security; P3 acceptance transaction; P5 handover | INV-023 | CA-04 | Designed — not run |
+| BASE-110 | An Athlete block prevents a new Coach–Athlete relationship. Check blocks at invitation creation only when an exact mapping identifies the Athlete; otherwise do not perform email-based profile lookup. Verified acceptance checks the block after Auth-linked profile resolution and invalidates the same-email Pending group without mapping/relationship writes. | PD-UX-08; `coach-athlete-experience.md` | P2 block table/RLS; P3 invitation/acceptance; P5 CA-03/04/06/07 | ID-035–ID-038 | CA-03/04/06/07 | Designed — not run |
 
 
 
@@ -500,15 +501,15 @@ The implementation-ready task breakdown is **`docs/coach-athlete-ca03-ca04-rti-i
 
 | RTI task | Requirement/decision coverage | Verification references | Required evidence |
 |---|---|---|---|
-| RTI-01 Repository preflight | BASE-001–BASE-007, BASE-099–BASE-109; PD-UX-01/05/06/07; CA-01 Customer source boundary | OPS-004; ID-017/018/031 | Exact Customer CRUD/delete call paths, migration/schema references, Auth usage and non-interference inventory |
+| RTI-01 Repository preflight | BASE-001–BASE-007, BASE-099–BASE-110; PD-UX-01/05/06/07/08; CA-01 Customer source boundary | OPS-004; ID-017/018/031 | Exact Customer CRUD/delete call paths, migration/schema references, Auth usage and non-interference inventory |
 | RTI-02 Migration/runtime harness | BASE-101/106; CA-02 runtime isolation | MIG-001; CA-02 catalog/RLS/concurrency suites | Pinned runtime manifest, local-only target proof, clean replay and retained logs |
-| RTI-03 Identity and mapping schema | BASE-001–BASE-007, BASE-029–BASE-030, BASE-099–BASE-105; PD-UX-05 | ID-001–ID-010; SEC-002/004 | Catalog proof for Auth uniqueness, immutable mapping identity and partial uniqueness |
+| RTI-03 Identity and mapping schema | BASE-001–BASE-007, BASE-029–BASE-030, BASE-099–BASE-110; PD-UX-05/08 | ID-001–ID-010; SEC-002/004 | Catalog proof for Auth uniqueness, immutable mapping identity and partial uniqueness |
 | RTI-04 Invitation schema | BASE-003–BASE-007, BASE-029–BASE-030, BASE-105; PD-UX-01/04/05 | ID-011–ID-018; INV-001/005/009 | Invite-first schema, token/state constraints and absence of Profile/Mapping FK |
 | RTI-05 Transactional support schema | BASE-100/105; idempotency and audit requirements | IDEM-001–003; ID-028/029/033 | Minimal receipts, append-only audit, encrypted outbox and no plaintext token |
-| RTI-06 RPC security boundary | BASE-099–BASE-106; server-authoritative ownership | SEC-001–009; ID-033/034 | Role/grant/RLS matrix, helper execution restrictions, cross-account denial |
+| RTI-06 RPC security boundary | BASE-099–BASE-110; server-authoritative ownership and block privacy | SEC-001–009; ID-033/034/038 | Role/grant/RLS matrix, helper execution restrictions, cross-account denial and no block enumeration |
 | RTI-07 Invitation commands | BASE-001–BASE-007, BASE-029–BASE-030; PD-UX-01/04 | INV-001–INV-021; ID-025–030 | Create/list/inbox/resend/revoke/reject contract and idempotent terminal transitions |
-| RTI-08 Verified acceptance | BASE-001–BASE-007, BASE-029–BASE-030, BASE-105/108/109; PD-UX-04–07 | ID-016–ID-018, ID-022–ID-031, INV-022/023 | Atomic acceptance, same-email invalidation, no partial identity writes and concurrency evidence |
+| RTI-08 Verified acceptance and block enforcement | BASE-001–BASE-007, BASE-029–BASE-030, BASE-105/108–110; PD-UX-04–08 | ID-016–ID-018, ID-022–ID-038, INV-022/023 | Atomic acceptance, same-email invalidation, block enforcement, no partial identity writes and concurrency evidence |
 | RTI-09 Mapping lifecycle | BASE-001–BASE-007, BASE-097; PD-UX-05 | ID-019–ID-021, ID-032 | Stable mapping ID, archive/reactivation, conflict and concurrent uniqueness proof |
-| RTI-10 End-to-end verification/handover | All in-scope BASE/PD-UX requirements | ID-001–ID-034; INV-001–INV-023; SEC-001–009; IDEM-001–003; MIG-001 | Evidence bundle tied to commit SHA, runtime version, test ID, timestamp and sanitized artifacts |
+| RTI-10 End-to-end verification/handover | All in-scope BASE/PD-UX requirements | ID-001–ID-038; INV-001–INV-023; SEC-001–009; IDEM-001–003; MIG-001 | Evidence bundle tied to commit SHA, runtime version, test ID, timestamp and sanitized artifacts |
 
-All verification references remain **Designed — not run** until the corresponding implementation and test execution produces retained evidence. A task is not accepted merely because its requirement IDs appear in this table. PD-UX-08 is adopted; block/privacy verification is covered by ID-035/ID-036 and remains Designed — not run.
+All verification references remain **Designed — not run** until the corresponding implementation and test execution produces retained evidence. A task is not accepted merely because its requirement IDs appear in this table. PD-UX-08 is adopted; block/privacy/concurrency verification is covered by ID-035–ID-038 and remains Designed — not run.
