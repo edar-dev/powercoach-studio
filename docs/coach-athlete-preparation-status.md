@@ -658,3 +658,62 @@ This section supersedes earlier wording that CA-02 runtime execution is blocked 
 **CA-02 status:** PREPARATION COMPLETE — GITHUB ACTIONS EXECUTION ROUTE DOCUMENTED; RUNTIME VERIFICATION NOT RUN. The infrastructure availability issue is resolved for planning; execution remains pending CI/test-infrastructure implementation and evidence.
 
 References are recorded in `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §15. No workflow or test infrastructure was created by this documentation update.
+
+## 36. RTI closure assessment and remaining work — 2026-12-18
+
+This section is the latest consolidated readiness assessment. It supersedes earlier CA-01/CA-02 readiness wording where the same topic is described differently. It does not authorize application implementation, executable migration creation, CI/test implementation, or remote Supabase mutation.
+
+### 36.1 Decisions and evidence now closed for the bounded identity/mapping slice
+
+- **CA-01 / `access_waitlist`: closed by accepted historical exception.** The missing remote ledger row `20261012120000` is retained as a known historical exception. Exact ledger parity and original execution provenance are not claimed. No `migration repair`, `db push`, SQL replay or production mutation is permitted under this decision.
+- **CA-01 / Customer source used by the current Flutter repository:** the inspected application path uses `public.coach_entities` as cloud source of truth and Drift as cache. The bounded slice must use this Customer source and preserve the normalized tables.
+- **CA-03/CA-04 logical contract:** complete. PD-UX-01–PD-UX-07, invite-first persistence, acceptance-time profile/mapping resolution, Customer ownership revalidation, mapping lifecycle/cardinality, relationship conflict outcomes, transaction ordering, idempotency, privacy and verification cases are specified in the normative contract.
+- **CA-02 execution route:** available through an ephemeral GitHub Actions `ubuntu-latest` runner with a local-only Supabase stack. The absence of local Docker or a hosted disposable Supabase project is no longer an infrastructure blocker.
+
+### 36.2 Readiness classification — do not conflate the gates
+
+| Dimension | Current status | Meaning |
+|---|---|---|
+| Product and logical behavior | Complete | No open product behavior remains in the CA-03/CA-04 lifecycle contract |
+| CA-01 waitlist ledger disposition | Closed by accepted exception | No remote repair/replay; exact ledger parity is not claimed |
+| CA-01 normalized-table provenance/external consumers | Open, isolated | Preserve normalized tables; no reads, writes, data movement or ACL/RLS changes in this slice |
+| CA-02 runtime/test design | Complete | GitHub Actions local-runtime route and verification contract are documented |
+| CA-02 runtime execution | Not run | Dedicated workflow, CLI pin, migration replay, pgTAP/catalog/RLS and independent-session concurrency suites do not yet exist or have not run |
+| Physical design | Incomplete | PHY-01–PHY-08 remain to be resolved in the physical proposal |
+| Database migration acceptance | Blocked | Requires physical design, clean replay, Auth compatibility, catalog, grants/RLS and concurrency evidence |
+| Production activation/release | Blocked by applicable gates | D-05/D-07/D-09/D-10 and security/operational evidence apply to the affected capabilities |
+
+The CA-01 normalized-table investigation is not a dependency for the first slice provided the non-interference boundary is maintained. CA-02 runtime execution is not evidence that can be fabricated during documentation preparation; it is a mandatory precondition for accepting or deploying database changes. D-05/D-07/D-09/D-10 are not blanket blockers for unrelated implementation work, but they remain mandatory before the affected deletion, operational, email or rollout capabilities are activated.
+
+### 36.3 Physical-design closure backlog
+
+The current physical proposal is a useful design baseline but is not yet a complete implementation contract. Close the following items without changing approved product behavior:
+
+| Gate | Required design output | Evidence / dependency | Blocks |
+|---|---|---|---|
+| PHY-01 — Auth deletion lifecycle | Explicit Auth-user FK/delete disposition and behavior for deletion/recreation; preserve identity history without silently unlinking/deleting it | D-05 policy boundary and documented account-deletion behavior | Final AthleteProfile DDL |
+| PHY-02 — Auth email verification | Exact server-side Auth fields and comparison source; retain the approved `lower(trim(email))` rule and exclude provider alias folding | Pinned local Supabase Auth runtime verification | Enabling verified invitation acceptance |
+| PHY-03 — advisory locks | Exact namespace/key encoding and PostgreSQL lock function; collision behavior and lock acquisition contract | Deterministic independent-session race tests | Final RPC/concurrency contract |
+| PHY-04 — invitation state constraints | Complete status/timestamp/reason truth table translated into CHECK constraints | Logical state-transition contract and PostgreSQL constraint tests | Final invitation DDL |
+| PHY-05 — function security | Exact function owner, SECURITY INVOKER/DEFINER posture, fixed `search_path`, PUBLIC revocation and role-specific EXECUTE grants | Least-privilege role matrix and anon/two-user/worker tests | Final RPC/grants package |
+| PHY-06 — Customer deletion race | Exact interaction with current `coach_entities` soft-delete/hard-delete operations; guarantee Pending invitation survives and acceptance invalidates atomically | Repository call-site/migration inspection plus transaction/concurrency design | Final Customer-reference and acceptance DDL/RPC |
+| PHY-07 — relational constraints | Exact PK/FK/unique/partial-index definitions and dependency order for mapping/relationship integrity | Existing schema inventory and duplicate/conflict assumptions | Final relational DDL |
+| PHY-08 — audit/outbox/idempotency | Exact minimal columns, payload, uniqueness, transaction participation and retention boundary; do not invent retention duration | Existing audit/idempotency structures, approved privacy boundary and current contract | Final transactional RPC package |
+
+For each gate, the physical proposal must state: selected design, alternatives rejected and rationale, exact schema/function contract, linked requirements, migration order, rollback/roll-forward approach, and verification IDs. If a decision depends on an external legal/operational policy, keep only the affected behavior gated; do not invent that policy or broaden the blocker to unrelated work.
+
+### 36.4 RTI completion sequence
+
+1. Inspect the current repository implementation and migration history for Customer soft-delete/hard-delete behavior, Auth linkage conventions, audit/idempotency/outbox structures and existing function roles. Record exact file/migration references.
+2. Resolve PHY-01 and any other policy-dependent item through the existing approved boundary; if D-05 does not authorize a deletion behavior, explicitly exclude account deletion/recovery from the first slice and record the precise FK/identity consequence as a blocker rather than guessing.
+3. Complete the physical proposal with exact tables, columns, constraints, indexes, RPC signatures/inputs/outputs, lock-key derivation, transaction effects, RLS/grants and function ownership.
+4. Reconcile every physical element to BASE/PD-UX requirements and the CA-03/CA-04 verification catalogue. Resolve contradictory historical drafts by marking the authoritative contract and superseded artifacts clearly.
+5. Produce a bounded implementation backlog for the identity/mapping foundation with task dependencies, test IDs, acceptance criteria, explicit non-goals and stop conditions. Keep migration/runtime verification as explicit gates before database-change acceptance.
+6. Complete the Project Owner's PR-diff self-review and task-level estimate using actual repository touchpoints. Do not fabricate estimates or mark the self-review complete on the owner's behalf.
+7. Only then change the bounded slice status to **READY FOR IMPLEMENTATION**. Keep **READY FOR MIGRATION** and **READY FOR RELEASE** separate and blocked until their evidence gates pass.
+
+### 36.5 Current decision
+
+**Current state: READY FOR IMPLEMENTATION PLANNING; NOT YET RTI FOR THE BOUNDED DATABASE IDENTITY/MAPPING SLICE.**
+
+The accepted `access_waitlist` exception removes one CA-01 decision blocker. It does not close PHY-01–PHY-08, create the CA-02 workflow, validate Supabase Auth behavior, or prove PostgreSQL/RLS/concurrency correctness. The next preparation work is physical-design closure and a task-level handover; no application implementation, migration, test harness, CI workflow or remote database change is part of this preparation update.
