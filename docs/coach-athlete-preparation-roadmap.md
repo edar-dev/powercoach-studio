@@ -1,6 +1,6 @@
 # Coach–Athlete — Preparation Roadmap
 
-**Status:** Preparation package ready for implementation planning; single-owner self-review pending  
+**Status:** Preparation package and bounded RTI handover prepared; Project Owner acceptance pending  
 **Scope:** Product and technical preparation only. No application implementation is authorized by this roadmap.  
 **Repository baseline:** `feature/coach-athlete-schema-draft`  
 **Related PR:** #347 (Draft)  
