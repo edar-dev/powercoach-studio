@@ -479,3 +479,19 @@ A read-only remote inventory has been completed and recorded in **docs/coach-ath
 **CA-02: OPEN.** No pinned local Supabase CLI/PostgreSQL runtime, reset procedure, clean migration replay or executable RLS/concurrency suite has been evidenced. Remote PostgreSQL major 17 is known but is not a local runtime validation.
 
 All remote inspection was read-only. No DDL/DML, migration apply, database branch creation, project/Auth/Storage setting change, Edge Function deployment, production data mutation or application implementation occurred. The three Critical findings require a separate explicitly authorized remediation scope. PR #347 remains Open, Draft and unmerged.
+
+
+## 26. Critical RLS remediation preparation — 2026-12-18
+
+The implementation contract for the three Supabase Security Advisor Critical findings is recorded in **docs/supabase-critical-rls-remediation-plan.md**.
+
+Target access model:
+- `public.custom_exercises`: authenticated owner-scoped CRUD only; anonymous access removed; preserve service-role access and all existing rows/constraints.
+- `public.audit_events` and `public.idempotency_records`: server-only; no anon/authenticated table privileges or client policies; preserve trusted service-role/database-owner access.
+- All three tables have RLS enabled. No data migration, table deletion or change to `coach_entities` is part of the remediation.
+
+The current Flutter custom-exercise data path writes to `public.coach_entities`, not normalized `public.custom_exercises`. No current repository call sites for `audit_events` or `idempotency_records` were found in the inspected source/Edge Functions. External consumers remain unverified and are a deployment precondition.
+
+**Remediation design: READY FOR IMPLEMENTATION IN A PINNED DISPOSABLE ENVIRONMENT.** The target grants/policies, migration shape, acceptance criteria, two-user RLS test matrix, data preservation checks and recovery constraints are documented.
+
+**Production apply: BLOCKED.** CA-01 migration-ledger reconciliation, CA-02 disposable runtime and clean replay, external backend consumer confirmation, and explicit production authorization remain mandatory. No migration/test/application code was created or run. No remote setting or data was changed.
