@@ -260,7 +260,7 @@ The remote inventory confirms that Supabase is not Auth-only. It also reveals a 
 | Evidence item | Repository evidence | Remote evidence | Status |
 |---|---|---|---|
 | Project reference | Config and env URL agree | Confirmed same project ref; display name differs | Complete |
-| Migration files/history | Seven tracked migrations | Six remote records; two ledger discrepancies described above | Drift unresolved |
+| Migration files/history | Seven tracked migrations; `customerMaximal` filename aligned to proven remote identity | Six remote records; only `access_waitlist` lacks a ledger row | One bounded ledger-only decision remains |
 | Tables/columns/constraints | Tracked migration SQL | Public catalog, columns, PK/FK/checks and indexes inventoried | Inventory complete; provenance unresolved |
 | Grants and RLS | Migration intent visible | Role grants, RLS flags and policies inventoried | Inventory complete; 3 Critical findings |
 | SQL functions/triggers | Repository SQL reviewed | Two public functions and five updated_at triggers observed | Inventory complete; SECURITY DEFINER warning |
@@ -395,3 +395,34 @@ The contract specifies:
 - CI workflow requirements, synthetic fixtures, secret/logging controls and implementation work packages.
 
 **CA-02 status remains OPEN.** The runtime, config changes, migration replay, executable tests and CI workflow have not been created or run. The two runbooks are implementation-ready specifications, not evidence that the underlying gates have passed.
+
+
+## 12. CA-01 read-only migration provenance follow-up — 2026-12-18
+
+The CA-01 runbook has been updated with direct evidence from the remote migration history and catalog.
+
+### Migration identity
+
+- The remote `coach_entities_customer_maximal` record is `20261020122505`, with `created_by = edoardo@arlati.dev` and one stored SQL statement.
+- Its operative DDL matches the tracked migration and the current remote `coach_entities_type_check`.
+- The source commit `f5e21917c4272ebdc2c0251a106f6c332f96fc6b` was created at `2026-10-20T12:24:53Z`, consistent with the remote ledger timestamp 12 seconds later.
+- The repository migration file has been renamed from `20261020085353_...` to `20261020122505_coach_entities_customer_maximal.sql`; its SQL body is unchanged. The data-catalog and Dart row-contract references were updated. This prevents a future CLI from treating the same logical migration as an unmatched local pending version.
+
+### Waitlist ledger discrepancy
+
+- The full remote `supabase_migrations.schema_migrations` history and stored statement arrays contain no `access_waitlist` statement and no `20261012120000` version.
+- Git commit `6bab414ed257f525367fd299c008b5e67a2408f3` contains the tracked migration and its application context.
+- Remote catalog evidence matches the migration's columns, generated email normalization expression, PK, status CHECK, both indexes, RLS state, absence of policies and client grants, and trusted server access.
+- The exact remote execution channel/time remains unknown. The catalog parity does not prove whether the table was created by SQL Editor or another out-of-band operation.
+
+**Disposition:** do not replay the waitlist SQL. A ledger-only mark-as-applied is the only repair candidate, and remains blocked until exact CLI semantics are tested in the CA-02 disposable environment and the Project Owner separately authorizes that exact production ledger operation. An explicitly accepted historical exception is the alternative.
+
+### Updated status
+
+- Five migrations: exact version/name matches.
+- Customer maximal: remote identity established and repository filename aligned.
+- Access waitlist: catalog parity established; missing ledger row remains pending a bounded decision.
+- JSONB/normalized persistence provenance remains a separate unresolved architecture question.
+- Critical RLS remediation remains separate and unapplied.
+
+All follow-up Supabase operations were SELECT-only. No migration repair/apply, DDL/DML, push, reset, deployment or production mutation was performed. CA-01 remains OPEN pending the waitlist ledger disposition and the agreed scope boundary for persistence provenance.
