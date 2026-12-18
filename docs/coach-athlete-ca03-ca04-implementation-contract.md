@@ -321,3 +321,38 @@ CA-04 complete when:
 Treat this document and approved BASE/PD-UX decisions as normative. Before changing files, Cursor must inspect repository migrations and existing Customer ownership/deletion implementation; compare local schema with CA-01 remote inventory; validate all FK/unique/index dependencies affected by removing invitation Profile/Mapping references; propose exact DDL/RPC/RLS/grant changes and test plan for owner review; and report conflicts rather than silently changing product behavior.
 
 Do not run remote mutations, deploy migrations, alter production data or widen scope without explicit Project Owner authorization. The Project Owner is the sole Product Owner, Engineering Owner and implementer. No separate team approval or workstream-owner assignment is required. Cursor is an implementation assistant, not an approver.
+
+## 14. Current readiness reconciliation after CA-01 decision — 2026-12-18
+
+This section supersedes readiness wording in §§1, 11 and 12 only where it conflicts with the latest CA-01/CA-02 evidence register. It does not weaken any runtime acceptance criterion.
+
+### Confirmed for the bounded identity/mapping slice
+
+- The Project Owner accepted the missing `20261012120000_access_waitlist` remote ledger row as a historical exception. No repair or production mutation is authorized; the tracked migration must not be replayed.
+- Remote inventory confirmed the current `coach_entities` JSONB surface and the coexistence of normalized Coach tables.
+- Repository review confirms the inspected Flutter Customer, workout, measurement, note, maximal and custom-exercise paths use `CoachEntitiesRemote` / `coach_entities`; the tracked migration set does not define the normalized tables.
+- The normalized tables' external consumers and provenance remain unknown. The first Coach–Athlete slice must preserve both persistence surfaces and must not read/write, migrate, delete, consolidate or alter their grants/RLS.
+- PD-UX-01–PD-UX-07 are the normative approved product behavior. The logical invitation, identity, mapping, relationship, transaction, lock-order, idempotency, privacy and verification contract in §§2–10 is complete.
+
+### Explicit first-slice scope boundary
+
+The first identity/mapping foundation introduces only the AthleteProfile identity shell needed to bind a verified Auth user, explicit Customer mapping, Pending invitation, and Coach–Athlete relationship. It does not introduce AthleteProfile personal attributes, CoachProfile fields, measurement catalogue, goals, preferences, media or deletion workflows. Those remain governed by their respective P2/P3 contracts and must not be inferred from local legacy fields.
+
+The existing Customer is resolved through the authenticated Coach's `coach_entities` Customer row. No relational FK is assumed to a JSONB entity. Pending invitations preserve immutable Coach + Customer identifiers and are not cascade-deleted with the Customer.
+
+### Current readiness classification
+
+| Dimension | Current status | Decision |
+|---|---|---|
+| Product decisions PD-UX-01–07 | Approved | No remaining product ambiguity for this lifecycle |
+| CA-03/CA-04 logical contract | Complete | Normative implementation specification |
+| CA-01 waitlist ledger disposition | Closed by accepted exception | No remote repair; no SQL replay |
+| CA-01 current Flutter persistence path | Confirmed in repository | Use `coach_entities`; preserve normalized tables |
+| CA-01 normalized external consumers/provenance | Open, separate investigation | No normalized-table mutation or ACL/RLS change |
+| CA-02 runtime/replay/RLS/concurrency evidence | Not run / Blocked | Mandatory before executable migration acceptance/deployment |
+| Physical DDL, RPC signatures, grants/RLS | Not final | Must be designed from this contract and validated before migration |
+| Release/operations gates D-05/D-07/D-09/D-10 | Deferred to affected activation/release scope | Do not infer approval or numeric values |
+
+**Readiness decision:** CA-03/CA-04 are **READY FOR IMPLEMENTATION DESIGN / TASK BREAKDOWN**, not READY FOR DATABASE IMPLEMENTATION, READY FOR MIGRATION or READY FOR RELEASE. The physical schema/RPC package may be prepared as a non-executable review artifact, but no migration may be accepted or deployed until CA-02 runtime evidence, Auth canonicalization proof, physical PostgreSQL validation and required security tests are available.
+
+No implementation, migration, test execution or remote mutation is authorized by this status reconciliation.
