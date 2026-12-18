@@ -297,7 +297,7 @@ The remediation implementation is complete only when all criteria below are evid
 10. Migration replay and all database tests pass in the pinned disposable environment.
 11. Production deployment, if separately authorized, is verified and documented.
 
-**Readiness decision:** The security contract and migration shape are sufficiently specified for implementation in a disposable environment. Production application remains blocked by CA-01 migration-ledger reconciliation, CA-02 runtime evidence, external consumer confirmation and explicit production authorization.
+**Readiness decision:** The security contract and migration shape are sufficiently specified for implementation planning. Production application remains blocked by CA-02 runtime evidence, external consumer confirmation and explicit production authorization. The `access_waitlist` ledger gap is now a Project Owner-accepted historical exception, not an outstanding repair prerequisite.
 
 ## 10. Change boundary
 
@@ -311,7 +311,7 @@ This handover is the execution contract for the bounded remediation. Cursor may 
 ### 11.1 Preconditions — mandatory stop gates
 
 1. Confirm the external backend consumer check for `audit_events` and `idempotency_records`. If a deployed consumer uses anon/authenticated direct access, migrate it to a trusted server-side access path before applying SEC-RLS-02/03.
-2. Reconcile the remote/local migration ledger discrepancies recorded in `docs/coach-athlete-ca01-ca02-environment-readiness.md`. Do not run `supabase db push` while the tracked migration set would cause unreviewed historical migrations to be applied.
+2. Verify that the accepted `access_waitlist` historical exception is recorded in the current CA-01 runbook and that the implementation branch's migration set contains no unreviewed historical migrations. Do not run `supabase db push` if it would apply unreviewed migrations; do not run `migration repair` or replay the waitlist SQL.
 3. Establish and pin the disposable Supabase CLI + PostgreSQL 17 runtime under CA-02.
 4. Prove a clean `supabase db reset` / full migration replay before adding the security migration.
 5. Run the existing test baseline and capture catalog/data-count snapshots in the disposable environment.
@@ -355,3 +355,18 @@ No application code change is expected for the current Flutter custom-exercise p
 - Report all assumptions, exact commands, test outcomes and catalog deltas. A test not run must remain Not run.
 
 **Handover status:** Ready for bounded implementation after the mandatory preconditions. Production execution remains separately gated.
+
+## 12. Updated readiness after CA-01 historical-exception decision — 2026-12-18
+
+The Project Owner accepted the missing `20261012120000_access_waitlist` ledger row as a documented historical exception. This resolves that specific migration-ledger discrepancy; it does not establish exact remote ledger parity and does not authorize `migration repair`, SQL replay or any production mutation.
+
+The repository-side consumer review confirms that the current inspected Flutter custom-exercise path uses `coach_entities`, not `custom_exercises`. It found no current tracked repository call sites for `audit_events` or `idempotency_records`. This does not rule out deployed Edge Functions, SQL/jobs, BI, legacy clients or third-party consumers. The external-consumer confirmation in §8/§11.1 remains mandatory.
+
+**Current disposition:**
+- Security contract: complete for implementation planning.
+- External consumer inventory: open; must be confirmed before restricting operational tables to service-role access.
+- CA-02 runtime/replay/RLS tests: Not run / Blocked under the confirmed project constraints.
+- Production apply: blocked. No SQL or migration may be applied to production under this preparation work.
+- Release: blocked until the three Critical findings are remediated and verified, with Security Advisor and regression evidence retained.
+
+The waitlist historical exception is not a reason to block the RLS remediation plan, but the absence of an authorized runtime and unresolved external consumers remain hard stop gates. No remote query or mutation was performed by this documentation update.
