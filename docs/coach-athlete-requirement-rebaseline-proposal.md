@@ -1,6 +1,6 @@
 # Coach–Athlete — Early Requirement Re-baseline Proposal (R-01–R-59)
 
-**Status:** Proposal only — not approved.  
+**Status:** Adopted controlled early-requirement baseline — historical R-01–R-59 mapping remains unrecoverable.  
 **Purpose:** Recover individually addressable requirement statements for the legacy R-01–R-59 range without fabricating an ID-to-statement mapping.  
 **Source:** `docs/coach-athlete-experience.md`, Sections 2–9.  
 **Method:** Extract normative bullet statements from the canonical narrative. The proposed BASE IDs are new inventory identifiers; they are not aliases for R-01–R-59.
@@ -18,9 +18,9 @@ This proposal makes the narrative rules individually addressable for review. It 
 | BASE-001 | 3.2 Relationship and invitation lifecycles | 59 | Relationship: `Active` or `Revoked`. | Unassigned |
 | BASE-002 | 3.2 Relationship and invitation lifecycles | 60 | Invitation: `Pending`, `Accepted`, `Rejected`, `Revoked`, `Expired` or `Invalidated`. | Unassigned |
 | BASE-003 | 3.3 Approved relationship decisions | 66 | At most one active relationship may exist per athlete. | Unassigned |
-| BASE-004 | 3.3 Approved relationship decisions | 67 | Multiple Pending invitations from different Coaches may coexist for the same AthleteProfile while no relationship is Active. | Unassigned |
-| BASE-005 | 3.3 Approved relationship decisions | 68 | The same Coach may have at most one Pending invitation for the same customer-to-athlete mapping. | Unassigned |
-| BASE-006 | 3.3 Approved relationship decisions | 69 | The first successful acceptance creates the Active relationship and atomically invalidates all other Pending invitations for that AthleteProfile. | Unassigned |
+| BASE-004 | 3.3 Approved relationship decisions | 67 | Multiple Pending invitations from different Coaches may coexist while no relationship is Active; invitations with the same normalized recipient email form the competing group. | Unassigned |
+| BASE-005 | 3.3 Approved relationship decisions | 68 | The same Coach may have at most one Pending invitation for the same owned Customer context. | Unassigned |
+| BASE-006 | 3.3 Approved relationship decisions | 69 | The first successful acceptance creates the Active relationship and atomically invalidates all other Pending invitations with the same normalized recipient email. | Unassigned |
 | BASE-007 | 3.3 Approved relationship decisions | 70 | Invitation creation and acceptance are rejected while an Active relationship exists. | Unassigned |
 | BASE-008 | 3.3 Approved relationship decisions | 71 | Self-relations are prohibited. | Unassigned |
 | BASE-009 | 3.3 Approved relationship decisions | 72 | Either the coach or athlete can revoke an active relationship. | Unassigned |
