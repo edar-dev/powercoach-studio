@@ -412,7 +412,7 @@ This section makes critical commands testable without choosing deployed RPC name
 
 | Operation | Client input | Server checks and effects | Result / errors |
 |---|---|---|---|
-| Create mapping | Customer ID, AthleteProfile ID, idempotency key | Derive Coach from auth; verify Customer owner/type/not-deleted; no self-relation; one active mapping per Coach/Athlete; no email/name inference | Mapping ID/state; forbidden, not_found, validation_failed, active_mapping_exists |
+| Bind mapping during verified invitation acceptance | Invitation ID and idempotency key; no client-supplied AthleteProfile ID | Resolve/reuse or create the profile for the authenticated verified recipient; bind the Coach-owned Customer context to that profile and activate the relationship atomically. Exact pending-invitation persistence and competing-invitation correlation remain blocked pending the identity-binding design decision. | Canonical mapping/relationship result; typed identity/mapping conflict |
 | Archive mapping | Mapping ID, expected version, idempotency key | Coach owner; archive only mapping; no relationship revocation; audit | Archived state; forbidden, version_conflict |
 | Reactivate mapping | Mapping ID, expected version, idempotency key | Coach owner; verify Customer still owned/valid and no other active mapping; reuse same mapping ID | Active state; active_mapping_exists, version_conflict |
 
@@ -420,7 +420,7 @@ This section makes critical commands testable without choosing deployed RPC name
 
 | Operation | Client input | Atomic validation/effects | Result / errors |
 |---|---|---|---|
-| Create invitation | Mapping ID, recipient email, optional message, idempotency key | Derive Coach; lock Athlete coordination row; verify mapping/Customer ownership, no self, no block, no Active relationship; trim+case normalization only if Auth semantics confirm; expire stale Pending; enforce one Pending per Coach/mapping; create token hash and outbox event | Invitation ID, expiry, delivery state; active_relationship_exists, coach_blocked, validation_failed, rate_limited |
+| Create invitation | Owned Customer ID, recipient email, optional message, idempotency key | Derive Coach; verify Customer owner/type/not-deleted; do not require or accept a Coach-selected AthleteProfile; no profile discovery or email-based linking. Exact pending-invitation identity binding, pre-acceptance conflict checks and lock key remain blocked pending the identity-model reconciliation. | Invitation ID, expiry, delivery state; typed ownership/validation/rate-limit errors |
 | Resend invitation | Invitation ID, idempotency key | Coach owner; Pending and unexpired; same token/expiry; append delivery attempt/outbox only; rate-limit | Delivery attempt state; invitation_not_pending, invitation_expired, rate_limited |
 | Revoke invitation | Invitation ID, expected version, idempotency key | Coach owner; Pending only; revoke and invalidate token atomically; event for account-associated recipient | Revoked state; invitation_not_pending, version_conflict |
 | List Coach invitations | Cursor, page size, optional lifecycle filter | Coach-only projection; stable sort/cursor; no raw token/hash | Paginated records |
