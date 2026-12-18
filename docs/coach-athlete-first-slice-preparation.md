@@ -92,6 +92,34 @@ The approval resolves only the competing-invitation correlation rule. It does no
 
 A viable technical direction is to serialize invitation acceptance by normalized recipient key, then by Auth user ID, resolve/create the profile under a unique Auth-user invariant, and invalidate the same-email Pending set in the same transaction. The exact PostgreSQL locking primitive and schema remain subject to CA-01/CA-02 environment evidence and design review.
 
+### 5.3 Recommended persistence lifecycle — proposal, not yet approved
+
+**Recommendation:** create the Customer→AthleteProfile mapping only during successful verified invitation acceptance. Do not create an unbound mapping row when the Coach sends an invitation.
+
+| Concern | Option A — mapping at acceptance (recommended) | Option B — unbound mapping at invitation |
+|---|---|---|
+| Pending invitation target | Coach-owned Customer context + immutable recipient email; no AthleteProfile or mapping required | Invitation references a mapping row whose AthleteProfile is null/unbound |
+| Mapping meaning | A mapping always represents an established explicit Customer↔AthleteProfile association | Mapping table also represents a provisional invitation context |
+| Abandoned/expired invitation | No orphan mapping; only invitation lifecycle needs cleanup | Unbound mapping rows need archive/delete/expiry semantics |
+| Acceptance | Resolve/create profile, create/reuse mapping, activate relationship and bind invitation in one transaction | Bind existing provisional mapping, resolve/create profile and activate relationship |
+| Constraints | Invitation uniqueness is per Coach/Customer; mapping uniqueness applies only after acceptance | Requires partial/conditional uniqueness and a second lifecycle for unbound mappings |
+| Main trade-off | Mapping and relationship become explicit only after verified acceptance; invitation must retain immutable Customer context | Reuses mapping as the pending aggregate anchor, but couples mapping lifecycle to invitation expiry/revocation |
+
+Option A is recommended because a mapping should represent an established identity association, not an unaccepted intention. It also avoids unbound mapping rows and prevents invitation expiry from leaving provisional mapping state. The Pending invitation is instead anchored to the immutable Coach-owned Customer context.
+
+Under Option A, the acceptance transaction would conceptually:
+1. Verify the invitation token, Pending state, expiry and current verified Auth email.
+2. Serialize on the normalized recipient-email key and accepting Auth-user/profile key.
+3. Lock and re-read the winning invitation plus all Pending invitations with the same normalized recipient email.
+4. Revalidate that the referenced Customer still exists, is a Customer, remains owned by the inviting Coach and is not soft-deleted.
+5. Reuse only the AthleteProfile already linked to the Auth user, or create/link exactly one.
+6. Create or reuse the explicit mapping for that Coach/Customer/Profile tuple. If the Customer already has a conflicting mapping, fail closed; do not silently reassign it.
+7. Enforce the one-active-Coach-per-Athlete invariant, create the relationship, mark the winner Accepted, invalidate same-email competitors and persist audit/outbox intent atomically.
+
+The final physical model may keep accepted mapping/profile references on the invitation with state-dependent constraints, or represent the accepted association through a separate relationship record. This must be decided from the complete FK/uniqueness dependency map; simply making the current `athlete_profile_id` nullable is not a sufficient design.
+
+**Open behavior requiring explicit disposition:** if the Customer is deleted or no longer owned by the Coach after invitation creation but before acceptance, acceptance must fail without creating profile/mapping/relationship state. Whether the invitation is immediately Invalidated or remains Pending until expiry/revocation must be specified. Likewise, if an Active relationship is discovered at acceptance, define whether the same-email Pending group is invalidated as part of the rejected outcome.
+
 ## 6. Proposed acceptance criteria for the slice
 
 The slice is not design-complete until all criteria below are testably specified:
