@@ -618,7 +618,7 @@ The package defines:
 
 ### Scope boundary
 
-The package includes CA-03/CA-04 and the identity-dependent invitation work CA-06/CA-07, including the PD-UX-08 Athlete block-history foundation and block/unblock commands. It excludes relationship revoke/freeze/archive behavior (CA-08), in-app notification routing (CA-09), email-provider provisioning/production delivery (CA-26), deletion workflows and all downstream product domains. CA-13/CA-40 remain deferred. Invitation activation requires the block table, shared block-pair lock and checks to be implemented and verified.
+The package includes CA-03/CA-04 and the identity-dependent invitation work CA-06/CA-07, including the PD-UX-08 Athlete block-history foundation and block command. It excludes relationship revoke/freeze/archive behavior (CA-08), in-app notification routing (CA-09), email-provider provisioning/production delivery (CA-26), deletion workflows and all downstream product domains. CA-13/CA-40 remain deferred. Invitation activation requires the block table, shared block-pair lock and checks to be implemented and verified.
 
 ### Gate disposition
 
