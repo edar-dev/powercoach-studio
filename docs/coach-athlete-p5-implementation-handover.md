@@ -193,7 +193,7 @@ The task IDs below are planning identifiers, not GitHub issues, assignments or a
 | CA-10 | EP-03 | Finalize source codec compatibility corpus and loss-detection rules | P1 codec inventory; DB-06/12/24 | Historical fixtures cover current and legacy envelope; lossy/defaulted snapshot rejected or explicitly handled | PUB-003–PUB-005, MIG-003 | Backend + Flutter |
 | CA-11 | EP-03 | Implement publication snapshot mapper and completeness validation | CA-10; CA-08; P2 DB-06/12 | Snapshot is complete, immutable and independent of mutable Coach-owned source entities | PUB-001–PUB-005 | Backend |
 | CA-12 | EP-03 | Implement publication versioning, validity dates, withdrawal and supersession | CA-11; DB-06/07/09 | Concurrent republish serialized; old execution remains version-bound; new starts blocked as specified | PUB-006–PUB-010 | Backend |
-| CA-13 | EP-03 | Implement private immutable media revision and signed URL authorization contract | P2 media DB disposition; D-04; UX-03 | Exact revision retained; private bucket/object keys; authorization rechecked; expiry tested | MED-001–MED-006 | Backend + platform + security |
+| CA-13 | Deferred future scope | No MVP deliverable; publication media is excluded under PD-UX-03 | Approved scope change | Not applicable to MVP; preserve future private immutable revision constraints only | MED-001–MED-007 (deferred) | Product + platform + security |
 | CA-14 | EP-04 | Implement relational execution start/resume and logical-session uniqueness | CA-12; DB-08/09 | Explicit start only; at most one InProgress; stable publication/session binding | EXE-001–EXE-005 | Backend |
 | CA-15 | EP-04 | Implement execution exercise/set capture and validation | CA-14; D-02/D-06; P2 execution contract | Completed/Skipped semantics; performed sets only; reps/load/unit/RPE constraints enforced | EXE-006–EXE-014 | Backend + Flutter |
 | CA-16 | EP-04 | Implement save, complete, abandon and immutable completed state | CA-15; DB execution invariants | Atomic completion; abandon terminal; retries safe; no direct mutation of completed data | EXE-004–EXE-007, EXE-015, IDEM-001–003 | Backend |
@@ -225,7 +225,7 @@ The critical dependency chain is:
 
 Then the main product verticals proceed:
 
-- Publication: `CA-10 → CA-11 → CA-12 → CA-13`
+- Publication MVP: `CA-10 → CA-11 → CA-12`; media task CA-13 is deferred and is not a dependency.
 - Execution: `CA-12 → CA-14 → CA-15 → CA-16 → CA-17`
 - Goals/measurements: `CA-08 → CA-18 → CA-19`; `CA-08 → CA-20`
 - Progress/calendar: `CA-16/17/20 → CA-21`; `CA-12/14 → CA-22`; relevant domains → `CA-23`
