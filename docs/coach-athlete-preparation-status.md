@@ -7,7 +7,7 @@
 
 ## 1. Executive assessment
 
-The preparation package has been materially expanded and cross-checked against the approved product baseline R-01–R-233. It is **not yet ready for implementation**.
+The preparation package has been reconciled for implementation planning against the adopted product baseline and controlled early-requirement re-baseline. It is **READY FOR IMPLEMENTATION PLANNING**; engineering acceptance, estimates, pre-migration evidence and release gates remain outstanding.
 
 The most important finding is that the initial technical design drafts did not cover the full approved MVP: profile management, goals/proposals, measurements/corrections, statistics, calendar/personal scheduling, export/deletion, progressive feature activation and full notification routing were not adequately represented. These gaps are now documented in P2–P5, but the design work and row-level traceability remain incomplete.
 
@@ -19,10 +19,10 @@ No application code, executable migration, deployed Supabase object, provider co
 |---|---|---|---|
 | P0 Product Discovery & Requirements | Complete | Approved baseline R-01–R-233, D-01–D-10 | Reopen only on proven contradiction/change request |
 | P1 Technical Baseline & Repository Analysis | Complete | M0 and M1 reports | Remote Supabase/runtime gates remain external |
-| P2 Database & Security Design | In progress | P2 design, DB-01–DB-26, domain coverage matrix | Full data dictionary, complete constraints/authorization/RPC design, resolve issues |
-| P3 Backend & Integration Design | In progress | Command catalogue, transaction/error/event/media/email contracts | Exact command/query signatures, all domains, pagination, serialized errors, provider details where available |
-| P4 Flutter & UX Design | In progress | Journeys, screen inventory, state matrices, extended MVP flows | Route placement, field-level specs, complete acceptance criteria and copy/localization |
-| P5 Implementation Handover & Readiness | In progress | Epic decomposition, traceability baseline, test catalogue, Cursor prompt | Row-level traceability, dependency/owner assignment, estimate inputs, final consistency review |
+| P2 Database & Security Design | Design baseline complete for planning | P2 data dictionary §12 and security design §21 | Physical schema/RPC finalization and runtime proof remain engineering gates |
+| P3 Backend & Integration Design | Design baseline complete for planning | P3 §22 consolidates command/query and conservative boundaries | Exact RPC/types, provider wiring and runtime proof remain engineering work |
+| P4 Flutter & UX Design | Design complete for planning | UX-01–UX-24 acceptance summary in P4 §24 | UI implementation, accessibility and runtime tests remain future engineering work |
+| P5 Implementation Handover & Readiness | Planning package complete; team acceptance pending | CA-01–CA-42, traceability and verification rules reconciled | Engineering owners, estimates and acceptance remain team-owned |
 
 ## 3. Material design gaps now recorded
 
