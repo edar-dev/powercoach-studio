@@ -1259,12 +1259,27 @@ The following is a conceptual relational design to be validated against the repo
 - Cross-row invariants (single Active Coach, one InProgress execution, invitation acceptance, revocation serialization) require both database constraints and transactional server operations.
 - Never broaden existing `coach_entities` RLS to implement Athlete sharing.
 
+## 28.1 PD-UX-04 — Competing invitation correlation by normalized recipient email
+
+**Status:** Approved by the Project Owner — 2026-12-18.
+
+- Until acceptance, Pending invitations with the same normalized recipient email are considered competing invitations, including invitations issued by different Coaches.
+- Canonical comparison is case-insensitive `lower(trim(email))`. Provider-specific alias folding is not allowed: plus-tags, dots and other provider-specific transformations are not removed or inferred.
+- The recipient email and its normalized comparison value are immutable after an invitation is issued.
+- Acceptance requires an authenticated user whose current Auth email is verified and normalizes to the invitation's stored recipient value.
+- A successful acceptance resolves or creates the AthleteProfile using the authenticated Auth user identity, then invalidates every other Pending invitation with the same normalized recipient email atomically.
+- Email is only an invitation-correlation key. It is not a permanent Athlete identity and must never be used to search for, expose, claim or auto-merge an unlinked AthleteProfile.
+- If the Auth email changes before acceptance, the old invitation no longer matches; the Coach must revoke it and issue a new invitation to the new address. After acceptance, Auth user ID and the linked AthleteProfile remain authoritative; subsequent email changes do not alter the established relationship or mapping.
+- Invitations sent to different normalized email addresses are not assumed to belong to the same person and are not correlated before acceptance. The one-active-Coach-per-Athlete invariant remains the final backstop if a different-address invitation is later presented by the same Auth user.
+
+**Technical validation boundary:** the exact Supabase Auth email canonicalization behavior must be verified against the pinned runtime. The product comparison rule is approved; this decision does not approve a physical schema, locking primitive or migration.
+
 ## 29. Decision register status and corrections to the technical baseline
 
 The decision register in Section 20 remains authoritative, with dispositions consolidated in Section 33:
 - D-01 — **Resolved:** an InProgress execution may continue after publication withdrawal/supersession while the relationship remains Active; revocation freezes it.
 - D-02 — **Resolved:** extra exercises use the same Completed/Skipped and performed-set validation as prescribed exercises.
-- D-03 — **Resolved:** first successful acceptance invalidates competing Pending invitations; an Active relationship blocks new invitation creation/acceptance.
+- D-03 — **Resolved:** first successful acceptance invalidates competing Pending invitations; PD-UX-04 defines the pre-acceptance competing group as the same normalized recipient email. An Active relationship blocks new invitation creation/acceptance.
 - D-04 — **Technical direction approved:** immutable private media object revisions and exact snapshot references; retention/deletion remains subject to D-05. Publication media is currently deferred from MVP by the later product scope decision.
 - D-05 — **External legal/privacy gate:** retention, deletion, backup propagation and legal basis require approval.
 - D-06 — **Resolved:** performed-set schema, units, RPE and volume semantics are specified in Section 33.6.
