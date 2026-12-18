@@ -53,7 +53,7 @@ These epics are a planning decomposition, not an authorization to start developm
 | EP-08 Flutter Coach/Athlete journeys | Navigation, screens, repositories, state/error handling across all MVP domains | Backend contracts and UX closure |
 | EP-09 Legacy compatibility and rollout | Reconciliation, feature flags, rehearsal, regression and rollout | All prior epics; external release gates |
 
-Vertical slicing and exact task ordering must be finalized only after P2–P4 closure and engineering review.
+Vertical slicing and exact task ordering are owned by the Project Owner and must be finalized only after P2–P4 contract reconciliation and evidence-gate review.
 
 ## 5. Test strategy required before implementation
 
@@ -131,7 +131,7 @@ The preparation package is ready when:
 - implementation epics/tasks have dependencies and estimates or estimation inputs;
 - external gates have accountable owners and evidence requirements;
 - no unresolved product decision is hidden in technical tasks;
-- the engineering team explicitly accepts the handover package.
+- the Project Owner completes self-review, confirms the bounded slice and records all slice-specific blockers; no separate team acceptance is required.
 
 ## 9. Definition of release ready (not part of preparation completion)
 
@@ -184,7 +184,7 @@ The task IDs below are planning identifiers, not GitHub issues, assignments or a
 | CA-01 | EP-01 | Reconcile remote Supabase schema, migration history, grants, RLS, functions and Storage against repository baseline | None; pre-implementation gate | Signed inventory; drift report; no unexplained remote objects | OPS-004 | Backend / platform |
 | CA-02 | EP-01 | Establish pinned disposable PostgreSQL/Supabase environment and repeatable reset procedure | CA-01 | Clean environment health evidence; documented versions and reset | MIG-001 | Backend / platform |
 | CA-03 | EP-01 | Finalize AthleteProfile identity and account-link invariants | P2 DB-01–DB-05; CA-01 | Approved schema/RPC contract; uniqueness and null-user lifecycle documented | ID-001–ID-003, ID-008–ID-010 | Product + backend |
-| CA-04 | EP-01 | Finalize explicit Coach Customer-to-Athlete mapping and privacy-safe discovery | CA-03; UX-01/UX-02 decisions | No implicit mapping; ownership/cardinality rules and anti-enumeration behavior testable | ID-004–ID-007, SEC-002 | Product + backend + security |
+| CA-04 | EP-01 | Finalize invite-first Customer-to-Athlete mapping lifecycle and pending-invitation identity binding | CA-03; CA-01; PD-UX-01; DB-01–DB-05 | Coach cannot select/search/create/claim AthleteProfile; invitation remains bound to an owned Customer context; acceptance resolves/reuses or creates AthleteProfile and binds mapping atomically; competing-invitation correlation and cardinality are explicitly specified | ID-004–ID-007, ID-011–ID-015, SEC-002 | Project Owner (identity/security domain) |
 | CA-05 | EP-01 | Implement/test capability-aware profile and preference contracts | CA-03; P2 DB-13/DB-23; P3 profile/preferences | Field allowlists, ownership and cross-device/local preference behavior verified | ID-008–ID-010, SEC-004 | Backend + Flutter |
 | CA-06 | EP-02 | Implement invitation persistence, token hashing, expiry and idempotent create/resend/revoke | CA-03/04; DB-02–DB-05; D-09 adapter contract | Seven-day server expiry; single-use token; no duplicate Pending mapping; delivery separate from business state | INV-001, INV-005, INV-009, NOT-001/002, IDEM-001/002 | Backend |
 | CA-07 | EP-02 | Implement atomic verified-email acceptance, profile link and competing-invite invalidation | CA-06; DB concurrency disposition | One Active relationship maximum; competing Pending invitations invalidated atomically | INV-002–INV-008, INV-010–INV-011 | Backend + security |
@@ -505,3 +505,10 @@ Test catalogue entries remain **Designed — not run** until execution artifacts
 
 ### 20.5 Current handover decision
 **READY FOR IMPLEMENTATION PLANNING — SINGLE-OWNER MODEL.** The handover is prepared for owner self-review and task-level estimation. It does not authorize all implementation, migration deployment or production release. A bounded slice may move to READY FOR IMPLEMENTATION after owner review and closure of its slice-specific requirements and dependencies. READY FOR MIGRATION and READY FOR RELEASE remain separate evidence gates.
+
+
+## 21. First-slice preparation reference
+
+The current first-slice candidate is **Identity and explicit Customer mapping foundation (CA-01–CA-04)**. Its scope, dependency order, acceptance evidence, open design contract and blocked status are documented in [coach-athlete-first-slice-preparation.md](coach-athlete-first-slice-preparation.md).
+
+CA-01/CA-02 are evidence gates; CA-03/CA-04 are design-finalization tasks. This is not an implementation authorization. The slice remains blocked until the invite-first identity-binding mismatch is resolved and the required environment evidence is recorded.
