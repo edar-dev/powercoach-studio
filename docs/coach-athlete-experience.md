@@ -66,7 +66,7 @@ An invitation in `Pending` does not itself constitute a relationship. Expiration
 - At most one active relationship may exist per athlete.
 - Multiple Pending invitations may coexist while no relationship is Active. Invitations with the same normalized recipient email are the competing group; the first successful acceptance invalidates every other Pending invitation in that group atomically. Different-address invitations are not presumed to belong to the same person.
 - The same Coach may have at most one Pending invitation for the same owned Customer context, even though no AthleteProfile mapping exists before acceptance.
-- An Active relationship blocks acceptance and any new invitation where the target identity is already established through an explicit mapping. Do not discover an AthleteProfile by email to perform this check; acceptance is the authoritative identity-resolution gate.
+- An Active relationship or Athlete block prevents a new relationship from being established. At invitation creation, enforce these checks only when an exact existing Coach/Customer mapping identifies the target AthleteProfile. Never discover an AthleteProfile by recipient email; acceptance is the authoritative identity-resolution gate.
 - Self-relations are prohibited.
 - Either the coach or athlete can revoke an active relationship.
 - A revoked relationship is historical and cannot be reactivated using its old invitation.
@@ -1185,7 +1185,7 @@ The following is a conceptual relational design to be validated against the repo
 **`athlete_coach_blocks`**
 - UUID primary key; AthleteProfile FK; Coach Auth FK; `created_at`, nullable `removed_at`.
 - Partial unique index for an active block per Athlete/Coach pair.
-- A block prevents new invitations; it does not revoke an existing relationship.
+- A block prevents a new relationship from being established; it does not revoke an existing relationship. If an exact existing Coach/Customer mapping identifies the target AthleteProfile, block the invitation before creating or delivering it. If no mapping exists, do not resolve the recipient by email: a Pending invitation may be created, but verified acceptance must resolve the Auth-linked AthleteProfile and enforce the block before mapping/relationship writes. A blocked acceptance invalidates the same-email Pending group.
 
 ### 28.3 Publications and immutable snapshots
 
@@ -1523,7 +1523,7 @@ Rationale: publication withdrawal prevents future use of a prescription without 
 - A Pending invitation to a different email address is not assumed to belong to the same person. If later presented by an Auth user who already has an Active relationship, acceptance is rejected and cannot create a second relationship.
 - A new relationship after revocation requires a newly created invitation and token.
 - Invitation creation may reject an Active relationship only where the target identity is already known through an explicit existing mapping. It must not search for an AthleteProfile by recipient email; verified acceptance is the authoritative identity-resolution gate.
-- A block remains an independent control: a blocked Coach cannot create or complete acceptance of an invitation.
+- A block remains an independent control. A blocked Coach cannot create an invitation when an exact existing mapping identifies the target AthleteProfile and cannot complete acceptance. For an unmapped recipient, a Pending invitation may be created because email-based AthleteProfile lookup is prohibited; acceptance checks the block after Auth-linked profile resolution and fails closed.
 
 ### 33.4 D-04 — Immutable media versioning and retention
 
@@ -1745,3 +1745,17 @@ The ownership/state check is performed as part of the authoritative acceptance t
 If verified invitation acceptance resolves to an Athlete identity that already has an Active Coach–Athlete relationship, acceptance must be rejected. The existing Active relationship remains unchanged. No new AthleteProfile is created or linked, no Customer–Athlete mapping is created, and no new relationship is activated. As part of the same atomic outcome, every other Pending invitation in the same normalized-recipient-email group, including the attempted invitation, transitions to `Invalidated`.
 
 This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
+### PD-UX-08 — Block enforcement with invite-first identity privacy
+
+**Status:** Approved by the Project Owner under the standing instruction to proceed with the recommended solution — 2026-12-18.
+
+A block prevents a new Coach–Athlete relationship but does not revoke an existing relationship. Because the invite-first flow deliberately does not resolve an AthleteProfile by recipient email, the server applies block checks only when the target identity is authoritatively known:
+
+1. **Invitation creation with an exact existing mapping:** when the Coach/Customer pair already has a mapping to an AthleteProfile, check the Athlete/Coach block before creating or delivering a new invitation. If blocked, reject with a generic unavailable outcome and disclose no block/profile information.
+2. **Invitation creation without a mapping:** do not look up Auth users or AthleteProfiles by recipient email. A Pending invitation may be created and delivered because the target identity is not yet known.
+3. **Verified acceptance:** after verifying Auth identity and resolving the AthleteProfile only by `auth.uid()`, check the block before mapping or relationship writes. If blocked, invalidate the attempted invitation and every Pending invitation in the same normalized-email group, using reason `coach_blocked`; create no mapping or relationship and preserve any existing relationship.
+4. A blocked Coach is never told that a block exists. The recipient receives only a generic unavailable result. Email, name and phone are never used as permanent identity or profile lookup keys.
+
+This adopts Option A in `docs/coach-athlete-open-product-decision-recommendations.md` §9. It explicitly accepts that a blocked Athlete may still receive a Pending invitation when no explicit mapping identifies that Athlete. The block remains effective against establishing a new relationship. Options based on email-to-profile lookup or email-keyed blocks are rejected.
+
+| BASE-110 | A block prevents a new Coach–Athlete relationship. Invitation creation checks the block only when an exact existing mapping identifies the Athlete; otherwise no email-based profile lookup is allowed and the Pending invitation may be created. Verified acceptance checks the block after Auth-linked profile resolution and, if blocked, invalidates the same-email Pending group without mapping/relationship writes. | PD-UX-08 | P2 block/mapping contract; P3 invitation create/accept; P4 Coach invitation and Athlete inbox; P5 CA-08/CA-06/CA-07 | ID-035/ID-036; SEC-002/003; INV-022/023 | CA-06/07/08 | Designed — not run |
