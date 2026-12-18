@@ -631,3 +631,14 @@ No publication media command/query, upload, listing, resolver, signed URL or Coa
 
 ### P3 planning exit
 The command/query catalogue, state/error/event/lock-order contracts and conservative boundaries are sufficient to decompose implementation work. Exact RPC names/SQL types, physical constraints, provider wiring and runtime proofs are implementation design/engineering outputs. P3 is **design-complete for implementation planning**, not implemented or runtime-verified. The earlier P3 exit checklist remains a historical review checklist; no box is treated as evidence of test execution.
+
+
+### PD-UX-06 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If the Customer referenced by a Pending invitation has been deleted or is no longer owned by the inviting Coach when acceptance is attempted, acceptance must fail closed. The invitation must transition to `Invalidated` atomically. The failed attempt must create or link no AthleteProfile, create no Customer–Athlete mapping, activate no Coach–Athlete relationship, and leave no partial side effects. This rule applies even when the recipient's Auth email is verified and matches the immutable normalized invitation recipient.
+
+The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
+
+**Acceptance command outcome:** When the Customer is missing or no longer Coach-owned, return a non-success outcome, atomically transition the invitation to `Invalidated`, and commit no profile link, mapping, relationship or acceptance side effect. Exact public error projection remains subject to privacy-safe API design.
