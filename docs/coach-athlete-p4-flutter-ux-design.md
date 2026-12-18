@@ -32,18 +32,19 @@ For dual-capability accounts:
 
 ## 3. Coach journey inventory
 
-### COACH-01 — Select or map a Customer
-1. Coach opens an existing Customer record.
-2. Coach starts explicit Athlete mapping.
-3. System explains that mapping links a private Customer record to a distinct global Athlete identity.
-4. Coach selects an existing AthleteProfile or starts the approved profile-creation flow, subject to identity matching rules.
-5. System confirms the mapping and shows its current status.
+### COACH-01 — Start an invitation from an owned Customer
+1. Coach opens an existing Customer record that is owned by the authenticated Coach and is not soft-deleted.
+2. Coach chooses the invite action for that Customer context.
+3. Coach enters the recipient email and optional invitation message.
+4. The system creates a Pending invitation without asking the Coach to select, search for, create or claim an AthleteProfile.
+5. The invitation is accepted only by an authenticated account whose verified email matches the invitation recipient.
+6. During successful acceptance, the backend resolves the AthleteProfile already linked to that Auth user or creates and links one atomically, then establishes the explicit Customer–Athlete mapping and relationship according to the final approved persistence contract.
 
 Rules:
-- No automatic mapping by email/name.
-- Duplicate candidates may be suggested only as hints; consolidation/linking is explicit.
-- Coach cannot map a Customer owned by another Coach or a soft-deleted Customer.
-- Exact profile discovery/search UX must respect privacy and anti-enumeration rules; P4 must not invent a global directory.
+- No automatic identity mapping by email/name; the verified invitation email is an acceptance credential, not a profile-discovery or merge key.
+- No global AthleteProfile directory, candidate hints, profile search, claim or Coach-driven profile creation.
+- Coach cannot invite against a Customer owned by another Coach or a soft-deleted Customer.
+- The exact pending-invitation-to-Customer persistence model and competing-invitation correlation are an open technical design blocker; do not infer them from the current SQL draft.
 
 ### COACH-02 — Invite Athlete
 1. Coach opens the mapped Customer/Athlete context.
