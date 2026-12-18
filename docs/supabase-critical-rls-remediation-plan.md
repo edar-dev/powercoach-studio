@@ -302,3 +302,56 @@ The remediation implementation is complete only when all criteria below are evid
 ## 10. Change boundary
 
 This document is design/handover only. No migration file, SQL test, application code or CI workflow was created. No production table, row, grant, policy, Auth setting, Storage object, Edge Function or Supabase project setting was modified.
+
+
+## 11. Cursor implementation handover
+
+This handover is the execution contract for the bounded remediation. Cursor may inspect and implement only after the preconditions below are satisfied and the Project Owner explicitly starts implementation.
+
+### 11.1 Preconditions — mandatory stop gates
+
+1. Confirm the external backend consumer check for `audit_events` and `idempotency_records`. If a deployed consumer uses anon/authenticated direct access, migrate it to a trusted server-side access path before applying SEC-RLS-02/03.
+2. Reconcile the remote/local migration ledger discrepancies recorded in `docs/coach-athlete-ca01-ca02-environment-readiness.md`. Do not run `supabase db push` while the tracked migration set would cause unreviewed historical migrations to be applied.
+3. Establish and pin the disposable Supabase CLI + PostgreSQL 17 runtime under CA-02.
+4. Prove a clean `supabase db reset` / full migration replay before adding the security migration.
+5. Run the existing test baseline and capture catalog/data-count snapshots in the disposable environment.
+
+If any precondition fails, stop and report the exact blocker. Do not bypass it by applying SQL manually to production.
+
+### 11.2 Implementation tasks
+
+| Task | Scope | Deliverable | Acceptance |
+|---|---|---|---|
+| SEC-IMP-01 | Runtime and migration preflight | Pinned local runtime and reconciled migration baseline | Clean reset/replay succeeds |
+| SEC-IMP-02 | Database migration | One transactional migration implementing §3/§4 | Only three target tables change; no DML/data loss |
+| SEC-IMP-03 | Database tests | Executable catalog and RLS tests under `supabase/tests/` | Full anon/A/B/service-role matrix passes |
+| SEC-IMP-04 | Regression | Current `coach_entities` custom-exercise flow and dependent FK checks | Existing Flutter and DB behavior remains intact |
+| SEC-IMP-05 | CI | Supabase local stack + migration replay + DB tests | CI fails on migration, policy or privilege regression |
+| SEC-IMP-06 | Release evidence | Before/after catalog, counts and Security Advisor result | Three Critical findings absent; no unrelated drift |
+
+No application code change is expected for the current Flutter custom-exercise path because it persists through `coach_entities`. Any external backend change discovered in SEC-IMP-01 is a separate prerequisite and must be included in the implementation scope before database privileges are revoked.
+
+### 11.3 Suggested implementation sequence
+
+1. Create a dedicated implementation branch from `main` in accordance with `AGENTS.md`; do not implement on this documentation PR branch.
+2. Run the repository's existing Flutter baseline (`flutter analyze`, `flutter test test/`) and the clean database replay.
+3. Add the transactional migration only after the migration history has been reconciled.
+4. Add executable tests for privilege catalog assertions, anon denial, authenticated owner isolation, forged-owner rejection, operational-table denial and service-role access.
+5. Add data-preservation and FK regression assertions.
+6. Run `supabase test db`, full migration reset/replay, `flutter analyze` and `flutter test test/`.
+7. Inspect the complete schema/grant/policy diff; confirm only the three named tables changed.
+8. Open a focused implementation PR with test logs and before/after evidence.
+9. Deploy only after separate production authorization; verify the three Security Advisor findings are cleared.
+
+### 11.4 Cursor guardrails
+
+- Treat §§1–10 as normative; do not invent product behavior or broaden the table scope.
+- Do not drop or rename tables, migrate rows, change table ownership, or rewrite normalized/JSONB persistence.
+- Do not add a direct `custom_exercises` client path; the current app uses `coach_entities`.
+- Do not expose `audit_events` or `idempotency_records` to anon/authenticated for convenience.
+- Do not put service-role credentials in client code, test fixtures committed to Git, logs or PR output.
+- Do not restore insecure grants or disable RLS as rollback.
+- Do not apply any migration or SQL to the connected production project.
+- Report all assumptions, exact commands, test outcomes and catalog deltas. A test not run must remain Not run.
+
+**Handover status:** Ready for bounded implementation after the mandatory preconditions. Production execution remains separately gated.
