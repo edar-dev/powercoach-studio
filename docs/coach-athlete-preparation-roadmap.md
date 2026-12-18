@@ -405,3 +405,8 @@ CA-03/CA-04 logical design deliverable is complete and documented in **docs/coac
 ## 8. CA-03/CA-04 design completion update (2026-12-18)
 
 CA-03/CA-04 logical design deliverable is complete and documented in **docs/coach-athlete-ca03-ca04-implementation-contract.md**. Next work is evidence collection (CA-01/CA-02), physical-schema reconciliation, then owner-reviewed DDL/RPC/RLS/grant implementation planning. Do not treat this as a passed environment gate or permission to mutate remote Supabase. Preserve the single-owner model: Project Owner performs estimates, self-review, implementation and acceptance; Cursor assists but does not approve.
+
+
+## 9. CA-01/CA-02 evidence sequence
+
+Repository inventory is captured in **docs/coach-athlete-ca01-ca02-environment-readiness.md**. CA-01 remote parity is blocked on Supabase connection and Project Owner confirmation of the target environment. CA-02 is blocked on pinning Supabase CLI/PostgreSQL versions and establishing a disposable reset/replay harness. Do not mark either gate passed based on repository-only inspection. The first connected Supabase operation is read-only inventory; no migration, DDL, DML, branch creation or settings mutation is included in that authorization.
