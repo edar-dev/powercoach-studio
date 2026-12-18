@@ -1,3 +1,10 @@
+-- DESIGN WARNING (2026-12-18): NON-EXECUTABLE REVIEW DRAFT.
+-- Normative invite-first identity/mapping contract:
+--   docs/coach-athlete-ca03-ca04-implementation-contract.md
+-- This draft still contains pre-acceptance AthleteProfile/Mapping dependencies and MUST NOT
+-- be used as a migration baseline. Reconcile all FKs, unique indexes, Customer deletion
+-- behavior, lock ordering and RLS against CA-01/CA-02 evidence before producing executable DDL.
+
 -- PowerCoach Studio: Coach/Athlete relational schema proposal
 -- REVIEW DRAFT ONLY. Not applied to Supabase. RLS/RPC intentionally separate.
 -- BLOCKING DESIGN ISSUE: current mapping/invitation DDL requires athlete_profile_id
