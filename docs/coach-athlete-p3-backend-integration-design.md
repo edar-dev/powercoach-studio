@@ -14,7 +14,7 @@ The Flutter client is untrusted. It may request an operation but cannot establis
 | Domain | Command/query | Actor | Required behavior |
 |---|---|---|---|
 | Identity | Bind explicit Customer→AthleteProfile mapping during verified invitation acceptance | Backend transaction | Resolve/reuse or create AthleteProfile for authenticated verified recipient; bind only the Coach-owned Customer context; no Coach-supplied profile ID or profile discovery. Pending-invitation physical persistence and mapping archive/reactivation/cardinality remain design blockers; PD-UX-05 approves mapping creation only during verified acceptance, and same-normalized-email competition is approved |
-| Invitations | Create invitation | Coach | Verify ownership and active state of the selected Customer; persist immutable recipient/normalized email; enforce one Pending invitation per Coach/Customer context; apply no-self/block checks where identity is knowable; seven-day expiry; idempotent |
+| Invitations | Create invitation | Coach | Verify Customer ownership/state; persist immutable recipient/normalized email; enforce one Pending per Coach/Customer; if an exact mapping identifies the Athlete, check block and Active relationship; if no mapping exists, do not perform email-based profile lookup; seven-day expiry; idempotent |
 | Invitations | List Coach invitations | Coach | Return only own invitations; never expose token |
 | Invitations | List Athlete invitations | Authenticated Athlete | Return only invitations whose immutable normalized recipient matches the authenticated user's currently verified normalized email |
 | Invitations | Accept invitation | Verified recipient | Recheck email, expiry and state; atomically activate relationship and invalidate competing Pending invitations |
@@ -80,7 +80,7 @@ Codes are proposed stable domain semantics. HTTP/PostgREST mapping and exact ser
 ## 5. Transaction boundaries
 
 ### Invitation creation
-The product flow starts from a Coach-owned Customer and must not require a pre-existing AthleteProfile. A Pending invitation stores the immutable Coach-owned Customer context and recipient email; it does not require an AthleteProfile ID or mapping ID. PD-UX-05 explicitly requires that no mapping row be created at invitation time. The current SQL draft still cannot represent this lifecycle and is not implementable. The final contract must define Customer ownership checks, recipient canonicalization, no-self/block/Active-relationship checks where identity is knowable, one-Pending-per-Coach/Customer behavior, stable coordination/lock ordering, audit and email outbox intent. A transaction-scoped coordination lock for the normalized recipient key is required to serialize competing invitation creation/acceptance; the exact PostgreSQL primitive and additional Customer-key locking remain design inputs. Email delivery remains asynchronous and outside the database transaction.
+The product flow starts from a Coach-owned Customer and must not require a pre-existing AthleteProfile. A Pending invitation stores the immutable Coach-owned Customer context and recipient email; it does not require an AthleteProfile ID or mapping ID. PD-UX-05 explicitly requires that no mapping row be created at invitation time. The current SQL draft still cannot represent this lifecycle and is not implementable. The final contract defines Customer ownership checks, recipient canonicalization, no-self and Active-relationship checks where identity is knowable, and PD-UX-08 block behavior: check a block at invitation creation only when an exact mapping identifies the Athlete; otherwise do not perform email-based profile lookup and enforce the block after Auth-linked profile resolution during acceptance. One-Pending-per-Coach/Customer behavior, stable coordination/lock ordering, audit and email outbox intent are specified in the RTI package. A transaction-scoped coordination lock for the normalized recipient key is required to serialize competing invitation creation/acceptance; the exact PostgreSQL primitive and additional Customer-key locking remain design inputs. Email delivery remains asynchronous and outside the database transaction.
 
 ### Invitation acceptance
 The accepted product rule defines competing invitations by immutable normalized recipient email (`lower(trim(email))`, case-insensitive; no alias folding). Acceptance must:
@@ -421,7 +421,7 @@ This section makes critical commands testable without choosing deployed RPC name
 
 | Operation | Client input | Server checks and effects | Result / errors |
 |---|---|---|---|
-| Bind mapping during verified invitation acceptance | Invitation ID and idempotency key; no client-supplied AthleteProfile ID | Resolve/reuse or create the profile for the authenticated verified recipient; bind the Coach-owned Customer context to that profile and activate the relationship atomically. Exact pending-invitation persistence and competing-invitation correlation remain blocked pending the identity-binding design decision. | Canonical mapping/relationship result; typed identity/mapping conflict |
+| Bind mapping during verified invitation acceptance | Invitation ID and idempotency key; no client-supplied AthleteProfile ID | Resolve/reuse or create the profile for the authenticated verified recipient; check PD-UX-08 block; bind the Coach-owned Customer context and activate the relationship atomically only if not blocked. | Canonical mapping/relationship result; typed identity/mapping conflict |
 | Archive mapping | Mapping ID, expected version, idempotency key | Coach owner; archive only mapping; no relationship revocation; audit | Archived state; forbidden, version_conflict |
 | Reactivate mapping | Mapping ID, expected version, idempotency key | Coach owner; verify Customer still owned/valid and no other active mapping; reuse same mapping ID | Active state; active_mapping_exists, version_conflict |
 
@@ -429,14 +429,14 @@ This section makes critical commands testable without choosing deployed RPC name
 
 | Operation | Client input | Atomic validation/effects | Result / errors |
 |---|---|---|---|
-| Create invitation | Owned Customer ID, recipient email, optional message, idempotency key | Derive Coach; verify Customer owner/type/not-deleted; do not require or accept a Coach-selected AthleteProfile; no profile discovery or email-based linking. Exact pending-invitation identity binding, pre-acceptance conflict checks and lock key remain blocked pending the identity-model reconciliation. | Invitation ID, expiry, delivery state; typed ownership/validation/rate-limit errors |
+| Create invitation | Owned Customer ID, recipient email, optional message, idempotency key | Derive Coach; verify Customer owner/type/not-deleted; do not require a Coach-selected AthleteProfile. If an exact existing mapping identifies the target, check block/Active relationship and reject generically; otherwise do not perform email-based profile lookup. | Invitation ID, expiry, delivery state; typed ownership/validation/rate-limit errors |
 | Resend invitation | Invitation ID, idempotency key | Coach owner; Pending and unexpired; same token/expiry; append delivery attempt/outbox only; rate-limit | Delivery attempt state; invitation_not_pending, invitation_expired, rate_limited |
 | Revoke invitation | Invitation ID, expected version, idempotency key | Coach owner; Pending only; revoke and invalidate token atomically; event for account-associated recipient | Revoked state; invitation_not_pending, version_conflict |
 | List Coach invitations | Cursor, page size, optional lifecycle filter | Coach-only projection; stable sort/cursor; no raw token/hash | Paginated records |
 | List Athlete inbox | Cursor, page size | Verified Auth email read server-side; exact normalized recipient match; no broad email query; no token hash | Minimal paginated inbox |
 | Accept invitation | Invitation ID, idempotency key | Verified Auth user/email; serialize by normalized recipient email then Auth user ID; lock winning and same-normalized-email Pending invitations in deterministic order; verify Pending/unexpired/email match/no Active relationship; create/link profile only once; bind winning Customer mapping; activate relationship; accept winner and invalidate same-email competitors atomically; audit/event | Relationship ID/state; verified_email_required, recipient_email_mismatch, invitation_expired, invitation_not_pending, active_relationship_exists |
 | Reject invitation | Invitation ID, idempotency key | Verified recipient; Pending/unexpired; transition terminal and notify Coach atomically | Rejected state |
-| Block Coach | Coach identifier, idempotency key | Athlete-owned block; no disclosure of existing block; does not revoke current relationship | Block state |
+| Block Coach | Relationship ID, idempotency key | Derive Athlete from auth.uid and Coach from authorized relationship; append Athlete-owned block history; no block disclosure; does not revoke current relationship | Block state |
 | Revoke relationship | Relationship ID, expected version, idempotency key | Either party; lock relationship before executions; serialize against execution writes; set Revoked actor/time and freeze every InProgress execution; notify counterparty only if associated | Revoked state/frozen count; forbidden, version_conflict |
 | Archive relationship | Relationship ID, expected version, idempotency key | Coach party; only after Revoked; administrative visibility only | Archived view state |
 
@@ -591,7 +591,7 @@ The recommended DB-08 paths are limited to exercise status/notes and performed-s
 ### 20.1 Invitation acceptance: resolve-or-create AthleteProfile
 1. Authenticate the recipient and require a verified Auth email matching the normalized invitation recipient.
 2. Lock the AthleteProfile/Auth-link coordination key and the invitation using the documented global lock order.
-3. Revalidate Pending state, expiry, no Active relationship, no block and no self-relation.
+3. Revalidate Pending state and expiry; after Auth-linked profile resolution, check block and Active relationship before mapping/relationship writes; enforce no-self relation.
 4. Resolve the unique AthleteProfile already linked to `auth.uid()`. Reuse it if present.
 5. If none exists, create one new AthleteProfile linked to `auth.uid()` in the same transaction. The transaction must enforce uniqueness and rollback the profile if relationship activation fails.
 6. Never search for or claim an unlinked profile by email/name/phone. Ambiguous or unlinked historical profiles are not exposed; manual resolution is outside MVP.
@@ -680,6 +680,6 @@ The RTI package resolves the physical contract for:
 - dedicated idempotency/audit/outbox tables and encrypted delivery-token handling;
 - narrow RPC signatures, RLS/grants and function-owner security boundary.
 
-The first slice does not include Athlete block/revoke/freeze behavior (CA-08), in-app notification routing (CA-09), email provider provisioning (CA-26), or deletion workflow (D-05/CA-25). Email outbox intent is transactional; production provider delivery remains disabled until D-09 is satisfied. OPEN-PD-CA-01 must also be resolved before invitation create/accept is enabled: block-at-creation behavior conflicts with the prohibition on email-based AthleteProfile lookup.
+The bounded slice includes the block table and block/unblock commands required by PD-UX-08. Broader relationship revoke/freeze/archive behavior remains CA-08; in-app notification routing remains CA-09; email provider provisioning remains CA-26; deletion workflow remains D-05/CA-25. Email outbox intent is transactional; production provider delivery remains disabled until D-09 is satisfied.
 
 **Readiness:** Backend integration contract for the bounded identity/mapping slice is prepared for Project Owner review. The owner must accept the physical choices in RTI package §13 before the slice is marked READY FOR IMPLEMENTATION. Runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency proof remain mandatory before database-change acceptance/deployment. No implementation or runtime execution is claimed.
