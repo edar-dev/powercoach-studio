@@ -366,3 +366,18 @@ The non-executable physical design proposal is now documented in **`docs/coach-a
 The earlier local-host/hosted-project limitation is superseded by the GitHub Actions route in CA-02 §15. The repository's existing GitHub Actions platform can host an ephemeral local Supabase stack without local Docker or a hosted Supabase project.
 
 CA-02 runtime tests remain **Not run** because the dedicated database workflow, CLI pin, executable suites and concurrency harness have not yet been implemented. This is now a CI/test-infrastructure implementation prerequisite rather than a need for additional hosted infrastructure. The database migration gate remains closed until the workflow produces clean replay, Auth, RLS and independent-session concurrency evidence.
+
+## 16. RTI physical implementation package — 2026-12-18
+
+The detailed physical target is now defined in **`docs/coach-athlete-ca03-ca04-rti-implementation-package.md`**. This section supersedes the earlier readiness label in §§1 and 14 only where those sections state that the physical schema/RPC contract has yet to be prepared.
+
+The RTI package specifies:
+- AthleteProfile, mapping, invitation and relationship table fields, keys, FKs, partial uniqueness and invitation state CHECKs;
+- Auth deletion fail-closed disposition (`ON DELETE RESTRICT`), current verified-email source and exact normalization;
+- Customer row-lock semantics using the invitation's immutable inviting Coach ID during acceptance;
+- advisory-lock key derivation and command-specific global lock order;
+- dedicated audit/idempotency/outbox persistence and encrypted delivery-token handling;
+- RPC input/behavior/result contracts, RLS/grants and function-owner boundary;
+- migration sequence, bounded RTI-01–RTI-10 backlog, acceptance criteria and Cursor handover.
+
+**Readiness:** The implementation specification is prepared for Project Owner review. The Project Owner must accept the physical choices and complete the self-review in RTI package §13 before the bounded slice is labelled READY FOR IMPLEMENTATION. CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before database-change acceptance/deployment. No executable SQL or runtime proof is included in this package.
