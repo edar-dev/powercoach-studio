@@ -1727,3 +1727,12 @@ If a technical test fails, the implementation team must correct the design or ra
 - The DDL and security artifacts remain proposals until implemented and tested. No claim of successful SQL execution, RLS validation, concurrency testing or production readiness is made by this closure.
 
 No Flutter implementation, executable migration, production migration, backfill or cutover is included in this refinement review.
+
+
+### PD-UX-06 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If the Customer referenced by a Pending invitation has been deleted or is no longer owned by the inviting Coach when acceptance is attempted, acceptance must fail closed. The invitation must transition to `Invalidated` atomically. The failed attempt must create or link no AthleteProfile, create no Customer–Athlete mapping, activate no Coach–Athlete relationship, and leave no partial side effects. This rule applies even when the recipient's Auth email is verified and matches the immutable normalized invitation recipient.
+
+The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
