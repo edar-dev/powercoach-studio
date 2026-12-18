@@ -72,7 +72,7 @@ Migration: [`supabase/migrations/20261003200000_coach_entities.sql`](../supabase
 
 Legacy `exerciseRecord` was removed from Drift (schema v3) and is **not** in
 the CHECK list. Migration
-`20261020085353_coach_entities_customer_maximal.sql` extends the CHECK with
+`20261020122505_coach_entities_customer_maximal.sql` extends the CHECK with
 `customerMaximal`.
 
 **Indexes:**
