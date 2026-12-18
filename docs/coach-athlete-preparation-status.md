@@ -55,7 +55,7 @@ The existing SQL draft contains only a subset of the approved MVP data model. It
 - `coach-athlete-verification-and-cursor-handover.md`
 - `coach-athlete-technical-implementation-plan.md` — clarified as future implementation reference
 
-The traceability document is a range-level index. It does not yet satisfy R-233's individual requirement-to-story-to-test-to-component mapping.
+The traceability register contains individual source rows for R-60–R-233 and BASE-001–BASE-106. However, the broad REQ verification entries are coverage obligations, not fully decomposed executable assertions; R-233's requirement-to-story-to-test-to-component links must be completed at slice level.
 
 ## 5. External gates and evidence status
 
@@ -356,3 +356,44 @@ Where a gate requires access, approval or evidence not currently available, the 
 **READY FOR IMPLEMENTATION PLANNING — SINGLE-OWNER MODEL.** The package is prepared for the Project Owner to complete self-review, estimate and sequence bounded work. It is not yet a blanket authorization for every implementation slice, not migration readiness and not release readiness. After self-review, a bounded slice may be marked READY FOR IMPLEMENTATION only when its requirements, dependencies, acceptance criteria and slice-specific gates are satisfied. **READY FOR MIGRATION** requires the database/Supabase evidence above. **READY FOR RELEASE** additionally requires applicable privacy, email, operational, capacity and test evidence.
 
 **Authorization boundary:** this PR remains documentation-only. No application code, executable migration, remote Supabase mutation, runtime test, merge or Draft-state change is included.
+
+
+## 24. Self-review findings and first-slice disposition (2026-12-18)
+
+### Review scope
+The self-review covered all 18 changed files in PR #347, with detailed cross-checks across the product baseline, P2 data/security, P3 backend contracts, P4 journeys, P5 task breakdown, M0/M1 repository evidence, traceability, verification and SQL review drafts.
+
+### Blocking finding: PD-UX-01 is not representable in the current SQL draft
+- PD-UX-01 requires invitation-first onboarding. Coach starts from an owned Customer and invites an email; the accepting authenticated user reuses an AthleteProfile already linked to that Auth user or has one created atomically during acceptance.
+- The current `coach_customer_athlete_mappings` DDL requires non-null `athlete_profile_id`.
+- The current invitation DDL also requires `athlete_profile_id` and a composite FK to that mapping.
+- Therefore the current draft cannot persist a first-time invitation before an AthleteProfile exists, without violating the adopted onboarding rule or inventing a profile-discovery/creation flow.
+- P4's earlier COACH-01 text also described selecting/creating an AthleteProfile before invitation. That journey has been corrected to invite-first; the adopted P4 §23 remains authoritative.
+- P3's earlier mapping command accepted a Coach-supplied AthleteProfile ID. It has been corrected to state that profile resolution and mapping binding are acceptance-side effects, while the pending-invitation persistence contract remains unresolved.
+- P5 CA-04 has been corrected: it now covers invite-first mapping lifecycle and pending-invitation identity binding, not privacy-safe profile discovery.
+
+### Required design resolution — no implementation assumption
+Before CA-03/CA-04 can be marked design-complete, the Project Owner must approve a coherent contract for:
+1. What immutable Coach-owned Customer context a Pending invitation stores before AthleteProfile exists.
+2. Whether the mapping row is created at invitation time in an unbound state or only during acceptance.
+3. How a verified acceptance binds the resolved/reused-or-created AthleteProfile to the Customer and invitation atomically.
+4. How competing Pending invitations are identified and invalidated when the shared AthleteProfile identity is only resolved at acceptance.
+5. Which uniqueness constraints and lock order serialize invitation creation, acceptance, mapping binding and concurrent acceptance without exposing profile existence.
+6. How archived mapping reactivation and the one-active-mapping-per-Coach/Athlete rule behave under the revised lifecycle.
+
+A candidate direction to evaluate is to persist the pending invitation against the Coach-owned Customer context without requiring an AthleteProfile ID, then bind the profile/mapping during verified acceptance. This is a design option, not an adopted decision. It must be validated against competing invitations, uniqueness, lock ordering and privacy before the SQL/RPC drafts are changed.
+
+### First-slice disposition
+The first candidate remains **Identity and explicit Customer mapping foundation**, limited to CA-01–CA-04:
+- CA-01: remote Supabase schema/migration/grant/RLS/function/Storage inventory and drift report.
+- CA-02: pinned disposable PostgreSQL/Supabase environment and repeatable reset/clean migration baseline.
+- CA-03: AthleteProfile identity and Auth-link invariants.
+- CA-04: invite-first Customer mapping and pending-invitation identity-binding contract.
+
+CA-01 and CA-02 are evidence gates, not implementation tasks. CA-03 and CA-04 are design-finalization tasks. No application or migration implementation is part of this preparation slice.
+
+### Current first-slice status
+**BLOCKED — DESIGN RECONCILIATION AND ENVIRONMENT EVIDENCE REQUIRED.** The current SQL schema draft must not be used as the basis for executable migrations. Remote Supabase parity and disposable DB runtime are not verified; no database tests have run. The first implementation slice can be reconsidered only after the identity-binding contract is approved and the CA-01/CA-02 evidence is recorded.
+
+### Self-review outcome
+The documentation package is suitable for continued implementation planning, but the first identity/mapping slice is not yet READY FOR IMPLEMENTATION. No requirements or product decisions have been changed by this review. No implementation, migration, remote Supabase mutation or test execution was performed.
