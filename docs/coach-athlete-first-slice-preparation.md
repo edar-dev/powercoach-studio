@@ -290,3 +290,10 @@ The physical proposal companion is **`docs/coach-athlete-ca03-ca04-physical-desi
 | Migration/release readiness | Not ready; separate gates remain |
 
 **Current disposition:** READY FOR IMPLEMENTATION PACKAGE REVIEW; not yet marked READY FOR IMPLEMENTATION until the Project Owner accepts the physical decisions and completes the self-review in the RTI package §13. No application implementation, migration, test/CI workflow or remote Supabase mutation is authorized by this document update.
+
+
+## 16. Project Owner approval — physical design and RTI plan — 2026-12-18
+
+The Project Owner approved the physical design target in docs/coach-athlete-ca03-ca04-rti-implementation-package.md §§3–10 and its RTI-01–RTI-10 task plan.
+
+The design and task plan are accepted for the bounded slice. Full PR-diff self-review and task-level estimates based on actual repository touchpoints remain outstanding; until recorded, the slice is not labelled READY FOR IMPLEMENTATION. CA-02 runtime and applicable Auth/security evidence remain mandatory before database-change acceptance. No implementation, migration, test/CI workflow or remote Supabase mutation is authorized by this approval.
