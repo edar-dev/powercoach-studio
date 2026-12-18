@@ -455,6 +455,7 @@ The first-slice physical and task-level handover is consolidated in **`docs/coac
 - RTI-01–RTI-10 define the bounded implementation task sequence, acceptance criteria and verification references.
 - CA-02 GitHub Actions local-runtime route is documented, but workflow/runtime/tests remain Not run. These are mandatory before database-change acceptance/deployment, not evidence that may be assumed.
 - D-05/D-07/D-09/D-10 remain gates for their affected deletion, operations, email and rollout capabilities.
+- OPEN-PD-CA-01 remains open: strict prevention of invitations to blocked unmapped recipients conflicts with the prohibition on email-based profile lookup. Invitation create/accept remains disabled until the Project Owner decides.
 - Project Owner self-review and acceptance of physical decisions remain pending.
 
 **Current readiness:** RTI package prepared for Project Owner review; not yet marked READY FOR IMPLEMENTATION until the owner completes RTI package §13. READY FOR MIGRATION and READY FOR RELEASE remain separate and blocked by their applicable evidence gates. No implementation or remote mutation is authorized by this roadmap update.
