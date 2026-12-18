@@ -488,3 +488,8 @@ This rule applies only after the accepting Auth user has been authoritatively re
 ## CA-03/CA-04 traceability addendum
 
 The logical implementation contract **docs/coach-athlete-ca03-ca04-implementation-contract.md** is the authoritative source for CA-03/CA-04. Link its verification additions ID-016–ID-034 to the relevant BASE requirements during implementation task refinement. Existing INV-022 and INV-023 remain the canonical PD-UX-06/PD-UX-07 acceptance cases. All these cases remain Designed — not run; this addendum does not create test-pass evidence.
+
+
+## CA-03/CA-04 traceability addendum
+
+The logical implementation contract **docs/coach-athlete-ca03-ca04-implementation-contract.md** is the authoritative source for CA-03/CA-04. Link verification additions ID-016–ID-034 to relevant BASE requirements during implementation task refinement. Existing INV-022 and INV-023 remain canonical PD-UX-06/PD-UX-07 acceptance cases. All cases remain Designed — not run; this addendum does not create test-pass evidence.
