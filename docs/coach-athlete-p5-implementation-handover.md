@@ -583,3 +583,7 @@ Explicit exclusions: profile personal attributes and CoachProfile field persiste
 | Release ready | Blocked | Runtime plus applicable D-05/D-07/D-09/D-10 and security gates remain |
 
 **Decision:** The first slice is ready for implementation design and task breakdown, but is **not yet RTI for database implementation**. Do not mark the overall Coach–Athlete package RTI by treating unavailable runtime evidence as passed. This is a preparation status, not authorization to begin implementation or modify Supabase.
+
+### Physical-design artifact
+
+The first-slice physical design proposal is **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md`**. It is a non-executable design handover, not an approved migration. Cursor/implementation planning must reconcile it with the normative CA-03/CA-04 contract and close PHY-01–PHY-08 before executable DDL. CA-02 runtime and Auth canonicalization evidence remain mandatory before migration acceptance/deployment.
