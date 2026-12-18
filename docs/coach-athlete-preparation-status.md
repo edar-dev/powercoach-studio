@@ -624,7 +624,7 @@ This is the current authoritative readiness summary and supersedes older status 
 | CA-01 normalized external consumers/provenance | Open, isolated | Preserve normalized tables; no data or ACL/RLS mutation |
 | CA-02 runtime design | Complete | Replay, catalog, RLS, concurrency and evidence contract documented |
 | CA-02 runtime execution | Not run / Blocked | No Docker-capable checkout environment or disposable hosted target |
-| Physical DDL/RPC/grants | Not final | Existing SQL draft is non-executable and conflicts with invite-first lifecycle |
+| Physical DDL/RPC/grants | Proposal prepared; not final | `docs/coach-athlete-ca03-ca04-physical-design-proposal.md` is review-only; existing SQL draft remains incompatible/non-executable |
 | Auth email canonicalization proof | Not run | Required before enabling invitation acceptance |
 | Migration readiness | Blocked | No clean replay or PostgreSQL/RLS/concurrency evidence |
 | Release readiness | Blocked | Applicable Critical RLS, D-05/D-07/D-09/D-10 gates remain |
