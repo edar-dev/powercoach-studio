@@ -520,3 +520,35 @@ BASE-001–BASE-106 are the adopted canonical early requirement inventory. R-01�
 
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
+
+## 18. Verification decomposition and coverage rules (2026-12-18)
+
+### Meaning of REQ-060–REQ-233 and NFR-001–013
+The REQ and NFR rows are requirement-level coverage obligations, not individually executable test cases. A REQ row is satisfied only when it links to one or more concrete domain test IDs, the test asserts the normative behavior and relevant negative/failure/concurrency paths, and an implementation run later records evidence. Do not count the 174 REQ rows or 13 NFR rows as 187 executed tests. Their status remains **Designed — not run**.
+
+Concrete suites (ID, INV, REL, PUB, EXE, GOAL, MEAS, STAT, CAL, EXP, DEL, NOT, PREF, CPRO, SEC, IDEM, MIG, OPS, ROUTE and NFR) are the executable test design units. For each REQ row, retain the exact suite IDs that cover its behavior; if one generic REQ row is the only link, coverage remains coarse and must be decomposed before that implementation slice is accepted.
+
+### Additional explicit negative and boundary cases
+| Test ID | Scenario | Expected result | Level |
+|---|---|---|---|
+| MEAS-010 | Coach B attempts to correct/void a measurement authored by Coach A | Denied; original/effective measurement and history unchanged | API / RLS |
+| MEAS-011 | Athlete attempts to correct/void a Coach-authored measurement before cross-author policy is approved | Denied; same-author conservative rule enforced | API / RLS |
+| MEAS-012 | Measurement has unsupported type/unit/precision combination | Rejected; no inferred conversion/default or partial write | Domain / API |
+| CAL-007 | Athlete attempts to delete a personal schedule entry | No delete operation is exposed; state remains unchanged | API / UI |
+| CAL-008 | Athlete attempts a timed personal entry when only date-only contract is available | Rejected or unavailable; no implicit timezone/time is generated | API / UI |
+| PREF-011 | Client attempts to set a preference key outside the allowlist | Rejected; no arbitrary key is persisted | API |
+| PREF-012 | Client attempts to use a preference to enable a disabled capability | Denied; feature flag and resource authorization remain server-side | API / security |
+| CPRO-005 | Athlete requests CoachProfile fields not explicitly approved for disclosure | No CoachProfile field is returned | API / RLS |
+| PUB-011 | Coach attempts to publish a plan with media-only dependency while media is excluded | Publication flow remains media-independent; no media command or policy is invoked | API / integration |
+| SEC-010 | Former Coach replays an idempotency key whose original response contained protected Athlete data | Replay reauthorizes; protected data is not disclosed after revocation | API / security |
+| NOT-009 | Stale notification is opened after relationship revocation | Notification may remain in history, but target access is denied | API / integration |
+| MIG-007 | Migration is interrupted and retried against synthetic disposable data | Retry is idempotent; no duplicate mapping/profile and report counts reconcile | Migration / integration |
+
+All new cases are **Designed — not run**. Add their exact links to the requirement rows and implementation tasks before a slice is accepted.
+
+### Test data and execution evidence
+- Use synthetic accounts: Coach A, Coach B, Athlete A, Athlete B, dual-capability user, unverified user and restricted worker/operator.
+- Use independent Auth identities and independent DB sessions for RLS and race tests; mocks alone are insufficient.
+- Capture test runner, commit SHA, environment/runtime version, test ID, result, timestamp and sanitized artifact reference.
+- A failed test remains failed until the defect is fixed and the test rerun; weakening an assertion does not close it.
+- Deferred media tests MED-001–007 and MEDIA-001 are **Deferred — future scope**, not Not run MVP obligations. Existing backup Storage regression tests remain applicable and separate.
