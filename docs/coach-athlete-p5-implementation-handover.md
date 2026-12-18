@@ -1,6 +1,6 @@
 # Coach–Athlete — P5 Implementation Handover & Readiness
 
-**Status:** Handover framework; ready for implementation planning, engineering acceptance pending  
+**Status:** Handover framework; ready for implementation planning, single-owner self-review pending  
 **Scope:** Preparation outputs and future implementation planning only. No implementation is authorized.
 
 ## 1. Purpose
@@ -466,3 +466,42 @@ Engineering may estimate and sequence unaffected work while external gates are p
 
 ### Handover decision
 **Preparation package: READY FOR IMPLEMENTATION PLANNING.** It is not a declaration of unconditional implementation authorization, sprint commitment, migration readiness or release readiness. Engineering acceptance and estimates remain human/team-owned. The repository work in this PR remains documentation-only.
+
+
+## 20. Single-owner execution and self-review model (2026-12-18)
+
+This section is authoritative and supersedes earlier handover references to engineering-team acceptance, Engineering Lead/workstream ownership, named implementers or team-produced estimates.
+
+### 20.1 Accountability
+The Project Owner is the sole human contributor and holds Product Owner, Engineering Owner and implementer accountability. The Project Owner owns task selection, estimates, sequencing, implementation, verification and final acceptance. Cursor is an execution assistant; generated plans and changes require owner review.
+
+No separate Engineering Lead, backend, Flutter, QA, Platform or workstream owner is assumed. The role categories retained in older task/dependency tables are skill/domain classifications, not assignments to other people.
+
+### 20.2 Owner-controlled planning
+Before starting a bounded implementation slice, the Project Owner:
+- reviews the current PR diff and confirms that approved BASE and PD-UX decisions are preserved;
+- selects tasks from CA-01–CA-42 in dependency order, excluding deferred CA-13/CA-40 from MVP and retaining CA-28's independence from CA-13;
+- estimates effort from repository touchpoints, data/RPC/RLS changes, client journeys, integrations, test setup and migration/rollback risk;
+- records assumptions, uncertainty, blockers and out-of-scope behavior;
+- confirms each task has linked requirements, design references, test IDs, acceptance criteria and stop conditions;
+- performs code/design review and records verification evidence before accepting the result.
+
+No numerical estimate is supplied here because it must be grounded in inspection of the selected implementation slice.
+
+### 20.3 Separate readiness gates
+| Readiness | Owner | Required evidence |
+|---|---|---|
+| Implementation planning | Project Owner | Baseline, traceability, design contracts and dependency graph |
+| Implementation of a bounded slice | Project Owner | Completed self-review; unambiguous requirements; task AC; resolved dependencies or explicit slice-local gates |
+| Migration | Project Owner | Remote Supabase inventory, pinned disposable runtime, clean replay, PostgreSQL/catalog/grant/RLS/RPC and concurrency evidence |
+| Release | Project Owner | Applicable test evidence, privacy/legal policy, SLO/recovery targets, email-provider readiness, capacity and rollout/rollback plan |
+
+D-05, D-07, D-09 and D-10 remain evidence-dependent gates. If authoritative policy, provider access, environment access or measured workload evidence is unavailable, the affected behavior remains disabled or the task remains blocked. Do not invent values or mark a gate passed.
+
+### 20.4 Verification and Cursor handover
+Every Cursor task must identify: requirement/decision IDs, source documents and sections, scope and non-goals, affected components, acceptance criteria, verification IDs, dependencies, expected evidence and explicit stop conditions. Cursor must not expand scope, decide unresolved product policy, modify remote Supabase, create/deploy migrations or claim tests passed without execution evidence.
+
+Test catalogue entries remain **Designed — not run** until execution artifacts exist. Static document checks are not runtime proof.
+
+### 20.5 Current handover decision
+**READY FOR IMPLEMENTATION PLANNING — SINGLE-OWNER MODEL.** The handover is prepared for owner self-review and task-level estimation. It does not authorize all implementation, migration deployment or production release. A bounded slice may move to READY FOR IMPLEMENTATION after owner review and closure of its slice-specific requirements and dependencies. READY FOR MIGRATION and READY FOR RELEASE remain separate evidence gates.
