@@ -273,7 +273,7 @@ All cases are Designed — not run until implementation environment exists.
 | ID-034 | Error/list/inbox enumeration attempts | No unrelated/unlinked profile, Customer or invitation existence disclosed |
 | ID-035 | Exact mapping identifies a blocked Athlete at invitation creation | Generic unavailable result; no invitation/outbox delivery; no block/profile disclosure |
 | ID-036 | Unmapped recipient is blocked Coach/Athlete at acceptance | Pending invite may exist; acceptance resolves Auth-linked profile, invalidates same-email group with `coach_blocked`; no mapping/relationship write |
-| ID-037 | Block/unblock races with mapped invitation creation or verified acceptance | Shared pair advisory lock serializes outcomes; if block commits first, invitation/acceptance is denied; if relationship acceptance commits first, later block does not revoke it |
+| ID-037 | Block races with mapped invitation creation or verified acceptance | Shared pair advisory lock serializes outcomes; if block commits first, invitation/acceptance is denied; if relationship acceptance commits first, later block does not revoke it |
 | ID-038 | Direct block-table access or another Coach probes block state | Direct DML/read denied; no block existence, Athlete identity or block history disclosed to unrelated Coach |
 | ID-039 | Athlete blocks Coach from a verified Pending invitation | If an AthleteProfile already exists for `auth.uid()`, block derives Coach from invitation and invalidates same-Coach/same-email Pending invitations; if no profile exists, no profile/block row is created and rejection remains available |
 
@@ -394,4 +394,4 @@ The RTI package specifies:
 
 PD-UX-08 is approved and normative. A block prevents a new relationship but does not revoke an existing relationship. If an exact Coach/Customer mapping identifies the target AthleteProfile, invitation creation checks the block before creating/delivering the invitation and returns a generic unavailable outcome when blocked. If no mapping exists, the server must not resolve an AthleteProfile by recipient email; a Pending invitation may be created. Verified acceptance resolves the profile only by Auth user ID, checks the block before mapping/relationship writes, and invalidates the same-email Pending group with reason `coach_blocked` if blocked. No block existence or profile identity is disclosed to the Coach.
 
-Block persistence and block/unblock commands are part of the bounded implementation package in `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`. Relationship revocation/freeze/archive remains downstream CA-08 scope.
+Block persistence and the block command are part of the bounded implementation package in `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`. Relationship revocation/freeze/archive remains downstream CA-08 scope.
