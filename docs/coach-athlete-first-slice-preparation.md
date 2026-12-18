@@ -1,6 +1,6 @@
 # Coach–Athlete — First Slice Preparation: Identity and Customer Mapping
 
-**Status:** BLOCKED — design reconciliation and environment evidence required  
+**Status:** BLOCKED — remaining lifecycle design and environment evidence required  
 **Date:** 2026-12-18  
 **Branch:** `feature/coach-athlete-schema-draft`  
 **PR:** #347 (Draft)  
@@ -32,7 +32,7 @@ CA-01 and CA-02 are not feature implementation. CA-03 and CA-04 are design tasks
 - The invitee must authenticate and verify the invited email before acceptance.
 - Acceptance reuses only an AthleteProfile already linked to the accepting Auth user; otherwise it creates and links one atomically with relationship activation.
 - No unlinked historical profile is exposed or auto-merged.
-- At most one active Coach relationship per Athlete; first successful acceptance invalidates competing pending invitations under the adopted product rule.
+- At most one active Coach relationship per Athlete. Pending invitations with the same normalized recipient email are competing invitations; the first successful acceptance invalidates that same-email Pending set atomically.
 - Existing `public.coach_entities` remains unchanged and owner-only.
 - No billing, media, offline collaboration writes or changes to existing Coach workflows are included.
 
@@ -63,7 +63,34 @@ The Project Owner must approve one coherent model for all of the following befor
 6. **Lock order:** Which stable coordination key is locked before profile/invitation/mapping/relationship rows, and how are concurrent invitation creation and acceptance serialized?
 7. **Privacy:** Do all list, conflict and error responses avoid disclosing whether an unrelated or unlinked AthleteProfile exists?
 
-A candidate direction to evaluate is to persist the Pending invitation against the Coach-owned Customer context without requiring an AthleteProfile ID, then bind the profile and mapping during verified acceptance. This is a design option only; it is not an adopted decision. It must solve competing-invitation invalidation and concurrency without introducing email-based identity linking.
+### 5.1 Approved product decision — normalized-email competing invitations
+
+**Decision approved by the Project Owner on 2026-12-18:** Pending invitations with the same recipient email after the canonicalization rule below are considered competing invitations until acceptance. A successful acceptance resolves or creates the AthleteProfile for the authenticated user and atomically invalidates every other Pending invitation with that same normalized recipient email.
+
+The email is an invitation-correlation key only. It is not a permanent Athlete identity, a profile lookup key, or authorization to link an unlinked historical profile.
+
+Canonicalization baseline:
+- Apply trim to the supplied email and compare case-insensitively; the current P2 DB-23 draft expresses this as `lower(trim(email))`.
+- Do not fold provider-specific aliases: do not remove plus-tags, remove dots, or infer equivalent addresses.
+- Do not change the stored recipient of an issued invitation. The raw delivery address and normalized comparison value are immutable for that invitation.
+- Acceptance requires the accepting Auth user's currently verified email to normalize to the invitation's stored normalized recipient.
+- If the recipient changes their Auth email before acceptance, the old invitation no longer matches; the Coach must revoke it and issue a new invitation to the new address.
+- After acceptance, Auth user ID and the linked AthleteProfile are the identity anchor. Later Auth email changes do not alter the established profile or mapping.
+- Invitations sent to different email addresses are not considered competing before acceptance, even if a person may control both addresses. An already-active relationship must still prevent a second relationship if such an invitation is later presented.
+
+The exact Supabase Auth email canonicalization behavior must be confirmed against the pinned environment before implementation. The product comparison rule above remains the intended contract; provider-specific alias equivalence is explicitly excluded.
+
+### 5.2 Remaining design work
+
+The approval resolves only the competing-invitation correlation rule. It does not choose the physical pending-invitation schema or close CA-03/CA-04. The remaining design must still define:
+- the immutable Coach-owned Customer context stored by a Pending invitation;
+- mapping creation timing and archive/reactivation semantics;
+- transaction-scoped coordination for the normalized-email key and Auth-user/profile key;
+- deterministic row-lock order, unique constraints and rollback behavior;
+- behavior when an Active relationship already exists, including stale Pending invitations;
+- privacy-safe list/conflict/error projections and the exact invitation replacement rule.
+
+A viable technical direction is to serialize invitation acceptance by normalized recipient key, then by Auth user ID, resolve/create the profile under a unique Auth-user invariant, and invalidate the same-email Pending set in the same transaction. The exact PostgreSQL locking primitive and schema remain subject to CA-01/CA-02 environment evidence and design review.
 
 ## 6. Proposed acceptance criteria for the slice
 
@@ -74,7 +101,7 @@ The slice is not design-complete until all criteria below are testably specified
 - **AC-03:** No pending invitation or error response reveals the existence of an unlinked AthleteProfile.
 - **AC-04:** Acceptance requires an authenticated user with a verified email matching the invitation recipient under an explicitly specified normalization rule.
 - **AC-05:** Acceptance reuses only the AthleteProfile already linked to the authenticated user; otherwise exactly one new profile is created and linked in the same transaction.
-- **AC-06:** Profile link, Customer mapping, relationship activation, winning invitation transition, competing invitation invalidation and audit/outbox intent are atomic or have an explicitly documented transactional boundary with no partial state.
+- **AC-06:** Profile link, winning Customer mapping, relationship activation, winning invitation transition, invalidation of every other Pending invitation with the same normalized recipient email, and audit/outbox intent are atomic or have an explicitly documented transactional boundary with no partial state.
 - **AC-07:** Concurrent acceptances cannot create more than one active Coach relationship for an Athlete or more than one AthleteProfile for an Auth user.
 - **AC-08:** A Coach cannot create or reactivate a mapping for another Coach's Customer, a deleted Customer or an unauthorized Athlete identity.
 - **AC-09:** Mapping cardinality, archive/reactivation and historical relationship semantics are enforced by database constraints and authorized commands, not client checks.
@@ -89,7 +116,7 @@ The slice is not design-complete until all criteria below are testably specified
 | Remote Supabase parity (CA-01) | Not verified | Do not finalize executable migration against unknown remote state |
 | Disposable PostgreSQL/Supabase runtime (CA-02) | Not verified | Do not claim physical schema/RLS/concurrency validation |
 | Invite-first identity-binding contract (CA-03/04) | Blocking mismatch found | Do not generate executable DDL/RPC implementation |
-| Email canonicalization / Supabase Auth semantics | Evidence pending | Do not invent normalization beyond the adopted conservative rule |
+| Email canonicalization / Supabase Auth semantics | Product comparison rule approved; provider behavior evidence pending | Verify the pinned Supabase Auth behavior before implementation; no alias folding |
 | D-05 privacy/legal | External gate | Do not define deletion/retention periods or account-deletion behavior without authoritative policy |
 | D-09 email provider | External configuration gate | Email delivery provider integration remains out of this slice |
 
@@ -118,6 +145,6 @@ Cursor's analysis must:
 
 **BLOCKED — NOT READY FOR IMPLEMENTATION.**
 
-The candidate slice is sufficiently bounded for focused design work, but CA-01/CA-02 evidence is absent and the current SQL identity model conflicts with the adopted invite-first product decision. The next valid work is design reconciliation and evidence collection, not coding or migration authoring.
+The normalized-email competing-invitation rule is now approved, but CA-01/CA-02 evidence is absent and the pending-invitation schema, mapping lifecycle, transaction/lock order and active-relationship conflict behavior remain to be finalized. The current SQL identity model still conflicts with invite-first onboarding. The next valid work is design reconciliation and evidence collection, not coding or migration authoring.
 
 The overall preparation package remains **READY FOR IMPLEMENTATION PLANNING — SINGLE-OWNER MODEL**. This does not imply the first slice is implementation-ready, migration-ready or release-ready.
