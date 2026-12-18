@@ -32,19 +32,28 @@
 
 | Test ID | Scenario | Expected result | Requirement |
 |---|---|---|---|
-| INV-001 | Invite with verified matching recipient email | Pending invitation created; expiry exactly seven days from server creation | Invitation rules |
+| INV-001 | Coach invites a syntactically valid recipient email from an owned Customer | Pending invitation created with immutable recipient and normalized comparison value; expiry exactly seven days from server creation; no AthleteProfile lookup required | PD-UX-01 / invitation rules |
 | INV-002 | Accept using unverified Auth email | Rejected; invitation remains Pending until valid terminal transition/expiry | Email verification |
 | INV-003 | Accept using different verified email | Rejected; no profile link or relationship created | Email matching |
 | INV-004 | Accept after expiry | Rejected; invitation becomes Expired server-side | Expiry |
 | INV-005 | Coach revokes Pending invitation | Token immediately unusable; state Revoked retained | Revocation |
 | INV-006 | Athlete rejects Pending invitation | State Rejected; no relationship created | Rejection |
-| INV-007 | Two Coaches have Pending invitations to one Athlete | Both may coexist before acceptance | D-03 |
-| INV-008 | Two competing invitations accepted concurrently | At most one Active relationship; winner invalidates all other Pending invitations atomically | D-03/concurrency |
-| INV-009 | Coach attempts second Pending invite for same mapping | Rejected or returns canonical Pending invite per idempotency contract | Invitation uniqueness |
+| INV-007 | Two Coaches invite the same normalized recipient email | Both Pending invitations may coexist before acceptance and belong to the same competing group; no AthleteProfile lookup occurs | D-03 / PD-UX-04 |
+| INV-008 | One of multiple same-normalized-email invitations is accepted | Winner becomes Accepted; every other Pending invitation with that normalized email becomes Invalidated in the same transaction | D-03 / PD-UX-04 |
+| INV-009 | Coach attempts second Pending invite for same Coach/Customer context | Rejected or returns canonical Pending invitation per idempotency contract | Invitation uniqueness |
 | INV-010 | Invite while Athlete has Active relationship | Rejected; stale Pending invitations invalidated as specified | D-03 |
 | INV-011 | Self-invitation | Rejected | Self-relation |
 | INV-012 | Athlete blocks Coach then Coach invites | Rejected | Block |
 | INV-013 | Block created while relationship Active | Existing relationship remains Active; block affects future invitations only | Block semantics |
+| INV-014 | Recipient values differ only by case or surrounding whitespace | Canonical values compare equal under case-insensitive `lower(trim(email))` | PD-UX-04 / DB-23 |
+| INV-015 | Recipient values differ by plus-tag or provider-specific dot alias | Values are not folded; they remain distinct invitation-correlation keys | PD-UX-04 |
+| INV-016 | Attempt to change recipient email after invitation issue | Update is rejected; recipient and normalized comparison value remain immutable | Invitation integrity |
+| INV-017 | Auth user changes verified email before accepting an older invitation | Old invitation fails recipient match; no profile link, mapping or relationship is created; Coach must revoke/reissue | PD-UX-04 |
+| INV-018 | Auth user changes email after successful acceptance | Existing Auth-user/profile link and Customer mapping remain unchanged | PD-UX-04 / identity invariants |
+| INV-019 | Same account has a Pending invitation to a different email address | Different-address invitation is not invalidated by same-email grouping; later acceptance cannot create a second Active Coach relationship | PD-UX-04 / one-active-Coach invariant |
+| INV-020 | Invitation creation races with acceptance for the same normalized email | Operations serialize; no same-email Pending invitation survives incorrectly after the winning acceptance commits | PD-UX-04 / concurrency |
+| INV-021 | Two same-email invitations are accepted concurrently in independent sessions | Exactly one relationship/profile link wins; all same-email Pending competitors are Invalidated; no partial state remains | PD-UX-04 / concurrency |
+
 | REL-001 | Either party revokes Active relationship | One terminal Revoked relationship; actor/time recorded | Relationship lifecycle |
 | REL-002 | Attempt to reactivate Revoked relationship using old invite | Rejected | Terminal revocation |
 | REL-003 | New invite after revocation | New invitation and new relationship generation required | Relationship lifecycle |
