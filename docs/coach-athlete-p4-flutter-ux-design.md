@@ -213,9 +213,9 @@ This inventory is a planning baseline. It does not authorize implementation of a
 
 | ID | Topic | Status |
 |---|---|---|
-| UX-01 | Exact global AthleteProfile discovery/creation journey | Must follow privacy and identity policy; no public directory assumed |
-| UX-02 | Minimum Coach identity fields shown to an invited Athlete | Needs privacy-minimal product definition if not already specified |
-| UX-03 | Publication media selection/preview and unavailable-revision behavior | Define UI details consistent with approved private immutable media direction |
+| UX-01 | Historical wording superseded by PD-UX-01 in §23 | Resolved: invite-first; no global discovery/claim; profile reuse/create only inside verified acceptance |
+| UX-02 | Historical wording superseded by PD-UX-02 in §23 | Resolved: optional explicitly configured Coach display name only; generic fallback |
+| UX-03 | Historical wording superseded by PD-UX-03 in §23 | Resolved: publication media excluded from MVP; no media controls or media states |
 | UX-04 | Date/time display timezone policy | Must be consistent with existing app conventions and backend canonical timestamps |
 | UX-05 | Final screen placement within current navigation | Requires repository routing review during detailed UX mapping |
 | UX-06 | Analytics/telemetry events | No tracking scope assumed without product approval |
@@ -229,7 +229,7 @@ This inventory is a planning baseline. It does not authorize implementation of a
 - [ ] Specify offline/cache behavior and authorization refresh.
 - [ ] Confirm accessibility/localization/responsive requirements.
 - [ ] Trace UX acceptance scenarios to product requirements.
-- [ ] Resolve or explicitly carry open UX decisions.
+- [x] Resolve adopted product UX decisions PD-UX-01–03 in §23; carry DEC-UX-04/05 as design decisions and explicitly defer media.
 
 No Flutter widgets, routes, repositories, assets or application code are created in P4.
 
@@ -333,8 +333,8 @@ All mutations must be online and authenticated. A successful UI transition requi
 | UX-04 Coach invitation list/detail | Invitation recipient context, state, created/expiry timestamps, delivery status | Revoke Pending; resend same Pending invitation | Resend does not reset expiry; terminal states are non-actionable; delivery failure does not imply invitation failure | Revocation immediately disables token; delayed email remains visibly distinct from invitation lifecycle state | INV-005, NOT-002 |
 | UX-05 Athlete invitation inbox/detail | Only invitations addressed to authenticated verified email; privacy-minimal Coach identity; received/expiry dates | Accept; reject; inspect details | Accept requires verified exact case-insensitive email match; server handles expiry and competing acceptance | Unverified/mismatched account cannot accept; stale state is refreshed after action; competing Coach details are never disclosed | INV-002–INV-008 |
 | UX-06 Relationship detail | Relationship status, permitted publication history, permitted execution summary, archive state | Revoke where allowed; archive revoked relationship | Revoked is terminal; archive is presentation-only; revocation removes former Coach access to personal/execution data | After revocation, Coach view contains no personal/execution projection; Athlete history remains read-only and InProgress is frozen | REL-001–REL-005, EXE-019–EXE-021 |
-| UX-07 Publication composer/preview | Source plan identity/version, resolved prescription preview, optional start/end date, media revision availability | Preview; publish; withdraw; republish | Backend validates snapshot completeness; start/end are date-only if specified as calendar dates; start ≤ end; source edits do not mutate prior publication | Preview and committed snapshot identify the same source revision; failed validation creates no partial publication; republish creates a new immutable version | PUB-001–PUB-010, MED-001–MED-006 |
-| UX-08 Athlete publication list/detail/history | Publication version, Published/Superseded/Withdrawn status, schedule dates, prescription snapshot, media | Open detail/history; start eligible session | Superseded/Withdrawn versions are read-only for new starts; date gate is evaluated server-side; exact version remains visible | Source-plan edits do not alter displayed publication; date/status restrictions explain unavailable start without hiding historical data | PUB-002, PUB-007–PUB-010 |
+| UX-07 Publication composer/preview | Source plan identity/version, resolved prescription preview, optional start/end date | Preview; publish; withdraw; republish | Backend validates snapshot completeness; start/end are date-only if specified as calendar dates; start ≤ end; source edits do not mutate prior publication; media is not part of MVP | Preview and committed snapshot identify the same source revision; failed validation creates no partial publication; republish creates a new immutable version; no media control is rendered | PUB-001–PUB-010 |
+| UX-08 Athlete publication list/detail/history | Publication version, Published/Superseded/Withdrawn status, schedule dates and prescription snapshot | Open detail/history; start eligible session | Superseded/Withdrawn versions are read-only for new starts; date gate is evaluated server-side; exact version remains visible; no media resolution | Source-plan edits do not alter displayed publication; date/status restrictions explain unavailable start without hiding historical data | PUB-002, PUB-007–PUB-010 |
 | UX-09 Execution start/resume | Publication/version, logical session, execution status and last saved server version | Explicit Start; Resume existing InProgress | Opening detail never creates execution; only one InProgress per athlete/publication/logical session; no Paused status | No execution exists before explicit Start; repeated start resolves to canonical InProgress execution; frozen/abandoned cannot resume | EXE-001–EXE-005, EXE-015, EXE-020 |
 | UX-10 Execution editor | Prescribed exercises and actual execution rows kept distinct; exercise status; performed sets; Athlete-added marker | Record sets; classify Completed/Skipped; add execution-only exercise; save; complete; abandon | Reps positive integer; load optional with explicit kg/lb; RPE optional 0–10 by 0.5; skipped has no performed sets; Completed may have zero or more; only performed sets represented | Missing load is displayed as missing, not zero; partial performance can complete only after every exercise is classified; invalid values are rejected before confirmation and revalidated by server | EXE-006–EXE-015 |
 | UX-11 Execution summary/history | Execution status, publication version, session date, completion/abandonment/frozen status | Read permitted history | No edit action for Completed, Abandoned or Frozen; status is not inferred from missing timestamps | Summary identifies the exact publication version; terminal states cannot be edited or resumed | EXE-007, EXE-015, EXE-020–EXE-021 |
@@ -615,3 +615,53 @@ This section supersedes earlier statements that PD-UX-01–PD-UX-03 remain unres
 
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
+
+## 24. Final acceptance reconciliation and MVP screen contract (2026-12-18)
+
+This section is the current P4 acceptance baseline and supersedes historical open-question wording in §§11–12 and any media-dependent acceptance text elsewhere in this document.
+
+### 24.1 Adopted product decisions
+- PD-UX-01, PD-UX-02 and PD-UX-03 are adopted product decisions in §23. They are not open product questions.
+- DEC-UX-04: timestamps are instants displayed in the user's configured/system timezone; date-only values are rendered as calendar dates without UTC conversion. Where no user timezone preference exists, use the app/system timezone fallback. No timed personal-schedule semantics are added by this rule.
+- DEC-UX-05: canonical shell and route recommendation in §21 is the planning baseline; existing Coach routes remain unchanged.
+- UX-06 analytics: no new product analytics event is introduced. Privacy-minimized technical diagnostics remain subject to NFR/logging policy.
+
+### 24.2 Screen-level acceptance coverage
+The following is the authoritative acceptance summary for UX-01–UX-24. Detailed field and state behavior remains in §§16, 19–22.
+
+| Screen | Required acceptance outcome | Verification |
+|---|---|---|
+| UX-01 Workspace switcher | Server-authorized capabilities determine available workspaces; switching clears/partitions prior context data and never changes identity or relationship state | SEC-004, ROUTE-003, ROUTE-008 |
+| UX-02 Customer–Athlete mapping | Only owned active Customer records can be explicitly mapped; no email/name inference; one active mapping per Coach/Athlete; archive/reactivation preserves history and is serialized | ID-004–ID-007, SEC-002 |
+| UX-03 Invitation composer | Coach selects an owned mapped Customer; recipient and optional message are validated; server determines expiry and enforces no-self/block/active-relationship/duplicate rules | INV-001, INV-009–INV-012 |
+| UX-04 Coach invitation list/detail | Pending invitation can be revoked or resent using same token/expiry; terminal invitations are read-only; delivery state is distinct from invitation state | INV-005, NOT-002 |
+| UX-05 Athlete invitation inbox/detail | Only verified matching recipient can inspect/accept; reject/accept is single-use; competing acceptance invalidates other pending invitations atomically; no profile-existence disclosure | ID-011–ID-015, INV-002–INV-008 |
+| UX-06 Relationship detail | Revocation is terminal and freezes InProgress execution; archive is presentation-only; former Coach loses all Athlete personal/derived access | REL-001–REL-005, EXE-019–EXE-021 |
+| UX-07 Publication composer/preview | Preview is non-persisting; backend validates a complete snapshot; publish creates immutable version; republish creates a new version; no media UI or dependency | PUB-001–PUB-010 |
+| UX-08 Athlete publication list/detail/history | Athlete sees only assigned snapshots and permitted history; source edits never rewrite snapshots; withdrawn/superseded versions cannot start new sessions | PUB-002, PUB-007–PUB-010 |
+| UX-09 Execution start/resume | Opening a route never creates execution; explicit Start creates at most one InProgress execution per publication/session; resume returns canonical server state | EXE-001–EXE-005 |
+| UX-10 Execution editor | Performed facts are distinct from prescription; validation enforces reps/load/unit/RPE and Completed/Skipped rules; uncertain writes reconcile before retry | EXE-006–EXE-015 |
+| UX-11 Execution summary/history | Completed, Abandoned and Frozen are distinguishable; terminal/frozen executions are read-only and remain bound to exact publication version | EXE-007, EXE-015, EXE-020–EXE-021 |
+| UX-12 Correction history | Athlete corrections append revisions; original/effective values and provenance remain visible; voided facts are excluded from current statistics | EXE-016–EXE-018, EXE-026/027 |
+| UX-13 Notification inbox | Recipient-only inbox; read state does not mutate business event; opening target reauthorizes; stale notifications do not grant access | NOT-001–NOT-008 |
+| UX-14 Athlete profile | Athlete edits only approved own AthleteProfile fields; Auth email remains provider-managed; Customer and CoachProfile are separate | ID-008–ID-010, PROF-001/002 |
+| UX-15 Goal list/detail/editor | Coach mutates only while relationship Active; goal state transitions and Achieved immutability are enforced; proposal remains separate | GOAL-001, GOAL-004–GOAL-007 |
+| UX-16 Goal proposal review | Athlete proposal does not mutate agreed goal; Coach decision is single-winner and acceptance applies approved change atomically | GOAL-002/003 |
+| UX-17 Measurement list/detail/editor | Every value has supported type/unit/provenance; measured and recorded timestamps differ; correction is append-only; void is auditable; cross-author correction/void is blocked | MEAS-001–MEAS-012 |
+| UX-18 Statistics/progress | Metrics are descriptive, unit-compatible, time-window explicit and derived from effective non-voided data; missing is not zero; no clinical inference or cross-athlete comparison | STAT-001–STAT-010 |
+| UX-19 Calendar | Published and personal schedules are visually distinct; date-only semantics survive timezone/DST; no automatic execution/skip; unsupported timed/delete actions are absent | CAL-001–CAL-008 |
+| UX-20 Data export | Export is own-data only, excludes Customer/other-Athlete data, exposes explicit job states and reauthorizes download | EXP-001–EXP-003/006 |
+| UX-21 Deletion request | Request state is accurately represented; Requested is not Completed; no fixed retention promise before D-05 approval | DEL-001–DEL-005 |
+| UX-22 Context-specific search/dashboard | Search is workspace-scoped and server-authorized; no global Athlete directory; direct IDs are reauthorized | ID-005, REL-005, SEC-002–SEC-004 |
+| UX-23 Coach professional profile | Coach can read/update only the approved own-field allowlist; no candidate local field is automatically migrated or disclosed to Athlete; Auth email and subscription are excluded | CPRO-001–005, SEC-002 |
+| UX-24 Preferences and language | Every preference has explicit account/context and local/synced classification; locale fallback is deterministic; units affect display only; no notification preferences or authorization effects | PREF-001–012, SEC-004 |
+
+### 24.3 Remaining implementation inputs (not product blockers)
+- Final CoachProfile and AthleteProfile field allowlists must be taken only from the approved product field catalogue; candidate local fields are not implicitly approved.
+- Measurement type/unit/precision catalogue is constrained to R-134 and supported custom types. Until its values are enumerated and reviewed, unsupported type/unit combinations must be rejected rather than inferred.
+- Preferences are limited to the bounded R-145–R-150 matrix; no remote sync is claimed for a local-only preference.
+- Personal schedule remains limited to fields/actions explicitly supported by R-123. Delete, timed entries and free-text notes are not exposed without an approved requirement.
+- Accessibility, localization, responsive layout and typed error copy are mandatory acceptance dimensions; exact localized copy is an implementation artifact and must not alter behavior.
+
+### 24.4 P4 exit assessment
+P4 product UX decisions are reconciled and UX-01–UX-24 have explicit acceptance outcomes and verification references. P4 is **design-complete for implementation planning**, not implemented or runtime-verified. Route implementation, UI tests and accessibility validation remain future engineering work.
