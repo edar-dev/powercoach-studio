@@ -11,10 +11,10 @@ P5 assembles the reviewed product, database/security, backend/integration and Fl
 
 | Artifact | Purpose | Current status |
 |---|---|---|
-| `coach-athlete-experience.md` | Product baseline, R-01–R-233, D-01–D-10 | Product refinement complete |\n| `coach-athlete-p2-data-dictionary.md` | Field inventory, ownership/sensitivity and DB issue dispositions | Design proposal; DB-01–DB-26 open |\n| `coach-athlete-sql-draft-cross-review.md` | Static schema/RPC cross-review | Findings recorded; no runtime validation |
+| `coach-athlete-experience.md` | Product baseline, R-01–R-233, D-01–D-10 | Product refinement complete |\n| `coach-athlete-p2-data-dictionary.md` | Field inventory, ownership/sensitivity and DB issue dispositions | Planning baseline; DB-01–DB-26 dispositions recorded; invite-first identity-binding blocker open |\n| `coach-athlete-sql-draft-cross-review.md` | Static schema/RPC cross-review | Findings recorded; no runtime validation |
 | `coach-athlete-m0-technical-baseline.md` | Repository/architecture evidence | Complete |
 | `coach-athlete-m1-preparation.md` | Migration, Storage, functions, codec and legacy execution inventory | Repository preparation complete |
-| `coach-athlete-p2-database-security-design.md` | Data/security design | Draft; DB-01–DB-26 open |
+| `coach-athlete-p2-database-security-design.md` | Data/security design | Planning baseline; identity-binding and physical proof remain open |
 | `coach-athlete-p3-backend-integration-design.md` | Backend command/event contracts | Draft; aggregate command/query coverage expanded, reconciliation open |
 | `coach-athlete-p4-flutter-ux-design.md` | UX and client behavior | Draft |
 | `coach-athlete-technical-implementation-plan.md` | Future implementation sequencing proposal | Historical planning draft; not the preparation roadmap |
