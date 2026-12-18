@@ -402,7 +402,7 @@ The Project Owner is the sole Product Owner, Engineering Owner and implementer. 
 Before changing the bounded slice status to **READY FOR IMPLEMENTATION**, the Project Owner must:
 - review the complete PR diff and confirm BASE/PD-UX decisions and MVP exclusions are intact;
 - **Completed 2026-12-18:** accept the physical design target in §§3–10, including Auth deletion RESTRICT and encrypted outbox token handling;
-- select the RTI-01–RTI-10 task sequence and record estimates from actual repository touchpoints;
+- **Completed 2026-12-18:** approve/select the RTI-01–RTI-10 task sequence; record task estimates from actual repository touchpoints (still pending);
 - confirm no unresolved product behavior remains in the selected slice;
 - confirm the runtime/auth/security gates are explicit and will be executed before database-change acceptance.
 
