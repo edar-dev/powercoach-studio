@@ -459,3 +459,12 @@ The first-slice physical and task-level handover is consolidated in **`docs/coac
 - Project Owner self-review and acceptance of physical decisions remain pending.
 
 **Current readiness:** RTI package prepared for Project Owner review; not yet marked READY FOR IMPLEMENTATION until the owner completes RTI package §13. READY FOR MIGRATION and READY FOR RELEASE remain separate and blocked by their applicable evidence gates. No implementation or remote mutation is authorized by this roadmap update.
+
+
+## 13. Project Owner review complete and bounded RTI status — 2026-12-18
+
+The Project Owner confirmed the complete PR #347 diff review is complete and acceptable. Physical design §§3–10 and the RTI-01–RTI-10 task plan were previously approved. Initial estimates and repository touchpoint evidence are recorded in RTI package §11.1.
+
+**Bounded CA-03/CA-04 identity and mapping foundation: READY FOR IMPLEMENTATION.** Base effort is estimated at 23–37.5 person-days; the planning envelope including contingency is approximately 27–45 person-days. RTI-01 is the first task and must confirm the complete Customer CRUD/delete surface, including the observed Flutter soft-delete implementation and any external hard-delete path.
+
+This does not mean READY FOR MIGRATION or READY FOR RELEASE. CA-02 disposable runtime, Auth, Vault/pgcrypto, RLS/grants and concurrency proof remain mandatory before database-change acceptance/deployment. D-05/D-07/D-09/D-10 remain applicable capability/release gates. No implementation or remote mutation was performed as part of this readiness update.
