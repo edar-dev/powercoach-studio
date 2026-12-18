@@ -1,6 +1,6 @@
 # Coach–Athlete — P4 Flutter & UX Design
 
-**Status:** UX specification draft  
+**Status:** UX specification; design-complete for implementation planning  
 **Scope:** User journeys, screen behavior and client integration boundaries. No Flutter implementation or visual assets are created by this document.
 
 ## 1. UX principles
@@ -444,7 +444,7 @@ P4 remains a design artifact. This section does not create routes, widgets, loca
 ### 17.4 Route decisions still open
 
 - No additional route decision remains open after the recommendation in §21. Implementation must preserve the existing Coach routes and apply the capability/authorization guard contract there.
-- UX-01, UX-02 and UX-03 remain separate product/privacy/media gates in §16.5; they are not route-topology decisions.
+- PD-UX-01, PD-UX-02 and PD-UX-03 are adopted product decisions in §23; media is deferred from MVP. They are not open gates.
 
 **DEC-UX-05 status:** resolved by the recommended canonical path/shell baseline in §21. The earlier exact-path-open bullets are superseded by §21. No route, widget, path constant or application code was changed.
 
