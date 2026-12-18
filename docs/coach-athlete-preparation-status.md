@@ -593,3 +593,18 @@ The Project Owner explicitly approved accepting the missing remote migration-his
 **CA-01 status refinement:** the `access_waitlist` ledger disposition is closed. CA-01 as a whole remains open for the independent JSONB-versus-normalized persistence provenance investigation and the Critical RLS/security findings; these are not resolved by accepting the ledger exception.
 
 CA-02 remains **PREPARATION COMPLETE — RUNTIME VERIFICATION NOT RUN / BLOCKED**, with mandatory runtime evidence deferred to an authorized implementation environment. No remote command, migration repair, schema change, production mutation or application implementation occurred.
+
+## 33. CA-01 repository consumer review — 2026-12-18
+
+A repository-side review narrowed the JSONB-versus-normalized persistence question.
+
+- The tracked architecture (`AGENTS.md`, `docs/data-catalog.md`) identifies `public.coach_entities` as cloud source of truth and Drift as cache.
+- `CoachEntitiesRemote` targets `coach_entities`; `OfflineRepositorySupport` performs remote-first upserts and cache replacement.
+- The inspected Customer, measurement, maximal, workout-plan, note and custom-exercise repositories use this path.
+- The seven tracked SQL migrations do not define the remote normalized tables `customers`, `workout_plans`, `customer_measurements`, `customer_exercise_records` or `custom_exercises`.
+
+This confirms the current inspected Flutter persistence path, but it does not identify deployed Edge Function, SQL/job, BI, legacy-client or third-party consumers of the normalized tables, nor establish row equivalence or provenance.
+
+**Required boundary:** preserve both persistence surfaces; do not delete, consolidate or migrate data; do not change normalized-table grants/RLS until external consumers and the required role matrix are confirmed. The three Critical RLS findings remain open pending consumer analysis and executable security evidence.
+
+**CA-01 remains partially open:** the `access_waitlist` ledger discrepancy is closed by accepted historical exception; normalized persistence provenance and Critical RLS/security disposition remain open. No remote query or mutation was performed for this repository-side review.
