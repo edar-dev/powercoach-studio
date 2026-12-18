@@ -511,4 +511,4 @@ The implementation-ready task breakdown is **`docs/coach-athlete-ca03-ca04-rti-i
 | RTI-09 Mapping lifecycle | BASE-001–BASE-007, BASE-097; PD-UX-05 | ID-019–ID-021, ID-032 | Stable mapping ID, archive/reactivation, conflict and concurrent uniqueness proof |
 | RTI-10 End-to-end verification/handover | All in-scope BASE/PD-UX requirements | ID-001–ID-034; INV-001–INV-023; SEC-001–009; IDEM-001–003; MIG-001 | Evidence bundle tied to commit SHA, runtime version, test ID, timestamp and sanitized artifacts |
 
-All verification references remain **Designed — not run** until the corresponding implementation and test execution produces retained evidence. A task is not accepted merely because its requirement IDs appear in this table.
+All verification references remain **Designed — not run** until the corresponding implementation and test execution produces retained evidence. A task is not accepted merely because its requirement IDs appear in this table. OPEN-PD-CA-01 (block behavior when the invitee identity is unknown at invitation creation) remains a Project Owner decision; invitation create/accept stays disabled until resolved.
