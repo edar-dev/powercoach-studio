@@ -5,7 +5,7 @@
 
 ## 1. Purpose
 
-P5 assembles the reviewed product, database/security, backend/integration and Flutter/UX specifications into a traceable package for the Project Owner's planning, self-review and Cursor-assisted implementation workflow. It must prevent implementation agents from inventing product behavior, silently weakening security or treating design drafts as executed evidence.
+P5 assembles the reviewed product, database/security, backend/integration and Flutter/UX specifications into a traceable package for the Project Owner's planning and Cursor-assisted implementation workflow. The bounded CA-03/CA-04 identity and mapping foundation is READY FOR IMPLEMENTATION; migration and release gates remain separate. It must prevent implementation agents from inventing product behavior, silently weakening security or treating design drafts as executed evidence.
 
 ## 2. Required source documents
 
