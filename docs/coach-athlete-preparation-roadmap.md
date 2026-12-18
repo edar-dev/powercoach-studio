@@ -416,7 +416,7 @@ Repository inventory is captured in **docs/coach-athlete-ca01-ca02-environment-r
 This section supersedes earlier roadmap status where it conflicts with the latest CA-01/CA-02 evidence and the authoritative CA-03/CA-04 contract.
 
 ### First-slice readiness
-- PD-UX-01–PD-UX-07 are approved; the logical identity/invitation/mapping/relationship contract is complete.
+- PD-UX-01–PD-UX-08 are approved; the logical identity/invitation/mapping/block/relationship contract is complete.
 - CA-01 remote inventory is complete. The `access_waitlist` ledger gap is closed by accepted historical exception; no repair or replay is permitted.
 - Repository evidence confirms current Flutter Customer/measurement/workout/note/maximal/custom-exercise persistence uses `coach_entities` with Drift as cache. Normalized tables remain preserved; external consumers/provenance remain unknown and are outside the first-slice write scope.
 - CA-02 runtime contract is complete, but replay, PostgreSQL, RLS and independent-session concurrency tests are Not run / Blocked.
@@ -455,7 +455,7 @@ The first-slice physical and task-level handover is consolidated in **`docs/coac
 - RTI-01–RTI-10 define the bounded implementation task sequence, acceptance criteria and verification references.
 - CA-02 GitHub Actions local-runtime route is documented, but workflow/runtime/tests remain Not run. These are mandatory before database-change acceptance/deployment, not evidence that may be assumed.
 - D-05/D-07/D-09/D-10 remain gates for their affected deletion, operations, email and rollout capabilities.
-- OPEN-PD-CA-01 remains open: strict prevention of invitations to blocked unmapped recipients conflicts with the prohibition on email-based profile lookup. Invitation create/accept remains disabled until the Project Owner decides.
+- PD-UX-08 is adopted: block checks use exact mappings at invitation creation and Auth-linked profile resolution at acceptance; no email-based profile lookup. Block history and shared pair-lock enforcement are part of the bounded implementation slice.
 - Project Owner self-review and acceptance of physical decisions remain pending.
 
 **Current readiness:** RTI package prepared for Project Owner review; not yet marked READY FOR IMPLEMENTATION until the owner completes RTI package §13. READY FOR MIGRATION and READY FOR RELEASE remain separate and blocked by their applicable evidence gates. No implementation or remote mutation is authorized by this roadmap update.
