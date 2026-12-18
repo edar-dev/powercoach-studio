@@ -534,12 +534,12 @@ Concrete suites (ID, INV, REL, PUB, EXE, GOAL, MEAS, STAT, CAL, EXP, DEL, NOT, P
 | MEAS-010 | Coach B attempts to correct/void a measurement authored by Coach A | Denied; original/effective measurement and history unchanged | API / RLS |
 | MEAS-011 | Athlete attempts to correct/void a Coach-authored measurement before cross-author policy is approved | Denied; same-author conservative rule enforced | API / RLS |
 | MEAS-012 | Measurement has unsupported type/unit/precision combination | Rejected; no inferred conversion/default or partial write | Domain / API |
-| CAL-007 | Athlete attempts to delete a personal schedule entry | No delete operation is exposed; state remains unchanged | API / UI |
-| CAL-008 | Athlete attempts a timed personal entry when only date-only contract is available | Rejected or unavailable; no implicit timezone/time is generated | API / UI |
+| CAL-009 | Athlete attempts to delete a personal schedule entry | No delete operation is exposed; state remains unchanged | API / UI |
+| CAL-010 | Athlete attempts a timed personal entry when only date-only contract is available | Rejected or unavailable; no implicit timezone/time is generated | API / UI |
 | PREF-011 | Client attempts to set a preference key outside the allowlist | Rejected; no arbitrary key is persisted | API |
 | PREF-012 | Client attempts to use a preference to enable a disabled capability | Denied; feature flag and resource authorization remain server-side | API / security |
 | CPRO-005 | Athlete requests CoachProfile fields not explicitly approved for disclosure | No CoachProfile field is returned | API / RLS |
-| PUB-011 | Coach attempts to publish a plan with media-only dependency while media is excluded | Publication flow remains media-independent; no media command or policy is invoked | API / integration |
+| PUB-012 | Coach attempts to publish a plan with media-only dependency while media is excluded | Publication flow remains media-independent; no media command or policy is invoked | API / integration |
 | SEC-010 | Former Coach replays an idempotency key whose original response contained protected Athlete data | Replay reauthorizes; protected data is not disclosed after revocation | API / security |
 | NOT-009 | Stale notification is opened after relationship revocation | Notification may remain in history, but target access is denied | API / integration |
 | MIG-007 | Migration is interrupted and retried against synthetic disposable data | Retry is idempotent; no duplicate mapping/profile and report counts reconcile | Migration / integration |
