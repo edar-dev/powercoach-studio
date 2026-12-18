@@ -433,3 +433,6 @@ This section supersedes earlier roadmap status where it conflicts with the lates
 | Release | Blocked | Applicable security, privacy, email, operations and capacity evidence |
 
 **Current decision:** The first slice is ready for implementation design and task breakdown, but not RTI for database implementation. The overall Coach–Athlete program must not be labelled RTI until the affected slice's physical design and evidence gates are closed. No implementation or remote mutation is authorized by this roadmap update.
+
+
+Physical-design handover: `docs/coach-athlete-ca03-ca04-physical-design-proposal.md`. This is a non-executable proposal for owner review, not final DDL or migration approval.
