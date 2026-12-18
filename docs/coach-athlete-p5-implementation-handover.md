@@ -616,7 +616,7 @@ The package defines:
 
 ### Scope boundary
 
-The package includes CA-03/CA-04 and the identity-dependent invitation work CA-06/CA-07. It excludes Athlete blocking and relationship revoke/freeze/archive behavior (CA-08), in-app notification routing (CA-09), email-provider provisioning/production delivery (CA-26), deletion workflows and all downstream product domains. CA-13/CA-40 remain deferred.
+The package includes CA-03/CA-04 and the identity-dependent invitation work CA-06/CA-07. It excludes Athlete blocking and relationship revoke/freeze/archive behavior (CA-08), in-app notification routing (CA-09), email-provider provisioning/production delivery (CA-26), deletion workflows and all downstream product domains. CA-13/CA-40 remain deferred. Invitation create/accept must remain server-disabled until CA-08 block enforcement is implemented and verified, because resolving block state at invitation creation cannot use the prohibited email-based AthleteProfile lookup.
 
 ### Gate disposition
 
