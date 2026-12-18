@@ -255,10 +255,10 @@ The idempotency unique-key claim is made only after coordination locks and befor
 ### 6.3 Command-specific order
 
 - **Create invitation:** recipient-email lock → Auth-user lock for Coach actor → Customer row lock → existing Pending invitation rows → idempotency receipt → invitation/audit/outbox writes.
-- **Accept invitation:** read invitation only as an untrusted locator → recipient-email lock → Auth-user lock for accepting Athlete → inviting Coach's Customer row lock → all same-email Pending invitation rows in UUID order → current Auth email/verification check → AthleteProfile row or insert → mapping row/unique checks → Active relationship check/insert → idempotency/audit/outbox writes.
-- **Reject/revoke invitation:** untrusted locator → recipient-email lock → Auth-user lock for actor → Customer row lock → invitation rows → transition/audit/outbox.
-- **Archive mapping:** Auth-user lock for Coach → Customer row lock → mapping row → prove no Active relationship references it → archive/audit.
-- **Reactivate mapping:** Auth-user lock for Coach → Customer row lock → AthleteProfile row → mapping row → prove exact tuple and no conflicting non-archived mapping → reactivate/audit.
+- **Accept invitation:** read invitation only as an untrusted locator → recipient-email lock → Auth-user lock for accepting Athlete → inviting Coach's Customer row lock → all same-email Pending invitation rows in UUID order → current Auth email/verification check → idempotency receipt claim → AthleteProfile row or insert → mapping row/unique checks → Active relationship check/insert → invitation transitions, audit/outbox writes and receipt completion.
+- **Reject/revoke/resend invitation:** untrusted locator → recipient-email lock → Auth-user lock for actor → invitation rows → idempotency receipt claim → transition or delivery-intent write, audit and receipt completion. These commands do not require a Customer row to remain present.
+- **Archive mapping:** Auth-user lock for Coach → mapping row → prove no Active relationship references it → idempotency receipt claim → archive/audit. Archival remains possible if the historical Customer row has already been deleted.
+- **Reactivate mapping:** Auth-user lock for Coach → Customer row lock → AthleteProfile row → mapping row → prove exact tuple and no conflicting non-archived mapping → idempotency receipt claim → reactivate/audit.
 
 ### 6.4 Transaction outcomes
 
