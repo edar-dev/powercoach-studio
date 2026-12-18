@@ -430,7 +430,7 @@ CA-28 no longer depends on CA-13. CA-13 and CA-40 remain in the catalogue for fu
 
 The remaining handover action is engineering-team acceptance, assignment and estimation before sprint commitment. This cannot be completed by documentation authoring alone.
 
-## 19. Final handover reconciliation (2026-12-18)
+## 19. Historical handover reconciliation — superseded by §20
 
 ### Closed for implementation planning
 - Product decisions: BASE-001–BASE-106 adopted; R-01–R-59 retained as historical/unrecoverable, with no fabricated aliases.
