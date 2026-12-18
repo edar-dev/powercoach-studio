@@ -402,7 +402,7 @@ This rule applies only after the accepting Auth user has been authoritatively re
 CA-03/CA-04 logical design deliverable is complete and documented in **docs/coach-athlete-ca03-ca04-implementation-contract.md**. The next work is evidence collection (CA-01/CA-02), physical-schema reconciliation, then owner-reviewed DDL/RPC/RLS/grant implementation planning. Do not treat this as a passed environment gate or permission to mutate remote Supabase. Preserve the single-owner model: Project Owner performs estimates, self-review, implementation and acceptance; Cursor assists but does not approve.
 
 
-## 8. CA-03/CA-04 design completion update (2026-12-18)
+## Historical addendum — CA-03/CA-04 design completion update (2026-12-18)
 
 CA-03/CA-04 logical design deliverable is complete and documented in **docs/coach-athlete-ca03-ca04-implementation-contract.md**. Next work is evidence collection (CA-01/CA-02), physical-schema reconciliation, then owner-reviewed DDL/RPC/RLS/grant implementation planning. Do not treat this as a passed environment gate or permission to mutate remote Supabase. Preserve the single-owner model: Project Owner performs estimates, self-review, implementation and acceptance; Cursor assists but does not approve.
 
