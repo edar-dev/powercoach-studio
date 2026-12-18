@@ -482,3 +482,9 @@ If verified invitation acceptance resolves to an Athlete identity that already h
 This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
 
 | BASE-109 | If verified acceptance resolves to an Athlete with an existing Active Coach–Athlete relationship, reject acceptance, preserve that relationship, and atomically invalidate all Pending invitations with the same normalized recipient email without creating a mapping or relationship. | PD-UX-07; `coach-athlete-experience.md` | P2 identity/security; P3 acceptance transaction; P5 handover | INV-023 | CA-04 | Designed — not run |
+
+
+
+## CA-03/CA-04 traceability addendum
+
+The logical implementation contract **docs/coach-athlete-ca03-ca04-implementation-contract.md** is the authoritative source for CA-03/CA-04. Link its verification additions ID-016–ID-034 to the relevant BASE requirements during implementation task refinement. Existing INV-022 and INV-023 remain the canonical PD-UX-06/PD-UX-07 acceptance cases. All these cases remain Designed — not run; this addendum does not create test-pass evidence.
