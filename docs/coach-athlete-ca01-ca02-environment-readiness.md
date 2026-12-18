@@ -508,3 +508,13 @@ A review of tracked repository files was performed to narrow the JSONB-versus-no
 - Do not change normalized-table grants/RLS until external consumers and the required role matrix are confirmed. The three Critical RLS findings remain open pending consumer analysis and executable security evidence.
 
 This repository review narrows but does not close CA-01's broader persistence/security investigation. It does not involve remote database queries or mutations.
+
+## 18. CA-02 GitHub Actions execution route — 2026-12-18
+
+The current execution host still has no local Supabase CLI, Docker daemon or mounted repository checkout. However, the repository already has GitHub Actions enabled and uses `ubuntu-latest` for Flutter CI. The repository is public; GitHub documents standard hosted runners for public repositories as free and unlimited. Supabase officially supports starting its local stack and running database tests from GitHub Actions.
+
+**Revised disposition:** no local Docker host or hosted Supabase project is required for CA-02. Use an ephemeral GitHub-hosted runner with a local-only Supabase stack. The dedicated database workflow, CLI pin, migration replay, pgTAP/catalog/RLS tests and independent-session concurrency harness are not yet created or executed.
+
+No production secrets, `supabase link`, remote flags, hosted project or production mutation are required. The accepted `access_waitlist` historical exception removes the need for a hosted migration-repair test.
+
+CA-02 remains **Not run** until the dedicated workflow is separately implemented and produces retained evidence. See `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §15.
