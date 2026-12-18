@@ -578,3 +578,18 @@ The Project Owner confirmed that neither a Docker-capable development host with 
 This supersedes earlier status wording that treated obtaining a Docker host or disposable hosted project as the next prerequisite for completing preparation. It does not supersede the runtime evidence requirement for database change acceptance.
 
 No application implementation, migration, test execution, infrastructure creation or remote Supabase mutation occurred.
+
+## 32. Project Owner decision — accept `access_waitlist` ledger gap as historical exception — 2026-12-18
+
+The Project Owner explicitly approved accepting the missing remote migration-history row for `20261012120000_access_waitlist` as a documented historical exception.
+
+**Decision outcome:**
+- The remote table's inspected catalog matches the tracked migration's intended post-state, but no matching remote ledger row or stored SQL exists; the original execution channel remains unknown.
+- The discrepancy is now **closed by accepted historical exception for the bounded Coach–Athlete preparation scope**. This is not exact ledger parity and does not establish migration provenance.
+- No `supabase migration repair`, `db push`, SQL replay, DDL/DML or other production mutation is authorized or required by this decision.
+- Keep the tracked migration file unchanged as historical source context. Never replay it against production to resolve the ledger gap.
+- Reopen only if materially new provenance evidence appears and the Project Owner explicitly revises the decision.
+
+**CA-01 status refinement:** the `access_waitlist` ledger disposition is closed. CA-01 as a whole remains open for the independent JSONB-versus-normalized persistence provenance investigation and the Critical RLS/security findings; these are not resolved by accepting the ledger exception.
+
+CA-02 remains **PREPARATION COMPLETE — RUNTIME VERIFICATION NOT RUN / BLOCKED**, with mandatory runtime evidence deferred to an authorized implementation environment. No remote command, migration repair, schema change, production mutation or application implementation occurred.
