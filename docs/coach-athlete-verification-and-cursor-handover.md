@@ -578,3 +578,20 @@ Assertions:
 - The response does not disclose unrelated AthleteProfile existence or data.
 
 Cover both deletion and ownership-transfer variants, plus a control case where the Customer remains owned by the inviting Coach.
+
+### INV-023 — Existing active relationship blocks acceptance
+
+**Status:** Designed — not run.
+
+Given a verified accepting Auth user whose linked Athlete identity already has an Active Coach–Athlete relationship, attempt to accept a Pending invitation.
+
+Assertions:
+- Acceptance is rejected.
+- The existing Active relationship remains unchanged.
+- The attempted invitation and every other Pending invitation with the same normalized recipient email become `Invalidated` atomically.
+- No new AthleteProfile is created or linked.
+- No Customer–Athlete mapping is created.
+- No new Coach–Athlete relationship is activated.
+- No partial acceptance/audit/outbox side effects remain.
+- Concurrent attempts cannot create duplicate Active relationships or leave a partially invalidated invitation group.
+- Email matching does not disclose or discover unlinked AthleteProfiles.
