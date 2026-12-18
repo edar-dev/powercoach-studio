@@ -166,3 +166,11 @@ The cross-review supports conditional implementation planning. It does not certi
 
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates and are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
+
+## 11. CA-03/CA-04 physical-design proposal handover — 2026-12-18
+
+Added **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md`** to translate the authoritative logical contract into a reviewable physical design for the bounded identity/mapping slice.
+
+The proposal corrects the invite-first model by removing Profile/Mapping dependencies from Pending invitations, preserving immutable Coach/Customer context, binding mapping only during verified acceptance, and retaining composite relationship integrity. It also specifies the proposed RLS/grant boundary, RPC transaction responsibilities, migration order and explicit PHY-01–PHY-08 technical gates.
+
+**Cross-review disposition:** the original `docs/sql/coach-athlete-schema-review.sql` remains incompatible and non-executable. The new proposal is a design handover only; it is not final DDL, PostgreSQL validation, migration approval or runtime evidence. CA-02, Auth canonicalization, Customer hard-delete behavior and least-privilege function ownership must be validated before executable migrations.
