@@ -760,9 +760,7 @@ These are technical design recommendations, not claims of runtime validation. Pr
 
 ### 37.4 Final readiness decision
 
-**RTI PACKAGE PREPARED — PROJECT OWNER ACCEPTANCE PENDING.**
-
-The documentation work for the bounded slice is complete enough for the Project Owner's final review. The assistant must not mark the slice unconditionally READY FOR IMPLEMENTATION while that owner review is outstanding. Once accepted, implementation can begin under RTI-01–RTI-10; database changes remain blocked from acceptance/deployment until CA-02 and all applicable runtime proof obligations pass.
+**Historical status superseded by §38:** the Project Owner has now approved physical design §§3–10 and the RTI-01–RTI-10 task plan. Full PR-diff self-review and task-level estimates remain pending, so the slice is not yet labelled READY FOR IMPLEMENTATION. Database changes remain blocked from acceptance/deployment until CA-02 and all applicable runtime proof obligations pass.
 
 No application code, executable migration, test harness, CI workflow, remote Supabase change, production mutation or deployment was created or executed in this preparation work.
 
