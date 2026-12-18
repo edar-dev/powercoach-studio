@@ -429,3 +429,40 @@ CA-28 no longer depends on CA-13. CA-13 and CA-40 remain in the catalogue for fu
 - Verification status: test cases are designed only; none is represented as executed or passed.
 
 The remaining handover action is engineering-team acceptance, assignment and estimation before sprint commitment. This cannot be completed by documentation authoring alone.
+
+## 19. Final handover reconciliation (2026-12-18)
+
+### Closed for implementation planning
+- Product decisions: BASE-001–BASE-106 adopted; R-01–R-59 retained as historical/unrecoverable, with no fabricated aliases.
+- PD-UX-01: invite-first identity, reuse only a profile linked to the accepting Auth user, otherwise atomic profile creation; no unlinked-profile discovery/claim/auto-merge.
+- PD-UX-02: optional explicitly configured Coach display name only; generic fallback; no Auth email, phone, bio, avatar, website, subscription or Customer data in invitation projection.
+- PD-UX-03: publication media excluded from MVP; CA-13/CA-40 and media-specific tests are deferred, not blockers.
+- P4: UX-01–UX-24 acceptance outcomes reconciled in P4 §24; P4 is design-complete for implementation planning.
+- P2/P3: design dispositions and conservative boundaries consolidated in P2 data dictionary §12, P2 security design §21 and P3 §22.
+- Verification: REQ/NFR rows are traceability obligations; domain suites are concrete test design units; none has been executed.
+
+### Remaining handover conditions
+| Condition | Owner | Required evidence | Blocks |
+|---|---|---|---|
+| Engineering acceptance, accountable implementers and estimates | Engineering Lead / workstream leads | Accepted handover, named owners, estimates and sequencing | Sprint commitment |
+| Physical schema/RPC finalization and DB-01–DB-26 implementation proof | Platform/Database + Backend | Reviewed physical design, PostgreSQL-valid constraints, RLS/grants, migration replay and independent-account/concurrency evidence | Executable migration / DB slice |
+| Supabase remote parity | Platform/Database | Authorized schema/migration/grant/RLS/function/Storage inventory and drift report | Migration finalization |
+| Disposable PostgreSQL/Supabase runtime | Platform/Database | Pinned runtime, clean replay, catalog/grant/RLS/RPC evidence | Migration deployability |
+| D-05 privacy/legal | Privacy/Legal | Approved retention/deletion/legal-hold/backup category matrix | Deletion activation and production release |
+| D-07 SLO/recovery | Platform/Operations | Numeric SLO, availability, RPO/RTO and restore evidence | Production commitment |
+| D-09 email | Platform/Operations | Provider/account/domain/sender/secrets/rate limits and delivery test | Production invitation email |
+| D-10 capacity | Platform/Operations | Workload assumptions and capacity evidence | Production rollout |
+
+Engineering may estimate and sequence unaffected work while external gates are pending. It must not implement an affected slice by guessing a missing policy or claiming a gate passed.
+
+### Corrected MVP task boundary
+- CA-13 and CA-40 are Deferred — future media scope; remove them from MVP estimates, critical path and acceptance.
+- CA-28 has no dependency on CA-13.
+- CA-36 resolves CoachProfile/AthleteProfile/preferences using approved field allowlists; candidate local fields are not implicitly approved.
+- CA-37 carries the supported measurement type/unit/precision catalogue as an explicit design input; unsupported values fail closed.
+- CA-38 carries deterministic metric formulas, source timestamps, units, missing/zero/void semantics and query vectors.
+- CA-41 remains D-05 gated for deletion category activation.
+- CA-42 maps each NFR to a concrete verification level, owner, environment and evidence artifact; numeric operational targets are not invented.
+
+### Handover decision
+**Preparation package: READY FOR IMPLEMENTATION PLANNING.** It is not a declaration of unconditional implementation authorization, sprint commitment, migration readiness or release readiness. Engineering acceptance and estimates remain human/team-owned. The repository work in this PR remains documentation-only.
