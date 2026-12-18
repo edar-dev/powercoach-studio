@@ -605,3 +605,20 @@ BASE-001–BASE-106 are the adopted canonical early requirement inventory. Prese
 
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
+
+## 22. Final P3 contract reconciliation (2026-12-18)
+
+### Measurement correction and void authorization
+Until a product decision explicitly grants cross-author correction, only the original author may correct or void a measurement. A Coach may record a measurement for an Athlete only while the relationship is Active; the Athlete may record only the supported self-recording subset. A different author cannot mutate or void the record. The API must return a typed authorization/conflict outcome without disclosing unrelated records. Corrections append old/new values including explicit null; void is a terminal auditable disposition and removes the effective value from statistics. This is a conservative permission boundary, not a new product capability.
+
+### Personal schedule boundary
+R-123 authorizes a private Athlete schedule distinct from Coach publications. The initial command surface is limited to the explicitly defined create/update fields. Delete, timed-entry granularity and free-text notes are not exposed because the product baseline does not define them. Date-only values remain date-only; they are not converted through UTC. A personal entry cannot create, complete, skip or mutate a workout execution or publication.
+
+### Profile and preference boundaries
+CoachProfile, AthleteProfile and Coach Customer are separate aggregates. Auth email remains provider-managed. Candidate local Coach fields are not automatically persisted remotely or disclosed to Athlete. Preference writes use an explicit key allowlist and account/context + local/synced classification; no preference grants authorization and no notification preference operation exists. Locale may remain local until remote sync is explicitly evidenced. Theme reuses the existing source of truth after controller/provider inspection; no duplicate key is introduced.
+
+### Media exclusion
+No publication media command/query, upload, listing, resolver, signed URL or Coach–Athlete Storage policy is part of MVP. Existing backup Storage remains unaffected. Any future media capability requires an approved scope change.
+
+### P3 planning exit
+The command/query catalogue, state/error/event/lock-order contracts and conservative boundaries are sufficient to decompose implementation work. Exact RPC names/SQL types, physical constraints, provider wiring and runtime proofs are implementation design/engineering outputs. P3 is **design-complete for implementation planning**, not implemented or runtime-verified. The earlier P3 exit checklist remains a historical review checklist; no box is treated as evidence of test execution.
