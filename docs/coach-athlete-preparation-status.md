@@ -756,7 +756,7 @@ This section supersedes §36 and earlier status statements only where they confl
 - Delivery token is stored only as encrypted server-only outbox material, never plaintext; Vault/pgcrypto behavior must be verified before activation.
 - Dedicated NOLOGIN function-owner role, FORCE RLS, narrow SECURITY DEFINER helpers/RPCs, fixed search_path and explicit grants form the target security boundary.
 
-These are technical design recommendations, not claims of runtime validation. Project Owner acceptance is required before implementation. Invitation create/accept remains disabled until PD-UX-08 block history, shared pair-lock enforcement and all required security gates are implemented and verified.
+These are technical design recommendations, not claims of runtime validation. Project Owner acceptance is required before implementation. PD-UX-08 block action requires an already-existing AthleteProfile linked to `auth.uid()`; it must not create a profile before acceptance. Invitation create/accept activation remains gated on block history, shared pair-lock enforcement and all required runtime/security evidence.
 
 ### 37.4 Final readiness decision
 
