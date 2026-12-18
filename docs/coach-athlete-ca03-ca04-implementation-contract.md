@@ -276,7 +276,7 @@ All cases are Designed — not run until implementation environment exists.
 | ID-037 | Block/unblock races with mapped invitation creation or verified acceptance | Shared pair advisory lock serializes outcomes; if block commits first, invitation/acceptance is denied; if relationship acceptance commits first, later block does not revoke it |
 | ID-038 | Direct block-table access or another Coach probes block state | Direct DML/read denied; no block existence, Athlete identity or block history disclosed to unrelated Coach |
 
-Existing INV-022 and INV-023 remain authoritative for PD-UX-06/07. ID-035/ID-036 cover PD-UX-08 block/privacy enforcement and must be linked to BASE-110 in traceability. All cases remain Designed — not run.
+Existing INV-022 and INV-023 remain authoritative for PD-UX-06/07. ID-035–ID-038 cover PD-UX-08 block/privacy/concurrency enforcement and must be linked to BASE-110 in traceability. All cases remain Designed — not run.
 
 ## 10. CA-03/CA-04 acceptance criteria
 
