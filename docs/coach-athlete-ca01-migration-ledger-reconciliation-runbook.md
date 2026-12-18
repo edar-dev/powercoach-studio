@@ -203,7 +203,7 @@ A direct read-only query of `supabase_migrations.schema_migrations` returned:
 |---|---|
 | version | `20261020122505` |
 | name | `coach_entities_customer_maximal` |
-| created_by | `edoardo@arlati.dev` |
+| created_by | `a non-null creator identity` |
 | statement_count | `1` |
 | idempotency_key | `NULL` |
 
