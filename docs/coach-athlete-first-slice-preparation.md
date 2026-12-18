@@ -266,21 +266,20 @@ This section supersedes the earlier BLOCKED/NOT READY wording in §§1, 7, 10 an
 
 The authoritative implementation handover is **`docs/coach-athlete-ca03-ca04-rti-implementation-package.md`**. It contains:
 - bounded scope and exclusions;
-- physical persistence target for AthleteProfile, mapping, invitation, relationship, audit, idempotency and encrypted outbox;
-- Auth deletion disposition, verified-email contract and Customer row-lock/delete-race protocol;
+- physical persistence target for AthleteProfile, mapping, invitation, relationship, Athlete block history, audit, idempotency and encrypted outbox;
+- Auth deletion disposition, verified-email contract, Customer row-lock/delete-race protocol and shared Athlete/Coach block-pair coordination;
 - exact advisory-lock derivation and global lock order;
 - RPC input/behavior/result contracts;
 - RLS, grants and function-owner security boundary;
 - migration sequence, implementation task breakdown, acceptance criteria and Cursor handover prompt.
 
-The physical proposal companion is **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md` §11**. It closes PHY-01–PHY-08 as design dispositions while preserving runtime proof as a mandatory gate.
+The physical proposal companion is **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md` §11**. It closes PHY-01–PHY-09 as design dispositions while preserving runtime proof as a mandatory gate.
 
 ### Readiness reconciliation
 
 | Dimension | Current status |
 |---|---|
-| Product decisions PD-UX-01–07 | Complete |
-| OPEN-PD-CA-01 block/identity conflict | Open — Project Owner decision required | Invitation create/accept stays server-disabled until the blocked-recipient behavior is resolved without email-based profile lookup |
+| Product decisions PD-UX-01–08 | Complete | Block/identity conflict resolved using acceptance-time enforcement when identity is unknown |
 | CA-01 bounded inventory and waitlist disposition | Complete for this slice; accepted historical exception, no repair/replay |
 | CA-01 normalized-table provenance | Separate open investigation; no dependency while non-interference boundary is preserved |
 | CA-03/CA-04 logical contract | Complete |
