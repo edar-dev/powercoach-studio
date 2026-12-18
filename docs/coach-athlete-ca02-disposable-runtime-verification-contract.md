@@ -1,0 +1,470 @@
+# CA-02 — Pinned Disposable Supabase Runtime and Database Verification Contract
+
+**Status:** TEST/ENVIRONMENT DESIGN COMPLETE — RUNTIME NOT CREATED OR EXECUTED  
+**Target compatibility:** PostgreSQL 17; Supabase project currently reports PostgreSQL 17.6.1.063  
+**Related:** `docs/coach-athlete-ca01-ca02-environment-readiness.md`, `docs/coach-athlete-ca03-ca04-implementation-contract.md`, `docs/supabase-critical-rls-remediation-plan.md`
+
+## 1. Purpose and non-goals
+
+This document specifies the reproducible local database environment and verification contract needed before physical Coach–Athlete implementation and the Critical RLS remediation.
+
+It does not create migrations, modify `supabase/config.toml`, add test files, install packages, start Docker, reset databases, run SQL, or change the connected Supabase project. Those are implementation tasks requiring a separately started implementation phase.
+
+**Production must never be used for reset, migration replay, destructive fixtures, RLS impersonation or concurrency testing.**
+
+## 2. Environment decisions and pins
+
+### 2.1 PostgreSQL major
+
+- Pin local PostgreSQL major to **17**, matching the inspected remote project.
+- Add/validate the Supabase config `[db]` major-version declaration only during implementation, after checking the exact selected CLI's supported config schema.
+- The exact PostgreSQL patch/container image is controlled by the pinned Supabase CLI's local stack definition. Record the resolved image tag and digest in CI logs and the runtime manifest.
+- A major-version match alone is insufficient: record actual local `server_version` and compare it with the intended compatibility range.
+
+### 2.2 Supabase CLI
+
+The exact CLI version is deliberately **not guessed in this preparation document**. During implementation:
+
+1. Select a stable CLI release compatible with the repository's Supabase config and PostgreSQL 17 local stack.
+2. Verify its release notes and `supabase --help`, `supabase start --help`, `supabase db reset --help`, `supabase migration list --help` and `supabase test db --help`.
+3. Pin the exact version in one repository-controlled mechanism and commit its lockfile or binary checksum.
+4. Use the same exact version locally and in CI.
+5. Record the CLI version, Docker version, PostgreSQL image tag/digest and PostgreSQL server version in every verification run.
+
+Do not use a floating `latest` tag, unpinned `npx` invocation or implicit global CLI installation in CI.
+
+### 2.3 Runtime prerequisites
+
+- Docker Engine/Desktop version supported by the selected Supabase CLI.
+- A disposable local Supabase stack isolated from the linked production project.
+- No production service-role key, database password or production Auth credentials in local test configuration.
+- Synthetic Auth users and synthetic fixtures only.
+- Test teardown must stop and remove the disposable stack/volumes after evidence collection; retained artifacts must exclude secrets and personal data.
+
+## 3. Repository configuration contract
+
+The current `supabase/config.toml` contains the project ref and Auth/API/Edge Function settings, but no explicit `[db]` version declaration, seed configuration or CLI pin.
+
+Implementation must:
+
+- Preserve the existing project ref and deployed function JWT semantics.
+- Add only configuration required for deterministic local PostgreSQL 17 operation.
+- Define seed behavior explicitly; do not seed real or copied production rows.
+- Avoid changing production Auth redirect URLs, Storage settings or Edge Function deployment configuration as a side effect of local test setup.
+- Keep local-only values out of production deployment workflows.
+- Document how a developer proves the CLI is operating against the local stack and not the linked remote project.
+
+A local environment guard must fail closed if the target database host is not loopback/local or if a production project ref/credential is detected in a destructive test command.
+
+## 4. Migration replay contract
+
+The clean replay is blocked until CA-01 migration ledger/provenance decisions are resolved sufficiently to establish an authoritative tracked migration set.
+
+Required sequence in the disposable environment:
+
+1. Start Docker and verify the selected CLI version.
+2. Start the local Supabase stack using the pinned CLI.
+3. Verify local database identity, PostgreSQL major and that no remote project is linked as the command target.
+4. Capture an empty-database baseline.
+5. Apply the complete approved tracked migration set from an empty database using the selected CLI's documented reset/replay workflow.
+6. Fail on any SQL error, duplicate object, missing dependency or unexpected warning classified as blocking.
+7. Capture the resulting schema catalog, migration ledger, grants, RLS policies, functions, triggers, extensions and Storage metadata.
+8. Compare against the expected repository baseline and reviewed exception register.
+9. Repeat reset/replay from a clean state and require deterministic results.
+10. Tear down the disposable environment.
+
+Do not silently skip a migration to obtain a green reset. Do not mark an unresolved migration as applied in local history merely to bypass a failure. Any baseline exception must be explicit, reviewed and represented in the fixture/replay contract.
+
+## 5. Database test architecture
+
+Use **pgTAP** for deterministic SQL/catalog/RLS assertions where supported by the pinned local Supabase stack. Use a separate shell/integration harness with at least two independent PostgreSQL sessions for lock ordering, race and transaction atomicity tests. A single pgTAP transaction cannot establish independent-session concurrency correctness.
+
+Keep tests isolated by concern:
+
+| Suite | Location (proposed) | Responsibility |
+|---|---|---|
+| Migration/catalog baseline | `supabase/tests/` | Expected tables, columns, constraints, indexes, functions, triggers and migration state |
+| RLS/grants | `supabase/tests/` | Role privileges, policy definitions, anon denial, owner isolation and service-role access |
+| Coach–Athlete constraints | `supabase/tests/` | Composite identity/FKs, uniqueness and lifecycle constraints |
+| Invitation acceptance | `supabase/tests/` + integration runner | Atomic success/rejection outcomes and idempotency |
+| Concurrency | `test/integration/supabase/` or equivalent documented harness | Independent-session races and lock-order behavior |
+| Critical RLS regression | `supabase/tests/` | Three-table remediation contract and current `coach_entities` regression |
+
+Exact file names and test harness dependencies are implementation details to settle after CLI compatibility is established; do not create empty placeholder suites.
+
+## 6. Required verification suites
+
+### 6.1 Migration and catalog integrity
+
+- Complete reset/replay succeeds from an empty database.
+- A second reset/replay produces the same catalog fingerprint.
+- Migration history equals the approved tracked migration baseline.
+- Expected schema objects and their definitions match reviewed snapshots.
+- No unexpected tables, policies, grants, triggers, functions, extensions or schema changes appear.
+- All SQL functions have reviewed owner, volatility, SECURITY INVOKER/DEFINER posture and EXECUTE grants.
+- No secrets or production data are required for test execution.
+
+### 6.2 Critical RLS remediation
+
+Implement every assertion in `docs/supabase-critical-rls-remediation-plan.md`:
+
+- `custom_exercises`: RLS enabled; anon denied; authenticated owner CRUD only; forged owner INSERT and owner reassignment UPDATE rejected; service-role access retained.
+- `audit_events` and `idempotency_records`: RLS enabled; anon/authenticated denied; trusted service-role access retained.
+- Existing rows, PK/FK/index definitions and ownership preserved.
+- Current Flutter custom-exercise path through `coach_entities` remains unchanged.
+- No unrelated table's ACL, policy or RLS flag changes.
+
+The test suite must distinguish permission errors, RLS violations and zero-row updates/deletes; a zero-row result is not proof of a successful mutation.
+
+### 6.3 Coach–Athlete physical contract
+
+The implementation test suite must translate the logical contract and scenarios into executable assertions, including:
+
+- Auth-linked Athlete identity uniqueness; no email/name/phone profile matching.
+- Pending invitation has no AthleteProfile FK or Customer–Athlete mapping FK.
+- Immutable invitation Coach, Customer and normalized recipient context.
+- Acceptance requires a currently verified Auth email matching `lower(trim(email))`.
+- Customer ownership/state is revalidated before profile resolution.
+- Customer mapping is created only during verified acceptance.
+- Exact mapping reuse and archived mapping reactivation follow the approved contract.
+- At most one non-archived mapping for a Coach/Athlete across Customer rows.
+- At most one Active Coach–Athlete relationship per Athlete.
+- PD-UX-04 competing invitations: first valid acceptance wins; same-normalized-email Pending competitors are invalidated atomically.
+- PD-UX-06 Customer unavailable/not Coach-owned: invitation group invalidated, with no profile/mapping/relationship side effects.
+- PD-UX-07 already-Active relationship: acceptance rejected and same-email Pending group invalidated, with existing relationship unchanged.
+- Retry/idempotency and privacy-safe responses match the CA-03/CA-04 contract.
+- Audit/outbox intent participates in the same transaction boundary where specified.
+
+No tests may use real user/customer records or assume email provider alias folding.
+
+### 6.4 Independent-session concurrency
+
+At minimum, test these races with two or more independent DB sessions and deterministic barriers:
+
+| Race | Required invariant |
+|---|---|
+| Two Coach invitations for same normalized email accepted concurrently | At most one winning acceptance; all same-email Pending competitors invalidated atomically |
+| Same invitation accepted twice | One committed outcome; retry returns privacy-safe idempotent result |
+| Two invitations resolve to same Auth-linked Athlete while Active relationship exists | No second Active relationship; PD-UX-07 group outcome holds |
+| Competing mapping creation for same Coach/Athlete | Unique non-archived mapping invariant holds |
+| Customer deleted/ownership changed while acceptance begins | Transaction observes authoritative state; PD-UX-06 outcome is atomic |
+| Acceptance transaction fails after intermediate writes | No partial profile link, mapping, relationship, invitation transition or outbox intent |
+| Two transactions acquire overlapping resources | No deadlock under the documented global lock order |
+
+Each test must record session IDs, transaction boundaries, barriers, expected result and actual result. A sequential unit test is not a substitute for this suite.
+
+## 7. CI contract
+
+Add a separate database workflow after the local runtime and migration baseline are pinned and replayable.
+
+Trigger:
+- Pull requests to `main` when `supabase/**`, database test harness files, the CLI pin/lockfile or database workflow change.
+- Push to `main` for the same paths.
+- Manual dispatch may be included for controlled re-runs.
+
+Jobs:
+1. Checkout exact commit.
+2. Install exact pinned Supabase CLI and verify checksum/version.
+3. Install/start supported Docker runtime.
+4. Start clean local Supabase stack.
+5. Verify PostgreSQL major/image identity and local-only target guard.
+6. Run clean migration reset/replay.
+7. Run pgTAP/catalog/RLS suites.
+8. Run independent-session integration/concurrency tests.
+9. Upload redacted logs, catalog diff and test summary.
+10. Tear down stack even on failure.
+
+The workflow must not require production Supabase secrets or connect to the production project. CI must fail on migration replay errors, test failures, unexpected catalog drift, skipped mandatory suites or failed teardown. Do not make the job a required branch-protection check until it has been stable and its check name is intentionally adopted.
+
+## 8. Test data and security constraints
+
+- Generate deterministic synthetic UUIDs and records.
+- Use at least two Auth identities for owner isolation and concurrency.
+- Create fixtures through supported local Auth/database setup, not by copying production rows.
+- Never commit service-role secrets, database passwords, access tokens or production URLs with credentials.
+- Do not print JWTs, passwords or full connection strings in CI logs.
+- Do not disable RLS to make fixtures easier.
+- Do not grant broader privileges to test roles than the contract requires.
+- Ensure test cleanup is scoped to the disposable database.
+- Keep test failure diagnostics free of personal data.
+
+## 9. Commands and version-specific validation
+
+The implementation owner must discover and validate exact flags using the selected pinned CLI's `--help` output before scripting. The intended command sequence is conceptually:
+
+```bash
+supabase --version
+supabase start
+supabase status
+supabase db reset
+supabase test db
+supabase stop
+```
+
+These are command families for the workflow, not an assertion that the current installed CLI supports identical flags or that any command has been run. Add explicit non-production guards around reset/test commands. Capture command output and exit codes.
+
+## 10. Implementation work packages
+
+| ID | Work package | Deliverable | Acceptance |
+|---|---|---|---|
+| ENV-01 | CLI/runtime selection | Exact CLI pin, supported Docker requirements, PG17 image identity | Same versions local and CI |
+| ENV-02 | Local Supabase config | Minimal deterministic local config and synthetic seed strategy | Local-only guard passes |
+| ENV-03 | Migration baseline | Reconciled tracked migration set and clean reset/replay | Two clean replays match |
+| ENV-04 | Catalog/RLS suite | Executable pgTAP/catalog tests | All positive and negative checks pass |
+| ENV-05 | Coach–Athlete DB suite | Constraint, acceptance and lifecycle tests | Contract matrix passes |
+| ENV-06 | Concurrency harness | Independent-session runner and race fixtures | All required races deterministic and pass |
+| ENV-07 | CI workflow | Database validation workflow | No production secrets/network dependency |
+| ENV-08 | Evidence package | Version manifest, logs, catalog diff, test report | Reproducible evidence attached to implementation PR |
+
+## 11. Definition of Done
+
+CA-02 is closed only when:
+
+- [ ] Supabase CLI is pinned exactly and consistently in local and CI.
+- [ ] PostgreSQL major 17 is explicit; resolved image and server version are recorded.
+- [ ] Docker/runtime prerequisites and local-only safety guard are documented and tested.
+- [ ] A clean database can be reset and all approved migrations replayed from zero.
+- [ ] Two independent clean replays produce the same expected catalog and ledger.
+- [ ] Executable catalog and RLS tests pass, including the three Critical remediation tables.
+- [ ] Coach–Athlete schema and acceptance contract tests pass.
+- [ ] Independent-session concurrency tests cover the specified races and atomicity outcomes.
+- [ ] CI runs the same pinned runtime and tests without production credentials.
+- [ ] Logs and artifacts are redacted and reproducible.
+- [ ] No test has been represented as passing unless its execution evidence is retained.
+
+**Current result:** the runtime and verification design is complete enough to begin implementation. CA-02 remains OPEN until the runtime, migrations, tests and CI are actually created and executed. No runtime, migration, test or workflow has been created or run as part of this document.
+
+## 12. Current CLI compatibility and migration-repair findings — 2026-12-18
+
+This section records a documentation/release-note check performed after CA-01 established the exact remaining ledger discrepancy. It supersedes the earlier instruction to choose an unspecified CLI version, but it does not claim that a runtime has been installed or tested.
+
+### 12.1 Candidate CLI pin
+
+The latest stable release verified for this assessment is **Supabase CLI v3.7.0**, released 2026-12-17. Do not select the v3.8.0 beta or v4.0.0 prerelease for the baseline runtime.
+
+Candidate pin for the disposable-runtime experiment:
+- Supabase CLI: **3.7.0 stable** (candidate; pin only after local compatibility smoke test).
+- PostgreSQL major: **17**, matching the remote project's reported PostgreSQL 17.6.1.063.
+- Docker-compatible local container runtime: exact version to be captured from the actual implementation host.
+- Local PostgreSQL image tag/digest and actual server_version: capture from the running stack; do not infer them from the remote patch version.
+
+The official release page reports v3.7.0 as stable and the 2026-12-17 release. The v3.8.0 and v4.0.0 tracks visible on the same release page are prereleases and are not candidates for this baseline.
+
+### 12.2 CLI v3 migration/configuration blocker
+
+The tracked repository currently contains supabase/config.toml, with project ref, Auth redirect URLs, API enablement, Storage vector setting and Edge Function JWT settings. It has no [inbucket] section, so the specific legacy-inbucket failure called out in the CLI v3 migration guide is not present.
+
+The current official Config file formats documentation clarifies that existing config.toml projects continue to work in CLI v3; config.jsonc is the default created by supabase init from CLI 3.4.0 onward, not a mandatory replacement. CLI 3.1.0+ reads both formats, and CLI 3.2.0+ provides config validate and config convert.
+
+**Required before pin adoption:** validate the existing TOML with the selected CLI's config validate command and compare effective local settings against the tracked file. Conversion to JSONC is optional and is not required for v3.7.0. If conversion is chosen later, preserve Auth/API/Storage/Edge Function semantics and review the diff. Do not push config to any linked project as part of this preflight.
+
+### 12.3 CLI v3 target semantics
+
+The CLI v3 changelog states that database commands now default to the local stack and hosted operations require explicit remote targeting/confirmation. It specifically calls out changes to db push, db pull, db dump, migration list, type generation and Storage commands.
+
+For this project:
+- All reset/replay/test commands must explicitly target local.
+- No supabase link is required for the local clean-replay phase.
+- The implementation harness must reject any target that is not loopback/local before destructive commands.
+- Do not use db reset --linked or any remote-target equivalent in CA-02.
+- Do not rely on CLI defaults. Capture exact v3.7.0 --help output for every command in the evidence bundle.
+- The local config's project_id string is not proof of a remote connection, but should be treated as a sensitive routing hint in scripts; destructive tests must still assert the actual database host/target.
+
+### 12.4 migration repair semantics and testability
+
+The official CLI reference defines the command shape as supabase migration repair [version] --status applied and states that it inserts a migration-history row without running migration SQL. This is the intended operation for the missing access_waitlist history entry, not db push.
+
+Important distinction:
+- The official reference describes migration repair as repairing remote migration history and requires a linked project. The current CLI reference does not document a local target or a --db-url override for this command. The v3 migration guide changes local/remote defaults for several database commands, but does not list migration repair among them.
+
+**Current evidence-based conclusion:** treat migration repair as a hosted-project mutation, not as a local-stack command. The local disposable runtime can validate the intended ledger-only state transition using a synthetic fixture, but cannot by itself prove the CLI's hosted command invocation. End-to-end CLI validation requires a separate throwaway hosted Supabase project linked as the target. Do not create a hosted project/branch or incur cost without the Project Owner's explicit cost/target decision. Capture v3.7.0 --help before any such test; do not guess target flags.
+
+### 12.5 CA-01 waitlist repair candidate
+
+Candidate command shape from the official CLI reference (not approved to run):
+
+    supabase migration repair 20261012120000 --status applied
+
+The actual v3.7.0 target flags, confirmation behavior and link requirements must be verified from its own help output. Do not append guessed flags. Do not run it against project owtkzvphhapjdfibmebl without separate explicit authorization.
+
+Acceptance for the eventual isolated test:
+1. Start from a disposable database whose public.access_waitlist schema already matches the migration's post-state.
+2. Confirm its migration history lacks 20261012120000.
+3. Capture a schema/catalog fingerprint before repair.
+4. Execute the supported repair operation only against the isolated target.
+5. Confirm the ledger row is added with the intended version/name and no migration SQL is executed.
+6. Compare the post-repair catalog fingerprint with the pre-repair fingerprint; it must be identical.
+7. Confirm no application data, grants, RLS policies, functions, triggers or unrelated ledger rows changed.
+8. Repeat from a fresh fixture and retain command/version/output evidence.
+
+Because the current official CLI reference describes this command as a remote-history repair requiring a linked project, keep command-level validation blocked until an isolated hosted Supabase target is explicitly approved. The local fixture validates the expected ledger-only state transition but does not prove the CLI invocation.
+
+### 12.6 Current disposition
+
+- CLI v3.7.0 is the stable candidate, not yet adopted.
+- Existing config.toml remains supported by CLI v3; it has no legacy [inbucket] section. Validate it with the pinned CLI; JSONC conversion is optional and has not been performed.
+- PostgreSQL 17 remains the target major; exact local image and patch are not yet established.
+- The official repair command is confirmed to insert a remote ledger row without replaying SQL; the CLI reference requires a linked project and does not document local targeting. Exact v3.7.0 help/confirmation behavior remains unverified.
+- No Docker stack, runtime, CLI, test, migration or CI workflow has been created or executed.
+- No Supabase project or branch has been created and no cost has been incurred.
+
+**CA-02 remains OPEN.** The next implementation action, when separately authorized, is the v3.7.0 config/help smoke test and disposable local stack. The waitlist production ledger repair remains separately gated.
+
+
+**Official references checked**
+- [Supabase CLI v3.7.0 release](https://github.com/supabase/cli/releases/tag/v3.7.0)
+- [Supabase CLI v3 migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3)
+- [Supabase config file formats](https://supabase.com/docs/guides/local-development/cli/config-formats)
+- [Supabase migration repair CLI reference](https://supabase.com/docs/reference/cli/supabase-migration-repair)
+
+
+## 13. Execution-environment preflight — 2026-12-18
+
+A tool-host preflight was performed before attempting runtime creation:
+
+| Capability | Observed in the current execution host | Result |
+|---|---|---|
+| Supabase CLI | `supabase` executable not installed / not on PATH | Blocked |
+| Docker CLI/daemon | `docker` executable not installed / not on PATH | Blocked |
+| Repository checkout | No PowerCoach repository working tree mounted in the execution host | Blocked |
+| Local PostgreSQL/Supabase stack | Cannot be started without Docker-compatible runtime | Not run |
+| Migration replay / pgTAP / concurrency tests | No local stack or test runner | Not run |
+
+This is an execution-environment limitation, not evidence of a repository migration failure. Do not mark any test as failed or passed when it was not run.
+
+### 13.1 Verified command semantics from current official Supabase documentation
+
+The current official CLI reference describes:
+
+- `supabase db reset` as a destructive reset of the **local** database, followed by replay of local migrations.
+- `supabase migration repair [version] ... --status applied` as an operation that inserts a migration-history record without executing migration SQL.
+- `supabase migration repair` as a repair of the **remote** migration history requiring a linked project.
+- `supabase migration list` as a comparison of local migration filenames/timestamps with the remote `supabase_migrations.schema_migrations` history.
+
+Official references:
+- [Local db reset](https://supabase.com/docs/reference/cli/supabase-db-reset)
+- [Migration repair](https://supabase.com/docs/reference/cli/supabase-migration-repair)
+- [Migration list](https://supabase.com/docs/reference/cli/supabase-migration-list)
+- [Local development workflow](https://supabase.com/docs/guides/local-development/cli-workflows)
+
+The candidate command shape for the waitlist repair is:
+
+```bash
+supabase migration repair 20261012120000 --status applied
+```
+
+This command has **not** been run. It is not a local-stack command according to the current CLI reference. Do not run it against the production project as part of CA-02. Exact behavior for the selected pinned CLI must still be confirmed by its own `--help` output and, if end-to-end CLI testing is required, a separately approved throwaway hosted Supabase project.
+
+A local synthetic test may independently validate the expected ledger-only row insertion and unchanged catalog, but it does not prove that the hosted CLI command targets the intended database. The disposable hosted target is a separate cost/authorization decision; do not create a project or branch without explicit approval of the target and any charge.
+
+### 13.2 CA-02 execution status
+
+- CLI v3.7.0 remains a candidate pin from the release review; it is not installed or adopted in this environment.
+- Existing `supabase/config.toml` has not been changed. Its current Auth/API/Storage/Edge Function settings must be preserved and validated using the selected CLI.
+- PostgreSQL major 17 remains the target; no local server/image version was observed.
+- No Docker stack, local config change, migration replay, pgTAP test, concurrency test, CI workflow or hosted test project was created or executed.
+- No production credentials were read or used.
+
+**CA-02 remains OPEN.** The contract is specified, but runtime evidence cannot be generated in the current execution host. The next actionable prerequisite is a development environment with Docker-compatible runtime, the repository checkout and the selected Supabase CLI; alternatively, an explicitly approved isolated hosted test project may be used for the remote-only migration-repair command test.
+
+## 14. Constrained-environment disposition and implementation handover — 2026-12-18
+
+This section supersedes the statements in §§11–13 that make access to a Docker host or a separately approved hosted test project the next prerequisite for continuing the **preparation** work.
+
+### 14.1 Confirmed project constraint
+
+The Project Owner has confirmed that neither of the previously proposed execution options is available:
+- no separate development host with Docker-compatible runtime, repository checkout and Supabase CLI;
+- no separately approved disposable hosted Supabase project/branch, including any associated cost.
+
+Do not continue requesting or assuming either facility as a prerequisite to completing this documentation handover. Do not install tools, create infrastructure, create a hosted project/branch or incur costs.
+
+### 14.2 Revised CA-02 disposition
+
+| Area | Disposition | Meaning |
+|---|---|---|
+| Runtime/test design | Complete | The required versions, replay contract, test suites, safety controls, CI expectations and evidence package are specified in this document. |
+| Host preflight | Blocked by project constraints | The available host cannot run Docker/Supabase CLI and has no repository checkout. |
+| Runtime execution | Not run | No replay, pgTAP, catalog, RLS or independent-session concurrency result exists. |
+| Implementation handover | Ready with an explicit execution gate | Implementation planning may proceed; this document is the test contract. |
+| Database change acceptance | Blocked pending evidence | No new database migration/schema change may be accepted as verified or released until the applicable runtime suites have been executed in a suitable authorized environment and evidence retained. |
+| Hosted migration repair | Not validated / not authorized | Do not run the waitlist repair command against production. The historical-exception versus ledger-repair decision remains open under CA-01. |
+
+**CA-02 status: PREPARATION COMPLETE — RUNTIME VERIFICATION DEFERRED TO AN AUTHORIZED IMPLEMENTATION ENVIRONMENT.**
+
+This status does not mean runtime tests passed, that PostgreSQL compatibility was demonstrated, or that the migration set is replayable. Use the explicit statuses `Designed`, `Not run`, `Blocked` and `Verified` in downstream reports; never promote a designed or blocked check to Verified.
+
+### 14.3 Handover requirements
+
+The implementation owner must treat §§2–10 and the verification cases referenced by CA-03/CA-04 as the acceptance contract. When an authorized execution environment becomes available as part of implementation:
+1. Check out the exact PR commit and record its SHA.
+2. Select and pin the CLI only after validating the candidate v3.7.0 against the repository's existing config and supported command help. The candidate is not an adopted pin.
+3. Run only against an explicitly local disposable stack for reset/replay, catalog, RLS and concurrency suites. Verify target identity before every destructive command.
+4. Retain the CLI/runtime version manifest, command/exit-code log, replay result, catalog comparison, complete test summary and redacted concurrency evidence.
+5. Keep the database change blocked if the clean replay, mandatory suites or target-safety checks cannot be completed.
+6. Treat any hosted `migration repair` test as a separate authorization decision. No production repair is implied by successful local tests.
+
+If no suitable authorized execution environment becomes available, the database runtime gate remains visibly open; the team must not waive it by assertion or substitute static review for execution evidence.
+
+### 14.4 CA-01 dependency remains separate
+
+The missing `access_waitlist` migration-history row is not resolved by this CA-02 disposition. The Project Owner must still decide between a formally documented historical exception and a separately authorized ledger-only production repair. Neither option is selected here. The migration SQL must not be replayed against production.
+
+No runtime, CLI, configuration, migration, test, workflow, project or branch was created or executed by this disposition. No Supabase remote mutation occurred.
+
+## 15. GitHub-hosted disposable runtime — viable execution route — 2026-12-18
+
+This section supersedes the earlier assumption in §§13–14 that CA-02 runtime execution necessarily requires the Project Owner's local Docker host or a separately created hosted Supabase project.
+
+### 15.1 Evidence that the route is available
+
+Repository inspection confirms:
+- The repository is public (`private = false`).
+- Existing `.github/workflows/flutter-ci.yml` already uses `runs-on: ubuntu-latest`.
+- GitHub Actions has executed PR #347's existing Flutter CI workflow; Actions is enabled for this repository.
+- GitHub documents that a job using `ubuntu-latest` receives a fresh GitHub-hosted VM and that standard runners for public repositories are free and unlimited.
+- Supabase officially documents running database tests in GitHub Actions using a local Supabase stack, the CLI and `supabase test db`.
+- Supabase local development uses a container runtime; the GitHub-hosted runner supplies the ephemeral execution host. Supabase recommends at least 7 GB RAM for the full local stack; the documented standard `ubuntu-latest` runner has 16 GB RAM.
+
+Official references:
+- GitHub-hosted runners: https://docs.github.com/en/actions/how-tos/manage-runners/github-hosted-runners/use-github-hosted-runners
+- GitHub-hosted runner specifications: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+- Supabase automated testing with GitHub Actions: https://supabase.com/docs/guides/deployment/ci/testing
+- Supabase local development: https://supabase.com/docs/guides/local-development
+- Supabase testing and linting: https://supabase.com/docs/guides/local-development/cli/testing-and-linting
+
+### 15.2 Proposed execution model
+
+Use a dedicated database-verification GitHub Actions workflow on `ubuntu-latest`:
+1. Checkout the exact PR commit and record its SHA.
+2. Install the exact pinned Supabase CLI candidate after validating v3.7.0 compatibility and command help.
+3. Assert that no hosted project link, production URL or production secret is present.
+4. Start the local Supabase stack only; do not pass remote flags or link a project.
+5. Capture local target identity and PostgreSQL server version.
+6. Run a clean migration reset/replay against the local stack.
+7. Run catalog, grant, RLS and pgTAP suites.
+8. Run the independent-session concurrency harness against the same local PostgreSQL instance.
+9. Upload redacted logs, test summary and catalog evidence.
+10. Stop the local stack; GitHub decommissions the VM after the job.
+
+No Supabase hosted project, branch, project reference, service-role secret or production credential is required. The accepted `access_waitlist` historical exception removes the need to test or execute hosted `migration repair`; the local replay simply applies the tracked migration to a clean disposable database.
+
+### 15.3 Safety and scope controls
+
+- The workflow must never run `supabase link`, `--remote`, `db push`, `migration repair` or any command targeting a hosted project.
+- Do not provide production Supabase secrets to the job.
+- Assert the database target is loopback/local before reset, migration replay or tests.
+- Use only synthetic Auth users and synthetic fixtures.
+- Do not include production data or secrets in artifacts.
+- Keep this workflow separate from Flutter CI initially; do not make its check required until stable and intentionally adopted.
+- Keep independent-session concurrency tests as a distinct mandatory suite; pgTAP alone is not a concurrency proof.
+
+### 15.4 Current status and authorization boundary
+
+**Execution route identified and documented; workflow not created; runtime tests not run.**
+
+This removes the infrastructure-design blocker: a local disposable Supabase runtime can be hosted on the existing GitHub Actions platform without a local Docker installation or hosted Supabase project. The remaining CA-02 execution blocker is that the dedicated workflow and test harness have not been implemented or run.
+
+Creating the workflow, pinning the CLI, adding executable database tests and adding a concurrency harness are CI/test-infrastructure implementation tasks. They are outside this documentation-only preparation PR and require a separately started implementation phase. Until that work is authorized and executed, all runtime checks remain `Not run`, not `Verified`.
+
+No workflow, CLI pin, test, migration, hosted resource or remote database change was created or executed by this proposal.

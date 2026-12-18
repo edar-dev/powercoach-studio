@@ -1,8 +1,8 @@
 # Coach–Athlete Experience
 
-> **Status:** Product decisions approved; technical design partially open  
+> **Status:** Product baseline and technical design refinement consolidated; implementation validation pending  
 > **Repository:** `edar-dev/powercoach-studio`  
-> **Last updated:** 2026-12-14
+> **Last updated:** 2026-12-18
 
 ## 1. Purpose
 
@@ -52,22 +52,21 @@ A user cannot establish a Coach–Athlete relationship with themselves.
 
 An athlete may have no more than one active coach relationship at any point in time. This does not prevent the athlete from having historical relationships or joining another coach after revocation.
 
-### 3.2 Relationship lifecycle
+### 3.2 Relationship and invitation lifecycles
 
-The relationship lifecycle includes:
+Relationship and invitation are separate aggregates with separate state machines.
 
-- `Pending`: an invitation is awaiting acceptance.
-- `Active`: the invitation was accepted and the relationship is active.
-- `Revoked`: an active relationship was terminated.
-- `Expired`: an invitation expired before acceptance.
-- `Rejected`: an invitation was rejected.
+- Relationship: `Active` or `Revoked`.
+- Invitation: `Pending`, `Accepted`, `Rejected`, `Revoked`, `Expired` or `Invalidated`.
 
-Invitation state and relationship state are distinct concepts. The implementation may represent them in separate records; it must not conflate an expired or revoked invitation with a previously active relationship.
+An invitation in `Pending` does not itself constitute a relationship. Expiration, rejection, revocation and invalidation are invitation terminal states; they must never be represented as relationship states.
 
 ### 3.3 Approved relationship decisions
 
 - At most one active relationship may exist per athlete.
-- Conflicting pending invitations must be prevented.
+- Multiple Pending invitations may coexist while no relationship is Active. Invitations with the same normalized recipient email are the competing group; the first successful acceptance invalidates every other Pending invitation in that group atomically. Different-address invitations are not presumed to belong to the same person.
+- The same Coach may have at most one Pending invitation for the same owned Customer context, even though no AthleteProfile mapping exists before acceptance.
+- An Active relationship or Athlete block prevents a new relationship from being established. At invitation creation, enforce these checks only when an exact existing Coach/Customer mapping identifies the target AthleteProfile. Never discover an AthleteProfile by recipient email; acceptance is the authoritative identity-resolution gate.
 - Self-relations are prohibited.
 - Either the coach or athlete can revoke an active relationship.
 - A revoked relationship is historical and cannot be reactivated using its old invitation.
@@ -529,7 +528,7 @@ The following names are conceptual and are not an approved final SQL schema:
 Technical design must define keys, foreign keys, uniqueness constraints, indexes, deletion semantics, transaction boundaries, and RLS policies. In particular:
 
 - Enforce one active coach per athlete.
-- Prevent conflicting pending invitations.
+- Allow Pending invitations from different Coaches to coexist while no relationship is Active; enforce at most one Pending invitation per Coach/owned-Customer context; define competing invitations by the same normalized recipient email and invalidate that group atomically on successful acceptance.
 - Prevent self-relations.
 - Enforce one in-progress execution per athlete/publication/logical-session key.
 - Ensure invitation tokens are single-use and expiry is checked server-side.
@@ -547,20 +546,22 @@ The following sequence is recommended:
 
 The publication snapshot model and authorization boundaries must be designed before execution implementation begins.
 
-## 16. Remaining design work
+## 16. Refinement status and remaining design work
 
-Product decisions recorded in this document are approved. The following implementation details are not yet fully specified and must not be silently assumed:
+The product lifecycle and execution rules, relational design direction, authorization boundaries, critical RPC responsibilities and core schema invariants have been refined in Sections 24–34 and the companion SQL review documents. The following are not product-rule gaps; they are implementation or external validation gates and must not be silently assumed:
 
-- Final SQL schema, constraints, indexes, and transaction/RPC boundaries.
-- Exact RLS policy for every table and operation.
-- Detailed exercise/set payload schema, including partially performed exercises.
-- Exact logical-session key derivation.
-- Abandonment behavior and whether an abandoned execution can be replaced.
-- Media object versioning/retention implementation.
-- Audit metadata access and retention policy.
-- Data deletion and retention policy, including applicable privacy/legal review.
-- Whether and how archived athletes can be restored.
-- Quantitative non-functional targets.
+- Validate the proposed DDL against the exact PostgreSQL/Supabase version; it is not executable migration code.
+- Complete and run the full RLS/GRANT/SECURITY DEFINER implementation and negative authorization tests.
+- Finalize exact logical-session key derivation from stable publication session identity.
+- Define and test RPC payload schemas, revision allowlists and optimistic concurrency behavior.
+- Validate media Storage policies, immutable object lifecycle and signed-URL authorization.
+- Obtain privacy/legal approval for retention, deletion, legal holds and backup propagation.
+- Set numeric SLO, availability, RPO/RTO and capacity targets after workload and infrastructure validation.
+- Provision the email provider, sender domain, secrets and production rate limits.
+- Decide operational restoration behavior for archived customer mappings, without changing historical identity links.
+- Validate legacy migration adapters and execution reconstruction rules against representative legacy data.
+
+The product decisions are not reopened by these technical gates.
 
 ## 17. Definition of Done
 
@@ -836,16 +837,16 @@ The following points remain explicitly unresolved or require technical validatio
 
 | ID | Open point | Impact / required resolution |
 |---|---|---|
-| D-01 | Behavior of InProgress executions when a publication is withdrawn (R-30) | Product decision required: continue, freeze, or another explicit rule. Do not infer from relationship revocation. |
-| D-02 | Completion validation for extra exercises (R-38) | Define whether every extra exercise also requires Completed or Skipped and how its sets are validated. |
-| D-03 | Pending invitations when athlete already has an active relationship | Define acceptance response and terminal-state handling consistently with R-10, R-13, and R-14. |
-| D-04 | Stable media versioning and retention | Select immutable object/version strategy and lifecycle rules. |
-| D-05 | Personal-data retention/deletion policy | Requires privacy/legal review; do not invent retention periods or legal bases. |
-| D-06 | Exact set schema, partial performance, units, and volume calculation | Complete domain schema and validation without inventing missing values. |
-| D-07 | Numeric performance, availability, RPO, and RTO targets | Set after workload and infrastructure validation. |
-| D-08 | Backend implementation boundaries | Decide RPC, Edge Functions, database constraints, and service responsibilities through technical design/ADRs. |
-| D-09 | Email provider and delivery configuration | Select provider, secrets management, templates, retries, and rate limits. |
-| D-10 | Expected user/data volumes and infrastructure sizing | Obtain workload assumptions and validate capacity. |
+| D-01 | InProgress execution after publication withdrawal | Resolved in Section 33.1: existing execution may continue while relationship is Active; no new starts. |
+| D-02 | Completion validation for extra exercises | Resolved in Section 33.2: same classification and performed-set validation as prescribed exercises. |
+| D-03 | Pending invitations when athlete has an Active relationship | Resolved in Section 33.3: acceptance invalidates competing Pending invitations; Active relationship blocks new invitation/acceptance. |
+| D-04 | Stable media versioning and retention | Technical strategy resolved in Section 33.4; retention/deletion lifecycle follows D-05. |
+| D-05 | Personal-data retention/deletion policy | Technical workflow defined; legal/privacy approval of purposes, schedule and exceptions remains a production gate. |
+| D-06 | Exact set schema, partial performance, units, and volume calculation | Resolved in Section 33.6: performed-set rows, positive reps, optional unit-bound load/RPE, unit-aware descriptive volume. |
+| D-07 | Numeric performance, availability, RPO, and RTO targets | Measurement framework defined; numeric targets remain an operational gate pending workload and infrastructure validation. |
+| D-08 | Backend implementation boundaries | Resolved in Section 33.8: RLS + transactional RPC + server-side workers/Edge Functions. |
+| D-09 | Email provider and delivery configuration | Provider-neutral adapter and delivery contract defined; concrete vendor/account provisioning remains open. |
+| D-10 | Expected user/data volumes and infrastructure sizing | Workload model defined; numeric sizing remains pending rollout estimates and pilot telemetry. |
 
 ## 21. Recommended implementation sequence
 
@@ -878,8 +879,9 @@ No technical choice may silently change an approved product rule.
 
 - Product Discovery requirements R-01–R-233 have been consolidated in this document.
 - Billing is excluded from MVP; future commercial extensibility is not approval to implement subscriptions.
-- D-01–D-10 remain open as described in Section 20.
-- Product requirements are sufficiently consolidated to begin technical design and implementation planning.
+- D-01, D-02, D-03 and D-06 are resolved; D-04 and D-08 have an approved technical direction.
+- D-05, D-07, D-09 and D-10 remain external/legal or operational release gates, not unresolved product behavior.
+- The product baseline and technical design are ready for local schema/RLS validation planning; they are not yet implementation-ready for production deployment.
 - This document is the baseline; changes to approved behavior require explicit decision/change control.
 - This document does not claim that any listed functionality has already been implemented.
 
@@ -937,7 +939,7 @@ The exact allocation between PostgreSQL functions/RPC, Edge Functions, and other
 - New shared-domain tables require explicit RLS policies and automated isolation tests.
 - Complex policies must avoid recursive policy evaluation and must be reviewed for privilege escalation. Any helper function or privileged function requires a narrowly defined contract, safe execution context, and explicit identity checks.
 - Critical operations must be atomic and retry-safe; revocation must take effect consistently against concurrent writes.
-- Private media must use an access-controlled delivery mechanism. A permanent public URL is not sufficient. The concrete immutable media-version and retention strategy remains open under D-04.
+- Private media must use an access-controlled delivery mechanism. A permanent public URL is not sufficient. The immutable media strategy is resolved in Section 33.4: private, non-reused object revisions with publication references to exact versions. Retention and deletion remain subject to D-05.
 - This architecture does not yet define the final SQL schema, exact policies, function signatures, or deployment topology. Those are subsequent technical-design outputs.
 
 ## 25. Authorization permission matrix
@@ -996,7 +998,7 @@ Archived is not an authorization state and must not restore or further broaden a
 | Accept invitation | Authenticated caller; verified email matches recipient case-insensitively; invitation Pending and unexpired; no conflicting Active relationship; atomic consumption, profile linking, and relationship activation |
 | Revoke relationship | Caller is one of the two parties to the specific Active relationship; atomic transition and serialization against operations requiring Active |
 | Publish plan | Caller owns source plan; target relationship is Active; target Athlete is explicit; publication validation succeeds; immutable snapshot is created |
-| Withdraw publication | Caller owns publication; valid lifecycle transition; InProgress handling remains open under D-01 |
+| Withdraw publication | Caller owns publication; Published → Withdrawn; block new starts while allowing existing InProgress executions to continue as specified in Section 33.1 |
 | Start execution | Caller is intended Athlete; relationship and publication lifecycle permit start; logical session is startable; uniqueness enforced in database |
 | Save execution | Caller owns execution; execution is InProgress; relationship remains Active; version and lifecycle constraints pass |
 | Complete execution | Caller owns execution; execution is InProgress; completion validation passes; transition is atomic |
@@ -1051,10 +1053,10 @@ Tests must exercise database/RLS and backend entry points directly, not only Flu
 
 | ID | Open decision | Constraint |
 |---|---|---|
-| D-01 | Treatment of InProgress execution when publication is withdrawn | Do not infer the rule from relationship revocation |
-| D-04 | Immutable media versioning and retention implementation | Must preserve historical media meaning and enforce access control |
-| D-08 | Exact allocation among PostgreSQL/RPC, Edge Functions, and backend services | Must preserve RLS as the data-access boundary |
-| D-05 | Personal-data retention/deletion policy | Requires separate privacy/legal review |
+| D-01 | Resolved in Section 33.1 | Existing InProgress continues after withdrawal/supersession while relationship Active; revocation freezes |
+| D-04 | Resolved technically in Section 33.4 | Immutable private object revisions; retention governed by D-05 |
+| D-08 | Resolved direction in Section 33.8 | RLS + transactional RPC + server-side workers/Edge Functions |
+| D-05 | External approval required | Privacy/legal approval of retention, deletion and backup policy |
 
 The matrix does not grant blanket administrator access to personal or execution data. Any exceptional administrative access requires a separately approved policy and auditable authorization model.
 
@@ -1104,15 +1106,17 @@ Domain errors use stable machine-readable codes. Clients must branch on codes, n
 
 The idempotency scope is (authenticated actor, operation name, idempotency key). Reusing a key with a different canonical request hash returns `IDEMPOTENCY_CONFLICT`. Idempotency records and domain mutations commit in the same transaction. Retention and expiry policy remain a technical decision.
 
+For operations that must persist a terminal transition while returning a domain conflict (for example, marking an expired invitation as Expired), the RPC must return a typed result value rather than raise an exception that rolls back the state transition. The client maps that result to the corresponding domain error presentation.
+
 ### 27.2 Command contracts
 
 | Command | Caller | Required input | Atomic effects / invariants | Principal errors |
 |---|---|---|---|---|
-| `accept_invitation` | Authenticated invitee with verified email | `invitation_id`, `idempotency_key` | Lock invitation and AthleteProfile coordination row; verify normalized verified email, pending state, server-side expiry, no existing account link, no active relationship, no block; link account, accept invitation, create Active relationship, invalidate other Pending invitations atomically | `INVITATION_NOT_FOUND`, `INVITATION_NOT_PENDING`, `INVITATION_EXPIRED`, `EMAIL_NOT_VERIFIED`, `RECIPIENT_EMAIL_MISMATCH`, `ATHLETE_ALREADY_LINKED`, `ATHLETE_ALREADY_HAS_ACTIVE_COACH`, `COACH_BLOCKED` |
+| `accept_invitation` | Authenticated invitee with verified email | `invitation_id`, `raw_token`, `idempotency_key` | Serialize by normalized recipient-email key then Auth-user/profile key; lock winning and same-email Pending invitations; verify token hash, current verified Auth email, Pending state and server-side expiry; reuse profile already linked to `auth.uid()` or create/link exactly one; reject active relationship, self-relation or block; bind winning Customer mapping, activate relationship, accept winner and invalidate same-email competitors atomically | `INVITATION_NOT_FOUND`, `INVALID_INVITATION_TOKEN`, `INVITATION_NOT_PENDING`, `INVITATION_EXPIRED`, `EMAIL_NOT_VERIFIED`, `RECIPIENT_EMAIL_MISMATCH`, `ATHLETE_ALREADY_LINKED`, `ATHLETE_ALREADY_HAS_ACTIVE_RELATIONSHIP`, `COACH_BLOCKED` |
 | `revoke_relationship` | Either participant | `relationship_id`, `idempotency_key` | Lock relationship then affected InProgress executions in deterministic order; set relationship Revoked and freeze its InProgress executions atomically; preserve execution lifecycle state and data | `RELATIONSHIP_NOT_FOUND`, `NOT_RELATIONSHIP_PARTICIPANT`, `RELATIONSHIP_NOT_ACTIVE` |
 | `publish_workout` | Coach owning source plan and mapping | `customer_mapping_id`, `source_plan_id`, optional validity dates, `idempotency_key` | Verify Active relationship and source ownership; read one consistent plan version; validate publication; allocate next version; create publication and immutable snapshot plus stable media references atomically | `CUSTOMER_MAPPING_NOT_FOUND`, `RELATIONSHIP_NOT_ACTIVE`, `PLAN_NOT_FOUND`, `PLAN_NOT_OWNED`, `PLAN_INVALID_FOR_PUBLICATION`, `INVALID_PUBLICATION_WINDOW`, `MEDIA_REFERENCE_INVALID` |
 | `withdraw_publication` | Publishing Coach | `publication_id`, `idempotency_key` | Lock publication; transition Published to Withdrawn; prevent new execution starts; do not mutate existing executions automatically | `PUBLICATION_NOT_FOUND`, `NOT_PUBLICATION_OWNER`, `PUBLICATION_NOT_WITHDRAWABLE` |
-| `start_execution` | Intended Athlete | `publication_id`, `logical_session_key`, `idempotency_key` | Verify recipient, Active relationship, publication availability/window and session identity; return existing InProgress execution or create one; unique partial index enforces one InProgress execution per Athlete/publication/session | `NOT_PUBLICATION_RECIPIENT`, `RELATIONSHIP_NOT_ACTIVE`, `PUBLICATION_WITHDRAWN`, `PUBLICATION_NOT_YET_VALID`, `PUBLICATION_EXPIRED`, `SESSION_NOT_FOUND`, `SESSION_ALREADY_COMPLETED`, `SESSION_VERSION_SUPERSEDED` |
+| `start_execution` | Intended Athlete | `publication_id`, `logical_session_key`, `idempotency_key` | Verify intended Athlete and Active relationship; first look for an existing non-frozen InProgress execution for the same publication/session and return it for resume even if that publication is now Withdrawn or Superseded; only when none exists, require Published status, valid date window and a session belonging to the snapshot before creating a new execution; unique partial index is the concurrency backstop | `NOT_PUBLICATION_RECIPIENT`, `RELATIONSHIP_NOT_ACTIVE`, `PUBLICATION_WITHDRAWN`, `PUBLICATION_SUPERSEDED`, `PUBLICATION_NOT_YET_VALID`, `PUBLICATION_EXPIRED`, `SESSION_NOT_FOUND`, `SESSION_ALREADY_COMPLETED` |
 | `save_execution` | Execution-owning Athlete | `execution_id`, `expected_revision`, execution-data patch, `idempotency_key` | Lock execution; verify Active relationship, InProgress and not frozen; validate patch; persist actual data only; increment aggregate revision; reject stale writes | `EXECUTION_NOT_FOUND`, `NOT_EXECUTION_OWNER`, `EXECUTION_NOT_IN_PROGRESS`, `EXECUTION_FROZEN`, `RELATIONSHIP_NOT_ACTIVE`, `EXECUTION_VERSION_CONFLICT`, `INVALID_EXECUTION_PAYLOAD`, `REPS_REQUIRED` |
 | `complete_execution` | Execution-owning Athlete | `execution_id`, `expected_revision`, `idempotency_key` | Lock execution; validate revision, relationship, non-frozen InProgress state, exercise classification and performed-set data; transition to Completed atomically | `EXECUTION_NOT_IN_PROGRESS`, `EXECUTION_FROZEN`, `RELATIONSHIP_NOT_ACTIVE`, `EXECUTION_VERSION_CONFLICT`, `EXERCISES_NOT_CLASSIFIED`, `INVALID_EXECUTED_SET`, `REPS_REQUIRED` |
 | `abandon_execution` | Execution-owning Athlete | `execution_id`, `expected_revision`, `idempotency_key` | Lock execution; validate Active relationship and InProgress/non-frozen state; transition to terminal Abandoned; preserve data | `EXECUTION_NOT_IN_PROGRESS`, `EXECUTION_FROZEN`, `RELATIONSHIP_NOT_ACTIVE`, `EXECUTION_VERSION_CONFLICT` |
@@ -1164,12 +1168,12 @@ The following is a conceptual relational design to be validated against the repo
 
 ### 28.2 Invitations, relationships and blocks
 
-**`coach_athlete_invitations`**
-- UUID primary key; Coach Auth FK; mapping FK; AthleteProfile FK.
-- Normalized recipient email, unique token hash, status, immutable optional message.
+**`coach_athlete_invitations` — logical contract, physical schema still blocked**
+- UUID identity; Coach Auth ownership; immutable reference to the Coach-owned Customer context; immutable recipient email and normalized comparison value; unique token hash; status; immutable optional message.
+- The Pending invitation must not require a pre-existing mapping or AthleteProfile FK. Acceptance resolves/reuses the profile and creates/binds the winning Customer mapping.
 - `created_at`, `expires_at`, `responded_at`, `revoked_at`, `invalidated_at` timestamps.
 - Status values: `pending`, `accepted`, `rejected`, `revoked`, `expired`, `invalidated`.
-- At most one Pending invitation for the same Coach and Customer mapping; Pending invitations from different Coaches may coexist.
+- At most one Pending invitation per Coach and owned Customer context. Pending invitations from different Coaches may coexist; same-normalized-email invitations form the competing group and are invalidated atomically on successful acceptance.
 - Expiration is computed/enforced server-side; status transition to Expired may be materialized lazily or by a job, but expired invitations must never be accepted.
 
 **`coach_athlete_relationships`**
@@ -1181,7 +1185,8 @@ The following is a conceptual relational design to be validated against the repo
 **`athlete_coach_blocks`**
 - UUID primary key; AthleteProfile FK; Coach Auth FK; `created_at`, nullable `removed_at`.
 - Partial unique index for an active block per Athlete/Coach pair.
-- A block prevents new invitations; it does not revoke an existing relationship.
+- A block prevents a new relationship from being established; it does not revoke an existing relationship. If an exact existing Coach/Customer mapping identifies the target AthleteProfile, block the invitation before creating or delivering it. If no mapping exists, do not resolve the recipient by email: a Pending invitation may be created, but verified acceptance must resolve the Auth-linked AthleteProfile and enforce the block before mapping/relationship writes. A blocked acceptance invalidates the same-email Pending group.
+- From a verified Pending invitation, an invitee with an existing AthleteProfile linked to `auth.uid()` may block its Coach. The server derives the Athlete from `auth.uid()` and the Coach from the immutable invitation, then invalidates Pending invitations for that same Coach and normalized recipient email; invitations from other Coaches remain unchanged. A first-time invitee without an AthleteProfile cannot block without violating PD-UX-01 and may reject instead. Unblock behavior is not defined by the approved MVP baseline and is outside this bounded slice. Do not expose an unblock command or UI; any future unblock lifecycle requires a separate product decision. Block history remains server-only and invalidated invitations are not restored.
 
 ### 28.3 Publications and immutable snapshots
 
@@ -1200,7 +1205,7 @@ The following is a conceptual relational design to be validated against the repo
 **`publication_media_references`**
 - UUID primary key; publication FK; stable asset ID and immutable asset version; storage bucket/object path; creation timestamp.
 - Never store a temporary signed URL as the durable media identity.
-- Concrete object versioning, retention and deletion behavior remain open under D-04.
+- Immutable object revision identity is resolved in Section 33.4. Retention, legal hold and deletion timing remain subject to D-05.
 
 ### 28.4 Execution aggregate
 
@@ -1219,7 +1224,7 @@ The following is a conceptual relational design to be validated against the repo
 **`executed_sets`**
 - UUID primary key; executed exercise FK; sort order; nullable reps; nullable numeric load; nullable load unit; nullable actual RPE; nullable notes; timestamps.
 - Server validation distinguishes a performed set from a non-performed set. Reps are required for performed sets. Do not encode unperformed sets as performed rows with zero values.
-- Exact set semantics, units, partial performance and volume calculation remain subject to D-06.
+- Set semantics, units, partial performance and descriptive volume are resolved in Section 33.6.
 
 **`execution_revisions`**
 - UUID primary key; execution FK; author Auth FK; target type/ID; field path; original value JSONB; new value JSONB; optional reason; creation timestamp.
@@ -1249,28 +1254,55 @@ The following is a conceptual relational design to be validated against the repo
 
 - All new domain tables enable RLS; child policies must not be more permissive than parent-resource policies.
 - Use restrictive FK delete behavior for historical records. Domain deletion is logical or handled by an explicit retention workflow; cascade deletion must not silently erase execution history or audit records.
-- Add check constraints for lifecycle values, validity windows, positive version numbers, nonnegative ordering, and field-level numeric bounds once D-06 is resolved.
+- Add check constraints for lifecycle values, validity windows, positive version numbers, nonnegative ordering and the field-level numeric bounds defined in Section 33.6.
 - Add indexes for every RLS join path and common access path (Coach, Athlete, relationship, publication, execution, status, timestamps); validate with query plans rather than indexing every column.
 - Cross-row invariants (single Active Coach, one InProgress execution, invitation acceptance, revocation serialization) require both database constraints and transactional server operations.
 - Never broaden existing `coach_entities` RLS to implement Athlete sharing.
 
-## 29. Open decisions and corrections to the technical baseline
+## 28.2 PD-UX-05 — Customer mapping created only on verified acceptance
 
-The authoritative open-decision identifiers remain those in Section 20:
-- D-01: InProgress execution behavior after publication withdrawal.
-- D-02: completion validation for extra exercises.
-- D-03: handling Pending invitations when the Athlete already has an Active relationship.
-- D-04: immutable media versioning and retention.
-- D-05: personal-data retention/deletion policy.
-- D-06: exact set schema, partial performance, units, and volume calculation.
-- D-07: quantitative performance, availability, RPO and RTO targets.
-- D-08: RPC, Edge Function, database constraint and service boundaries.
-- D-09: email provider and delivery configuration.
-- D-10: expected volumes and infrastructure sizing.
+**Status:** Approved by the Project Owner — 2026-12-18.
 
-The earlier chat-level recommendation to let an InProgress execution continue after publication withdrawal is not an approved decision and does not close D-01. The implementation must preserve the current explicit open status until a product decision is recorded.
+- Sending a Pending invitation does not create a Customer→AthleteProfile mapping, provisional mapping or unbound mapping row.
+- A Pending invitation is anchored to the immutable Coach-owned Customer context and recipient email; it does not require an AthleteProfile or mapping FK to exist.
+- Only after successful token, expiry and verified-email checks does the acceptance transaction resolve/reuse the AthleteProfile for the authenticated Auth user and create the explicit mapping for the invitation's Coach-owned Customer context.
+- Mapping creation, Auth-user/profile link (when a new profile is required), relationship activation, winning invitation acceptance, same-normalized-email competitor invalidation and audit/outbox intent must share one atomic transaction.
+- If any step fails, no partial profile link, mapping, relationship or invitation terminal transition may remain.
+- Option of creating an unbound/provisional mapping at invitation time is rejected.
+- Mapping archive/reactivation, historical mapping reuse and active uniqueness semantics remain technical design decisions; this approval does not prescribe a physical schema or migration.
 
-The proposed schema and contracts are design artifacts, not deployed implementation. No migration, RPC, RLS policy, Edge Function, Flutter screen, or automated test is implied to exist by this document.
+The Pending invitation must retain a stable reference to the Coach-owned Customer context and revalidate Customer existence, type, ownership and non-deleted state during acceptance. It must not use email to discover or claim an AthleteProfile.
+
+## 28.1 PD-UX-04 — Competing invitation correlation by normalized recipient email
+
+**Status:** Approved by the Project Owner — 2026-12-18.
+
+- Until acceptance, Pending invitations with the same normalized recipient email are considered competing invitations, including invitations issued by different Coaches.
+- Canonical comparison is case-insensitive `lower(trim(email))`. Provider-specific alias folding is not allowed: plus-tags, dots and other provider-specific transformations are not removed or inferred.
+- The recipient email and its normalized comparison value are immutable after an invitation is issued.
+- Acceptance requires an authenticated user whose current Auth email is verified and normalizes to the invitation's stored recipient value.
+- A successful acceptance resolves or creates the AthleteProfile using the authenticated Auth user identity, then invalidates every other Pending invitation with the same normalized recipient email atomically.
+- Email is only an invitation-correlation key. It is not a permanent Athlete identity and must never be used to search for, expose, claim or auto-merge an unlinked AthleteProfile.
+- If the Auth email changes before acceptance, the old invitation no longer matches; the Coach must revoke it and issue a new invitation to the new address. After acceptance, Auth user ID and the linked AthleteProfile remain authoritative; subsequent email changes do not alter the established relationship or mapping.
+- Invitations sent to different normalized email addresses are not assumed to belong to the same person and are not correlated before acceptance. The one-active-Coach-per-Athlete invariant remains the final backstop if a different-address invitation is later presented by the same Auth user.
+
+**Technical validation boundary:** the exact Supabase Auth email canonicalization behavior must be verified against the pinned runtime. The product comparison rule is approved; this decision does not approve a physical schema, locking primitive or migration.
+
+## 29. Decision register status and corrections to the technical baseline
+
+The decision register in Section 20 remains authoritative, with dispositions consolidated in Section 33:
+- D-01 — **Resolved:** an InProgress execution may continue after publication withdrawal/supersession while the relationship remains Active; revocation freezes it.
+- D-02 — **Resolved:** extra exercises use the same Completed/Skipped and performed-set validation as prescribed exercises.
+- D-03 — **Resolved:** first successful acceptance invalidates competing Pending invitations; PD-UX-04 defines the pre-acceptance competing group as the same normalized recipient email. An Active relationship blocks new invitation creation/acceptance.
+- D-04 — **Technical direction approved:** immutable private media object revisions and exact snapshot references; retention/deletion remains subject to D-05. Publication media is currently deferred from MVP by the later product scope decision.
+- D-05 — **External legal/privacy gate:** retention, deletion, backup propagation and legal basis require approval.
+- D-06 — **Resolved:** performed-set schema, units, RPE and volume semantics are specified in Section 33.6.
+- D-07 — **Operational gate:** numeric performance, availability, RPO and RTO targets require workload/infrastructure evidence.
+- D-08 — **Technical direction approved:** PostgreSQL constraints/RLS/narrow transactional RPCs and server-side workers/Edge Functions for external side effects.
+- D-09 — **Partially resolved:** vendor-neutral asynchronous email contract is defined; provider/account/domain/sender configuration remains open.
+- D-10 — **Operational gate:** workload and capacity assumptions require estimation and pilot evidence.
+
+The former paragraph stating that D-01 remained open is obsolete and superseded by Section 33.1. The proposed schema and contracts remain design artifacts, not deployed implementation. No migration, RPC, RLS policy, Edge Function, Flutter screen or automated test is implied to exist by this document.
 
 ## 30. Repository compatibility review — verified against current main
 
@@ -1349,7 +1381,7 @@ The current plan source is mutable and can be published repeatedly. A new public
 - Supersede the prior current publication for that same scope, without changing its snapshot.
 - Preserve old publication and execution history.
 - Prevent a not-yet-started session from an older superseded publication from starting.
-- Keep an already-started execution bound to its original publication snapshot, subject to the still-open withdrawal policy and relationship lifecycle.
+- Keep an already-started execution bound to its original publication snapshot. It may continue while the relationship remains Active after withdrawal/supersession; relationship revocation freezes it.
 
 Add a self-reference such as superseded_by_publication_id or equivalent lifecycle metadata if needed for traceability. Enforce unique (coach_user_id, source_plan_id, athlete_profile_id, version_number). The exact treatment of a prior Withdrawn publication when a new version is published must be deterministic and tested.
 
@@ -1365,9 +1397,9 @@ A publication version naturally scopes execution identity. A new publication has
 - Invitation acceptance must receive the raw single-use invitation token (or an equivalent unguessable secret), not only an invitation UUID. The database stores only a cryptographic hash; the RPC compares the supplied token hash in constant time where supported.
 - The verified email must be read from trusted Auth server state, including verification status, not accepted from request JSON or solely from a potentially stale client field.
 - The token and verified-email checks are both required: the token proves possession of the invitation; the verified email binds it to the intended identity.
-- Pending invitation uniqueness is enforced by a partial unique index on the Coach + Customer mapping for Pending state. Different Coaches may have Pending invitations for the same AthleteProfile.
-- An expired Pending invitation is unusable even if a background job has not yet materialized its status as Expired.
-- Invitation creation, rejection, cancellation, resend, and block/unblock commands require their own contracts; they are not covered by the nine commands in Section 27.
+- Pending invitation uniqueness is enforced per Coach + owned Customer context, not through a pre-existing Customer→Athlete mapping. Same-normalized-email invitations from different Coaches form the competing group.
+- An expired Pending invitation is unusable even if a background job has not yet materialized its status as Expired. Create-invitation must expire stale Pending rows for the same Coach/Customer context before inserting a replacement; acceptance must persist Expired before returning the typed expiry result.
+- Invitation rejection, cancellation, resend and the approved block command require explicit API contracts and tests. Unblock remains outside MVP scope pending a separate product decision. The current critical-command table is a baseline, not an exhaustive public API inventory.
 
 ### 31.5 Source ownership validation
 
@@ -1455,3 +1487,278 @@ In addition to AUTH-01..18:
 - SECURITY DEFINER helpers cannot be used to enumerate arbitrary users, profiles, invitations or executions.
 
 No SQL policy or function should be considered accepted until these tests run against a local Supabase instance with multiple authenticated JWT identities.
+
+## 33. Refinement decisions — recommended baseline
+
+This section resolves the product/technical questions where a safe and coherent default can be selected from the already approved behavior. These decisions refine, and do not override, Sections 1–19 or the approved R-01–R-233 requirements. Where legal review, workload evidence or provider configuration is required, the recommendation is recorded without fabricating a final external decision.
+
+### 33.1 D-01 — InProgress execution after publication withdrawal
+
+**Decision:** an execution that was already InProgress when its publication is withdrawn may continue to be saved and completed, provided the Coach–Athlete relationship remains Active.
+
+- Withdrawal blocks new execution starts immediately.
+- An existing InProgress execution remains bound to its immutable publication snapshot.
+- The Athlete may save, resume and complete that execution.
+- A Completed or Abandoned execution remains unchanged.
+- Relationship revocation still freezes InProgress executions and takes precedence over this rule.
+- The withdrawn publication remains unavailable for starting any new execution.
+
+Rationale: publication withdrawal prevents future use of a prescription without invalidating work already underway. This is intentionally different from relationship revocation, which terminates the authorization context itself.
+
+### 33.2 D-02 — Completion validation for extra exercises
+
+**Decision:** extra exercises follow the same completion classification rules as prescribed exercises.
+
+- Every prescribed or extra exercise must be explicitly Completed or Skipped before the execution can be completed.
+- An extra exercise marked Completed may contain zero or more performed sets; if a performed set exists, repetitions are required.
+- A skipped exercise must not contain performed sets.
+- Unperformed sets are not persisted as performed-set rows and must not be represented with zero repetitions or zero load.
+- Extra exercise data belongs only to the execution and never changes the publication snapshot.
+
+### 33.3 D-03 — Pending invitations when an Athlete has an Active relationship
+
+**Decision:** an Athlete with an Active relationship cannot accept another invitation. Under PD-UX-04, Pending invitations with the same normalized recipient email are competing invitations; successful acceptance invalidates all other Pending invitations in that group atomically.
+
+- While no relationship is Active, Pending invitations from different Coaches may coexist, including invitations to the same normalized recipient email.
+- A successful acceptance resolves the accepting Auth user's AthleteProfile, binds only the winning invitation's owned Customer context, creates one Active relationship, and invalidates every other Pending invitation with the same normalized recipient email in the same transaction.
+- A Pending invitation to a different email address is not assumed to belong to the same person. If later presented by an Auth user who already has an Active relationship, acceptance is rejected and cannot create a second relationship.
+- A new relationship after revocation requires a newly created invitation and token.
+- Invitation creation may reject an Active relationship only where the target identity is already known through an explicit existing mapping. It must not search for an AthleteProfile by recipient email; verified acceptance is the authoritative identity-resolution gate.
+- A block remains an independent control. A blocked Coach cannot create an invitation when an exact existing mapping identifies the target AthleteProfile and cannot complete acceptance. For an unmapped recipient, a Pending invitation may be created because email-based AthleteProfile lookup is prohibited; acceptance checks the block after Auth-linked profile resolution and fails closed.
+
+### 33.4 D-04 — Immutable media versioning and retention
+
+**Decision:** use immutable object identity in private Supabase Storage; do not rely on overwritable object paths or temporary signed URLs.
+
+- Each uploaded media revision receives a new, non-reused object key. The key should include a generated immutable asset/revision identifier; content hash is stored as integrity metadata.
+- Publication snapshots reference the exact immutable asset revision and object key.
+- Replacing media creates a new object revision; it never overwrites an object referenced by an existing publication.
+- Storage buckets remain private. Access is granted only after resource authorization, using short-lived signed URLs or an equivalent authenticated delivery mechanism.
+- Deletion of an object is prohibited while a retained publication references it.
+- Retention, legal hold, deletion timing and orphan cleanup follow the approved data-retention policy; D-05 remains subject to privacy/legal review.
+- A missing or inaccessible historical object must be surfaced as unavailable media, not silently substituted with the latest revision.
+
+### 33.5 D-05 — Personal-data retention and deletion
+
+**Recommendation, not a legal determination:** implement a purpose-specific retention and deletion workflow, but do not hard-code retention periods until privacy/legal review approves the applicable purposes, lawful bases, statutory obligations and data-subject request handling.
+
+The technical baseline is:
+- Support deletion/anonymization workflows by data category rather than cascading deletion across the entire relationship graph.
+- Preserve referential integrity while a deletion request is being assessed or legally restricted.
+- Remove or irreversibly anonymize personal data when the approved policy requires it; retain only the minimum records that have a documented retention basis.
+- Separate operational audit metadata from personal execution content. Audit retention does not authorize access to deleted or restricted business data.
+- Propagate deletion decisions to backups according to a documented backup-expiry/restore-reconciliation procedure.
+- Record request state, scope, decision, execution evidence and exceptions without duplicating the personal data being deleted.
+
+**Open external gate:** legal/privacy review must approve the retention schedule and deletion matrix before production launch. No number of days or years is inferred here.
+
+### 33.6 D-06 — Execution set schema, partial performance and volume
+
+**Decision:** normalize performed sets and do not persist placeholder rows for sets that were not performed.
+
+- A performed set has a positive integer reps value.
+- load_value is optional and non-negative. If supplied, load_unit is mandatory and must be one of the explicitly supported units (kg, lb); a unit without a load value is invalid.
+- Actual RPE is optional and is represented as a numeric value from 0 through 10. RIR is not part of this baseline.
+- Notes and performed timestamp are optional.
+- A set row represents an actually performed set only. No zero/default values are synthesized for missing performance.
+- Partial performance is represented by storing only performed sets and classifying the containing exercise as Completed or Skipped. The product does not require the athlete to account for every prescribed set individually.
+- Completed means the athlete considers the exercise completed, not that every prescribed set/repetition/load target was achieved. Actual performance remains descriptive.
+- Volume is derived only from rows with both reps and load. It is calculated as reps × load_value, grouped by unit. Missing load excludes that set from load-volume calculations; it is not treated as zero.
+- Do not aggregate kg and lb values in one total unless a documented, deterministic conversion is applied. Preserve original values and units.
+- Missing data is distinct from zero. Statistics must expose coverage/availability where relevant and must not infer unrecorded performance.
+
+The database and API schema must enforce these rules consistently. Numeric precision and allowed RPE step increments must be documented in the API contract; use decimal precision sufficient for half-point RPE values.
+
+### 33.7 D-07 — Numeric performance, availability, RPO and RTO
+
+**Decision:** do not invent numeric SLO, availability, RPO or RTO targets before workload and hosting topology are measured. Establish the measurement and release-gate framework now.
+
+- Instrument API/RPC latency, error rate, database saturation, queue age, notification delivery latency, storage failures and critical workflow success rates.
+- Define SLI measurement windows and alert thresholds during deployment design.
+- Establish baseline load tests using expected user, relationship, publication, execution and media volumes.
+- Set availability objectives and p95/p99 latency targets from measured baseline and business impact.
+- Set RPO/RTO only after backup frequency, point-in-time recovery availability, restore duration and operational ownership are verified.
+- A production launch requires approved numeric targets, monitoring, alert routing, backup verification and a successful restore rehearsal.
+
+**Open operational gate:** numeric targets and capacity thresholds remain pending workload assumptions and environment validation.
+
+### 33.8 D-08 — Backend implementation boundaries
+
+**Decision:** adopt the following hybrid allocation as the implementation baseline.
+
+- PostgreSQL constraints and indexes enforce local invariants and concurrency backstops.
+- Narrow PostgreSQL RPC functions own transactional domain operations: invitation acceptance/rejection/revocation, relationship activation/revocation, publication creation/withdrawal, execution start/save/complete/abandon/revision, and other multi-row state transitions.
+- RLS is the permanent data-access boundary for authenticated reads and any explicitly permitted row-level operations.
+- Supabase Edge Functions or an equivalent server-side worker handle external effects and asynchronous orchestration: email delivery, media processing and outbox dispatch.
+- External network calls must not execute inside database transactions.
+- Service-role credentials are server-only and must never be embedded in Flutter. Prefer caller-scoped RPC for user-initiated operations; use service-role access only for narrowly scoped worker duties.
+- Flutter performs presentation, navigation, local validation and non-authoritative caching only.
+- Triggers enforce immutability and defensive invariants; they do not replace RPC authorization or RLS.
+- Every SECURITY DEFINER function requires a dedicated owner/privilege review, fixed safe search_path, fully qualified object references, explicit EXECUTE grants and negative authorization tests.
+
+The exact function signatures and deployment packaging remain technical implementation details, but this responsibility split is the approved direction.
+
+### 33.9 D-09 — Email provider and delivery configuration
+
+**Decision:** keep the domain independent of a specific email vendor. Define a provider adapter and select/configure the concrete provider during environment provisioning.
+
+- Email is sent only by a server-side worker consuming the transactional outbox.
+- Provider credentials are stored in server-side secrets management and are never exposed to Flutter or database-readable client tables.
+- Templates are version-controlled, localized, and receive only the minimum invitation data needed for delivery.
+- Delivery is at-least-once; provider message IDs, attempt count, last error category and retry schedule are recorded without storing credentials or raw invitation tokens in logs.
+- Retry transient failures with bounded exponential backoff and jitter; permanent recipient/configuration failures are terminal and visible to operational monitoring.
+- Apply provider/account rate limits and abuse controls to invitation creation and resend.
+- Invitation state and seven-day validity are independent of email delivery success. Resending a Pending invitation sends the same invitation/token and does not reset expiry.
+- In-app invitation access remains available even if email delivery fails.
+
+**Open procurement/configuration gate:** concrete provider, account, domain verification, sender identity and production rate limits must be selected before production email delivery is enabled. No provider is assumed to be configured in the repository.
+
+### 33.10 D-10 — Expected volumes and infrastructure sizing
+
+**Decision:** use a workload model and measured capacity rather than unsupported user-count assumptions.
+
+The sizing model must separately estimate:
+- Registered Coach and Athlete accounts, including dual-capability accounts.
+- Active relationships and pending invitation creation/resend rates.
+- Publications per relationship, snapshot size and media references.
+- Executions per Athlete per week, sets/exercises per execution and revision growth.
+- Notification/outbox event rate and retry backlog.
+- Concurrent active users and peak write contention.
+- Data retention horizon, storage growth, backup size and restore duration.
+
+Before production, record low/base/high scenarios, run representative database and API load tests, inspect query plans for RLS paths, validate index and storage growth, and verify queue-drain capacity after an outage.
+
+**Open operational gate:** numeric volume assumptions require product rollout estimates and observed pilot telemetry. Do not select infrastructure tiers or capacity limits from guesswork.
+
+### 33.11 Decision status summary
+
+| Decision | Status | Baseline |
+|---|---|---|
+| D-01 | Resolved | Existing InProgress execution continues after publication withdrawal; relationship revocation freezes it |
+| D-02 | Resolved | Extra exercises use the same classification and performed-set validation |
+| D-03 | Resolved | Acceptance invalidates competing Pending invitations; active relationship blocks new acceptance/invitation |
+| D-04 | Resolved technically | Immutable private object revisions; retention governed by D-05 |
+| D-05 | External approval required | Technical deletion workflow defined; legal retention schedule remains open |
+| D-06 | Resolved | Normalized performed sets, optional load/RPE, explicit units, descriptive volume |
+| D-07 | Operational gate | SLI/SLO framework defined; numeric targets await workload and infrastructure validation |
+| D-08 | Resolved direction | RLS + transactional RPC + server-side Edge Functions/workers |
+| D-09 | Partially resolved | Vendor-neutral adapter; concrete provider configuration remains open |
+| D-10 | Operational gate | Workload model defined; numeric sizing awaits estimates and pilot telemetry |
+
+No unresolved item above authorizes bypassing the security, privacy, compatibility or release gates elsewhere in this document.
+
+
+## 34. Cross-document refinement review — consistency baseline
+
+### 34.4 Regression test additions
+
+The database test suite must additionally prove:
+
+- A Pending invitation older than seven days is transitioned to Expired during a replacement-invitation transaction, allowing a new token without relying on a scheduled worker.
+- Acceptance of an expired invitation persists the Expired state and does not link the AthleteProfile or create a relationship.
+- Concurrent create-invitation calls for the same Coach/Customer context produce one Pending invitation. Concurrent invitation creation/acceptance for the same normalized recipient email serialize on that email coordination key; acceptance also serializes on Auth user/profile identity. The exact database lock primitive and final FK-driven order require CA-01/CA-02 validation.
+- Acceptance of one invitation invalidates all other Pending invitations with the same normalized recipient email atomically. Concurrent same-email acceptance attempts produce at most one Active relationship and one AthleteProfile per Auth user. Different-address invitations are not presumed to share identity; the Active-relationship invariant blocks a second relationship if one is later presented.
+- A worker crash after claiming an outbox row is recovered after lease expiry; the previous worker cannot acknowledge or reschedule the row with a stale lease token.
+- Repeated outbox delivery creates one logical in-app notification per recipient/event and does not duplicate email intent rows.
+- A Pending or Skipped execution exercise cannot contain performed sets; a Completed exercise may contain zero or more performed sets; all performed sets require positive repetitions.
+- A revision cannot target an exercise or set belonging to a different execution, and non-allowlisted field paths are rejected.
+- Publication supersession links only publications for the same relationship and AthleteProfile, and concurrent publish operations allocate unique ordered versions.
+
+
+This section records the integrated review of the product baseline, relational schema draft and SQL security/RPC design. It supersedes stale statements in earlier sections where explicitly noted; it does not authorize implementation or production data changes.
+
+### 34.1 Resolved consistency corrections
+
+- Relationship and invitation states are separate. Relationship states are Active/Revoked; invitation states are Pending/Accepted/Rejected/Revoked/Expired/Invalidated.
+- Pending invitations from different Coaches may coexist while no Active relationship exists. Under PD-UX-04, invitations with the same normalized recipient email are the competing group; the first successful acceptance invalidates every other Pending invitation in that group atomically. Different-address invitations are not assumed to belong to the same person.
+- An expired Pending invitation must be transitioned to Expired before a replacement invitation for the same mapping is inserted. Expiry is evaluated server-side; a background expiry worker may update inbox presentation, but correctness must not depend on that worker running.
+- Invitation creation/acceptance must serialize by normalized recipient-email coordination key; acceptance additionally serializes by Auth-user/profile key before mutating invitation, Customer, mapping and relationship rows. The exact PostgreSQL lock primitive and final FK-driven row order remain CA-03/CA-04 design work and must be validated on the pinned CA-01/CA-02 environment. The former AthleteProfile-first lock order is incompatible with invitation creation before profile resolution.
+- Publication withdrawal and supersession block new execution starts but do not invalidate an existing InProgress execution while the relationship remains Active. Relationship revocation freezes it using `frozen_at`; Frozen is not an execution lifecycle status.
+- The notification outbox requires an explicit lease/claim contract. A dispatcher claims work atomically, records a lease expiry and claim token/worker identity, and may acknowledge/retry only while it owns the current lease. Inbox insertion remains idempotent on `(recipient_user_id, event_id)`.
+
+### 34.2 Remaining technical validation findings
+
+The following are implementation blockers for the first executable migration set, not reasons to reopen approved product behavior:
+
+1. **Schema validity:** execute the DDL against the pinned Supabase/PostgreSQL version and verify all self/composite foreign keys, generated columns, partial indexes and check constraints through catalog assertions.
+2. **Child-row integrity:** enforce execution → exercise → set/revision ownership through narrowly scoped RPCs and parent-row locks. Add negative tests proving that a target exercise/set cannot be referenced across executions.
+3. **Revision integrity:** validate `target_type`, `target_id` and allowlisted `field_path` against the actual parent aggregate; the current polymorphic target cannot be guaranteed by a simple FK.
+4. **Lifecycle constraints:** validate exercise/set state combinations (Pending/Skipped exercises cannot contain performed sets; Completed exercises may contain zero or more sets) in the same transaction that saves/completes an execution.
+5. **Invitation expiry:** ensure create-invitation expires stale Pending rows for the mapping before applying the one-Pending-per-mapping uniqueness rule; acceptance must atomically transition an expired invitation to Expired and return the typed expiry error.
+6. **Outbox lease:** add lease ownership/expiry fields and a reclaimable atomic claim operation. A status-only Processing flag is insufficient to recover safely after worker crashes.
+7. **RLS migration sequencing:** every table must have RLS enabled and anon/client grants revoked in the migration that creates it. Purpose-specific policies and RPC grants may be added later, but there must be no intermediate exposed table.
+8. **Publication supersession:** verify the supersession target belongs to the same relationship and AthleteProfile, is a distinct publication, and is the new version created in the same transaction. Concurrent publish operations must serialize on a stable source-plan/recipient coordination key.
+9. **Legacy mapping:** verify Customer owner/type/id at mapping creation and every source-plan publication. Do not infer identity or backfill execution values that cannot be reconstructed.
+10. **Operational gates:** D-05 legal/privacy approval, D-07 numeric SLO/RPO/RTO, D-09 provider provisioning and D-10 capacity estimates remain external release gates.
+
+### 34.3 Refinement exit criteria and phase boundary
+
+**Product Discovery and requirements refinement is complete** when the three artifacts agree on approved product behavior, lifecycle state machines, business invariants, authorization expectations, critical command contracts, data ownership, exception handling and testable acceptance criteria. The cross-document review has reconciled the identified contradictions and recorded the remaining matters as implementation or external release gates rather than unresolved product behavior.
+
+The following deliverables form the handoff baseline:
+
+- This document: approved product scope, user-facing behavior, business rules, user stories, acceptance criteria, decision register and product constraints.
+- `docs/sql/coach-athlete-schema-review.sql`: proposed relational entities, keys, constraints and indexes; review draft only.
+- `docs/sql/coach-athlete-security-rpc-review.md`: authorization model, RLS/grant strategy, privileged command responsibilities, transaction/concurrency contracts, migration sequence and database test plan.
+
+The refinement closure does **not** certify that the proposed SQL compiles or that security controls have passed execution tests. Those are implementation-validation gates and must be completed by the engineering workflow before production use.
+
+### 34.4 Technical validation gates for implementation
+
+The following work is carried forward to the implementation phase. It does not require further product discovery unless validation reveals a contradiction with an approved requirement:
+
+- Replay the proposed schema as executable migrations on a clean local Supabase stack and upgrade a sanitized legacy-shaped database.
+- Validate PostgreSQL constraints, composite/self foreign keys, generated columns, indexes and transaction behavior against the pinned platform version.
+- Implement and test deny-by-default RLS, grants, SECURITY DEFINER ownership/search_path and RPC authorization.
+- Run the pgTAP/RLS role matrix, including anonymous, two Coaches, two Athletes, a dual-capability account and worker identity.
+- Run independent-session concurrency tests for invitation creation/expiry/acceptance, publication supersession, execution start and relationship revocation.
+- Test Storage object versioning, access revocation, signed URL expiry, outbox leases, retries, deduplication and crash recovery.
+- Obtain privacy/legal approval for retention, deletion, legal holds and backup propagation (D-05).
+- Set numeric availability, latency, RPO and RTO objectives after workload validation (D-07).
+- Provision the email provider, sender domain, secrets and rate limits (D-09).
+- Confirm workload assumptions and infrastructure sizing using rollout estimates and pilot telemetry (D-10).
+
+If a technical test fails, the implementation team must correct the design or raise a specific change request. It must not silently weaken an approved product rule to make a test pass.
+
+### 34.5 Refinement closure
+
+- Product requirements R-01–R-233 and decisions D-01–D-10 have been consolidated. D-01, D-02, D-03 and D-06 are resolved; D-04 and D-08 have an approved technical direction. D-05, D-07, D-09 and D-10 are explicit external/operational gates.
+- No unresolved product behavior is being treated as implicitly approved. Any newly discovered ambiguity during implementation must be recorded as a change request with impact analysis.
+- The next phase is technical implementation planning and local validation, not another round of broad product discovery.
+- The DDL and security artifacts remain proposals until implemented and tested. No claim of successful SQL execution, RLS validation, concurrency testing or production readiness is made by this closure.
+
+No Flutter implementation, executable migration, production migration, backfill or cutover is included in this refinement review.
+
+
+### PD-UX-06 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If the Customer referenced by a Pending invitation has been deleted or is no longer owned by the inviting Coach when acceptance is attempted, acceptance must fail closed. The invitation must transition to `Invalidated` atomically. The failed attempt must create or link no AthleteProfile, create no Customer–Athlete mapping, activate no Coach–Athlete relationship, and leave no partial side effects. This rule applies even when the recipient's Auth email is verified and matches the immutable normalized invitation recipient.
+
+The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
+
+
+### PD-UX-07 — Existing active relationship blocks acceptance and invalidates same-email pending invitations
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If verified invitation acceptance resolves to an Athlete identity that already has an Active Coach–Athlete relationship, acceptance must be rejected. The existing Active relationship remains unchanged. No new AthleteProfile is created or linked, no Customer–Athlete mapping is created, and no new relationship is activated. As part of the same atomic outcome, every other Pending invitation in the same normalized-recipient-email group, including the attempted invitation, transitions to `Invalidated`.
+
+This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
+### PD-UX-08 — Block enforcement with invite-first identity privacy
+
+**Status:** Approved by the Project Owner under the standing instruction to proceed with the recommended solution — 2026-12-18.
+
+A block prevents a new Coach–Athlete relationship but does not revoke an existing relationship. Because the invite-first flow deliberately does not resolve an AthleteProfile by recipient email, the server applies block checks only when the target identity is authoritatively known:
+
+1. **Invitation creation with an exact existing mapping:** when the Coach/Customer pair already has a mapping to an AthleteProfile, check the Athlete/Coach block before creating or delivering a new invitation. If blocked, reject with a generic unavailable outcome and disclose no block/profile information.
+2. **Invitation creation without a mapping:** do not look up Auth users or AthleteProfiles by recipient email. A Pending invitation may be created and delivered because the target identity is not yet known.
+3. **Block from a Pending invitation:** the verified invitee may invoke `block_coach(invitation_id, idempotency_key)` only if an AthleteProfile is already linked to `auth.uid()`. The server must not create an AthleteProfile as a side effect of blocking; PD-UX-01 permits profile creation only during successful verified acceptance. The server verifies the invitation's current normalized recipient email, derives the Coach from the immutable invitation, creates the block history row and invalidates Pending invitations for that same Coach and normalized recipient email with reason `coach_blocked`. Other Coaches' invitations are not invalidated. If no AthleteProfile exists, the block action is unavailable and the invitee may reject the invitation; no profile or block row is created.
+4. **Verified acceptance:** after verifying Auth identity and resolving the AthleteProfile only by `auth.uid()`, check the block before mapping or relationship writes. If blocked, invalidate the attempted invitation and every Pending invitation in the same normalized-email group, using reason `coach_blocked`; create no mapping or relationship and preserve any existing relationship.
+5. **Unblock:** not defined in the approved MVP baseline and excluded from this slice. No unblock command or UI is exposed; any future unblock lifecycle requires a separate product decision.
+6. A blocked Coach is never told that a block exists. The recipient receives only a generic unavailable result. Email, name and phone are never used as permanent identity or profile lookup keys.
+
+This adopts Option A in `docs/coach-athlete-open-product-decision-recommendations.md` §9. It explicitly accepts that a blocked Athlete may still receive a Pending invitation when no explicit mapping identifies that Athlete. The block remains effective against establishing a new relationship. Options based on email-to-profile lookup or email-keyed blocks are rejected.
+
+| BASE-110 | A block prevents a new Coach–Athlete relationship. Invitation creation checks the block only when an exact existing mapping identifies the Athlete; otherwise no email-based profile lookup is allowed and the Pending invitation may be created. Verified acceptance checks the block after Auth-linked profile resolution and, if blocked, invalidates the same-email Pending group without mapping/relationship writes. | PD-UX-08 | P2 block/mapping contract; P3 invitation create/accept; P4 Coach invitation and Athlete inbox; P5 CA-03/CA-04/CA-06/CA-07 | ID-035–ID-039; SEC-002/003; INV-022/023 | CA-03/04/06/07 | Designed — not run |
