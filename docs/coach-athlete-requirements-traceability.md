@@ -493,3 +493,22 @@ The logical implementation contract **docs/coach-athlete-ca03-ca04-implementatio
 ## CA-03/CA-04 traceability addendum
 
 The logical implementation contract **docs/coach-athlete-ca03-ca04-implementation-contract.md** is the authoritative source for CA-03/CA-04. Link verification additions ID-016–ID-034 to relevant BASE requirements during implementation task refinement. Existing INV-022 and INV-023 remain canonical PD-UX-06/PD-UX-07 acceptance cases. All cases remain Designed — not run; this addendum does not create test-pass evidence.
+
+## 7. Bounded identity/mapping RTI task traceability — 2026-12-18
+
+The implementation-ready task breakdown is **`docs/coach-athlete-ca03-ca04-rti-implementation-package.md` §11**. This crosswalk links its RTI tasks to existing canonical verification suites; it does not create new test-pass evidence.
+
+| RTI task | Requirement/decision coverage | Verification references | Required evidence |
+|---|---|---|---|
+| RTI-01 Repository preflight | BASE-001–BASE-007, BASE-099–BASE-109; PD-UX-01/05/06/07; CA-01 Customer source boundary | OPS-004; ID-017/018/031 | Exact Customer CRUD/delete call paths, migration/schema references, Auth usage and non-interference inventory |
+| RTI-02 Migration/runtime harness | BASE-101/106; CA-02 runtime isolation | MIG-001; CA-02 catalog/RLS/concurrency suites | Pinned runtime manifest, local-only target proof, clean replay and retained logs |
+| RTI-03 Identity and mapping schema | BASE-001–BASE-007, BASE-029–BASE-030, BASE-099–BASE-105; PD-UX-05 | ID-001–ID-010; SEC-002/004 | Catalog proof for Auth uniqueness, immutable mapping identity and partial uniqueness |
+| RTI-04 Invitation schema | BASE-003–BASE-007, BASE-029–BASE-030, BASE-105; PD-UX-01/04/05 | ID-011–ID-018; INV-001/005/009 | Invite-first schema, token/state constraints and absence of Profile/Mapping FK |
+| RTI-05 Transactional support schema | BASE-100/105; idempotency and audit requirements | IDEM-001–003; ID-028/029/033 | Minimal receipts, append-only audit, encrypted outbox and no plaintext token |
+| RTI-06 RPC security boundary | BASE-099–BASE-106; server-authoritative ownership | SEC-001–009; ID-033/034 | Role/grant/RLS matrix, helper execution restrictions, cross-account denial |
+| RTI-07 Invitation commands | BASE-001–BASE-007, BASE-029–BASE-030; PD-UX-01/04 | INV-001–INV-021; ID-025–030 | Create/list/inbox/resend/revoke/reject contract and idempotent terminal transitions |
+| RTI-08 Verified acceptance | BASE-001–BASE-007, BASE-029–BASE-030, BASE-105/108/109; PD-UX-04–07 | ID-016–ID-018, ID-022–ID-031, INV-022/023 | Atomic acceptance, same-email invalidation, no partial identity writes and concurrency evidence |
+| RTI-09 Mapping lifecycle | BASE-001–BASE-007, BASE-097; PD-UX-05 | ID-019–ID-021, ID-032 | Stable mapping ID, archive/reactivation, conflict and concurrent uniqueness proof |
+| RTI-10 End-to-end verification/handover | All in-scope BASE/PD-UX requirements | ID-001–ID-034; INV-001–INV-023; SEC-001–009; IDEM-001–003; MIG-001 | Evidence bundle tied to commit SHA, runtime version, test ID, timestamp and sanitized artifacts |
+
+All verification references remain **Designed — not run** until the corresponding implementation and test execution produces retained evidence. A task is not accepted merely because its requirement IDs appear in this table.
