@@ -1,6 +1,6 @@
 # Coach–Athlete — Preparation Roadmap
 
-**Status:** Preparation package ready for implementation planning; engineering acceptance pending  
+**Status:** Preparation package ready for implementation planning; single-owner self-review pending  
 **Scope:** Product and technical preparation only. No application implementation is authorized by this roadmap.  
 **Repository baseline:** `feature/coach-athlete-schema-draft`  
 **Related PR:** #347 (Draft)  
@@ -329,3 +329,37 @@ This section is the current roadmap status and supersedes earlier historical pro
 F1–F5 document reconciliation and planning baseline are complete in this branch subject to independent review of the generated diffs. F6 requires engineering participation; F7 requires the authorized disposable/remote technical evidence above. No application code, executable migration, remote Supabase mutation, runtime test, merge or PR Draft-state change is authorized or claimed.
 
 **Current status: READY FOR IMPLEMENTATION PLANNING; NOT READY FOR SPRINT COMMITMENT OR MIGRATION DEPLOYMENT until the corresponding gates are met.**
+
+
+## 18. Operating model and readiness path — single owner (2026-12-18)
+
+This section is authoritative and supersedes earlier references in this roadmap to Engineering Lead acceptance, workstream owners, team estimates or team participation.
+
+### 18.1 Accountability
+The project has one human contributor. The Project Owner is the Product Owner, Engineering Owner and sole implementer. All backlog decisions, estimates, sequencing, implementation, verification coordination and final self-review are owned by that person. Cursor may assist with analysis and implementation but does not replace owner review or acceptance.
+
+No additional team, QA function, Platform/Database workstream or external Engineering acceptance is a prerequisite. Where an activity requires external authorization, vendor configuration, legal/privacy policy or infrastructure evidence, that dependency remains explicit; single ownership does not remove it.
+
+### 18.2 Execution sequence
+1. Complete self-review of the PR diff and confirm the adopted BASE/PD-UX decisions and MVP boundaries.
+2. Select a bounded first slice from CA-01–CA-42 using dependencies and risk; keep CA-13/CA-40 deferred and preserve CA-28 independence from CA-13.
+3. Estimate each selected task from actual repository touchpoints, data/RPC/RLS scope, UX surfaces, integration dependencies, test setup and migration/rollback risk. Record uncertainty rather than inventing precision.
+4. Prepare the slice for Cursor with source requirements, design references, explicit non-goals, acceptance criteria, verification IDs and stop conditions.
+5. Implement only after the slice is marked READY FOR IMPLEMENTATION. Review the diff and run the applicable checks before accepting it.
+6. Treat schema/migration deployment and production release as separate readiness decisions with their own evidence.
+
+### 18.3 Readiness states
+| State | Meaning | Minimum evidence |
+|---|---|---|
+| READY FOR IMPLEMENTATION PLANNING | Documentation supports decomposition and estimation | Adopted baseline, traceability, design contracts and dependency map |
+| READY FOR IMPLEMENTATION | A bounded slice may be implemented | Owner self-review; complete slice requirements/AC; dependencies resolved or explicitly gated; no unresolved product ambiguity |
+| READY FOR MIGRATION | Database changes are safe to validate/deploy in the target context | Remote parity inventory, pinned disposable runtime, clean replay, catalog/grant/RLS/RPC and concurrency evidence |
+| READY FOR RELEASE | The scoped capability is eligible for production release | Relevant automated/manual test evidence plus D-05/D-07/D-09/D-10 and rollout/rollback readiness |
+
+These states are not interchangeable. Passing documentation review does not imply migration or release readiness.
+
+### 18.4 External and evidence-dependent gates
+The Project Owner is accountable for obtaining and recording evidence for remote Supabase parity, disposable database replay, RLS/grants/RPC/concurrency, D-05 privacy/legal policy, D-07 SLO/recovery, D-09 email-provider configuration and D-10 capacity. If an authoritative decision or environment access is unavailable, the dependent task remains blocked. Do not infer legal retention periods, numeric SLO/RPO/RTO, provider settings, workload capacity or successful test results.
+
+### 18.5 Current disposition
+The preparation package remains **READY FOR IMPLEMENTATION PLANNING**. Self-review, task-level estimation and first-slice selection are the remaining owner-controlled planning actions. No implementation, migration, remote mutation or release is authorized by this roadmap.
