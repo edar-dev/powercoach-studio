@@ -444,3 +444,17 @@ The lack of local Docker and a disposable hosted Supabase project does not preve
 **Route:** dedicated GitHub Actions job → ephemeral `ubuntu-latest` runner → local-only Supabase stack → clean migration replay → pgTAP/catalog/RLS suites → independent-session concurrency harness → redacted evidence artifacts.
 
 No hosted project, production credentials or local Docker is required. The dedicated workflow/test harness is not yet created or executed; this is a future implementation task, not current test evidence. See CA-02 §15.
+
+## 12. Bounded identity/mapping RTI package — 2026-12-18
+
+The first-slice physical and task-level handover is consolidated in **`docs/coach-athlete-ca03-ca04-rti-implementation-package.md`**. This supersedes earlier roadmap wording that CA-03/CA-04 physical decisions and task breakdown remain wholly open.
+
+- CA-01's `access_waitlist` ledger gap is closed for this bounded slice by the Project Owner's accepted historical exception. No repair or SQL replay is permitted.
+- CA-01 normalized-table provenance and Critical RLS findings remain separate and must not be touched by this slice.
+- CA-03/CA-04 logical contract is complete; physical target and PHY-01–PHY-08 dispositions are specified in the RTI package and physical-design proposal §11.
+- RTI-01–RTI-10 define the bounded implementation task sequence, acceptance criteria and verification references.
+- CA-02 GitHub Actions local-runtime route is documented, but workflow/runtime/tests remain Not run. These are mandatory before database-change acceptance/deployment, not evidence that may be assumed.
+- D-05/D-07/D-09/D-10 remain gates for their affected deletion, operations, email and rollout capabilities.
+- Project Owner self-review and acceptance of physical decisions remain pending.
+
+**Current readiness:** RTI package prepared for Project Owner review; not yet marked READY FOR IMPLEMENTATION until the owner completes RTI package §13. READY FOR MIGRATION and READY FOR RELEASE remain separate and blocked by their applicable evidence gates. No implementation or remote mutation is authorized by this roadmap update.
