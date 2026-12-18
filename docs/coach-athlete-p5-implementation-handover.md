@@ -512,3 +512,14 @@ Test catalogue entries remain **Designed — not run** until execution artifacts
 The current first-slice candidate is **Identity and explicit Customer mapping foundation (CA-01–CA-04)**. Its scope, dependency order, acceptance evidence, open design contract and blocked status are documented in [coach-athlete-first-slice-preparation.md](coach-athlete-first-slice-preparation.md).
 
 CA-01/CA-02 are evidence gates; CA-03/CA-04 are design-finalization tasks. PD-UX-04 same-normalized-email competition and PD-UX-05 acceptance-time mapping creation are approved. Pending-invitation physical persistence, mapping archive/reactivation/cardinality, active-relationship conflict behavior, lock order and required environment evidence remain open. This is not an implementation authorization.
+
+
+### PD-UX-06 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If the Customer referenced by a Pending invitation has been deleted or is no longer owned by the inviting Coach when acceptance is attempted, acceptance must fail closed. The invitation must transition to `Invalidated` atomically. The failed attempt must create or link no AthleteProfile, create no Customer–Athlete mapping, activate no Coach–Athlete relationship, and leave no partial side effects. This rule applies even when the recipient's Auth email is verified and matches the immutable normalized invitation recipient.
+
+The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
+
+**Implementation acceptance evidence required:** Test both Customer deletion and ownership transfer after invitation creation but before acceptance. In each case assert `Invalidated`, no AthleteProfile creation/link, no mapping, no relationship, and no partial audit/outbox intent inconsistent with the committed outcome.
