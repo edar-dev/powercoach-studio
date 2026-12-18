@@ -394,3 +394,14 @@ P2 is complete for **implementation planning** only when the physical-design tas
 ### 12.2 Invite-first identity-binding compatibility blocker
 
 The current draft field inventory for `coach_customer_athlete_mappings` and `coach_athlete_invitations` assumes that `athlete_profile_id` is available before invitation creation. PD-UX-01 makes that assumption invalid for first-time invitees. The final physical model must support a Pending invitation bound to an owned Customer context without forcing Coach-driven profile discovery or pre-acceptance profile creation. The relationship/mapping profile identity is resolved or created during verified acceptance. **Project Owner decision (2026-12-18):** Pending invitations with the same `lower(trim(recipient_email))` value are competing invitations; a successful acceptance invalidates the other Pending invitations in that same normalized-email group atomically. Email is only an invitation-correlation key, not a permanent Athlete identity or profile lookup key. Invitation recipient fields are immutable after issue; an Auth email change before acceptance requires revoking/resending to the new address, while later email changes do not alter an established Auth-user/profile link. Alias folding is prohibited. PD-UX-05 now approves mapping creation only during verified acceptance; unbound/provisional mapping at invitation time is rejected. Exact pending-invitation fields, mapping archive/reactivation/cardinality, active-relationship conflict behavior and lock order remain open under CA-03/CA-04. This is a design blocker, not a request to simply make the existing columns nullable.
+
+
+### PD-UX-06 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If the Customer referenced by a Pending invitation has been deleted or is no longer owned by the inviting Coach when acceptance is attempted, acceptance must fail closed. The invitation must transition to `Invalidated` atomically. The failed attempt must create or link no AthleteProfile, create no Customer–Athlete mapping, activate no Coach–Athlete relationship, and leave no partial side effects. This rule applies even when the recipient's Auth email is verified and matches the immutable normalized invitation recipient.
+
+The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
+
+**Data/constraint implication:** The Pending invitation must retain enough immutable Customer-context identity to perform the acceptance-time existence and ownership check without requiring a pre-acceptance AthleteProfile or Customer–Athlete mapping.
