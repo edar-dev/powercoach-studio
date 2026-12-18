@@ -409,3 +409,14 @@ CA-01 and CA-02 are evidence gates, not implementation tasks. CA-03 and CA-04 ar
 
 ### Self-review outcome
 The documentation package is suitable for continued implementation planning, but the first identity/mapping slice is not yet READY FOR IMPLEMENTATION. No requirements or product decisions have been changed by this review. No implementation, migration, remote Supabase mutation or test execution was performed.
+
+
+### PD-UX-06 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If the Customer referenced by a Pending invitation has been deleted or is no longer owned by the inviting Coach when acceptance is attempted, acceptance must fail closed. The invitation must transition to `Invalidated` atomically. The failed attempt must create or link no AthleteProfile, create no Customer–Athlete mapping, activate no Coach–Athlete relationship, and leave no partial side effects. This rule applies even when the recipient's Auth email is verified and matches the immutable normalized invitation recipient.
+
+The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
+
+**Readiness effect:** PD-UX-06 closes this product decision only. CA-03/CA-04 technical design, schema, concurrency and runtime evidence gates remain open.
