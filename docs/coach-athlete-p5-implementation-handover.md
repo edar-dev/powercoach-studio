@@ -587,3 +587,14 @@ Explicit exclusions: profile personal attributes and CoachProfile field persiste
 ### Physical-design artifact
 
 The first-slice physical design proposal is **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md`**. It is a non-executable design handover, not an approved migration. Cursor/implementation planning must reconcile it with the normative CA-03/CA-04 contract and close PHY-01–PHY-08 before executable DDL. CA-02 runtime and Auth canonicalization evidence remain mandatory before migration acceptance/deployment.
+
+## 23. CA-02 GitHub Actions execution route — 2026-12-18
+
+The earlier CA-02 handover assumed a local Docker host or a disposable hosted Supabase project. Repository inspection and current official documentation establish a third route: use the existing GitHub Actions platform with an ephemeral `ubuntu-latest` runner and a local-only Supabase stack.
+
+- No local Docker installation is required on the Project Owner's machine.
+- No hosted Supabase project/branch or production secret is required.
+- GitHub Actions is already enabled and used by the repository's Flutter CI.
+- The dedicated database workflow, CLI pin, pgTAP/catalog/RLS tests and independent-session concurrency harness have **not** been created or run.
+
+This makes CA-02 execution feasible within the existing platform, but does not produce runtime evidence by itself. A separate implementation phase must create and execute the workflow before migrations can be accepted or deployed. The exact workflow contract and safety guards are in CA-02 §15.
