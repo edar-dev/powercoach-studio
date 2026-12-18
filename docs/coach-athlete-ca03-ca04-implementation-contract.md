@@ -356,3 +356,7 @@ The existing Customer is resolved through the authenticated Coach's `coach_entit
 **Readiness decision:** CA-03/CA-04 are **READY FOR IMPLEMENTATION DESIGN / TASK BREAKDOWN**, not READY FOR DATABASE IMPLEMENTATION, READY FOR MIGRATION or READY FOR RELEASE. The physical schema/RPC package may be prepared as a non-executable review artifact, but no migration may be accepted or deployed until CA-02 runtime evidence, Auth canonicalization proof, physical PostgreSQL validation and required security tests are available.
 
 No implementation, migration, test execution or remote mutation is authorized by this status reconciliation.
+
+### Physical design handover
+
+The non-executable physical design proposal is now documented in **`docs/coach-athlete-ca03-ca04-physical-design-proposal.md`**. It translates the logical aggregates into proposed tables, constraints, RPC boundaries, RLS/grants and migration order, while preserving unresolved Auth deletion and runtime-specific items as explicit gates. It supersedes the obsolete first-draft table shape only as a review proposal; it is not final DDL or permission to implement.
