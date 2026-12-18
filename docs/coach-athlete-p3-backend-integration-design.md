@@ -661,3 +661,25 @@ This rule applies only after the accepting Auth user has been authoritatively re
 The detailed implementation contract in **docs/coach-athlete-ca03-ca04-implementation-contract.md** is normative for invitation creation/acceptance ordering, Customer validation, Auth-user identity resolution, mapping reuse/reactivation, PD-UX-06/07 committed rejection outcomes, same-email competitor invalidation, idempotency and privacy-safe responses.
 
 It supersedes earlier provisional wording in §§5.1–5.2 wherever inconsistent. In particular: Customer ownership/state is validated before AthleteProfile resolution; an Active relationship is checked only after resolving an Auth-linked AthleteProfile; PD-UX-07 rejection invalidates the entire same-normalized-email Pending group atomically; and all related writes/outbox/audit intent share one transaction. Use the global lock order and concurrency guarantees in the implementation contract. Exact RPC signatures and PostgreSQL lock implementation remain subject to CA-01/CA-02 validation.
+
+## 23. CA-03/CA-04 RTI implementation contract reconciliation — 2026-12-18
+
+This section supersedes earlier provisional CA-03/CA-04 wording in §§5, 19 and 20 where it states that invite-first identity binding, Customer locking, active-relationship conflict behavior, lock order or exact RPC contracts remain undefined.
+
+Use **`docs/coach-athlete-ca03-ca04-implementation-contract.md`** for normative product lifecycle and **`docs/coach-athlete-ca03-ca04-rti-implementation-package.md`** for the physical implementation target and task-level handover.
+
+The RTI package resolves the physical contract for:
+- NOT NULL unique Auth-linked AthleteProfile and fail-closed Auth deletion;
+- Pending invitation without Profile/Mapping FK;
+- mapping history identity, archive/reactivation and cardinality;
+- relationship composite integrity to the exact invitation and mapping Customer context;
+- Customer row lock using immutable inviting Coach ID during acceptance;
+- current verified Auth email source and exact `lower(btrim(email))` comparison;
+- namespaced transaction advisory locks and deterministic command order;
+- typed PD-UX-06/07 committed rejection outcomes;
+- dedicated idempotency/audit/outbox tables and encrypted delivery-token handling;
+- narrow RPC signatures, RLS/grants and function-owner security boundary.
+
+The first slice does not include Athlete block/revoke/freeze behavior (CA-08), in-app notification routing (CA-09), email provider provisioning (CA-26), or deletion workflow (D-05/CA-25). Email outbox intent is transactional; production provider delivery remains disabled until D-09 is satisfied.
+
+**Readiness:** Backend integration contract for the bounded identity/mapping slice is prepared for Project Owner review. The owner must accept the physical choices in RTI package §13 before the slice is marked READY FOR IMPLEMENTATION. Runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency proof remain mandatory before database-change acceptance/deployment. No implementation or runtime execution is claimed.
