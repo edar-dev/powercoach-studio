@@ -460,3 +460,14 @@ The current register contains one source row per R-60–R-233 and BASE-001–BAS
 - Status is **Designed — not run** for all test obligations. No CI/runtime execution is claimed.
 
 A traceability row is complete for planning only when it identifies: canonical source statement, MVP/deferred/external classification, journey/screen, design contract, concrete verification IDs, affected component/workstream, dependency/gate and acceptance evidence. The engineering team must preserve these links in the implementation backlog.
+
+
+### PD-UX-06 — Customer unavailable or no longer Coach-owned at acceptance
+
+**Status:** Approved by the Project Owner on 2026-12-18.
+
+If the Customer referenced by a Pending invitation has been deleted or is no longer owned by the inviting Coach when acceptance is attempted, acceptance must fail closed. The invitation must transition to `Invalidated` atomically. The failed attempt must create or link no AthleteProfile, create no Customer–Athlete mapping, activate no Coach–Athlete relationship, and leave no partial side effects. This rule applies even when the recipient's Auth email is verified and matches the immutable normalized invitation recipient.
+
+The ownership/state check is performed as part of the authoritative acceptance transaction. No profile resolution/linking or mapping creation may occur before this check succeeds. This is a product lifecycle decision; physical schema, transaction implementation, lock ordering and runtime verification remain technical work.
+
+| BASE-108 | A Pending invitation can be accepted only while its referenced Customer still exists and remains owned by the inviting Coach; otherwise acceptance atomically invalidates the invitation and creates no profile link, mapping or relationship. | PD-UX-06; `coach-athlete-experience.md` | P2 identity/mapping and security design; P3 acceptance transaction; P5 handover | INV-022 | CA-04 | Designed — not run |
