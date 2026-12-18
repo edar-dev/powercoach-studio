@@ -443,3 +443,19 @@ The CA-02 verification contract now records the current Supabase CLI compatibili
 No config conversion, CLI installation, Docker startup, database reset/replay, test execution, project/branch creation or remote mutation occurred. See **docs/coach-athlete-ca02-disposable-runtime-verification-contract.md §12** for the detailed test protocol.
 
 **CA-02 remains OPEN.** CLI v3.7.0 is a candidate pin, config compatibility and exact repair target semantics remain unverified, and the disposable runtime has not been created.
+
+
+## 14. CA-02 execution-host preflight — 2026-12-18
+
+The current execution host does not provide a Supabase CLI executable, Docker CLI/daemon or a mounted PowerCoach repository checkout. Consequently no local stack, PostgreSQL 17 image, reset/replay, pgTAP suite, concurrency test or CI run could be performed. These checks are recorded as **Not run / environment blocked**, not as failures.
+
+The current official Supabase CLI documentation confirms the distinction:
+- `supabase db reset` is local by default and destructively recreates the local DB from migrations.
+- `supabase migration repair [version] --status applied` inserts a remote migration-history record without executing SQL and requires a linked project.
+- `supabase migration list` compares local migration timestamps with remote ledger timestamps.
+
+The candidate command for `access_waitlist` is `supabase migration repair 20261012120000 --status applied`, but it has not been run. The remote-target operation remains separately gated. A local synthetic ledger fixture can test row-only semantics; exact hosted CLI targeting requires an approved throwaway hosted Supabase project.
+
+Official docs: [db reset](https://supabase.com/docs/reference/cli/supabase-db-reset), [migration repair](https://supabase.com/docs/reference/cli/supabase-migration-repair), [migration list](https://supabase.com/docs/reference/cli/supabase-migration-list), [local workflow](https://supabase.com/docs/guides/local-development/cli-workflows).
+
+**CA-02 remains OPEN.** The next prerequisite is access to a Docker-compatible development environment with the repository checkout and selected CLI, or explicit approval for an isolated hosted test target. No production mutation or hosted resource creation was performed.
