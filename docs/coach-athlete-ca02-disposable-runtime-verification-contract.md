@@ -316,3 +316,53 @@ Because the current official CLI reference describes this command as a remote-hi
 - [Supabase CLI v3 migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3)
 - [Supabase config file formats](https://supabase.com/docs/guides/local-development/cli/config-formats)
 - [Supabase migration repair CLI reference](https://supabase.com/docs/reference/cli/supabase-migration-repair)
+
+
+## 13. Execution-environment preflight — 2026-12-18
+
+A tool-host preflight was performed before attempting runtime creation:
+
+| Capability | Observed in the current execution host | Result |
+|---|---|---|
+| Supabase CLI | `supabase` executable not installed / not on PATH | Blocked |
+| Docker CLI/daemon | `docker` executable not installed / not on PATH | Blocked |
+| Repository checkout | No PowerCoach repository working tree mounted in the execution host | Blocked |
+| Local PostgreSQL/Supabase stack | Cannot be started without Docker-compatible runtime | Not run |
+| Migration replay / pgTAP / concurrency tests | No local stack or test runner | Not run |
+
+This is an execution-environment limitation, not evidence of a repository migration failure. Do not mark any test as failed or passed when it was not run.
+
+### 13.1 Verified command semantics from current official Supabase documentation
+
+The current official CLI reference describes:
+
+- `supabase db reset` as a destructive reset of the **local** database, followed by replay of local migrations.
+- `supabase migration repair [version] ... --status applied` as an operation that inserts a migration-history record without executing migration SQL.
+- `supabase migration repair` as a repair of the **remote** migration history requiring a linked project.
+- `supabase migration list` as a comparison of local migration filenames/timestamps with the remote `supabase_migrations.schema_migrations` history.
+
+Official references:
+- [Local db reset](https://supabase.com/docs/reference/cli/supabase-db-reset)
+- [Migration repair](https://supabase.com/docs/reference/cli/supabase-migration-repair)
+- [Migration list](https://supabase.com/docs/reference/cli/supabase-migration-list)
+- [Local development workflow](https://supabase.com/docs/guides/local-development/cli-workflows)
+
+The candidate command shape for the waitlist repair is:
+
+```bash
+supabase migration repair 20261012120000 --status applied
+```
+
+This command has **not** been run. It is not a local-stack command according to the current CLI reference. Do not run it against the production project as part of CA-02. Exact behavior for the selected pinned CLI must still be confirmed by its own `--help` output and, if end-to-end CLI testing is required, a separately approved throwaway hosted Supabase project.
+
+A local synthetic test may independently validate the expected ledger-only row insertion and unchanged catalog, but it does not prove that the hosted CLI command targets the intended database. The disposable hosted target is a separate cost/authorization decision; do not create a project or branch without explicit approval of the target and any charge.
+
+### 13.2 CA-02 execution status
+
+- CLI v3.7.0 remains a candidate pin from the release review; it is not installed or adopted in this environment.
+- Existing `supabase/config.toml` has not been changed. Its current Auth/API/Storage/Edge Function settings must be preserved and validated using the selected CLI.
+- PostgreSQL major 17 remains the target; no local server/image version was observed.
+- No Docker stack, local config change, migration replay, pgTAP test, concurrency test, CI workflow or hosted test project was created or executed.
+- No production credentials were read or used.
+
+**CA-02 remains OPEN.** The contract is specified, but runtime evidence cannot be generated in the current execution host. The next actionable prerequisite is a development environment with Docker-compatible runtime, the repository checkout and the selected Supabase CLI; alternatively, an explicitly approved isolated hosted test project may be used for the remote-only migration-repair command test.
