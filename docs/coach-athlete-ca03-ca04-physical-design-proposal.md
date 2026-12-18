@@ -155,7 +155,7 @@ Include the block foundation in the bounded identity/invitation slice to impleme
 - `id uuid PK`, `athlete_profile_id uuid NOT NULL`, `coach_user_id uuid NOT NULL`, `created_at timestamptz NOT NULL`, `removed_at timestamptz NULL`;
 - FKs to `athlete_profiles(id)` and `auth.users(id)` with `ON DELETE RESTRICT`;
 - partial UNIQUE `(athlete_profile_id, coach_user_id) WHERE removed_at IS NULL`; re-block after unblock creates a new history row;
-- Athlete-only `block_coach(relationship_id, idempotency_key)` and `unblock_coach(block_id, idempotency_key)` RPCs; actor/profile are derived from `auth.uid()`, Coach is derived from the authorized relationship;
+- Athlete-only `block_coach(invitation_id, idempotency_key)` and `unblock_coach(block_id, idempotency_key)` RPCs; actor/profile are derived from `auth.uid()`, Coach is derived from the immutable Pending invitation after current verified-email validation; block invalidates same-Coach/same-email Pending invitations;
 - shared namespaced transaction advisory lock for the `(athlete_profile_id, coach_user_id)` pair across block, unblock, mapped invitation creation and verified acceptance, preventing absent-row races;
 - no direct client table access and no Coach visibility into block existence;
 - a block prevents a new relationship but does not revoke an existing relationship.
