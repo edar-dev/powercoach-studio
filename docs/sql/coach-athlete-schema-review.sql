@@ -313,9 +313,10 @@ commit;
 -- C. Invitation recipient_email/message/token_hash and publication snapshot immutable.
 -- D. Revisions and audit append-only; direct authenticated writes revoked.
 -- E. RLS on every table; critical mutations only through narrowly scoped RPCs.
--- F. Invitation create/accept locks AthleteProfile before invitation. Create expires stale
---    Pending rows for the mapping before insert; acceptance expires stale token atomically.
---    Acceptance validates verified Auth email, activates one relationship and invalidates
+-- F. Invitation create/accept serialize by normalized recipient-email key; acceptance
+--    additionally serializes by Auth-user/profile key. Create expires stale Pending rows
+--    for the Coach/Customer context; acceptance validates verified Auth email, activates
+--    one relationship and invalidates the same-normalized-email Pending group atomically.
 --    competing Pending invitations in the same transaction.
 -- G. Revocation freezes in-progress executions in the same transaction.
 -- H. Withdrawal blocks new starts; an existing InProgress execution may continue while the relationship remains Active. Relationship revocation freezes it.
