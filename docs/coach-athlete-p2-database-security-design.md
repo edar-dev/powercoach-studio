@@ -23,7 +23,7 @@
 | Coach mapping | `coach_customer_athlete_mappings` | One Coach | Explicit link to existing Customer ID |
 | Invitation | `coach_athlete_invitations` | Coach + target AthleteProfile | Token hash only; 7-day server-side expiry |
 | Relationship | `coach_athlete_relationships` | Coach + AthleteProfile | Active/Revoked; one active Coach per Athlete |
-| Block | `athlete_coach_blocks` | AthleteProfile + Coach | Prevents future invitations; does not revoke active link |
+| Block | `athlete_coach_blocks` | AthleteProfile + Coach | Prevents a new relationship; exact mapped target is blocked at invitation creation, unmapped target at verified acceptance; does not revoke active link |
 | Publication | `workout_publications` | One relationship/Athlete | Immutable prescription snapshot with versions |
 | Publication media | `workout_publication_media` | Publication | Exact immutable private object revision |
 | Execution | `workout_executions` | Athlete + publication/session | Separate aggregate from prescription |
@@ -50,7 +50,7 @@ The table names above are proposal names from the current DDL draft, not deploye
 7. Self-relations are rejected by comparing Coach Auth user ID with the linked AthleteProfile Auth user ID.
 8. The first valid invitation acceptance atomically activates one relationship and invalidates competing Pending invitations.
 9. Revoked relationships are terminal. Reconnection requires a new invitation.
-10. Athlete blocking prevents new invitations and does not silently revoke an existing relationship.
+10. Athlete blocking prevents a new relationship and does not silently revoke an existing relationship. When an exact mapping identifies the target, block at invitation creation; otherwise do not perform email-based profile lookup and enforce the block after Auth-linked profile resolution at acceptance (PD-UX-08).
 
 ## 4. Invitation invariants
 
@@ -61,7 +61,7 @@ The table names above are proposal names from the current DDL draft, not deploye
 - Multiple Pending invitations from different Coaches may coexist while no Active relationship exists.
 - A Coach/Customer invitation context may have at most one Pending invitation; the exact physical key is pending CA-03/CA-04 identity-binding reconciliation.
 - A stale Pending invitation must be transitioned to Expired before a replacement is created.
-- An Active relationship blocks new invitation creation and acceptance once the target Athlete identity is resolved; stale competing Pending invitations are invalidated.
+- An Active relationship blocks new invitation creation when the exact mapping identifies the target and blocks acceptance after Auth-linked profile resolution; stale competing Pending invitations are invalidated. An Athlete block follows PD-UX-08.
 - A Pending invitation must not require an AthleteProfile ID before acceptance. The current SQL draft violates this invariant and is blocked.
 - **Approved Project Owner decision (2026-12-18):** Pending invitations with the same normalized recipient email are competing invitations. A successful acceptance atomically invalidates all other Pending invitations in that normalized-email group. Email is only a pre-acceptance invitation-correlation key, never a permanent Athlete identity or profile lookup key; no plus-tag, dot or other alias folding is allowed.
 - The invitation recipient is immutable after issue. If the Auth user's verified email changes before acceptance, the old invitation no longer matches and must be revoked/reissued to the new address. After acceptance, Auth user ID/profile linkage is authoritative and later email changes do not change the mapping.
@@ -394,7 +394,7 @@ This section consolidates core relational domains against R-01–R-59, R-66–R-
 | Customer↔Athlete mapping | Unmapped → Active; Active → Archived; Archived → Active only by explicit Coach action after uniqueness checks | Stable mapping identity/history; archive is not relationship revocation | Owner Customer check; one non-archived mapping per Coach/Athlete; archive/reactivation serialized |
 | Invitation | Pending → Accepted / Rejected / Revoked / Expired / Invalidated | Every terminal state non-actionable; no token reuse | Server clock; seven-day expiry; verified recipient email; one Pending per Coach/mapping; competing pending invalidated on acceptance |
 | Relationship | Created Active → Revoked | Revoked terminal; new relationship requires new invitation and identity | One Active Coach per Athlete; no self-relation; actor/time; freeze all InProgress executions atomically |
-| Athlete block | Absent → Active block → Removed | Affects future invitations only; does not revoke existing relationship | Athlete-only mutation/read; blocked Coach cannot enumerate |
+| Athlete block | Absent → Active block → Removed | Prevents new relationship; check at invitation creation only for an exact mapped target, otherwise at verified acceptance after Auth-linked profile resolution; does not revoke existing relationship | Athlete-only mutation/read; blocked Coach cannot enumerate |
 | Publication | Published → Superseded or Withdrawn | Snapshot/version/recipient/source/media/schedule/validity immutable | One current Published version per relationship/source plan; version serialized; only lifecycle RPC changes status |
 | Execution | InProgress → Completed or Abandoned; InProgress → frozen marker on revocation | Completed immutable; Abandoned terminal; frozen InProgress read-only and not resumable while relationship revoked | One InProgress per Athlete/publication/session including frozen; explicit start; parent-locking child mutations; completion requires all exercises Completed/Skipped |
 | Execution revision | Append revision to Completed execution | Append-only; never updates base execution or earlier revision | Target belongs to same execution; target/path allowlist; serialized sequence; author from auth context |
@@ -591,4 +591,4 @@ The physical implementation target is **`docs/coach-athlete-ca03-ca04-rti-implem
 
 The first slice uses dedicated `coach_athlete_audit_events`, `operation_idempotency` and `notification_outbox` tables. It does not reuse the existing Critical-RLS `audit_events` or `idempotency_records` tables. The Athlete block table and block commands are deferred to CA-08.
 
-**P2 scope status:** the identity/mapping physical target is specified for owner review. DB-01–DB-05, DB-21–DB-23 and the invitation-specific DB-26 contract are not runtime-verified. OPEN-PD-CA-01 remains a product decision: block-at-invitation-creation cannot be guaranteed for an unmapped recipient without violating the no-email-based-profile-lookup rule. Invitation create/accept must remain disabled until the Project Owner decides. Other DB-06–DB-20 and DB-24–DB-25 domains remain governed by their existing wider-scope dispositions. This addendum does not close P2 as a whole.
+**P2 scope status:** the identity/mapping physical target is specified for owner review. DB-01–DB-05, DB-21–DB-23 and the invitation-specific DB-26 contract are not runtime-verified. PD-UX-08 is adopted: mapped targets are checked at invitation creation; unmapped targets are checked after Auth-linked profile resolution at acceptance, with no email-based profile lookup. The block table and commands are included in the bounded RTI package; broader relationship revocation/freeze remains CA-08. Other DB-06–DB-20 and DB-24–DB-25 domains remain governed by their existing wider-scope dispositions. This addendum does not close P2 as a whole.
