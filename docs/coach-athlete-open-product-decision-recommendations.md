@@ -167,3 +167,9 @@ D-05 legal/privacy approval remains required before enabling deletion/retention-
 
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
+
+### UX-06 — Customer deleted or no longer owned before acceptance
+
+**Status:** Resolved — approved by the Project Owner on 2026-12-18 (PD-UX-06).
+
+At acceptance time, if the referenced Customer no longer exists or is no longer owned by the inviting Coach, acceptance fails closed and the invitation transitions atomically to `Invalidated`. No AthleteProfile is created or linked, no Customer–Athlete mapping is created, and no relationship is activated. No partial side effects are permitted. This decision closes the product question; transaction/schema/locking design and runtime verification remain open.
