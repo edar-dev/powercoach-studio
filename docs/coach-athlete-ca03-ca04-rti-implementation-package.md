@@ -3,7 +3,7 @@
 **Status:** Implementation specification prepared; Project Owner self-review/acceptance pending  
 **Date:** 2026-12-18  
 **Scope:** Bounded identity, invite-first Customer mapping and invitation acceptance foundation  
-**Normative product sources:** `coach-athlete-experience.md` BASE-001–BASE-109 and PD-UX-01–PD-UX-07  
+**Normative product sources:** `coach-athlete-experience.md` BASE-001–BASE-110 and PD-UX-01–PD-UX-08  
 **Normative lifecycle contract:** `coach-athlete-ca03-ca04-implementation-contract.md`  
 **Physical design companion:** `coach-athlete-ca03-ca04-physical-design-proposal.md`  
 **Mode:** Documentation and planning only. This package does not authorize implementation, executable migration creation, CI/test implementation, deployment or remote Supabase mutation.
@@ -257,20 +257,21 @@ Every mutation follows this order; omit resource classes not used by that comman
 4. Invitation row locks, ascending invitation UUID.
 5. AthleteProfile row.
 6. Mapping row locks, stable tuple/UUID order.
-7. Block row/check, where applicable.
-8. Relationship row/check and insert.
-9. Idempotency receipt completion, audit append and outbox intent.
+7. Namespaced block-pair advisory lock, where applicable, derived from the stable `(athlete_profile_id, coach_user_id)` pair.
+8. Block row/check or write.
+9. Relationship row/check and insert.
+10. Idempotency receipt completion, audit append and outbox intent.
 
 The idempotency unique-key claim is made only after coordination locks and before business writes. No command may acquire a later resource class and then request an earlier class. Re-read mutable state after locks. Use one database transaction per business command.
 
 ### 6.3 Command-specific order
 
-- **Create invitation:** recipient-email lock → Auth-user lock for Coach actor → Customer row lock → existing Pending invitation rows → read exact mapping locator; if present lock its AthleteProfile then mapping and block row → check existing Active relationship → idempotency receipt → invitation/audit/outbox writes. If no mapping exists, do not resolve the recipient by email and proceed without a block lookup.
-- **Accept invitation:** read invitation only as an untrusted locator → recipient-email lock → Auth-user lock for accepting Athlete → inviting Coach's Customer row lock → all same-email Pending invitation rows in UUID order → current Auth email/verification check → idempotency receipt claim → AthleteProfile row or insert → exact mapping locator/row lock if present → block row check → if blocked invalidate same-email group with `coach_blocked`; otherwise resolve/create/reactivate mapping → Active relationship check/insert → invitation transitions, audit/outbox writes and receipt completion.
+- **Create invitation:** recipient-email lock → Auth-user lock for Coach actor → Customer row lock → existing Pending invitation rows → read exact mapping locator; if present lock its AthleteProfile then mapping → acquire the block-pair advisory lock and check active block → check existing Active relationship → idempotency receipt → invitation/audit/outbox writes. If no mapping exists, do not resolve the recipient by email and proceed without a block lookup.
+- **Accept invitation:** read invitation only as an untrusted locator → recipient-email lock → Auth-user lock for accepting Athlete → inviting Coach's Customer row lock → all same-email Pending invitation rows in UUID order → current Auth email/verification check → idempotency receipt claim → AthleteProfile row or insert → exact mapping locator/row lock if present → acquire the block-pair advisory lock and check active block → if blocked invalidate same-email group with `coach_blocked`; otherwise resolve/create/reactivate mapping → Active relationship check/insert → invitation transitions, audit/outbox writes and receipt completion.
 - **Reject/revoke/resend invitation:** untrusted locator → recipient-email lock → Auth-user lock for actor → invitation rows → idempotency receipt claim → transition or delivery-intent write, audit and receipt completion. These commands do not require a Customer row to remain present.
 - **Archive mapping:** Auth-user lock for Coach → read mapping locator → AthleteProfile row → mapping row → prove no Active relationship references it → idempotency receipt claim → archive/audit. Archival remains possible if the historical Customer row has already been deleted.
-- **Reactivate mapping:** Auth-user lock for Coach → Customer row lock → AthleteProfile row → mapping row → block row check → prove exact tuple and no conflicting non-archived mapping → idempotency receipt claim → reactivate/audit.
-- **Block/unblock Coach:** Auth-user lock for Athlete → AthleteProfile row for `auth.uid()` → block row → idempotency receipt claim → insert a new active block history row or set `removed_at`; never mutate the relationship.
+- **Reactivate mapping:** Auth-user lock for Coach → Customer row lock → AthleteProfile row → mapping row → acquire the block-pair advisory lock and check active block → prove exact tuple and no conflicting non-archived mapping → idempotency receipt claim → reactivate/audit.
+- **Block/unblock Coach:** read the relationship locator without locking to derive the Coach/Athlete pair → Auth-user lock for Athlete → acquire the same namespaced block-pair advisory lock → re-read and validate relationship/ownership → insert a new active block history row or set `removed_at` → idempotency receipt/audit; never mutate the relationship. Acceptance and invitation creation use the same pair lock, preventing absent-row races.
 
 ### 6.4 Transaction outcomes
 
@@ -336,9 +337,9 @@ Keep the implementation in reviewable dependency-ordered migrations. Exact filen
 3. Create mapping table and composite/partial unique targets.
 4. Create invitation table, immutable fields, generated normalized email, state CHECKs and pending indexes.
 5. Create relationship table and composite invitation/mapping FKs.
-6. Create audit, idempotency and encrypted outbox tables.
+6. Create block-history, audit, idempotency and encrypted outbox tables.
 7. Enable/FORCE RLS, policies and grants for every new table.
-8. Create Auth/Customer helper functions and narrow lifecycle RPCs.
+8. Create Auth/Customer/block coordination helpers and narrow lifecycle RPCs, including `block_coach` and `unblock_coach`.
 9. Add catalog, constraint, grant/RLS, Auth, acceptance and independent-session concurrency tests.
 10. Add local-only GitHub Actions runtime workflow and retain evidence. Do not add a remote deployment step.
 
@@ -352,14 +353,14 @@ The following tasks are the bounded RTI backlog. They are planning units, not Gi
 |---|---|---|---|---|
 | RTI-01 Repository preflight | Exact source/migration references for Customer CRUD/delete, Supabase config, Auth usage, current schema and generated clients | None | No unreviewed assumption about Customer key, soft/hard delete or Auth columns; no normalized legacy table dependency | Static repository review; CA-01 inventory |
 | RTI-02 Migration/runtime harness | Local-only GitHub Actions job, pinned CLI and PostgreSQL 17 stack, target guard | RTI-01 | Clean local replay from empty DB; no hosted link/secret/remote command; retained version and catalog evidence | MIG-001; CA-02 suites |
-| RTI-03 Identity and mapping schema | AthleteProfile + mapping tables and constraints | RTI-01/02 | NOT NULL unique Auth link; RESTRICT deletion; immutable mapping tuple; required composite/partial unique constraints | ID-001–ID-010; catalog tests |
+| RTI-03 Identity, mapping and block schema | AthleteProfile + mapping + block-history tables and constraints | RTI-01/02 | NOT NULL unique Auth link; RESTRICT deletion; immutable mapping tuple; active block-pair partial uniqueness; required composite/partial unique constraints | ID-001–ID-010, ID-035/036; catalog tests |
 | RTI-04 Invitation schema | Invite-first invitation table and full state truth table | RTI-03 | No profile/mapping FK; immutable Coach/Customer/recipient/token fields; one Pending per Coach/Customer; state CHECK matrix | ID-011–ID-018; constraint tests |
 | RTI-05 Transactional support schema | Dedicated audit/idempotency/outbox tables; encrypted token delivery payload | RTI-02 | No reuse of Critical RLS tables; idempotency receipt is minimal; plaintext token absent from stored rows; ciphertext is worker-only | IDEM-001–003; catalog/security tests |
-| RTI-06 RPC security boundary | Dedicated owner role, Auth/Customer helpers, fixed search_path and grants | RTI-03–05 | No direct client DML; actor from auth.uid; helpers not executable by clients; no unrelated policy changes | SEC-001–009; privilege matrix |
+| RTI-06 RPC security boundary | Dedicated owner role, Auth/Customer/block helpers, fixed search_path and grants | RTI-03–05 | No direct client DML; actor from auth.uid; shared block-pair lock used by create/accept/block/unblock; helpers not executable by clients; no unrelated policy changes | SEC-001–009, ID-035/036; privilege matrix |
 | RTI-07 Invitation commands | Create/list/inbox/resend/revoke/reject RPCs | RTI-04–06 | Seven-day expiry; immutable recipient; same token/expiry on resend; committed terminal states; privacy-safe projections | INV-001–INV-021; IDEM tests |
-| RTI-08 Verified acceptance | Acceptance RPC, profile resolution, mapping, relationship, same-email invalidation | RTI-03–07 | PD-UX-06/07; one profile/Auth; one active mapping Coach/Athlete; one active relationship/Athlete; all writes atomic | ID-016–ID-034; INV-022/023 |
+| RTI-08 Verified acceptance and block enforcement | Acceptance RPC, profile resolution, block check, mapping, relationship, same-email invalidation | RTI-03–07 | PD-UX-06/07/08; blocked acceptance commits same-email invalidation before mapping/relationship writes; one profile/Auth; one active mapping Coach/Athlete; one active relationship/Athlete; all writes atomic | ID-016–ID-036; INV-022/023 |
 | RTI-09 Mapping lifecycle | Archive/reactivate RPCs | RTI-03/06/08 | Archive blocked while relationship Active; reactivation requires valid Customer and uniqueness; stable mapping ID retained | Mapping lifecycle and concurrency tests |
-| RTI-10 End-to-end verification and handover | Full test evidence, traceability update, rollback/forward-repair notes, owner review package | RTI-02–09 | All mandatory suites pass in local disposable runtime; no Critical regression; evidence references exact commit/runtime/test IDs | CA-02; ID/INV/SEC/IDEM suites |
+| RTI-10 End-to-end verification and handover | Full test evidence, traceability update, rollback/forward-repair notes, owner review package | RTI-02–09 | All mandatory suites, including ID-035/036 block/privacy/concurrency cases, pass in local disposable runtime; no Critical regression; evidence references exact commit/runtime/test IDs | CA-02; ID/INV/SEC/IDEM suites |
 
 No estimates are included. The Project Owner supplies estimates after RTI-01 identifies exact source files and migration touchpoints.
 
@@ -409,7 +410,7 @@ Before changing the bounded slice status to **READY FOR IMPLEMENTATION**, the Pr
 **Owner self-review:** pending.  
 **Migration/release readiness:** blocked by CA-02 and applicable external/security gates.
 
-The package becomes **READY FOR IMPLEMENTATION** when the Project Owner records the self-review above. It remains **NOT READY FOR MIGRATION** until CA-02 produces clean replay, catalog, Auth, RLS/grant and independent-session concurrency evidence. It remains **NOT READY FOR RELEASE** until D-05/D-07/D-09/D-10 and applicable security/operational gates are accepted.
+The package becomes **READY FOR IMPLEMENTATION** when the Project Owner records the self-review above. PD-UX-08 block persistence, RPCs and shared advisory-lock enforcement are part of the bounded slice and must be included in that review. It remains **NOT READY FOR MIGRATION** until CA-02 produces clean replay, catalog, Auth, RLS/grant and independent-session concurrency evidence. It remains **NOT READY FOR RELEASE** until D-05/D-07/D-09/D-10 and applicable security/operational gates are accepted.
 
 ## 14. Cursor handover prompt
 
