@@ -570,3 +570,25 @@ RLS/grants remain least-privilege defense in depth. Client direct DML remains de
 The authoritative CA-03/CA-04 contract is **docs/coach-athlete-ca03-ca04-implementation-contract.md**. Apply its Pending-invitation no-Profile/no-Mapping persistence model, immutable Coach/Customer/recipient context, acceptance-time Customer ownership validation, Auth-user-only profile resolution, mapping reuse/reactivation rules, same-email group invalidation and global transaction lock order.
 
 RLS/grants remain least-privilege defense in depth. Client direct DML remains denied for identity, mapping, invitation and relationship lifecycle. Customer/profile existence must not be disclosed through list, inbox or error projections. No RLS, grants, RPC or concurrency behavior is runtime-verified by this documentation update; CA-01/CA-02 remain mandatory.
+
+## 20. Bounded identity/mapping physical-design closure — 2026-12-18
+
+This section supersedes earlier DB-01–DB-05, DB-21–DB-23 and DB-26 recommendations only for the bounded CA-03/CA-04/CA-06/CA-07 slice. It does not mark the wider P2 database design complete.
+
+The physical implementation target is **`docs/coach-athlete-ca03-ca04-rti-implementation-package.md`**. Its dispositions are:
+
+| P2 issue | Bounded-slice disposition | Remaining evidence / wider scope |
+|---|---|---|
+| DB-01 mapping lifecycle | Stable mapping ID; permanent Coach/Customer history identity; explicit archive; exact in-place reactivation | PostgreSQL partial uniqueness and concurrency proof |
+| DB-02 one active mapping per Coach/Athlete | Partial unique `(coach_user_id, athlete_profile_id) WHERE archived_at IS NULL` | Concurrent conflicting mapping tests |
+| DB-03 Auth deletion lifecycle | NOT NULL Auth link with `ON DELETE RESTRICT`; no automatic unlink/relink; deletion workflow excluded | D-05 account deletion/retention policy and future orchestration |
+| DB-04 composite FK | Retain only composite unique targets consumed by relationship FKs; remove unused redundant targets | Catalog validation against exact generated DDL |
+| DB-05 invitation/Profile/Mapping FK | Pending invitation has immutable Coach + Customer + recipient only; no Profile/Mapping FK | PostgreSQL migration and state constraint tests |
+| DB-21 state/timestamp integrity | Six-state invitation truth table with mutually exclusive terminal timestamps and server-only transitions | Exhaustive CHECK/transition tests |
+| DB-22 idempotency replay | Minimal receipt (actor, operation, key, request hash, result code, optional resource ID); reauthorize resource projection | Concurrency, payload mismatch and post-revocation replay tests; retention remains D-05/privacy gated |
+| DB-23 invitation normalization | Current Auth email from server-side `auth.users`; exact `lower(btrim(email))`; no alias folding | Pinned Supabase Auth runtime proof |
+| DB-26 invitation delivery token | SHA-256 token hash in invitation; same-token resend material encrypted in server-only outbox using Vault-managed key + pgcrypto; no plaintext token | Vault/pgcrypto runtime proof, key lifecycle and D-09 provider activation |
+
+The first slice uses dedicated `coach_athlete_audit_events`, `operation_idempotency` and `notification_outbox` tables. It does not reuse the existing Critical-RLS `audit_events` or `idempotency_records` tables. The Athlete block table and block commands are deferred to CA-08.
+
+**P2 scope status:** the identity/mapping physical target is specified for owner review. DB-01–DB-05, DB-21–DB-23 and the invitation-specific DB-26 contract are not runtime-verified. Other DB-06–DB-20 and DB-24–DB-25 domains remain governed by their existing wider-scope dispositions. This addendum does not close P2 as a whole.
