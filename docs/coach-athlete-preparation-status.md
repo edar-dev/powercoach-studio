@@ -514,3 +514,21 @@ Two implementation-ready technical runbooks have been added:
 The runbooks deliberately do not invent migration provenance or an exact CLI version. The latter must be selected against current CLI compatibility and pinned identically for local and CI. Historical statements in earlier sections that remote Supabase access was unavailable are superseded by the read-only inventory in §25 and its follow-up evidence sections.
 
 **Overall status:** the remaining CA-01/CA-02 preparation and handover design is now documented. The project is not yet fully READY FOR IMPLEMENTATION because remote parity, disposable runtime proof, Auth behavior, external-consumer confirmation and the D-05/D-07/D-09/D-10 evidence gates remain unresolved. No application code, executable migration, test harness, CI workflow or remote database change was created or run.
+
+
+## 28. CA-01 migration provenance investigation — 2026-12-18
+
+A further read-only reconciliation inspected all remote migration history rows, their stored SQL statements and the exact catalog state for the two previously identified discrepancies.
+
+### Evidence and repository changes
+
+- `coach_entities_customer_maximal`: remote ledger row `20261020122505`, created by `edoardo@arlati.dev`, stores the same operative DDL as the tracked migration. The remote CHECK constraint matches. Git history places the source commit 12 seconds before the remote ledger timestamp. The tracked migration file was renamed to `20261020122505_coach_entities_customer_maximal.sql` without changing its SQL body. The data-catalog and shared Dart row-contract references were aligned.
+- `access_waitlist`: the tracked migration and feature origin are present in commit `6bab414ed257f525367fd299c008b5e67a2408f3`. The complete remote migration history contains no corresponding version or stored SQL statement. The live table's columns, generated normalization expression, constraints, indexes, RLS state, lack of policies and client ACL match the migration's intended post-state. The exact execution channel remains unknown.
+
+### Decision boundary
+
+The waitlist SQL must not be replayed against production. The only candidate repair is a ledger-only mark-as-applied for `20261012120000`, after exact CLI behavior is proven in the CA-02 disposable environment and after separate explicit Project Owner authorization. The alternative is to accept and document the missing history row as a permanent historical exception.
+
+The customer-maximal filename alignment is a repository-only correction; no remote migration history or schema was changed. JSONB/normalized persistence provenance and Critical RLS remediation remain independent open gates.
+
+**CA-01 remains OPEN.** Migration identity for customerMaximal is reconciled; waitlist ledger disposition and persistence-provenance scope remain open. No remote mutation, migration replay, DDL/DML, push, reset or deployment was performed. PR #347 remains Draft, open and unmerged.
