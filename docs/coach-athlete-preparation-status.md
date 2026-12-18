@@ -7,7 +7,7 @@
 
 ## 1. Executive assessment
 
-The preparation package has been reconciled for implementation planning against the adopted product baseline and controlled early-requirement re-baseline. It is **READY FOR IMPLEMENTATION PLANNING**; engineering acceptance, estimates, pre-migration evidence and release gates remain outstanding.
+The preparation package has been reconciled for implementation planning against the adopted product baseline and controlled early-requirement re-baseline. It is **READY FOR IMPLEMENTATION PLANNING under a single-owner model**; owner self-review, task-level estimates, pre-migration evidence and release gates remain outstanding.
 
 The most important finding is that the initial technical design drafts did not cover the full approved MVP: profile management, goals/proposals, measurements/corrections, statistics, calendar/personal scheduling, export/deletion, progressive feature activation and full notification routing were not adequately represented. These gaps are now documented in P2–P5, but the design work and row-level traceability remain incomplete.
 
@@ -22,7 +22,7 @@ No application code, executable migration, deployed Supabase object, provider co
 | P2 Database & Security Design | Design baseline complete for planning | P2 data dictionary §12 and security design §21 | Physical schema/RPC finalization and runtime proof remain engineering gates |
 | P3 Backend & Integration Design | Design baseline complete for planning | P3 §22 consolidates command/query and conservative boundaries | Exact RPC/types, provider wiring and runtime proof remain engineering work |
 | P4 Flutter & UX Design | Design complete for planning | UX-01–UX-24 acceptance summary in P4 §24 | UI implementation, accessibility and runtime tests remain future engineering work |
-| P5 Implementation Handover & Readiness | Planning package complete; team acceptance pending | CA-01–CA-42, traceability and verification rules reconciled | Engineering owners, estimates and acceptance remain team-owned |
+| P5 Implementation Handover & Readiness | Planning package prepared; owner self-review pending | CA-01–CA-42, traceability and verification rules reconciled | Project Owner self-review, estimates and sequencing |
 
 ## 3. Material design gaps now recorded
 
@@ -301,38 +301,58 @@ No application code, executable migration, remote Supabase mutation, test execut
 
 **Identifier clarification:** `PD-UX-01`–`PD-UX-03` identify product decision gates. They are distinct from the P4 screen inventory IDs `UX-01`–`UX-24`.
 
-## 23. Current authoritative status (2026-12-18)
+## 23. Current authoritative status — single-owner model (2026-12-18)
 
-This section supersedes historical readiness statements in §§1–22 wherever they conflict with the adopted decisions and consolidated dispositions below.
+This section supersedes historical readiness and ownership statements in §§1–22 wherever they conflict with the current single-owner operating model and the adopted product/technical baseline. Earlier references to an Engineering Lead, workstream leads, team acceptance or team-owned estimates are historical process assumptions, not current project dependencies.
+
+### Governance and accountability
+- The project has one human contributor. The Project Owner is also the sole Engineering Owner and implementer.
+- Product decisions, backlog ordering, effort estimates, implementation sequencing and self-review are owned by the Project Owner.
+- No separate Engineering Lead, workstream owner, QA team, Platform team or external engineering acceptance is assumed.
+- Cursor is an implementation environment/agent, not an accountable approver. Its output remains subject to the Project Owner's review and verification.
+- Single ownership does not waive independent evidence requirements, security controls, privacy/legal decisions, or operational gates.
 
 ### Phase status
 | Area | Current status | Evidence / boundary |
 |---|---|---|
-| Product baseline and early requirement re-baseline | Complete for planning | BASE-001–BASE-106 adopted; R-01–R-59 are historical/unrecoverable, not aliases |
+| Product baseline and early requirement re-baseline | Complete for planning | BASE-001–BASE-106 adopted; R-01–R-59 historical/unrecoverable, not aliases |
 | PD-UX-01/02/03 | Adopted | Invite-first identity; minimal Coach disclosure; media deferred from MVP |
 | P2 Database/security design | Design baseline complete for planning | DB-01–DB-26 dispositions consolidated; no runtime/physical schema certification |
-| P3 Backend/integration design | Design baseline complete for planning | Command/query and conservative behavior contracts consolidated; exact RPC/types and technical proof remain engineering work |
+| P3 Backend/integration design | Design baseline complete for planning | Command/query and conservative behavior contracts consolidated; exact RPC/types and technical proof remain work items |
 | P4 Flutter/UX | Design complete for planning | UX-01–UX-24 acceptance summary in P4 §24; no Flutter implementation or accessibility test execution |
-| P5 handover/backlog | Planning package complete, team acceptance pending | CA-01–CA-42; CA-13/40 deferred; ownership and estimates require Engineering |
+| P5 handover/backlog | Planning package prepared for single-owner execution | CA-01–CA-42; CA-13/40 deferred; Project Owner owns estimates, sequencing and self-review |
 | Traceability and verification | Design baseline complete for planning | R-60–R-233 and BASE rows linked; REQ/NFR are coverage obligations; concrete suites designed, not run |
 
-### Explicit unresolved evidence gates
-- Engineering Lead acceptance, accountable implementers, estimates and sprint sequencing.
-- Authorized remote Supabase schema/migration/grant/RLS/function/Storage parity inventory.
-- Pinned disposable PostgreSQL/Supabase environment, clean migration replay, catalog/grant/RLS/RPC and concurrency evidence.
-- D-05 Privacy/Legal approval before deletion/retention-sensitive activation and production release.
-- D-07 numeric SLO/availability/RPO/RTO before production operations commitment.
-- D-09 provider/account/domain/sender/secrets before production invitation email.
-- D-10 workload/capacity evidence before production rollout.
-- Exact profile field allowlists, supported measurement catalogue and any cross-author measurement policy must remain bounded by approved requirements; unsupported behavior fails closed.
+### Self-review and planning checklist
+- [ ] Project Owner has reviewed the complete PR diff and confirmed the adopted product baseline remains intact.
+- [ ] Project Owner has selected the first implementation slice from the dependency graph and recorded explicit exclusions.
+- [ ] Project Owner has estimated CA tasks using affected code, data, integration, UX, test and migration scope; no estimates are fabricated in this document.
+- [ ] Project Owner has reviewed Cursor handover instructions, task acceptance criteria and verification references.
+- [ ] Project Owner has recorded any remaining product/technical decision as an explicit blocker rather than allowing implementation-time inference.
+
+Completion of this checklist can establish **READY FOR IMPLEMENTATION** only for a bounded, unblocked implementation slice. It does not establish migration or release readiness.
+
+### Technical and operational evidence gates
+| Gate | Accountable party | Required evidence | Blocks |
+|---|---|---|---|
+| Remote Supabase parity | Project Owner, using authorized access | Current schema/migration/grant/RLS/function/Storage inventory and drift report | Finalizing executable migrations against remote state |
+| Disposable PostgreSQL/Supabase validation | Project Owner | Pinned runtime, repeatable clean migration replay, catalog/grant/RLS/RPC checks, independent-account and concurrency evidence | Treating migrations/schema/security as deployable |
+| DB-01–DB-26 physical proof | Project Owner | PostgreSQL-valid constraints, reviewed RPC/transaction contracts, RLS/grants and runtime evidence | DB/migration readiness |
+| D-05 privacy/legal | Project Owner must obtain an authoritative policy decision where applicable | Approved retention/deletion/legal-hold/backup propagation and legal-basis matrix; no periods inferred | Deletion/retention-sensitive activation and production release |
+| D-07 operations | Project Owner | Workload-backed numeric SLO, availability, RPO/RTO and restore evidence | Production operations commitment |
+| D-09 email | Project Owner | Selected provider/account/domain/sender/secrets/rate limits and delivery test | Production invitation email |
+| D-10 capacity | Project Owner | Workload assumptions and capacity evidence | Production rollout |
+| Profile and measurement catalogues | Project Owner | Approved field allowlists and supported type/unit/precision catalogue | Related data-entry and persistence slices |
+
+Where a gate requires access, approval or evidence not currently available, the affected slice remains blocked. The owner may continue with independent, non-dependent work; the gate must not be bypassed or represented as complete.
 
 ### Verification semantics
-- All test catalog entries remain Designed — not run unless a future CI/runtime artifact proves execution.
-- REQ-060–REQ-233 and NFR-001–NFR-013 are requirement-level verification obligations, not standalone passing test cases.
+- All test catalogue entries remain **Designed — not run** unless a future execution artifact proves otherwise.
+- REQ-060–REQ-233 and NFR-001–NFR-013 are requirement-level verification obligations, not standalone passing tests.
 - Media-specific verification is Deferred — future scope under PD-UX-03; existing user-backup Storage regression remains separate.
 - Static documentation QA does not prove PostgreSQL validity, Supabase parity, RLS, concurrency, performance, accessibility or release readiness.
 
-### Final readiness decision
-**READY FOR IMPLEMENTATION PLANNING.** This is not unconditional authorization to begin implementation, not sprint commitment, not migration readiness and not release readiness. Engineering acceptance and estimates are team-owned; pre-migration and release gates remain assigned to the responsible roles.
+### Readiness decision
+**READY FOR IMPLEMENTATION PLANNING — SINGLE-OWNER MODEL.** The package is prepared for the Project Owner to complete self-review, estimate and sequence bounded work. It is not yet a blanket authorization for every implementation slice, not migration readiness and not release readiness. After self-review, a bounded slice may be marked READY FOR IMPLEMENTATION only when its requirements, dependencies, acceptance criteria and slice-specific gates are satisfied. **READY FOR MIGRATION** requires the database/Supabase evidence above. **READY FOR RELEASE** additionally requires applicable privacy, email, operational, capacity and test evidence.
 
-**Authorization boundary:** this PR work is documentation-only. No application code, executable migration, remote Supabase mutation, runtime test, merge or Draft-state change is included.
+**Authorization boundary:** this PR remains documentation-only. No application code, executable migration, remote Supabase mutation, runtime test, merge or Draft-state change is included.
