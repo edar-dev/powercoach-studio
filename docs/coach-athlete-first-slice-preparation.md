@@ -208,3 +208,16 @@ The authoritative logical implementation contract is now **docs/coach-athlete-ca
 **Updated readiness:** logical design complete; CA-01 remote Supabase inventory and CA-02 disposable pinned PostgreSQL/Supabase runtime remain evidence gates. Do not mark the slice migration-ready or release-ready until those gates and the contract's runtime proof obligations pass. No code, executable migration or remote mutation is authorized by this document update.
 
 The implementation contract specifies a transaction-scoped lock protocol and typed committed rejection outcomes. Exact DDL, FK representation for Customer deletion, lock primitive/hash implementation, grants/RLS and RPC signatures must be validated against the repository and pinned environment before implementation.
+
+
+## 12. CA-01/CA-02 repository evidence assessment (2026-12-18)
+
+The repository-side preliminary inventory is recorded in **docs/coach-athlete-ca01-ca02-environment-readiness.md**. It enumerates seven tracked Supabase migrations, one commented/manual `coach_entities_rls.sql` checklist, eight Edge Function directories, the configured project reference and the current absence of a pinned Supabase CLI/PostgreSQL runtime or automated DB test workflow.
+
+**CA-01 remains Open:** no connected Supabase project was available for remote migration-history, schema, grants, RLS, functions, Storage or drift inspection. The repository list is not proof of remote parity.
+
+**CA-02 remains Open:** no pinned disposable runtime, reset procedure or clean migration replay has been evidenced. The existing Customer table uses composite key `(user_id,type,id)`, a soft-delete flag, and owner-authorized hard DELETE; therefore the PD-UX-06 invitation reference must survive hard deletion and must not cascade-delete Pending invitations.
+
+The same assessment records a README architecture wording discrepancy: README says Supabase is Auth-only, while migrations and AGENTS describe remote Coach entities, billing and backup Storage. Do not silently choose an architecture narrative; resolve against the approved architecture baseline.
+
+Next step requires connecting Supabase and confirming project/environment. First remote operation must be read-only inventory. No remote mutation or migration is authorized.
