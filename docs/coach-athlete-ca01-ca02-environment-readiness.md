@@ -365,3 +365,33 @@ The remediation contract is **READY FOR IMPLEMENTATION IN A PINNED DISPOSABLE EN
 4. separate explicit production authorization.
 
 No migration or test file was created, and no remote grant, policy, RLS setting, row or project setting was modified.
+
+
+## 10. CA-01 migration ledger reconciliation runbook — 2026-12-18
+
+The procedural reconciliation contract is now defined in **`docs/coach-athlete-ca01-migration-ledger-reconciliation-runbook.md`**.
+
+The runbook covers:
+- immutable comparison of seven tracked migration files against six remote ledger records;
+- the missing `access_waitlist` ledger entry and the `coach_entities_customer_maximal` timestamp mismatch;
+- exact catalog/provenance evidence required before any ledger-only repair;
+- conditional dispositions that never replay historical migration SQL merely to repair ledger identity;
+- a separate domain-by-domain investigation for JSONB `coach_entities` and normalized Coach persistence;
+- explicit stop conditions, authorization boundary and CA-01 acceptance criteria.
+
+**CA-01 status remains OPEN.** This closes the procedural/design gap only. No migration repair, remote DDL/DML, schema push, data consolidation or production mutation was performed. If reliable provenance cannot be established, the discrepancy must remain an explicit historical exception rather than being silently normalized.
+
+## 11. CA-02 disposable runtime and verification contract — 2026-12-18
+
+The environment and test design is now defined in **`docs/coach-athlete-ca02-disposable-runtime-verification-contract.md`**.
+
+The contract specifies:
+- PostgreSQL major 17 compatibility;
+- exact Supabase CLI pin selection and verification, without guessing a CLI release before checking current compatibility;
+- Docker/local-only isolation and production-target safety guards;
+- deterministic clean migration replay and repeatability checks;
+- pgTAP/catalog/RLS test suites plus a separate independent-session concurrency harness;
+- Critical RLS regression coverage and Coach–Athlete acceptance/atomicity/race scenarios;
+- CI workflow requirements, synthetic fixtures, secret/logging controls and implementation work packages.
+
+**CA-02 status remains OPEN.** The runtime, config changes, migration replay, executable tests and CI workflow have not been created or run. The two runbooks are implementation-ready specifications, not evidence that the underlying gates have passed.
