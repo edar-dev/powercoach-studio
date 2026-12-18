@@ -25,7 +25,7 @@ This is a reconciliation procedure, not authorization to change production. No m
 | `20260808220000` | `20260808220000_user_backups_storage.sql` |
 | `20261003200000` | `20261003200000_coach_entities.sql` |
 | `20261012120000` | `20261012120000_access_waitlist.sql` |
-| `20261020085353` | `20261020085353_coach_entities_customer_maximal.sql` |
+| `20261020122505` | `20261020122505_coach_entities_customer_maximal.sql` |
 
 ### 2.2 Remote ledger
 
@@ -38,7 +38,7 @@ This is a reconciliation procedure, not authorization to change production. No m
 | `20261003200000` | `coach_entities` | Exact version/name match |
 | `20261020122505` | `coach_entities_customer_maximal` | Name/effect appear related; version mismatch |
 
-The remote `public.access_waitlist` table exists, but version `20261012120000` is absent from the remote migration ledger. The remote `coach_entities_type_check` includes `customerMaximal`, but the ledger records the corresponding migration name under `20261020122505`, not tracked version `20261020085353`.
+The remote `public.access_waitlist` table exists, but version `20261012120000` is absent from the remote migration ledger. The remote `coach_entities_type_check` includes `customerMaximal`, but the ledger records the corresponding migration name under `20261020122505`, not tracked version `20261020122505`.
 
 These observations establish discrepancies, not the historical cause or authorship of the remote objects.
 
@@ -94,7 +94,7 @@ If catalog parity fails, do not mark the migration applied. Produce a reviewed o
 
 ### Evidence currently known
 
-- Tracked file version: `20261020085353`.
+- Tracked file version: `20261020122505`.
 - Remote ledger version: `20261020122505`, name `coach_entities_customer_maximal`.
 - Remote type CHECK includes `customerMaximal`.
 - The migration names/effect are related, but version identity differs.
@@ -189,3 +189,70 @@ CA-01 can be marked **LEDGER RECONCILED** only when:
 - [ ] The Critical RLS remediation remains separately gated and is not implicitly considered complete by ledger reconciliation.
 
 **Current result:** CA-01 inventory is complete; ledger reconciliation and persistence provenance are not complete. This runbook closes the procedural/design gap, not the remote evidence gap.
+
+
+## 11. Evidence update — 2026-12-18 read-only follow-up
+
+This section supersedes the initial uncertainty recorded in §§2, 6 and 10 where the new evidence below provides a stronger disposition.
+
+### 11.1 `coach_entities_customer_maximal` — execution identity established
+
+A direct read-only query of `supabase_migrations.schema_migrations` returned:
+
+| Field | Remote value |
+|---|---|
+| version | `20261020122505` |
+| name | `coach_entities_customer_maximal` |
+| created_by | `edoardo@arlati.dev` |
+| statement_count | `1` |
+| idempotency_key | `NULL` |
+
+The stored statement contains the same operative DDL as the tracked migration: drop `coach_entities_type_check`, then recreate it with `customerMaximal` appended to the allowed values. The current remote constraint definition matches that post-state.
+
+Git history independently shows the implementation commit `f5e21917c4272ebdc2c0251a106f6c332f96fc6b` created at `2026-10-20T12:24:53Z`; the remote migration version encodes `12:25:05` on the same date. This is consistent with the remote migration being applied immediately after the source commit. The matching stored SQL and actor metadata establish the migration identity; the timestamp proximity is corroborating chronology, not the sole proof.
+
+**Disposition:** the remote ledger identity `20261020122505` is the canonical applied version. The original repository filename used `20261020085353`, which would remain a local-only migration and could be treated as pending by a future CLI push. The repository migration file has therefore been renamed to `20261020122505_coach_entities_customer_maximal.sql` without changing its SQL body. Documentation and the shared Dart row-contract comment now reference the canonical filename. No remote ledger or schema change was made.
+
+### 11.2 `access_waitlist` — catalog parity established; ledger provenance unresolved
+
+The complete remote migration history was inspected, including all six rows and their stored statement arrays. No row or stored statement references `access_waitlist` or version `20261012120000`.
+
+The tracked migration is present in commit `6bab414ed257f525367fd299c008b5e67a2408f3` (`2026-10-12T09:53:40Z`). That commit contains the migration, the `request-access` Edge Function, the function configuration and the waitlist operational documentation. This establishes repository origin and intended deployment context, but not the exact remote execution channel or timestamp.
+
+A read-only catalog comparison confirms the current remote `public.access_waitlist` post-state matches the tracked migration:
+
+| Object | Expected from tracked SQL | Observed remotely | Result |
+|---|---|---|---|
+| Columns | id, email, generated email_normalized, name, note, status, timestamps, reviewed_at, reviewed_note | Same names, types, nullability, defaults and generated expression | Match |
+| Primary key | `access_waitlist_pkey(id)` | Same | Match |
+| CHECK | status in pending/approved/rejected | Same | Match |
+| Index | unique pending email_normalized partial index | Same name, key and predicate | Match |
+| Index | status + created_at DESC | Same name, key and ordering | Match |
+| RLS | enabled | Enabled; not forced | Match |
+| Policies | none | None | Match |
+| Client ACL | revoke all from anon/authenticated | No anon/authenticated table privileges observed | Match |
+| Server/owner ACL | owner and trusted service access | postgres owner and service_role privileges observed | Compatible |
+
+The migration ledger contains no stored SQL for this table. Therefore the database shape is proven equivalent to the intended post-state, but the original application event remains unknown. The available evidence is consistent with direct SQL Editor execution or another out-of-band schema application; neither path is proven.
+
+**Disposition:** do not replay the migration. The only safe repair candidate is a ledger-only mark-as-applied for version `20261012120000`, after its exact behavior is demonstrated using the pinned CLI in the CA-02 disposable environment and after a fresh production catalog snapshot. This operation requires separate explicit Project Owner authorization. If the owner elects not to repair the historical ledger, record and accept the missing entry as a permanent historical exception; do not silently claim full ledger parity.
+
+### 11.3 Current CA-01 reconciliation matrix
+
+| Item | Evidence-backed disposition | State |
+|---|---|---|
+| First five migrations | Exact version/name match in remote ledger | Reconciled |
+| `coach_entities_customer_maximal` | Remote applied identity proven; tracked filename aligned to remote version | Repository aligned; remote unchanged |
+| `access_waitlist` | Remote catalog matches migration; no ledger record or execution statement | Ledger-only repair pending CA-02 validation and explicit authorization, or accepted exception |
+| JSONB vs normalized Coach persistence | Coexistence confirmed; per-domain provenance/consumer mapping not completed | Separate architecture investigation open |
+| Critical RLS findings | Remediation contract exists; not applied | Separate security gate open |
+
+**CA-01 status:** migration identity for the maximal change is reconciled. The waitlist ledger discrepancy is now reduced to a bounded ledger-only decision, not a schema replay. CA-01 remains OPEN until that decision is authorized and verified or formally accepted as a historical exception, and until the persistence-provenance boundary is explicitly dispositioned for this slice.
+
+### 11.4 Safety and evidence limits
+
+- All Supabase queries in this follow-up were SELECT-only catalog/history reads.
+- No row payloads, user emails from waitlist rows, customer/profile content, Auth secrets or Storage objects were read.
+- No DDL, DML, migration repair, migration apply, push, reset, branch creation, deployment or production mutation was performed.
+- The remote schema and ledger may change after the capture; take a fresh snapshot immediately before any separately authorized repair.
+- CA-02 must validate the exact CLI repair behavior. Do not infer CLI flags or use a production-target command from this document alone.
