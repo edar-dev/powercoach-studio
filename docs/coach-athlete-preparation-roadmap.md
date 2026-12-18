@@ -18,10 +18,10 @@ This is not an implementation plan. Creating executable migrations, changing Flu
 |---|---|---|---|
 | P0 | Product Discovery & Requirements | Complete | `coach-athlete-experience.md`, requirements R-01–R-233, decisions D-01–D-10 |
 | P1 | Technical Baseline & Repository Analysis | Complete | `coach-athlete-m0-technical-baseline.md`, `coach-athlete-m1-preparation.md` |
-| P2 | Database & Security Design | In progress | Reviewed logical/physical data model, integrity rules, authorization matrix, RPC contracts and design risks |
-| P3 | Backend & Integration Design | In progress | API/domain command contracts, event/outbox contracts, media/email integration specifications and error model |
-| P4 | Flutter & UX Design | In progress | User journeys, navigation model, screen/state specifications, client contracts and UX acceptance criteria |
-| P5 | Implementation Handover & Readiness | In progress | Traceable implementation backlog, test strategy, dependency register, release gates and handover checklist |
+| P2 | Database & Security Design | Planning baseline consolidated; identity binding blocker open | DB-01–DB-26 dispositions consolidated; SQL draft not executable and incompatible with invite-first identity until corrected |
+| P3 | Backend & Integration Design | Contract baseline consolidated; identity binding blocker open | Command/query/event contracts consolidated; pending invitation persistence and acceptance-time mapping must be reconciled |
+| P4 | Flutter & UX Design | Planning baseline consolidated; COACH-01 corrected | UX-01–UX-24 and route/state contracts; no profile discovery in invite-first onboarding |
+| P5 | Implementation Handover & Readiness | Planning package prepared; first slice blocked | Single-owner backlog and self-review model; CA-01–CA-04 sequence defined |
 
 P0 and P1 are considered complete based on the existing project artifacts. Their decisions are not reopened unless a documented contradiction is discovered.
 
@@ -363,3 +363,12 @@ The Project Owner is accountable for obtaining and recording evidence for remote
 
 ### 18.5 Current disposition
 The preparation package remains **READY FOR IMPLEMENTATION PLANNING**. Self-review, task-level estimation and first-slice selection are the remaining owner-controlled planning actions. No implementation, migration, remote mutation or release is authorized by this roadmap.
+
+
+## 19. Self-review disposition and first-slice preparation (2026-12-18)
+
+The self-review identified a blocking mismatch between PD-UX-01 and the current SQL/RPC identity model. The adopted UX creates/reuses AthleteProfile only during verified invitation acceptance, while the current DDL requires AthleteProfile before a Pending invitation can be stored. P4 COACH-01 and P3's mapping command have been corrected to remove pre-invitation profile selection/creation; P5 CA-04 now explicitly covers the missing identity-binding contract.
+
+The first candidate is the Identity and explicit Customer mapping foundation (CA-01–CA-04). CA-01 remote Supabase parity and CA-02 disposable database/runtime are evidence gates. CA-03/CA-04 are design-finalization tasks. The slice is **BLOCKED** until the pending-invitation association, acceptance-time profile binding, competing-invitation invalidation, uniqueness and lock-order contracts are reconciled and CA-01/CA-02 evidence exists.
+
+No implementation, executable migration, remote mutation or test execution is authorized by this roadmap.
