@@ -173,3 +173,9 @@ D-05 legal/privacy approval remains required before enabling deletion/retention-
 **Status:** Resolved — approved by the Project Owner on 2026-12-18 (PD-UX-06).
 
 At acceptance time, if the referenced Customer no longer exists or is no longer owned by the inviting Coach, acceptance fails closed and the invitation transitions atomically to `Invalidated`. No AthleteProfile is created or linked, no Customer–Athlete mapping is created, and no relationship is activated. No partial side effects are permitted. This decision closes the product question; transaction/schema/locking design and runtime verification remain open.
+
+### UX-07 — Existing active relationship at acceptance
+
+**Status:** Resolved — approved by the Project Owner on 2026-12-18 (PD-UX-07).
+
+Reject acceptance when the authenticated identity resolves to an Athlete who already has an Active Coach–Athlete relationship. Preserve that relationship, create no profile link/mapping/new relationship, and atomically invalidate every Pending invitation in the same normalized-email group, including the attempted invitation. Identity resolution must use the Auth-linked Athlete identity; email alone must not discover or claim an unlinked profile. Technical concurrency, schema and transaction proof remain open.
