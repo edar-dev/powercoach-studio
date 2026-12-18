@@ -401,7 +401,7 @@ The Project Owner is the sole Product Owner, Engineering Owner and implementer. 
 
 Before changing the bounded slice status to **READY FOR IMPLEMENTATION**, the Project Owner must:
 - review the complete PR diff and confirm BASE/PD-UX decisions and MVP exclusions are intact;
-- accept the physical choices in §§3–9, especially Auth deletion RESTRICT and encrypted outbox token handling;
+- **Completed 2026-12-18:** accept the physical design target in §§3–10, including Auth deletion RESTRICT and encrypted outbox token handling;
 - select the RTI-01–RTI-10 task sequence and record estimates from actual repository touchpoints;
 - confirm no unresolved product behavior remains in the selected slice;
 - confirm the runtime/auth/security gates are explicit and will be executed before database-change acceptance.
@@ -410,12 +410,12 @@ Before changing the bounded slice status to **READY FOR IMPLEMENTATION**, the Pr
 
 **Specification completeness:** prepared for owner review.  
 **Product ambiguity:** none identified within the bounded lifecycle contract; PD-UX-08 resolves the block/identity conflict.  
-**Physical design:** specified as the implementation target in §§3–10; runtime-specific validation remains mandatory.  
+**Physical design:** §§3–10 approved by the Project Owner on 2026-12-18; runtime-specific validation remains mandatory.  
 **Runtime evidence:** Not run; not represented as passed.  
-**Owner self-review:** pending.  
+**Owner self-review:** physical design and RTI-01–RTI-10 plan approved; full PR-diff self-review and task-level estimates remain pending.  
 **Migration/release readiness:** blocked by CA-02 and applicable external/security gates.
 
-The package becomes **READY FOR IMPLEMENTATION** when the Project Owner records the self-review above. PD-UX-08 block persistence, RPCs and shared advisory-lock enforcement are part of the bounded slice and must be included in that review. It remains **NOT READY FOR MIGRATION** until CA-02 produces clean replay, catalog, Auth, RLS/grant and independent-session concurrency evidence. It remains **NOT READY FOR RELEASE** until D-05/D-07/D-09/D-10 and applicable security/operational gates are accepted.
+The package becomes **READY FOR IMPLEMENTATION** when the Project Owner records the remaining full PR-diff self-review and task-level estimates from actual repository touchpoints. PD-UX-08 block persistence, RPCs and shared advisory-lock enforcement are part of the bounded slice and must be included in that review. It remains **NOT READY FOR MIGRATION** until CA-02 produces clean replay, catalog, Auth, RLS/grant and independent-session concurrency evidence. It remains **NOT READY FOR RELEASE** until D-05/D-07/D-09/D-10 and applicable security/operational gates are accepted.
 
 ## 14. Cursor handover prompt
 
