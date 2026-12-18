@@ -66,7 +66,8 @@ The intended outcome is **READY FOR IMPLEMENTATION** for the bounded identity/ma
 13. First successful acceptance wins across the same normalized-email Pending group. Different addresses are not presumed to identify the same person.
 14. At most one non-archived mapping exists per Coach/AthleteProfile; at most one Active relationship exists per AthleteProfile across all Coaches.
 15. Mapping history is stable: same Coach/Customer cannot silently be rebound to a different AthleteProfile.
-16. Self-invitation is rejected when the authenticated accepting Auth user is the inviting Coach; no self-relationship can be created.\n17. Every mutation is server-authorized, idempotent and transactionally atomic. Client-supplied actor IDs and ownership claims are ignored.
+16. Self-invitation is rejected when the authenticated accepting Auth user is the inviting Coach; no self-relationship can be created.
+17. Every mutation is server-authorized, idempotent and transactionally atomic. Client-supplied actor IDs and ownership claims are ignored.
 
 ## 3. Physical persistence contract
 
@@ -190,8 +191,8 @@ Use dedicated Coach–Athlete tables. Do not reuse the existing remote `public.a
 - No receipt-retention duration is invented; cleanup is disabled until D-05/privacy retention policy is approved.
 
 **`notification_outbox`**
-- Store `id`, `event_id`, `channel`, `recipient`, `template_key`, non-sensitive `payload jsonb`, `secret_payload_ciphertext bytea`, `secret_key_version`, `status`, `attempt_count`, `next_attempt_at`, `claimed_by`, `lease_token`, `lease_expires_at`, `created_at`, `sent_at`, `last_error_code`.
-- Unique `(event_id, channel, recipient)`.
+- Store `id`, `event_id`, `channel`, `resource_type`, `resource_id`, `template_key`, non-sensitive `payload jsonb`, `secret_payload_ciphertext bytea`, `secret_key_version`, `status`, `attempt_count`, `next_attempt_at`, `claimed_by`, `lease_token`, `lease_expires_at`, `created_at`, `sent_at`, `last_error_code`.
+- Unique `(event_id, channel, resource_type, resource_id)`. Do not duplicate recipient email in the outbox; the trusted worker resolves it from the referenced invitation immediately before delivery.
 - Invitation token is random and high entropy; store only SHA-256 in the invitation row. The delivery token is stored only as authenticated encryption ciphertext in the server-only outbox, never plaintext. Use a Vault-managed secret and `pgcrypto` PGP symmetric encryption; persist a key-version identifier. Decrypt only in the trusted delivery worker. Before delivery, re-read the referenced invitation and require it is still Pending and unexpired; resolve the recipient from that invitation, not from a duplicated outbox email. Clear ciphertext when the invitation becomes terminal or expires. Retain the active key version while any Pending invitation depends on it.
 - This is the technical mechanism that preserves same-token resend without persisting a plaintext token. It requires local-runtime verification of Vault/pgcrypto behavior and a production secret provisioned separately; no production secret is created by this preparation work.
 - Email provider, sender, domain, retry policy and production activation remain D-09/CA-26 gates. No email provider call occurs inside a database transaction.
