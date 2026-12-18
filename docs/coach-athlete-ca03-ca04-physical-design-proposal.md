@@ -271,6 +271,6 @@ None of these open items permits changing product behavior. If an item cannot be
 
 **Physical design proposal prepared — not approved as final DDL.** This closes the documentation gap between the logical CA-03/CA-04 contract and the obsolete first-draft schema shape. The existing `docs/sql/coach-athlete-schema-review.sql` remains explicitly non-executable and must not be used as a migration baseline until it is reconciled with this proposal.
 
-The proposal is ready for Project Owner review and task refinement. It is not PostgreSQL-validated, Auth-validated, migration-ready, or release-ready. CA-02 runtime evidence is still Not run / Blocked under the confirmed project constraints.
+The proposal is ready for Project Owner review and task refinement. It is not PostgreSQL-validated, Auth-validated, migration-ready, or release-ready. CA-02 runtime evidence is still Not run. A GitHub Actions local-runtime route is documented in CA-02 §15; the dedicated workflow and test harness have not yet been implemented or executed.
 
 No code, migration, test, CI workflow, Supabase project/branch or remote database change was created or executed.
