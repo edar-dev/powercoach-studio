@@ -1,10 +1,10 @@
 # Coach–Athlete — Preparation Roadmap
 
-**Status:** Active preparation plan  
+**Status:** Preparation package ready for implementation planning; engineering acceptance pending  
 **Scope:** Product and technical preparation only. No application implementation is authorized by this roadmap.  
 **Repository baseline:** `feature/coach-athlete-schema-draft`  
 **Related PR:** #347 (Draft)  
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-18
 
 ## 1. Purpose
 
