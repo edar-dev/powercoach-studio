@@ -416,3 +416,13 @@ If verified invitation acceptance resolves to an Athlete identity that already h
 This rule applies only after the accepting Auth user has been authoritatively resolved to the Athlete identity; email matching alone must not be used to discover or claim an unlinked AthleteProfile. The competing-invitation group is determined using the approved `lower(trim(email))` comparison. The rejection and group invalidation must be concurrency-safe and leave no partial side effects. Physical schema, transaction/lock ordering and runtime proof remain technical work.
 
 **Data invariant:** The existing active relationship is authoritative; the attempted acceptance must not create another mapping or relationship. All Pending invitations in the same normalized-email group are invalidated in the same transaction.
+
+
+
+## 13. CA-03/CA-04 identity and invitation contract — authoritative addendum
+
+Use **docs/coach-athlete-ca03-ca04-implementation-contract.md** as the normative logical contract for AthleteProfile/Auth identity, Pending invitation fields, Customer–Athlete mapping lifecycle, relationship cardinality, acceptance state transitions and concurrency. It supersedes the remaining-open wording in §12.2 and older field/constraint assumptions where inconsistent.
+
+The approved logical mapping lifecycle is: stable mapping identity; exact tuple reuse; in-place reactivation of an archived exact tuple; immutable Coach/Customer/Profile association; one non-archived mapping per Coach/Athlete across Customer rows; no silent Customer rebinding. Pending invitations have immutable Coach + Customer context and recipient, but no AthleteProfile or mapping FK. Mapping is created/reactivated only during verified acceptance.
+
+PD-UX-06/07 outcomes, including same-email group invalidation on rejected acceptance, are normative. CA-01/CA-02 remain external evidence gates. This addendum is not PostgreSQL validation, executable DDL approval or runtime verification.
