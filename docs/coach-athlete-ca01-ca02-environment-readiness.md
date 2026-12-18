@@ -518,3 +518,38 @@ The current execution host still has no local Supabase CLI, Docker daemon or mou
 No production secrets, `supabase link`, remote flags, hosted project or production mutation are required. The accepted `access_waitlist` historical exception removes the need for a hosted migration-repair test.
 
 CA-02 remains **Not run** until the dedicated workflow is separately implemented and produces retained evidence. See `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §15.
+
+## 17. Bounded Coach–Athlete CA-01/CA-02 disposition — 2026-12-18
+
+This section supersedes earlier CA-01 status summaries in §§1, 5–7 and 10–16 where they imply that the accepted waitlist ledger decision remains open or that normalized-table provenance must block the bounded identity/mapping slice.
+
+### CA-01 — bounded slice disposition
+
+- The Project Owner accepted the missing remote `20261012120000` `access_waitlist` migration-history row as a permanent historical exception for this bounded scope.
+- Do not execute `supabase migration repair`, `db push`, SQL replay or any other production ledger/schema mutation for this exception.
+- The remote catalog matches the tracked migration's intended post-state, but original execution channel/provenance remains unknown. Exact migration-ledger parity is explicitly not claimed.
+- The repository migration identity for `coach_entities_customer_maximal` is aligned to the observed remote version `20261020122505`; the SQL body was preserved.
+- The inspected Flutter Customer path uses `public.coach_entities`; the bounded slice uses its composite owner/type/text identity and preserves the existing table, policies and grants.
+- Normalized Coach tables, their provenance/external consumers and the three Critical RLS findings remain separate investigations/remediation packages. They are not dependencies of this slice only because the slice is explicitly prohibited from touching them.
+
+**CA-01 disposition:** closed for the bounded Coach–Athlete identity/mapping preparation scope with the accepted historical exception and non-interference boundary. This does not certify full remote schema parity or close the broader repository security/architecture inventory.
+
+### CA-02 — runtime disposition
+
+The dedicated GitHub Actions local-only execution route is specified in §15. It avoids local Docker and a hosted disposable Supabase project. However, the workflow, pinned CLI/runtime and executable test harness have not been created or run.
+
+**CA-02 disposition:** verification contract complete; runtime evidence Not run. Before database-change acceptance/deployment, execute clean migration replay, catalog/constraint, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency suites on the disposable PostgreSQL 17/Supabase stack. Do not mark any test Verified without retained evidence.
+
+### Current gate matrix
+
+| Gate | Bounded-slice status | What it blocks |
+|---|---|---|
+| CA-01 accepted exception + Customer source boundary | Closed for this slice | No remaining ledger decision; no normalized-table mutation permitted |
+| Normalized-table provenance | Open, separate | Any future work that reads/writes/consolidates those tables |
+| Critical RLS remediation | Open, separate | Production use of affected legacy tables; not this slice's new tables if isolated |
+| CA-02 runtime | Not run | Acceptance/deployment of executable DB changes |
+| Auth email verification semantics | Not run | Enabling verified invitation acceptance |
+| Vault/pgcrypto encrypted delivery | Not run | Enabling durable same-token email delivery |
+| D-05/D-07/D-09/D-10 | External/operational | Only their affected deletion, operations, email and rollout capabilities |
+
+The authoritative physical and task-level handover is `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`. This environment report records evidence and gate boundaries; it does not authorize implementation, migration, CI workflow creation or remote Supabase mutation.
