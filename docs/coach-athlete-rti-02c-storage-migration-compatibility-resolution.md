@@ -1,3 +1,113 @@
-# RTI-02C
+# RTI-02C — Storage Migration Compatibility Resolution
 
-Authorized correction and verification specification. Full acceptance criteria are recorded in the PR description.
+**Status:** AUTHORIZED — bounded tracked-migration correction; runtime verification pending.  
+**Project Owner decision:** D-RTI02C-01 approved 2026-12-19.  
+**Related work:** RTI-02 harness PR #351. This change is intentionally isolated in a separate PR.
+
+## 1. Decision record
+
+The Project Owner approved correction of the historical migration while the product is still in active development and is not yet production.
+
+The authorization is narrowly limited to removing this statement from `supabase/migrations/20260808220000_user_backups_storage.sql`:
+
+```sql
+alter table storage.objects enable row level security;
+```
+
+The bucket insertion and all four existing `user_backups_*` policy definitions must remain unchanged in semantics. This decision supersedes D-RTI02B-3's historical-migration immutability rule only for this exact statement in this exact migration. D-RTI02B-6 remains applicable: compatibility replay is not equivalent to exact tracked replay.
+
+No hosted/remote database operation, migration-ledger update, repair, deployment, or production mutation is authorized.
+
+## 2. Objective
+
+Remove the platform-ownership-incompatible RLS enablement statement from the tracked Storage migration so that the exact tracked migration set can be replayed on a clean local Supabase runtime, while preserving the user-backup bucket and all four ownership-scoped policies.
+
+The local runtime evidence showed that the local role cannot alter platform-owned `storage.objects` (SQLSTATE 42501), while Storage RLS is already enabled by the platform. The approved compatibility replay succeeded with the statement omitted and all four policies verified. The correction moves that already-validated omission into the tracked migration; it does not itself constitute replay evidence.
+
+## 3. Approved change and scope
+
+Target file: `supabase/migrations/20260808220000_user_backups_storage.sql`.
+
+Remove only the approved `ALTER TABLE` statement. Preserve without semantic changes:
+- idempotent insertion of the private `user-backups` bucket;
+- `user_backups_select_own`;
+- `user_backups_insert_own`;
+- `user_backups_update_own`;
+- `user_backups_delete_own`;
+- the authenticated role and the existing bucket-id / first-folder-segment UID predicates.
+
+No other SQL, bucket configuration, policy role, command, or predicate change is in scope. Comments may explain that RLS is platform-managed, but must not change behavior.
+
+## 4. Existing database treatment
+
+The original migration has already been applied/recorded in the hosted migration history according to the existing CA-01/CA-02 inventory. Therefore:
+- do not rerun the corrected historical migration against the hosted database;
+- do not run `supabase db push`, `migration repair`, remote SQL, or any linked/hosted command;
+- do not change the hosted migration ledger;
+- treat the corrected migration as the canonical source for future clean disposable installs;
+- existing environments that already applied the original migration retain their existing bucket/policies; do not infer exact SQL provenance from catalog parity.
+
+Any future hosted reconciliation, remote migration execution, or environment-specific repair requires a separate explicit decision.
+
+## 5. Functional requirements
+
+- **FR-01:** The migration creates the private `user-backups` bucket idempotently using the existing insert semantics.
+- **FR-02:** The migration defines the four existing policies for authenticated users only.
+- **FR-03:** Each policy limits access to the `user-backups` bucket and objects whose first path segment equals the authenticated user's UID.
+- **FR-04:** The migration does not attempt to alter platform-owned Storage table RLS configuration.
+- **FR-05:** The migration does not grant anonymous access or widen existing access.
+
+## 6. Non-functional requirements
+
+- **NFR-01 Reproducibility:** A clean local replay of all tracked migrations completes without a temporary SQL transformation.
+- **NFR-02 Platform compatibility:** The migration relies on the Supabase Storage platform's RLS baseline for `storage.objects`.
+- **NFR-03 Safety:** All destructive replay/reset operations are guarded and restricted to a disposable local runtime.
+- **NFR-04 Traceability:** The exact diff, file hash, runtime versions, command output and replay result are retained.
+- **NFR-05 Non-interference:** No hosted database, remote ledger, production data, application behavior, or unrelated migration is changed.
+
+## 7. Acceptance criteria
+
+- **AC-01 Exact diff:** The only SQL statement removed from the target migration is the approved `ALTER TABLE` statement. All remaining SQL statements and policy predicates are unchanged.
+- **AC-02 Static policy preservation:** Static inspection confirms the bucket insertion and exactly four expected policy definitions remain.
+- **AC-03 Clean exact replay:** On a clean disposable local Supabase runtime, the complete tracked migration set executes in order without transformation or skipped migration.
+- **AC-04 Storage RLS baseline:** After replay, `storage.objects.relrowsecurity = true`.
+- **AC-05 Policy catalog:** All four expected policies exist with the expected command, role, USING and WITH CHECK expressions.
+- **AC-06 Bucket catalog:** `user-backups` exists and is private.
+- **AC-07 Determinism:** Two clean exact replays produce comparable migration ledger and catalog fingerprints; differences are reported and explained.
+- **AC-08 Existing database non-interference:** No hosted migration execution, repair, DDL, DML, ledger update, or deployment is performed. Existing-database behavior is documented separately from fresh-install replay.
+- **AC-09 Harness classification:** Exact tracked replay is reported independently from any compatibility replay. A passing exact replay must not be attributed to the old compatibility transformation.
+- **AC-10 Scope:** No other migration, schema, RPC, RLS policy, application source, workflow, secret, or hosted resource is modified.
+- **AC-11 Evidence:** Retain redacted logs, exact commit SHA, migration hash, runtime versions, ledger/catalog fingerprints, and test summary.
+
+## 8. Verification plan
+
+1. Inspect the complete diff against the pre-change migration and prove the one-statement removal.
+2. Run static SQL checks and verify the four policy definitions and bucket insert remain unchanged.
+3. Run the existing RTI-02 local-only guard before any destructive command.
+4. Start the pinned local Supabase/PostgreSQL 17 runtime on an ephemeral GitHub-hosted runner.
+5. Execute the complete tracked migration set from a clean database without temporary-copy transformation.
+6. Verify bucket privacy, RLS state, policy catalog expressions, migration ledger and catalog fingerprint.
+7. Tear down the local stack and retain redacted evidence.
+8. Repeat from a second clean local database and compare results.
+9. Keep the existing hosted database untouched. No remote read/write is part of this task unless separately authorized.
+
+## 9. Explicitly prohibited
+
+- Any hosted/production Supabase command, SQL or mutation.
+- `supabase link`, `db push`, `migration repair`, remote migration replay or deployment.
+- Rewriting any migration other than the exact one-statement correction above.
+- Changes to bucket identity/privacy, policy semantics, role scope or UID path predicate.
+- Changes to Coach–Athlete schema/RPC/RLS, application persistence or product behavior.
+- Treating the prior compatibility replay as evidence that the corrected exact replay passed.
+- Marking CA-02 or release readiness complete without the required retained evidence.
+
+## 10. Open verification points
+
+- Confirm the pinned CLI/runtime used by RTI-02 remains the selected CI runtime for this task; do not silently change pins.
+- Confirm the local Supabase Storage image/runtime provides RLS enabled on `storage.objects` before applying the policy statements.
+- Confirm policy catalog expressions match the intended definitions after replay.
+- If the clean exact replay encounters another blocker, preserve evidence and stop. Do not broaden this correction without a new decision.
+
+## 11. Completion boundary
+
+RTI-02C is complete only when AC-01–AC-11 have evidence. Repository correction alone is not runtime verification. A successful local replay does not authorize or imply hosted deployment, remote ledger reconciliation, or release.
