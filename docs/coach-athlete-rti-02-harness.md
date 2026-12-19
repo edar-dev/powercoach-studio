@@ -6,6 +6,8 @@
 
 This document is the developer/CI invocation guide. Execution evidence belongs in the RTI-02 report for the exact commit.
 
+The harness selects replay mode from the tracked Storage migration. If the approved RLS enablement statement is absent, it runs the tracked migration set unchanged and classifies the result as **exact tracked replay**; it does not apply a compatibility transformation. If the statement is present (legacy baseline), it retains the separately classified historical exact-probe / temporary compatibility-replay path. A failure in exact mode is a hard failure: the harness does not fall back to a transformed migration.
+
 ## Pins
 
 | Item | Value |
