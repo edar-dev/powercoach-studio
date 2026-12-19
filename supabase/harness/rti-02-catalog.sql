@@ -31,7 +31,7 @@ FROM information_schema.columns
 WHERE table_schema IN ('public', 'storage', 'supabase_migrations')
 ORDER BY table_schema, table_name, ordinal_position;
 
-SELECT 'constraint|' || n.nspname || '|' || t.relname || '|' || c.conname || '|' || c.contype || '|' || pg_get_constraintdef(c.oid)
+SELECT 'constraint|' || n.nspname || '|' || t.relname || '|' || c.conname || '|' || c.contype::text || '|' || pg_get_constraintdef(c.oid)
 FROM pg_constraint c
 JOIN pg_class t ON t.oid = c.conrelid
 JOIN pg_namespace n ON n.oid = t.relnamespace
@@ -53,7 +53,7 @@ FROM information_schema.role_table_grants
 WHERE table_schema IN ('public', 'storage', 'supabase_migrations')
 ORDER BY table_schema, table_name, grantee, privilege_type;
 
-SELECT 'function|' || n.nspname || '|' || p.proname || '|' || pg_get_function_identity_arguments(p.oid) || '|owner=' || pg_get_userbyid(p.proowner) || '|secdef=' || p.prosecdef || '|volatile=' || p.provolatile
+SELECT 'function|' || n.nspname || '|' || p.proname || '|' || pg_get_function_identity_arguments(p.oid) || '|owner=' || pg_get_userbyid(p.proowner) || '|secdef=' || p.prosecdef || '|volatile=' || p.provolatile::text
 FROM pg_proc p
 JOIN pg_namespace n ON n.oid = p.pronamespace
 WHERE n.nspname IN ('public', 'storage')
