@@ -19,7 +19,7 @@ WHERE nspname NOT LIKE 'pg_%'
   AND nspname <> 'information_schema'
 ORDER BY nspname;
 
-SELECT 'relation|' || n.nspname || '|' || c.relname || '|' || c.relkind || '|rls=' || c.relrowsecurity || '|force=' || c.relforcerowsecurity
+SELECT 'relation|' || n.nspname || '|' || c.relname || '|' || c.relkind::text || '|rls=' || c.relrowsecurity || '|force=' || c.relforcerowsecurity
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname IN ('public', 'storage', 'supabase_migrations')
