@@ -61,3 +61,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 .vercel
+
+# Supabase CLI local state and RTI-02 runtime artifacts (may contain local keys)
+supabase/.temp/
+supabase/.branches/
+.tools/supabase-cli/
+/artifacts/rti-02/

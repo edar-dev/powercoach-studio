@@ -1,0 +1,73 @@
+# RTI-02 local-only migration/runtime harness.
+# Not a required branch-protection check. No hosted Supabase secrets.
+
+name: RTI-02 database harness
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/**"
+      - "scripts/rti-02/**"
+      - "tool/rti-02/**"
+      - ".github/workflows/rti-02-database-harness.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/**"
+      - "scripts/rti-02/**"
+      - "tool/rti-02/**"
+      - ".github/workflows/rti-02-database-harness.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: rti-02-database-harness-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    name: RTI-02 local disposable runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
+      RTI02_EVIDENCE_DIR: ${{ github.workspace }}/artifacts/rti-02
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Record commit and runner
+        run: |
+          mkdir -p artifacts/rti-02
+          {
+            echo "commit=$(git rev-parse HEAD)"
+            echo "runner=${RUNNER_OS}-${RUNNER_ARCH}"
+            echo "docker=$(docker version --format '{{.Server.Version}}' || true)"
+          } | tee artifacts/rti-02/runtime-manifest.txt
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql-client
+
+      - name: Run local-only harness
+        run: bash scripts/rti-02/run-harness.sh
+
+      - name: Upload redacted evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rti-02-evidence-${{ github.sha }}
+          path: artifacts/rti-02/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Teardown local stack
+        if: always()
+        run: bash scripts/rti-02/teardown.sh
