@@ -72,7 +72,7 @@ s=p.read_text()
 needle=sys.argv[2]
 if s.count(needle) != 1:
     raise SystemExit(f"expected exactly one compatibility statement, found {s.count(needle)}")
-p.write_text(s.replace(needle, "-- RTI-02 approved compatibility omission: Storage owns RLS state.\\n", 1))
+p.write_text(s.replace(needle, "-- RTI-02 approved compatibility omission: Storage owns RLS state.\n", 1))
 PY
   compat_sha="$(sha256sum "$migration" | awk '{print $1}')"
   {
@@ -136,7 +136,7 @@ if [[ "$(cat "$RTI02_EVIDENCE_DIR/replay-1.sha256")" != "$(cat "$RTI02_EVIDENCE_
   echo "Compatibility replay fingerprints differ" >&2
   exit 1
 fi
-rti02_log "Two clean compatibility replays produced identical catalog fingerprints"
+rti02_log "Two clean replays produced identical catalog fingerprints (mode=$replay_mode)"
 "$SCRIPT_DIR/apply-fixtures.sh"
 "$SCRIPT_DIR/independent-sessions.sh"
 "$SCRIPT_DIR/run-suites.sh"
@@ -153,4 +153,4 @@ rti02_log "Two clean compatibility replays produced identical catalog fingerprin
   echo "storage_policies=4_verified"
   echo "coach_athlete_suites=Not Run"
 } | tee "$RTI02_EVIDENCE_DIR/final-classification.txt"
-rti02_log "RTI-02 compatibility harness completed; exact replay classification retained"
+rti02_log "RTI-02 harness completed; replay classification retained (mode=$replay_mode)"
