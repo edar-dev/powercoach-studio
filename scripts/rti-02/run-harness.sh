@@ -143,8 +143,12 @@ rti02_log "Two clean compatibility replays produced identical catalog fingerprin
 
 {
   echo "exact_original_replay=$(grep '^original_replay=' "$RTI02_EVIDENCE_DIR/replay-classification.txt" | cut -d= -f2)"
-  echo "compatibility_replay=passed"
-  echo "acceptance_equivalence=NOT_EQUIVALENT_TO_EXACT_TRACKED_REPLAY"
+  echo "compatibility_replay=$(grep '^compatibility_replay=' "$RTI02_EVIDENCE_DIR/replay-classification.txt" | cut -d= -f2)"
+  if [[ "$replay_mode" == "exact_tracked" ]]; then
+    echo "acceptance_equivalence=EXACT_TRACKED_REPLAY"
+  else
+    echo "acceptance_equivalence=NOT_EQUIVALENT_TO_EXACT_TRACKED_REPLAY"
+  fi
   echo "storage_rls_preflight=passed"
   echo "storage_policies=4_verified"
   echo "coach_athlete_suites=Not Run"
