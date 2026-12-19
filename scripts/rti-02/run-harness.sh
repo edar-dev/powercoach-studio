@@ -42,7 +42,29 @@ migration="$runtime_root/supabase/migrations/20260808220000_user_backups_storage
 original="$RTI02_ROOT/supabase/migrations/20260808220000_user_backups_storage.sql"
 original_sha="$(sha256sum "$original" | awk '{print $1}')"
 compat_line='alter table storage.objects enable row level security;'
-python3 - "$migration" "$compat_line" <<'PY'
+statement_count="$(grep -Fxc "$compat_line" "$migration" || true)"
+
+if [[ "$statement_count" -eq 0 ]]; then
+  # RTI-02C corrected tracked migration: exact replay is the authoritative path.
+  {
+    echo "tracked_migration_sha256=$original_sha"
+    echo "transformation=none"
+    echo "tracked_file_modified=false"
+    echo "replay_mode=exact_tracked"
+  } | tee "$RTI02_EVIDENCE_DIR/replay-manifest.txt"
+
+  if ! (cd "$runtime_root" && rti02_run exact-supabase-start "$bin" start); then
+    echo "original_replay=blocked" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+    echo "compatibility_replay=not_run" | tee -a "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+    echo "Exact tracked replay failed; preserve evidence and stop without fallback transformation." >&2
+    exit 1
+  fi
+  echo "original_replay=passed" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+  echo "compatibility_replay=not_required" | tee -a "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+  replay_mode="exact_tracked"
+elif [[ "$statement_count" -eq 1 ]]; then
+  # Legacy migration path retained for historical RTI-02 diagnostics only.
+  python3 - "$migration" "$compat_line" <<'PY'
 from pathlib import Path
 import sys
 p=Path(sys.argv[1])
@@ -50,35 +72,39 @@ s=p.read_text()
 needle=sys.argv[2]
 if s.count(needle) != 1:
     raise SystemExit(f"expected exactly one compatibility statement, found {s.count(needle)}")
-p.write_text(s.replace(needle, "-- RTI-02 approved compatibility omission: Storage owns RLS state.\n", 1))
+p.write_text(s.replace(needle, "-- RTI-02 approved compatibility omission: Storage owns RLS state.\\n", 1))
 PY
-compat_sha="$(sha256sum "$migration" | awk '{print $1}')"
-{
-  echo "decision=D-RTI02B-3 APPROVED"
-  echo "decision=D-RTI02B-6 APPROVED"
-  echo "tracked_migration_sha256=$original_sha"
-  echo "temporary_compat_migration_sha256=$compat_sha"
-  echo "transformation=omit exactly one ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY statement"
-  echo "tracked_file_modified=false"
-} | tee "$RTI02_EVIDENCE_DIR/compatibility-manifest.txt"
-diff -u "$original" "$migration" > "$RTI02_EVIDENCE_DIR/compatibility-diff.patch" || test "$?" -eq 1
+  compat_sha="$(sha256sum "$migration" | awk '{print $1}')"
+  {
+    echo "decision=D-RTI02B-3 APPROVED"
+    echo "decision=D-RTI02B-6 APPROVED"
+    echo "tracked_migration_sha256=$original_sha"
+    echo "temporary_compat_migration_sha256=$compat_sha"
+    echo "transformation=omit exactly one ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY statement"
+    echo "tracked_file_modified=false"
+    echo "replay_mode=legacy_compatibility"
+  } | tee "$RTI02_EVIDENCE_DIR/compatibility-manifest.txt"
+  diff -u "$original" "$migration" > "$RTI02_EVIDENCE_DIR/compatibility-diff.patch" || test "$?" -eq 1
 
-# Exact original replay remains a separately recorded, expected-to-fail probe.
-if rti02_run original-supabase-start "$bin" start; then
-  echo "original_replay=passed" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
-  (cd "$runtime_root" && "$bin" stop --no-backup) >/dev/null 2>&1 || true
+  # Exact original replay remains a separately recorded diagnostic probe.
+  if rti02_run original-supabase-start "$bin" start; then
+    echo "original_replay=passed" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+    (cd "$RTI02_ROOT" && "$bin" stop --no-backup) >/dev/null 2>&1 || true
+  else
+    echo "original_replay=blocked" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+    (cd "$RTI02_ROOT" && "$bin" stop --no-backup) >/dev/null 2>&1 || true
+  fi
+
+  if ! (cd "$runtime_root" && rti02_run compatibility-supabase-start "$bin" start); then
+    echo "compatibility_replay=failed" | tee -a "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+    exit 1
+  fi
+  echo "compatibility_replay=started" | tee -a "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+  replay_mode="legacy_compatibility"
 else
-  echo "original_replay=blocked" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
-  # The failed stack may have partially started; stop before the isolated retry.
-  (cd "$RTI02_ROOT" && "$bin" stop --no-backup) >/dev/null 2>&1 || true
-fi
-
-# Start from the isolated temporary project copy with only the approved omission.
-if ! (cd "$runtime_root" && rti02_run compatibility-supabase-start "$bin" start); then
-  echo "compatibility_replay=failed" | tee -a "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+  echo "Unexpected number of Storage RLS enablement statements: $statement_count" >&2
   exit 1
 fi
-echo "compatibility_replay=started" | tee -a "$RTI02_EVIDENCE_DIR/replay-classification.txt"
 
 "$SCRIPT_DIR/assert-local-target.sh" --require-db
 db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
