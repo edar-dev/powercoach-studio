@@ -74,7 +74,7 @@ This section records the completed GitHub Actions run for the exact harness comm
 
 | Check | Result | Evidence / qualification |
 |---|---|---|
-| RTI02-AC-01 Baseline | Partially evidenced | Exact tested commit is recorded above. The evidence summary does not independently establish the historical base-commit reconciliation; retain that as a separate traceability item. |
+| RTI02-AC-01 Baseline | Partially evidenced | Current PR base (`main`) at report update: `5e0fb43d5d96baa346ad1ffb014c136f1833a773`; PR merge base: `ea2fc7590b863203c36a739ca4c6fb1493fa4206`; tested commit: `162b2cdf20b564ebb501c1579175b2b09bfec39f`. RTI-01 supplied baseline was `3f3f2351`; applicability against the current base has not been independently reconciled, so AC-01 is not marked fully Passed. |
 | RTI02-AC-02 Inventory | Passed | Harness confirmed the expected seven tracked migration files. |
 | RTI02-AC-03 CLI pin | Passed for this harness run | Pinned CLI 3.7.0 installed and verified against the harness pin/checksum. |
 | RTI02-AC-04 Runtime | Passed | Live local server reported PostgreSQL 17.12. |
