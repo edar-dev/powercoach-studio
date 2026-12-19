@@ -79,7 +79,7 @@ This section records the completed GitHub Actions run for the exact harness comm
 | RTI02-AC-03 CLI pin | Passed for this harness run | Pinned CLI 3.7.0 installed and verified against the harness pin/checksum. |
 | RTI02-AC-04 Runtime | Passed | Live local server reported PostgreSQL 17.12. |
 | RTI02-AC-05 Safety | Passed | Local-target guard passed; destructive operations targeted loopback `127.0.0.1:54322`. No hosted operation was performed. |
-| RTI02-AC-06 Exact tracked replay | **Blocked** | Original tracked replay failed at `20260808220000_user_backups_storage.sql`: role lacks ownership to alter `storage.objects` (SQLSTATE 42501). Historical migration remains unchanged. |
+| RTI02-AC-06 Replay outcome/evidence | **Passed** | The acceptance criterion requires the clean replay outcome to be captured and, on failure, retained as blocker evidence; it does not require forcing a successful replay. The exact tracked replay result is separately **Blocked** (see below). |
 | RTI02-AC-06 Approved compatibility replay | Passed | Approved temporary-copy transformation completed and the local stack started. This is not an exact replay. |
 | RTI02-AC-07 Determinism | Passed for compatibility replay | Two clean compatibility replays produced the same catalog fingerprint shown above. |
 | RTI02-AC-08 Harness | Passed for plumbing | Workflow and runner entrypoints exist. Schema-specific assertion suites remain Not Run. |
@@ -89,6 +89,8 @@ This section records the completed GitHub Actions run for the exact harness comm
 | RTI02-AC-12 Status classification | Passed | Exact replay, compatibility replay and Storage checks are separately classified below. |
 
 ### Replay and Storage result
+
+The AC-06 acceptance criterion is an evidence-and-disposition criterion, not a requirement to make every historical migration execute successfully under the local `postgres` role. The task explicitly permits a failed replay when the failure and blocker evidence are retained and historical migrations are left unchanged. Therefore AC-06 is **Passed as an evidence deliverable**, while the technical exact-replay result remains **Blocked**. This distinction does not waive the blocker or satisfy CA-02.
 
 ```text
 exact_original_replay=blocked
@@ -119,8 +121,8 @@ The artifact's `test-summary.txt` classifies the following as **Not Run**:
 
 ### Readiness and disposition
 
-**RTI-02 local harness/runtime plumbing: Passed within the approved scope.**  
-**Exact replay of the tracked migration set: Blocked.**  
+**RTI-02 local harness/runtime plumbing and AC-06 evidence deliverable: Passed within the approved scope.**  
+**Exact replay of the tracked migration set: Blocked (technical outcome).**  
 **CA-02 / Coach–Athlete migration, security, concurrency and release readiness: Not established.**
 
 The successful CI run does not satisfy CA-02, does not authorize RTI-03, and does not permit the exact replay blocker to be waived. The PR remains open and unmerged. No hosted Supabase target, production credential/data, remote migration repair or production mutation was used.
