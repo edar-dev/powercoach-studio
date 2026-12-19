@@ -142,7 +142,8 @@ major="${server_version_num:0:2}"
 if [[ "$inet_addr" != "unix-or-local" ]]; then
   python3 - "$inet_addr" <<'PY' || fail "server address $inet_addr is not a local/private address"
 import ipaddress,sys
-addr=ipaddress.ip_address(sys.argv[1])
+# PostgreSQL/Docker may expose an interface address with a CIDR suffix.
+addr=ipaddress.ip_interface(sys.argv[1]).ip
 ok = addr.is_loopback or addr.is_private or addr.is_link_local
 sys.exit(0 if ok else 1)
 PY
