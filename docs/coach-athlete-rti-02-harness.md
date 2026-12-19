@@ -53,3 +53,74 @@ Project ref, CLI defaults, and absence of `supabase link` are not accepted as pr
 - Hosted `migration repair`, `db push`, `supabase link`
 
 `scripts/rti-02/run-suites.sh` records those suites as **Not Run**.
+
+## Execution evidence — 2026-12-19
+
+This section records the completed GitHub Actions run for the exact harness commit. It supplements the invocation guide; it does not change the acceptance contract or promote unexecuted suites to Passed.
+
+### Run identity
+
+| Item | Evidence |
+|---|---|
+| Repository / PR | `edar-dev/powercoach-studio` / [PR #351](https://github.com/edar-dev/powercoach-studio/pull/351) |
+| Workflow run | [50542357226](https://github.com/edar-dev/powercoach-studio/actions/runs/50542357226) — **Success** |
+| Tested commit | `162b2cdf20b564ebb501c1579175b2b09bfec39f` |
+| Evidence artifact | `17330934689` — `rti-02-evidence-a36d193a635c24993fe219b55404d009dc53ba99` |
+| PostgreSQL runtime | `17.12` |
+| Supabase CLI | `3.7.0` |
+| Catalog fingerprint | `0f031c4ebc48015cb93f580e01880728821ceeaebde0e6b5d3565aded90320dd` |
+
+### Acceptance classification
+
+| Check | Result | Evidence / qualification |
+|---|---|---|
+| RTI02-AC-01 Baseline | Partially evidenced | Exact tested commit is recorded above. The evidence summary does not independently establish the historical base-commit reconciliation; retain that as a separate traceability item. |
+| RTI02-AC-02 Inventory | Passed | Harness confirmed the expected seven tracked migration files. |
+| RTI02-AC-03 CLI pin | Passed for this harness run | Pinned CLI 3.7.0 installed and verified against the harness pin/checksum. |
+| RTI02-AC-04 Runtime | Passed | Live local server reported PostgreSQL 17.12. |
+| RTI02-AC-05 Safety | Passed | Local-target guard passed; destructive operations targeted loopback `127.0.0.1:54322`. No hosted operation was performed. |
+| RTI02-AC-06 Exact tracked replay | **Blocked** | Original tracked replay failed at `20260808220000_user_backups_storage.sql`: role lacks ownership to alter `storage.objects` (SQLSTATE 42501). Historical migration remains unchanged. |
+| RTI02-AC-06 Approved compatibility replay | Passed | Approved temporary-copy transformation completed and the local stack started. This is not an exact replay. |
+| RTI02-AC-07 Determinism | Passed for compatibility replay | Two clean compatibility replays produced the same catalog fingerprint shown above. |
+| RTI02-AC-08 Harness | Passed for plumbing | Workflow and runner entrypoints exist. Schema-specific assertion suites remain Not Run. |
+| RTI02-AC-09 CI isolation | Passed | GitHub-hosted run used a local disposable Supabase stack and synthetic fixtures; teardown is configured. |
+| RTI02-AC-10 Evidence | Passed | Redacted artifact retains command/exit-code logs, replay classification, compatibility manifest/diff, catalog evidence and test summary. |
+| RTI02-AC-11 Scope | Passed within reviewed PR scope | No Coach–Athlete schema/RPC implementation or tracked historical migration edit is included. |
+| RTI02-AC-12 Status classification | Passed | Exact replay, compatibility replay and Storage checks are separately classified below. |
+
+### Replay and Storage result
+
+```text
+exact_original_replay=blocked
+compatibility_replay=passed
+acceptance_equivalence=NOT_EQUIVALENT_TO_EXACT_TRACKED_REPLAY
+storage_rls_preflight=passed
+storage_policies=4_verified
+coach_athlete_suites=Not Run
+```
+
+The compatibility manifest records:
+- tracked migration SHA-256: `ca684c588097ca88f67420563666f872ccb4a27b714f28d777ad716f2c33acc7`;
+- temporary transformed migration SHA-256: `fa39a4588f7d5dfd99a2d5e3c68f5ced688f3e57840b9a114d1ff493f1e7daa6`;
+- exactly one `ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY` statement omitted from the temporary copy;
+- `tracked_file_modified=false`.
+
+Storage RLS preflight confirmed RLS was already enabled, and all four `user_backups_*` policies were found. Fixture application succeeded. Two distinct PostgreSQL sessions were observed and advisory-lock contention was demonstrated; this validates session plumbing only, not a Coach–Athlete concurrency suite.
+
+### Explicitly Not Run
+
+The artifact's `test-summary.txt` classifies the following as **Not Run**:
+- pgTAP suite;
+- catalog assertion suite (only baseline fingerprint capture/comparison ran);
+- RLS/grants assertion suite;
+- Coach–Athlete suite;
+- concurrency suite (independent-session plumbing only);
+- critical RLS suite.
+
+### Readiness and disposition
+
+**RTI-02 local harness/runtime plumbing: Passed within the approved scope.**  
+**Exact replay of the tracked migration set: Blocked.**  
+**CA-02 / Coach–Athlete migration, security, concurrency and release readiness: Not established.**
+
+The successful CI run does not satisfy CA-02, does not authorize RTI-03, and does not permit the exact replay blocker to be waived. The PR remains open and unmerged. No hosted Supabase target, production credential/data, remote migration repair or production mutation was used.
