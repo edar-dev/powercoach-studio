@@ -11,8 +11,22 @@ label="${1:-catalog}"
 
 db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
 out="$RTI02_EVIDENCE_DIR/${label}.txt"
+raw_out="$(mktemp)"
+stderr_out="$RTI02_EVIDENCE_DIR/${label}-psql.stderr"
+set +e
 psql "$db_url" -v ON_ERROR_STOP=1 -f "$RTI02_ROOT/supabase/harness/rti-02-catalog.sql" \
-  | rti02_redact > "$out"
+  >"$raw_out" 2>"$stderr_out"
+psql_code=$?
+set -e
+rti02_redact < "$raw_out" > "$out"
+rm -f "$raw_out"
+rti02_redact < "$stderr_out" > "${stderr_out}.redacted"
+mv "${stderr_out}.redacted" "$stderr_out"
+if [[ "$psql_code" -ne 0 ]]; then
+  rti02_log "Catalog capture $label failed (psql exit=$psql_code); see ${label}-psql.stderr"
+  cat "$stderr_out" >&2
+  exit "$psql_code"
+fi
 
 fingerprint="$(sha256sum "$out" | awk '{print $1}')"
 printf '%s\n' "$fingerprint" | tee "$RTI02_EVIDENCE_DIR/${label}.sha256"
