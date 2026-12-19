@@ -74,7 +74,7 @@ This section records the completed GitHub Actions run for the exact harness comm
 
 | Check | Result | Evidence / qualification |
 |---|---|---|
-| RTI02-AC-01 Baseline | Partially evidenced | Current PR base (`main`) at report update: `5e0fb43d5d96baa346ad1ffb014c136f1833a773`; PR merge base: `ea2fc7590b863203c36a739ca4c6fb1493fa4206`; tested commit: `162b2cdf20b564ebb501c1579175b2b09bfec39f`. RTI-01 supplied baseline was `3f3f2351`; applicability against the current base has not been independently reconciled, so AC-01 is not marked fully Passed. |
+| RTI02-AC-01 Baseline | **Passed** | RTI-01 baseline `3f3f2351ef26306a62c02735acdbd0ff5e8a216b` is an ancestor of current PR base `main` (`5e0fb43d5d96baa346ad1ffb014c136f1833a773`); GitHub compare reports 4 commits ahead, 0 behind. The complete intervening diff contains only `docs/coach-athlete-ca03-ca04-rti-implementation-package.md` and the addition of this RTI-02 task document—no application source, Supabase config or migration files changed. PR merge base: `ea2fc7590b863203c36a739ca4c6fb1493fa4206`; tested harness commit: `162b2cdf20b564ebb501c1579175b2b09bfec39f`. RTI-01 baseline and migration inventory remain applicable. |
 | RTI02-AC-02 Inventory | Passed | Harness confirmed the expected seven tracked migration files. |
 | RTI02-AC-03 CLI pin | Passed for this harness run | Pinned CLI 3.7.0 installed and verified against the harness pin/checksum. |
 | RTI02-AC-04 Runtime | Passed | Live local server reported PostgreSQL 17.12. |
