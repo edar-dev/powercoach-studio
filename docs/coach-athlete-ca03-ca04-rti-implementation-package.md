@@ -60,8 +60,8 @@ The bounded identity/mapping foundation is **READY FOR IMPLEMENTATION** followin
 5. Email comparison is exactly `lower(trim(email))`; no plus-tag, dot or provider-specific alias folding.
 6. Email is only a Pending-invitation correlation key. Auth user ID is the permanent identity anchor after acceptance.
 7. Acceptance requires a currently verified Auth email matching the invitation's immutable normalized recipient.
-8. Customer existence, type, owner and non-deleted state are checked before AthleteProfile lookup or creation.
-9. Customer unavailable/not Coach-owned invalidates the same-email Pending group and creates no profile, mapping or relationship side effect (PD-UX-06).
+8. Customer existence, type, owner, non-deleted state and non-archived state are checked before AthleteProfile lookup or creation.
+9. Customer unavailable, soft-deleted, archived, wrong-type or no longer Coach-owned invalidates the same-email Pending group and creates no profile, mapping or relationship side effect (PD-UX-06).
 10. A resolved Athlete with an Active relationship causes rejection and invalidation of the same-email Pending group; existing relationship remains unchanged (PD-UX-07).
 11. Profile resolution is only by authenticated Auth user ID. Never match an unlinked profile by email, name or phone.
 12. A successful acceptance creates/reuses exactly one Auth-linked AthleteProfile, creates/reuses/reactivates the exact mapping and creates one Active relationship atomically.
@@ -226,13 +226,14 @@ CHECK constraints enforce row-state consistency. RPCs enforce legal transitions 
 
 ## 5. Customer concurrency and deletion contract
 
-Customer key in the current repository/remote model is `(user_id, type, id)`; Customer is `type = 'customer'`, `deleted = false`. There is no FK from invitations/mappings to this JSONB-backed row.
+Customer key in the current repository/remote model is `(user_id, type, id)`; Customer is `type = 'customer'`, `deleted = false`. There is no FK from invitations/mappings to this JSONB-backed row. Product eligibility additionally requires the Customer not to be archived. RTI-01 confirmed the `deleted` tombstone but did not establish the authoritative persisted source or representation of `isArchived`; this must be verified before implementing the eligibility check. Do not infer `isArchived = false` from a missing/unmapped field.
 
-Every create/accept/archive/reactivate command validates the Customer in the same transaction:
+Every invitation create/accept and mapping-reactivation command validates the Customer in the same transaction. Mapping archival is a lifecycle-only operation and must remain possible even if the historical Customer row is missing, deleted or archived:
 1. Acquire the required email/Auth coordination locks first, following §6.
 2. Lock the exact `coach_entities` Customer row with `SELECT ... FOR UPDATE` using the immutable inviting Coach ID from the invitation, `user_id = invitation.coach_user_id`, `type = 'customer'`, `id = invitation.customer_id`. For invitation creation/archive/reactivation, the Coach ID is derived from `auth.uid()`; for acceptance/rejection, it is read from the locked invitation and is not the accepting Athlete's Auth ID.
-3. Re-read `user_id`, `type`, `id` and `deleted` after the lock.
-4. If missing, wrong type, soft-deleted or no longer Coach-owned, return the approved typed outcome; acceptance invalidates the same-email Pending group with no identity side effects.
+3. Re-read `user_id`, `type`, `id`, `deleted` and the authoritative archived state after the lock.
+4. If missing, wrong type, soft-deleted, archived or no longer Coach-owned, return the approved typed outcome; acceptance invalidates the same-email Pending group with `customer_unavailable` and no identity side effects.
+5. Mapping reactivation requires the same current Customer eligibility. Mapping archival does not require a current Customer row.
 
 The existing owner hard DELETE and soft-delete UPDATE acquire a row lock on the same row. If deletion or ownership transfer commits first, acceptance finds no row under the invitation's immutable Coach ID and invalidates. If acceptance locks first, deletion/transfer waits until acceptance commits; the acceptance is ordered before the later mutation. This serializes the race without adding a Customer FK or changing `coach_entities` grants/RLS.
 
@@ -394,6 +395,7 @@ The slice is functionally accepted only when all criteria below pass:
 - **AC-INV-03:** Invitation token hash is 32-byte SHA-256; plaintext token is absent from database rows/logs; delivery ciphertext is accessible only to the trusted worker.
 - **AC-INV-04:** Verified Auth email uses current server Auth state and exact lower(trim(email)) comparison; self-invitation is rejected.
 - **AC-INV-05:** Customer is locked/revalidated before profile lookup; hard-delete/soft-delete races serialize correctly.
+- **AC-CUST-01:** An archived Customer cannot receive a new invitation; acceptance revalidates archive state and invalidates the same-email Pending group as `customer_unavailable` if the Customer became archived after invitation creation. Mapping reactivation requires a non-archived Customer; mapping archival remains possible without a current Customer row.
 - **AC-INV-06:** PD-UX-06 invalidates the same-email Pending group without profile/mapping/relationship side effects.
 - **AC-INV-07:** PD-UX-07 preserves existing Active relationship and invalidates the same-email Pending group without new side effects.
 - **AC-INV-08:** Successful acceptance creates/reuses exactly one profile, exact mapping and one Active relationship atomically.
@@ -435,7 +437,7 @@ Before changing the bounded slice status to **READY FOR IMPLEMENTATION**, the Pr
 
 ## 14. Cursor handover prompt
 
-Use this package and the normative logical contract as the source of truth. Before editing, perform RTI-01 and report exact repository files, migration dependencies, Customer soft/hard-delete call paths, Auth email/verification access, existing function roles and generated client impact. Do not use the normalized legacy tables or existing Critical RLS tables.
+Use this package and the normative logical contract as the source of truth. RTI-01 static repository preflight is complete against baseline `3f3f2351`; use its accepted report as the evidence source and do not repeat it unless the baseline changes. Before any RTI-02 work, verify the workspace baseline and preserve the exact repository/migration inventory, Customer key and soft/hard-delete findings. Do not use the normalized legacy tables or existing Critical RLS tables.
 
 Implement only the task explicitly selected by the Project Owner. Preserve the schema and RPC contracts in §§3–10. Do not invent product behavior, change email normalization, add profile discovery, weaken RLS, expose tokens, add unapproved retention periods or widen scope. Keep every migration additive and local-runtime validated. Stop if current source code, Supabase Auth behavior, Vault/pgcrypto behavior or existing schema conflicts with this package; report the exact conflict and propose a bounded resolution. Never run a hosted migration, link production, mutate remote Supabase, deploy or claim a test passed without retained evidence and explicit authorization.
 
@@ -466,3 +468,15 @@ The Project Owner explicitly approved the physical design target in §§3–10 a
 **Current readiness:** the Project Owner's full self-review, physical-design approval, RTI-01–RTI-10 task-plan approval and initial estimates are complete. The bounded CA-03/CA-04 identity and mapping foundation is **READY FOR IMPLEMENTATION**, as recorded in §13. RTI-01 read-only repository preflight is the first execution task; subsequent RTI tasks must be explicitly selected by the Project Owner in accordance with §14.
 
 **Remaining gates:** this readiness does not mean READY FOR MIGRATION or READY FOR RELEASE. CA-02 disposable-runtime replay, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before executable database changes are accepted. Hosted/production migrations, remote Supabase mutation and deployment are not authorized by this package.
+
+## 16. Project Owner decisions following RTI-01 — 2026-12-19
+
+RTI-01 static repository preflight is complete and its acceptance criteria are satisfied against baseline `3f3f2351` (`origin/main` after fetch). The local checkout observed during preflight was at `19e332d`; the only difference to the analyzed baseline was RTI-package wording. No repository files were changed by RTI-01. This is a static preflight completion only; it does not establish migration readiness.
+
+**D-01 — External hard-delete and normalized Customer writers: OPEN / UNKNOWN.** The repository contains no identified Flutter, Edge Function, GitHub Actions or script path that performs Customer hard DELETE. This does not prove that no external/admin/other-client actor exists, nor does it establish whether an external actor writes `public.customers`. Do not assume absence. Keep the question open and require an external-actor/consumer inventory before any migration or operational change that could depend on these paths. The current bounded slice must not modify `coach_entities`, normalized legacy tables, their grants or RLS.
+
+**D-02 — Normative precedence: APPROVED.** BASE/PD-UX product requirements and the approved logical lifecycle contract remain authoritative for product behavior. Within that approved scope, this package §§3–10 is the authoritative physical implementation contract and prevails over conflicting companion material, P2 handover wording and the non-executable SQL draft. Those materials are subordinate references and cannot override this package or introduce additional behavior. This precedence does not authorize changing an approved product requirement or expanding the bounded slice; any such conflict must be raised to the Project Owner.
+
+**D-03 — Archived Customer eligibility: APPROVED.** A Customer whose authoritative current state is `isArchived = true` is not eligible for a new Coach–Athlete invitation. Invitation acceptance must revalidate the Customer; if it became archived after invitation creation, invalidate the same-Coach/same-email Pending group with the existing `customer_unavailable` reason and create no profile, mapping or relationship side effect. Mapping reactivation also requires a non-archived Customer. Mapping archival remains possible when the historical Customer row is missing, deleted or archived. RTI-01 did not establish the authoritative persisted representation of `isArchived`; identifying and verifying that source is a prerequisite to implementing these checks. If no authoritative source exists or the state cannot be read safely, stop and report the gap rather than treating the Customer as active.
+
+**D-04 — RTI-02 authorization: NOT GRANTED.** RTI-02 requires a separate, explicit Project Owner selection. This decision record, completion of RTI-01 and approval of D-02/D-03 do not authorize RTI-02, executable migrations, hosted/production operations, remote Supabase mutation or deployment.
