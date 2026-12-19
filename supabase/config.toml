@@ -1,6 +1,16 @@
 # Supabase local / deploy config (billing Edge Functions).
 project_id = "owtkzvphhapjdfibmebl"
 
+# Local disposable runtime pin (RTI-02). Matches hosted PostgreSQL major 17.
+# Existing Auth/API/Storage/Edge Function settings below are unchanged.
+[db]
+major_version = 17
+
+# Replay baseline is migration-only. Synthetic fixtures are applied by the
+# RTI-02 harness after catalog capture, never copied from production.
+[db.seed]
+enabled = false
+
 [auth]
 site_url = "https://powercoach-studio.vercel.app"
 additional_redirect_urls = [
