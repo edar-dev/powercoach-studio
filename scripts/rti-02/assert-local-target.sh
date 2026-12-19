@@ -10,7 +10,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 fail() {
-  echo "RTI-02 local-target guard FAILED: $*" >&2
+  local message="RTI-02 local-target guard FAILED: $*"
+  echo "$message" >&2
+  rti02_log "$message" || true
   exit 1
 }
 
@@ -53,34 +55,54 @@ fi
 
 runtime_root="${RTI02_RUNTIME_ROOT:-$RTI02_ROOT}"
 [[ -d "$runtime_root/supabase" ]] || fail "runtime workdir does not contain supabase/"
-status_json="$(cd "$runtime_root" && "$bin" status --output-format json 2>/dev/null || true)"
-if [[ -z "$status_json" ]]; then
-  fail "supabase status did not return JSON; local stack is not proven"
-fi
-
+status_json="$(cd "$runtime_root" && "$bin" status --output-format json 2>"$RTI02_EVIDENCE_DIR/status-json.stderr" || true)"
+status_text=""
 db_url="$(printf '%s' "$status_json" | python3 -c '
 import json,sys
-data=json.load(sys.stdin)
-# Accept several v3 shapes without trusting defaults.
+try: data=json.load(sys.stdin)
+except Exception: data={}
 candidates=[]
 if isinstance(data, dict):
-    for key in ("DB_URL","db_url","dbUrl"):
-        if key in data and data[key]:
-            candidates.append(str(data[key]))
-    db=data.get("db") or data.get("database") or {}
-    if isinstance(db, dict):
-        for key in ("url","URL","DB_URL"):
-            if db.get(key):
-                candidates.append(str(db[key]))
+    for key in ("DB_URL","db_url","dbUrl","db.url"):
+        value=data.get(key)
+        if isinstance(value,str) and value: candidates.append(value)
+    for parent in ("db","database"):
+        value=data.get(parent)
+        if isinstance(value,dict):
+            for key in ("url","URL","DB_URL","db.url"):
+                nested=value.get(key)
+                if isinstance(nested,str) and nested: candidates.append(nested)
 print(candidates[0] if candidates else "")
 ')"
 
 if [[ -z "$db_url" ]]; then
-  # Fallback to env output, still inspecting the actual URL host.
-  db_url="$(cd "$runtime_root" && "$bin" status -o env 2>/dev/null | awk -F= '/^(DB_URL|DATABASE_URL)=/{gsub(/"/, "", $2); print $2; exit}')"
+  status_text="$(cd "$runtime_root" && "$bin" status -o env 2>"$RTI02_EVIDENCE_DIR/status-env.stderr" || true)"
+  db_url="$(printf '%s\\n' "$status_text" | awk -F= '
+    /^[[:space:]]*(export[[:space:]]+)?(DB_URL|DATABASE_URL)=/ {
+      sub(/^[[:space:]]*(export[[:space:]]+)?[^=]*=/, "")
+      gsub(/^["'\''"]|["'\''"]$/, "")
+      print
+      exit
+    }')"
 fi
 
-[[ -n "$db_url" ]] || fail "could not read a local database URL from supabase status"
+{
+  echo "json_bytes=${#status_json}"
+  echo "env_bytes=${#status_text}"
+  echo "db_url_found=$([[ -n "$db_url" ]] && echo yes || echo no)"
+  if [[ -n "$db_url" ]]; then
+    python3 - "$db_url" <<'PY'
+import sys,urllib.parse
+u=urllib.parse.urlparse(sys.argv[1])
+print("db_url_scheme="+(u.scheme or ""))
+print("db_url_host="+(u.hostname or ""))
+print("db_url_port="+str(u.port or ""))
+print("db_url_path="+(u.path or ""))
+PY
+  fi
+} > "$RTI02_EVIDENCE_DIR/status-shape.txt"
+
+[[ -n "$db_url" ]] || fail "could not read an explicit local database URL from supabase status (see status-shape.txt and sanitized stderr)"
 
 host="$(python3 -c '
 import sys,urllib.parse
