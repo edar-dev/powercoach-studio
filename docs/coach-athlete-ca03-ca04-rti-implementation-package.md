@@ -6,7 +6,7 @@
 **Normative product sources:** `coach-athlete-experience.md` BASE-001–BASE-110 and PD-UX-01–PD-UX-08  
 **Normative lifecycle contract:** `coach-athlete-ca03-ca04-implementation-contract.md`  
 **Physical design companion:** `coach-athlete-ca03-ca04-physical-design-proposal.md`  
-**Mode:** Documentation and planning only. This package does not authorize implementation, executable migration creation, CI/test implementation, deployment or remote Supabase mutation.
+**Mode:** Implementation handover. The approved bounded-slice status authorizes starting with RTI-01 read-only repository preflight. Execute subsequent RTI tasks only when explicitly selected by the Project Owner. This package does not authorize hosted/production migrations, remote Supabase mutation or deployment; executable database changes remain gated by CA-02 evidence and explicit authorization.
 
 ## 1. Purpose and readiness boundary
 
@@ -461,6 +461,8 @@ The Project Owner explicitly approved the physical design target in §§3–10 a
 - PD-UX-08 block-history persistence, block RPC and shared block-pair advisory-lock enforcement are included in the approved bounded scope.
 - MVP exclusions remain unchanged, including unblock behavior, block-list projection, account deletion and downstream CA-08/CA-09/CA-26 capabilities.
 
-**Historical approval boundary:** when this approval entry was first recorded, it documented design/task-plan acceptance only and left the full PR-diff review and estimates outstanding. The Project Owner subsequently confirmed the complete PR-diff review and accepted it; initial estimates are now recorded in §11.1. The current readiness decision is in §13 and supersedes the earlier pending wording. This status update does not itself start implementation.
+**Approval history:** this entry was initially recorded before completion of the full PR-diff review and estimate. Those activities were subsequently completed and accepted on 2026-12-18; the final owner review and estimates are recorded in §§11.1 and 13. The earlier pending wording is historical and is superseded by the current readiness statement below.
 
-**Readiness remains:** physical design and task plan approved; full owner self-review/estimation pending; NOT READY FOR MIGRATION; NOT READY FOR RELEASE. CA-02 runtime, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before database-change acceptance. No implementation, executable migration, test harness, CI workflow or remote Supabase mutation is authorized by this approval.
+**Current readiness:** the Project Owner's full self-review, physical-design approval, RTI-01–RTI-10 task-plan approval and initial estimates are complete. The bounded CA-03/CA-04 identity and mapping foundation is **READY FOR IMPLEMENTATION**, as recorded in §13. RTI-01 read-only repository preflight is the first execution task; subsequent RTI tasks must be explicitly selected by the Project Owner in accordance with §14.
+
+**Remaining gates:** this readiness does not mean READY FOR MIGRATION or READY FOR RELEASE. CA-02 disposable-runtime replay, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency evidence remain mandatory before executable database changes are accepted. Hosted/production migrations, remote Supabase mutation and deployment are not authorized by this package.
