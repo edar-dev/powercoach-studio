@@ -51,7 +51,9 @@ if [[ "$require_db" -eq 0 ]]; then
   exit 0
 fi
 
-status_json="$("$bin" status --output-format json 2>/dev/null || true)"
+runtime_root="${RTI02_RUNTIME_ROOT:-$RTI02_ROOT}"
+[[ -d "$runtime_root/supabase" ]] || fail "runtime workdir does not contain supabase/"
+status_json="$(cd "$runtime_root" && "$bin" status --output-format json 2>/dev/null || true)"
 if [[ -z "$status_json" ]]; then
   fail "supabase status did not return JSON; local stack is not proven"
 fi
@@ -75,7 +77,7 @@ print(candidates[0] if candidates else "")
 
 if [[ -z "$db_url" ]]; then
   # Fallback to env output, still inspecting the actual URL host.
-  db_url="$("$bin" status -o env 2>/dev/null | awk -F= '/^(DB_URL|DATABASE_URL)=/{gsub(/"/, "", $2); print $2; exit}')"
+  db_url="$(cd "$runtime_root" && "$bin" status -o env 2>/dev/null | awk -F= '/^(DB_URL|DATABASE_URL)=/{gsub(/"/, "", $2); print $2; exit}')"
 fi
 
 [[ -n "$db_url" ]] || fail "could not read a local database URL from supabase status"
