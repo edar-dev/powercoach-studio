@@ -77,7 +77,7 @@ print(candidates[0] if candidates else "")
 
 if [[ -z "$db_url" ]]; then
   status_text="$(cd "$runtime_root" && "$bin" status -o env 2>"$RTI02_EVIDENCE_DIR/status-env.stderr" || true)"
-  db_url="$(printf '%s\\n' "$status_text" | awk -F= '
+  db_url="$(printf '%s\n' "$status_text" | awk -F= '
     /^[[:space:]]*(export[[:space:]]+)?(DB_URL|DATABASE_URL)=/ {
       sub(/^[[:space:]]*(export[[:space:]]+)?[^=]*=/, "")
       gsub(/^["'\''"]|["'\''"]$/, "")
