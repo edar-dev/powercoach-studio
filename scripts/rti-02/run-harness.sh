@@ -38,6 +38,46 @@ mkdir -p "$runtime_root"
 cp -a "$RTI02_ROOT/supabase" "$runtime_root/supabase"
 export RTI02_RUNTIME_ROOT="$runtime_root"
 
+# Supabase's default local DB port can already be occupied on hosted runners.
+# Allocate free host ports for the disposable runtime without changing tracked config.
+read -r runtime_db_port runtime_shadow_port < <(python3 - <<'PY'
+import socket
+ports = []
+for _ in range(2):
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.bind(("0.0.0.0", 0))
+    ports.append(sock.getsockname()[1])
+    sock.close()
+print(*ports)
+PY
+)
+python3 - "$runtime_root/supabase/config.toml" "$runtime_db_port" "$runtime_shadow_port" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text()
+match = re.search(r"(?ms)^(\\[db\\]\\s*\\n)(.*?)(?=^\\[|\\Z)", text)
+if not match:
+    raise SystemExit("temporary Supabase config has no [db] section")
+body = match.group(2)
+for key, value in (("port", sys.argv[2]), ("shadow_port", sys.argv[3])):
+    pattern = re.compile(rf"(?m)^[ \\t]*{key}\\s*=.*$")
+    assignment = f"{key} = {value}"
+    if pattern.search(body):
+        body = pattern.sub(assignment, body, count=1)
+    else:
+        body = assignment + "\\n" + body
+path.write_text(text[:match.start(2)] + body + text[match.end(2):])
+PY
+{
+  echo "runtime_db_port=$runtime_db_port"
+  echo "runtime_shadow_port=$runtime_shadow_port"
+  echo "tracked_config_modified=false"
+} | tee "$RTI02_EVIDENCE_DIR/runtime-ports.txt"
+rti02_log "Disposable runtime ports selected: db=$runtime_db_port shadow=$runtime_shadow_port"
+
 migration="$runtime_root/supabase/migrations/20260808220000_user_backups_storage.sql"
 original="$RTI02_ROOT/supabase/migrations/20260808220000_user_backups_storage.sql"
 original_sha="$(sha256sum "$original" | awk '{print $1}')"
@@ -87,12 +127,12 @@ PY
   diff -u "$original" "$migration" > "$RTI02_EVIDENCE_DIR/compatibility-diff.patch" || test "$?" -eq 1
 
   # Exact original replay remains a separately recorded diagnostic probe.
-  if rti02_run original-supabase-start "$bin" start; then
+  if (cd "$runtime_root" && rti02_run original-supabase-start "$bin" start); then
     echo "original_replay=passed" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
-    (cd "$RTI02_ROOT" && "$bin" stop --no-backup) >/dev/null 2>&1 || true
+    (cd "$runtime_root" && "$bin" stop --no-backup) >"$RTI02_EVIDENCE_DIR/original-replay-teardown.log" 2>&1 || true
   else
     echo "original_replay=blocked" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
-    (cd "$RTI02_ROOT" && "$bin" stop --no-backup) >/dev/null 2>&1 || true
+    (cd "$runtime_root" && "$bin" stop --no-backup) >"$RTI02_EVIDENCE_DIR/original-replay-teardown.log" 2>&1 || true
   fi
 
   if ! (cd "$runtime_root" && rti02_run compatibility-supabase-start "$bin" start); then
@@ -110,7 +150,7 @@ fi
 db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
 rti02_run storage-rls-preflight psql "$db_url" -v ON_ERROR_STOP=1 -Atqc "SELECT relrowsecurity FROM pg_class WHERE oid='storage.objects'::regclass;"
 if ! grep -qx 't' "$RTI02_EVIDENCE_DIR/storage-rls-preflight.log"; then
-  echo "storage.objects RLS is not enabled in the compatibility runtime" >&2
+  echo "storage.objects RLS is not enabled in the disposable runtime" >&2
   exit 1
 fi
 rti02_run storage-policy-verification psql "$db_url" -v ON_ERROR_STOP=1 -Atqc "SELECT policyname FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname IN ('user_backups_select_own','user_backups_insert_own','user_backups_update_own','user_backups_delete_own') ORDER BY policyname;"
@@ -129,11 +169,11 @@ rti02_run migration-list-1 "$bin" migration list
 rti02_run migration-list-2 "$bin" migration list
 "$SCRIPT_DIR/capture-catalog.sh" replay-2
 if ! diff -u "$RTI02_EVIDENCE_DIR/replay-1.txt" "$RTI02_EVIDENCE_DIR/replay-2.txt" > "$RTI02_EVIDENCE_DIR/catalog-diff.txt"; then
-  echo "Compatibility replay catalog differs between clean resets" >&2
+  echo "Clean replay catalog differs between clean resets" >&2
   exit 1
 fi
 if [[ "$(cat "$RTI02_EVIDENCE_DIR/replay-1.sha256")" != "$(cat "$RTI02_EVIDENCE_DIR/replay-2.sha256")" ]]; then
-  echo "Compatibility replay fingerprints differ" >&2
+  echo "Clean replay fingerprints differ" >&2
   exit 1
 fi
 rti02_log "Two clean replays produced identical catalog fingerprints (mode=$replay_mode)"
