@@ -125,7 +125,7 @@ s=p.read_text()
 needle=sys.argv[2]
 if s.count(needle) != 1:
     raise SystemExit(f"expected exactly one compatibility statement, found {s.count(needle)}")
-p.write_text(s.replace(needle, "-- RTI-02 approved compatibility omission: Storage owns RLS state.\\n", 1))
+p.write_text(s.replace(needle, "-- RTI-02 approved compatibility omission: Storage owns RLS state.\n", 1))
 PY
   compat_sha="$(sha256sum "$migration" | awk '{print $1}')"
   {
