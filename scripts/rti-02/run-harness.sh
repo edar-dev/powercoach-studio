@@ -43,12 +43,15 @@ export RTI02_RUNTIME_ROOT="$runtime_root"
 read -r runtime_db_port runtime_shadow_port < <(python3 - <<'PY'
 import socket
 ports = []
+sockets = []
 for _ in range(2):
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.bind(("0.0.0.0", 0))
+    sockets.append(sock)
     ports.append(sock.getsockname()[1])
-    sock.close()
 print(*ports)
+for sock in sockets:
+    sock.close()
 PY
 )
 python3 - "$runtime_root/supabase/config.toml" "$runtime_db_port" "$runtime_shadow_port" <<'PY'
@@ -58,17 +61,17 @@ import sys
 
 path = Path(sys.argv[1])
 text = path.read_text()
-match = re.search(r"(?ms)^(\\[db\\]\\s*\\n)(.*?)(?=^\\[|\\Z)", text)
+match = re.search(r"(?ms)^(\[db\]\s*\n)(.*?)(?=^\[|\Z)", text)
 if not match:
     raise SystemExit("temporary Supabase config has no [db] section")
 body = match.group(2)
 for key, value in (("port", sys.argv[2]), ("shadow_port", sys.argv[3])):
-    pattern = re.compile(rf"(?m)^[ \\t]*{key}\\s*=.*$")
+    pattern = re.compile(rf"(?m)^[ \t]*{key}\s*=.*$")
     assignment = f"{key} = {value}"
     if pattern.search(body):
         body = pattern.sub(assignment, body, count=1)
     else:
-        body = assignment + "\\n" + body
+        body = assignment + "\n" + body
 path.write_text(text[:match.start(2)] + body + text[match.end(2):])
 PY
 {
