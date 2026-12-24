@@ -6,7 +6,7 @@
 
 This document is the developer/CI invocation guide. Execution evidence belongs in the RTI-02 report for the exact commit.
 
-The harness selects replay mode from the tracked Storage migration. If the approved RLS enablement statement is absent, it runs the tracked migration set unchanged and classifies the result as **exact tracked replay**; it does not apply a compatibility transformation. If the statement is present (legacy baseline), it retains the separately classified historical exact-probe / temporary compatibility-replay path. A failure in exact mode is a hard failure: the harness does not fall back to a transformed migration.
+The harness selects replay mode from the tracked Storage migration. If the approved RLS enablement statement is absent, it runs the tracked migration set unchanged and classifies the result as **exact tracked replay**; it does not apply a compatibility transformation. If the statement is present (legacy baseline), it retains the separately classified historical exact-probe / temporary compatibility-replay path. A failure in exact mode is a hard failure: the harness does not fall back to a transformed migration. The harness copies the tracked Supabase project into a disposable runtime directory and assigns free host ports for the database and shadow database in that copy only. The tracked `supabase/config.toml` is never changed. In legacy mode, the exact diagnostic attempt and approved compatibility attempt run sequentially against that same isolated runtime, with a stop between attempts.
 
 ## Pins
 
@@ -46,6 +46,12 @@ Destructive commands run only after `assert-local-target.sh --require-db` proves
 - a local Docker container publishes the inspected port
 
 Project ref, CLI defaults, and absence of `supabase link` are not accepted as proof.
+
+## Port isolation and failure classification
+
+The initial PR #353 RTI-02 run (workflow run [50545527330](https://github.com/edar-dev/powercoach-studio/actions/runs/50545527330)) failed while Docker attempted to publish the default PostgreSQL host port `54322`, which was already in use. Both the exact diagnostic start and the compatibility start failed at container startup, before SQL replay/catalog verification. That run therefore provides no pass/fail evidence about migration compatibility.
+
+The harness now reserves two distinct available host ports and writes them as `[db].port` and `[db].shadow_port` only in the temporary runtime copy. It records the selected ports in `runtime-ports.txt`. The local-target guard continues to verify the actual loopback database URL and Docker port publication before SQL checks. CI must pass on the updated commit before this change is considered validated.
 
 ## Out of scope / Not Run by this harness
 
