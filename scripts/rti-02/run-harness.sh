@@ -163,14 +163,14 @@ actual_policies="$(cat "$RTI02_EVIDENCE_DIR/storage-policy-verification.log")"
 [[ "$actual_policies" == "$expected_policies" ]] || { echo "Storage policy set mismatch" >&2; exit 1; }
 
 "$SCRIPT_DIR/assert-local-target.sh" --require-db
-rti02_run migration-list-1 "$bin" migration list
+(cd "$runtime_root" && rti02_run migration-list-1 "$bin" migration list)
 "$SCRIPT_DIR/capture-catalog.sh" replay-1
 
 # Second clean replay: reset the same disposable project, then compare catalogs.
 "$SCRIPT_DIR/assert-local-target.sh" --require-db
 (cd "$runtime_root" && rti02_run replay-2 "$bin" db reset --no-seed)
 "$SCRIPT_DIR/assert-local-target.sh" --require-db
-rti02_run migration-list-2 "$bin" migration list
+(cd "$runtime_root" && rti02_run migration-list-2 "$bin" migration list)
 "$SCRIPT_DIR/capture-catalog.sh" replay-2
 if ! diff -u "$RTI02_EVIDENCE_DIR/replay-1.txt" "$RTI02_EVIDENCE_DIR/replay-2.txt" > "$RTI02_EVIDENCE_DIR/catalog-diff.txt"; then
   echo "Clean replay catalog differs between clean resets" >&2
