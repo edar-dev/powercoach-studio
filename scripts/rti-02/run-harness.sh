@@ -157,10 +157,63 @@ if ! grep -qx 't' "$RTI02_EVIDENCE_DIR/storage-rls-preflight.log"; then
   echo "storage.objects RLS is not enabled in the disposable runtime" >&2
   exit 1
 fi
-rti02_run storage-policy-verification psql "$db_url" -v ON_ERROR_STOP=1 -Atqc "SELECT policyname FROM pg_policies WHERE schemaname='storage' AND tablename='objects' AND policyname IN ('user_backups_select_own','user_backups_insert_own','user_backups_update_own','user_backups_delete_own') ORDER BY policyname;"
-expected_policies=$'user_backups_delete_own\nuser_backups_insert_own\nuser_backups_select_own\nuser_backups_update_own'
-actual_policies="$(cat "$RTI02_EVIDENCE_DIR/storage-policy-verification.log")"
-[[ "$actual_policies" == "$expected_policies" ]] || { echo "Storage policy set mismatch" >&2; exit 1; }
+# Verify the bucket exists exactly once and remains private.
+rti02_run storage-bucket-verification psql "$db_url" -v ON_ERROR_STOP=1 -Atqc "SELECT count(*)::text || ':' || COALESCE(bool_and(public = false)::text, 'false') FROM storage.buckets WHERE id='user-backups';"
+[[ "$(cat "$RTI02_EVIDENCE_DIR/storage-bucket-verification.log")" == "1:true" ]] || {
+  echo "user-backups bucket is missing, duplicated, or public" >&2
+  exit 1
+}
+
+# Verify the exact four policy names, commands, authenticated role, and required
+# bucket/UID predicates in USING and WITH CHECK as appropriate for each command.
+policy_sql=$(cat <<'SQL'
+WITH expected(policyname, cmd, needs_using, needs_check) AS (
+  VALUES
+    ('user_backups_select_own', 'SELECT', true, false),
+    ('user_backups_insert_own', 'INSERT', false, true),
+    ('user_backups_update_own', 'UPDATE', true, true),
+    ('user_backups_delete_own', 'DELETE', true, false)
+),
+actual AS (
+  SELECT policyname, cmd, roles::text[] AS roles, qual, with_check
+  FROM pg_policies
+  WHERE schemaname='storage' AND tablename='objects'
+),
+invalid AS (
+  SELECT e.policyname
+  FROM expected e
+  LEFT JOIN actual a USING (policyname)
+  WHERE a.policyname IS NULL
+     OR a.cmd <> e.cmd
+     OR a.roles <> ARRAY['authenticated']::text[]
+     OR (e.needs_using AND (
+          a.qual IS NULL
+          OR a.qual !~* 'bucket_id[[:space:]]*=[[:space:]]*''user-backups'''
+          OR a.qual !~* 'storage[.]foldername[[:space:]]*[(][[:space:]]*name[[:space:]]*[)]'
+          OR a.qual !~* 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
+          OR a.qual !~* '[[]1[]]'
+        ))
+     OR (NOT e.needs_using AND a.qual IS NOT NULL)
+     OR (e.needs_check AND (
+          a.with_check IS NULL
+          OR a.with_check !~* 'bucket_id[[:space:]]*=[[:space:]]*''user-backups'''
+          OR a.with_check !~* 'storage[.]foldername[[:space:]]*[(][[:space:]]*name[[:space:]]*[)]'
+          OR a.with_check !~* 'auth[.]uid[[:space:]]*[(][[:space:]]*[)]'
+          OR a.with_check !~* '[[]1[]]'
+        ))
+     OR (NOT e.needs_check AND a.with_check IS NOT NULL)
+)
+SELECT
+  (SELECT count(*) FROM invalid)::text || ':' ||
+  (SELECT count(*) FROM actual WHERE policyname LIKE 'user_backups_%')::text || ':' ||
+  (SELECT count(*) FROM expected)::text;
+SQL
+)
+rti02_run storage-policy-verification psql "$db_url" -v ON_ERROR_STOP=1 -Atqc "$policy_sql"
+[[ "$(cat "$RTI02_EVIDENCE_DIR/storage-policy-verification.log")" == "0:4:4" ]] || {
+  echo "Storage policy catalog verification failed (expected invalid:actual:expected = 0:4:4)" >&2
+  exit 1
+}
 
 "$SCRIPT_DIR/assert-local-target.sh" --require-db
 (cd "$runtime_root" && rti02_run migration-list-1 "$bin" migration list)
