@@ -53,6 +53,8 @@ The initial PR #353 RTI-02 run (workflow run [50545527330](https://github.com/ed
 
 The harness now reserves two distinct available host ports and writes them as `[db].port` and `[db].shadow_port` only in the temporary runtime copy. It records the selected ports in `runtime-ports.txt`. The local-target guard continues to verify the actual loopback database URL and Docker port publication before SQL checks. CI must pass on the updated commit before this change is considered validated.
 
+Every Supabase CLI command that inspects or operates on the disposable stack must execute with the temporary runtime directory as its working directory. In particular, both `supabase migration list` invocations and `supabase db reset` must use the temporary project's port overrides; running a CLI command from the tracked repository root silently selects the default `54322` configuration. Workflow run [51671935375](https://github.com/edar-dev/powercoach-studio/actions/runs/51671935375) exposed this working-directory defect after the compatibility runtime had started. The harness now runs both migration-list commands from the disposable runtime directory. This is a harness correction only; a successful rerun is still required.
+
 ## Out of scope / Not Run by this harness
 
 - Coach–Athlete tables, RPCs, RLS, grants
