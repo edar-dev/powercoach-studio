@@ -107,6 +107,16 @@ if [[ "$statement_count" -eq 0 ]]; then
   replay_mode="exact_tracked"
 elif [[ "$statement_count" -eq 1 ]]; then
   # Legacy migration path retained for historical RTI-02 diagnostics only.
+  # Probe the exact tracked migration before applying the approved temp-copy omission.
+  if (cd "$runtime_root" && rti02_run original-supabase-start "$bin" start); then
+    echo "original_replay=passed" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+    (cd "$runtime_root" && "$bin" stop --no-backup) >"$RTI02_EVIDENCE_DIR/original-replay-teardown.log" 2>&1 || true
+  else
+    echo "original_replay=blocked" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
+    (cd "$runtime_root" && "$bin" stop --no-backup) >"$RTI02_EVIDENCE_DIR/original-replay-teardown.log" 2>&1 || true
+  fi
+
+  # Apply the single approved transformation only after the exact diagnostic probe.
   python3 - "$migration" "$compat_line" <<'PY'
 from pathlib import Path
 import sys
@@ -115,7 +125,7 @@ s=p.read_text()
 needle=sys.argv[2]
 if s.count(needle) != 1:
     raise SystemExit(f"expected exactly one compatibility statement, found {s.count(needle)}")
-p.write_text(s.replace(needle, "-- RTI-02 approved compatibility omission: Storage owns RLS state.\n", 1))
+p.write_text(s.replace(needle, "-- RTI-02 approved compatibility omission: Storage owns RLS state.\\n", 1))
 PY
   compat_sha="$(sha256sum "$migration" | awk '{print $1}')"
   {
@@ -128,15 +138,6 @@ PY
     echo "replay_mode=legacy_compatibility"
   } | tee "$RTI02_EVIDENCE_DIR/compatibility-manifest.txt"
   diff -u "$original" "$migration" > "$RTI02_EVIDENCE_DIR/compatibility-diff.patch" || test "$?" -eq 1
-
-  # Exact original replay remains a separately recorded diagnostic probe.
-  if (cd "$runtime_root" && rti02_run original-supabase-start "$bin" start); then
-    echo "original_replay=passed" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
-    (cd "$runtime_root" && "$bin" stop --no-backup) >"$RTI02_EVIDENCE_DIR/original-replay-teardown.log" 2>&1 || true
-  else
-    echo "original_replay=blocked" | tee "$RTI02_EVIDENCE_DIR/replay-classification.txt"
-    (cd "$runtime_root" && "$bin" stop --no-backup) >"$RTI02_EVIDENCE_DIR/original-replay-teardown.log" 2>&1 || true
-  fi
 
   if ! (cd "$runtime_root" && rti02_run compatibility-supabase-start "$bin" start); then
     echo "compatibility_replay=failed" | tee -a "$RTI02_EVIDENCE_DIR/replay-classification.txt"
