@@ -629,3 +629,12 @@ The three-gate approval changes sequencing only. It does not convert the approve
 | CA-02 Final closure | **OPEN** | Every §11 DoD criterion must be satisfied with retained evidence |
 
 No application, migration, SQL test, workflow, hosted resource or database was changed or executed by this planning update.
+
+
+## 16.9 Detailed verification traceability matrices — 2026-12-25
+
+The scenario-level matrices are maintained in `docs/ca02-ca34-critical-rls-verification-matrices.md`. That document decomposes FND-01–FND-04, CA34-T01–T06 and RLS-T01–T04 into setup/action/expected-result/evidence assertions and maps them to the normative requirement IDs, RTI tasks and existing verification catalogue.
+
+The matrix document is subordinate to this contract and the approved CA-03/CA-04 and Critical RLS source contracts. It does not create new product behavior or alter the Definition of Done. All newly specified cases are Designed / Not Run. Execution remains gated by the three-gate model, the listed stop conditions, and separate implementation authorization. Unknown Customer archived-state semantics, external Customer writers/deleters, Auth verification behavior, encrypted-delivery runtime behavior and external consumers of operational tables remain explicit blockers; no assumptions are introduced.
+
+Evidence naming, minimum per-run metadata, independent-session barrier traces, rollback assertions, role/privilege probes and suite-skipping failure criteria are defined in the matrix document. CA-02 Final closure remains OPEN until all mandatory §11 criteria have passing evidence tied to the exact commit and runtime.
