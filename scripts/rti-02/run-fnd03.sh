@@ -34,7 +34,7 @@ payload = {
     "clean_replay_catalog_fingerprint": fingerprint.read_text().strip() if fingerprint.is_file() else None,
     "evidence_log": "fnd03-security-assertions.log",
     "scope": [
-        "effective anon/authenticated SELECT/INSERT/UPDATE/DELETE privilege matrix for all six application tables",
+        "effective anon/authenticated SELECT/INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER/MAINTAIN privilege matrix for all six application tables",
         "RLS enabled on all six application tables",
         "exact migration-defined public policy inventory, target roles, commands and user_id/auth.uid predicates",
         "Storage objects RLS and four user-backups policy roles, commands and bucket/folder/user predicates",
