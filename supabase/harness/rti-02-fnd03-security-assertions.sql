@@ -398,7 +398,10 @@ BEGIN
                       'resend_coach_athlete_invitation',
                       'revoke_coach_athlete_invitation',
                       'reject_coach_athlete_invitation',
-                      'block_coach');
+                      'block_coach',
+                      'accept_coach_athlete_invitation',
+                      'archive_coach_customer_athlete_mapping',
+                      'reactivate_coach_customer_athlete_mapping');
   IF mismatch_count <> 10 THEN
     RAISE EXCEPTION 'FND-03 expected exactly ten function-owner Coach-Athlete RPCs; found %', mismatch_count;
   END IF;
