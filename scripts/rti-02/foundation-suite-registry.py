@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -34,7 +33,7 @@ def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
         if suite_id in by_id:
             raise RegistryError(f"duplicate mandatory suite: {suite_id}")
         status = item.get("status")
-        if status not in ALLOWED_STATUSES:
+        if not isinstance(status, str) or status not in ALLOWED_STATUSES:
             raise RegistryError(f"invalid status for {suite_id}: {status!r}")
         artifact = item.get("evidence_artifact")
         if not isinstance(artifact, str) or not artifact or Path(artifact).name != artifact:
@@ -45,17 +44,20 @@ def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
     if missing:
         raise RegistryError("missing mandatory suites: " + ", ".join(missing))
 
+    evidence_root = evidence_dir.resolve()
     evaluated = []
     for suite_id in REQUIRED_SUITES:
         suite = by_id[suite_id]
         artifact_path = evidence_dir / suite["evidence_artifact"]
-        artifact_present = artifact_path.is_file() and artifact_path.stat().st_size > 0
+        artifact_present = (
+            not artifact_path.is_symlink()
+            and artifact_path.is_file()
+            and artifact_path.resolve().parent == evidence_root
+            and artifact_path.stat().st_size > 0
+        )
         if suite["status"] == "Pass" and not artifact_present:
-            raise RegistryError(f"{suite_id} is Pass but evidence artifact is missing or empty: {artifact_path.name}")
-        evaluated.append({
-            **suite,
-            "evidence_present": artifact_present,
-        })
+            raise RegistryError(f"{suite_id} is Pass but evidence artifact is missing, empty, or unsafe: {artifact_path.name}")
+        evaluated.append({**suite, "evidence_present": artifact_present})
 
     overall = "Pass" if all(item["status"] == "Pass" and item["evidence_present"] for item in evaluated) else "Blocked"
     return {
