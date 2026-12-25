@@ -13,7 +13,7 @@ status="Fail"
 exit_code=1
 
 if [[ -s "$sql" ]]; then
-  if rti02_run fnd03-security-assertions psql "$db_url" -v ON_ERROR_STOP=1 -f "$sql" >/dev/null; then
+  if rti02_run fnd03-security-assertions psql "$db_url" -v ON_ERROR_STOP=1 -f "$sql" >"$log" 2>&1; then
     status="Pass"
     exit_code=0
   fi
