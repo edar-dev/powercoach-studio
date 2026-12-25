@@ -16,7 +16,7 @@ $function$;
 
 ALTER FUNCTION public.coach_athlete_auth_context() OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.coach_athlete_auth_context()
-  FROM PUBLIC, anon, authenticated;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.coach_athlete_auth_context()
   TO coach_athlete_owner;
 
@@ -63,7 +63,7 @@ $function$;
 
 ALTER FUNCTION public.coach_athlete_lock_customer(uuid, text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.coach_athlete_lock_customer(uuid, text)
-  FROM PUBLIC, anon, authenticated;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.coach_athlete_lock_customer(uuid, text)
   TO coach_athlete_owner;
 
@@ -100,7 +100,7 @@ $function$;
 
 ALTER FUNCTION public.coach_athlete_encrypt_delivery_secret(text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.coach_athlete_encrypt_delivery_secret(text)
-  FROM PUBLIC, anon, authenticated;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.coach_athlete_encrypt_delivery_secret(text)
   TO coach_athlete_owner;
 
@@ -175,7 +175,7 @@ GRANT coach_athlete_owner TO CURRENT_USER;
 ALTER FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
   OWNER TO coach_athlete_owner;
 REVOKE ALL ON FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
-  FROM PUBLIC, anon, authenticated;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
   TO coach_athlete_owner;
 
@@ -221,6 +221,6 @@ ALTER FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text,
 REVOKE coach_athlete_owner FROM CURRENT_USER;
 REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
 REVOKE ALL ON FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
-  FROM PUBLIC, anon, authenticated;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
   TO coach_athlete_owner;
