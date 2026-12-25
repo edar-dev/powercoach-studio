@@ -336,8 +336,8 @@ BEGIN
   JOIN pg_roles owner_role ON owner_role.oid=p.proowner
   WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions')
     AND p.prosecdef;
-  IF mismatch_count <> 13 THEN
-    RAISE EXCEPTION 'FND-03 expected three platform, three internal helper and seven user-facing Coach-Athlete SECURITY DEFINER routines; found %', mismatch_count;
+  IF mismatch_count <> 16 THEN
+    RAISE EXCEPTION 'FND-03 expected three platform, three internal helper and ten user-facing Coach-Athlete SECURITY DEFINER routines; found %', mismatch_count;
   END IF;
 
   SELECT count(*) INTO mismatch_count
@@ -363,7 +363,10 @@ BEGIN
                          'resend_coach_athlete_invitation',
                          'revoke_coach_athlete_invitation',
                          'reject_coach_athlete_invitation',
-                         'block_coach')
+                         'block_coach',
+                         'accept_coach_athlete_invitation',
+                         'archive_coach_customer_athlete_mapping',
+                         'reactivate_coach_customer_athlete_mapping')
        AND COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=pg_catalog'])
     );
   IF mismatch_count <> 0 THEN
@@ -396,8 +399,8 @@ BEGIN
                       'revoke_coach_athlete_invitation',
                       'reject_coach_athlete_invitation',
                       'block_coach');
-  IF mismatch_count <> 7 THEN
-    RAISE EXCEPTION 'FND-03 expected exactly seven function-owner Coach-Athlete RPCs; found %', mismatch_count;
+  IF mismatch_count <> 10 THEN
+    RAISE EXCEPTION 'FND-03 expected exactly ten function-owner Coach-Athlete RPCs; found %', mismatch_count;
   END IF;
 
   RAISE NOTICE 'FND-03 runtime ACL PASS: role memberships, schema ACLs, default privileges, function ACLs and SECURITY DEFINER search_path match pinned runtime baseline';
