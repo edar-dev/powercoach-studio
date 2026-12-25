@@ -520,7 +520,15 @@ A coherent staged interpretation is:
 - **Implementation-linked verification:** author schema-specific tests with the separately authorized CA-03/CA-04 and Critical RLS changes; execute them against the resulting disposable database before those database changes can be accepted.
 - **CA-02 final closure:** only after all mandatory suites in §11 pass and evidence is retained.
 
-This staged interpretation is a proposed sequencing resolution, not an approved change to the Definition of Done. The Project Owner must confirm it before the contract is treated as fully reconciled. Until then, keep CA-02 OPEN and do not weaken or waive any acceptance criterion.
+**Project Owner decision — approved 2026-12-25:** the three-gate sequencing model above is approved as the execution order for CA-02 and its dependencies. This resolves the sequencing ambiguity only; it does not change, weaken or waive any acceptance criterion in §11, and it does not mark CA-02 closed.
+
+The gates are interpreted as follows:
+
+1. **CA-02 Foundation gate:** establish the pinned disposable runtime, local-only safety, exact clean migration replay and deterministic catalog baseline, including the existing-schema Storage checks. The RTI-02 evidence satisfies the currently implemented portion; ENV-01 and ENV-04 remain partial where the work-package table says so.
+2. **Implementation-linked verification:** after separately authorized CA-03/CA-04 and Critical RLS implementation changes exist, add and execute the schema-specific acceptance, security, transaction and concurrency suites against the disposable database. Test authoring may be prepared in advance where it does not assume unapproved physical schema decisions; execution requiring those objects is dependent on the corresponding implementation.
+3. **CA-02 Final closure:** retain passing evidence for every mandatory §11 criterion and close CA-02 only when the full Definition of Done is satisfied.
+
+This approval is a sequencing decision, not authorization to implement CA-03/CA-04, apply Critical RLS remediation, modify hosted Supabase, deploy, or waive any separate approval boundary. CA-02 remains OPEN until final closure evidence exists.
 
 ### 16.5 Authorization and non-interference boundary
 
