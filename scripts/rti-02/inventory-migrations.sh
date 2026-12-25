@@ -17,15 +17,15 @@ for f in "${files[@]}"; do
 done
 
 if ! diff -u "$expected" <(printf '%s\n' "${files[@]}"); then
-  echo "Tracked migration inventory does not match the seven-file RTI-01/CA-01 baseline" >&2
+  echo "Tracked migration inventory does not match the tracked RTI-01/CA-01 plus approved CA-03/CA-04 implementation baseline" >&2
   exit 1
 fi
 
 count="${#files[@]}"
-if [[ "$count" -ne 7 ]]; then
-  echo "Expected 7 tracked migrations, found $count" >&2
+if [[ "$count" -ne 11 ]]; then
+  echo "Expected 11 tracked migrations, found $count" >&2
   exit 1
 fi
 
-rti02_log "Migration inventory matches 7 tracked files"
+rti02_log "Migration inventory matches 11 tracked files"
 cat "$actual"
