@@ -701,13 +701,31 @@ BEGIN
     hashtextextended('coach-athlete:block:' || v_profile_id::text || ':' || v_invite.coach_user_id::text, 0)
   );
 
-  SELECT i.coach_user_id, i.recipient_email_normalized, i.status
+  SELECT i.coach_user_id, i.recipient_email_normalized, i.status, i.expires_at
     INTO v_invite
   FROM public.coach_athlete_invitations AS i
   WHERE i.id = p_invitation_id
   FOR UPDATE;
 
-  IF v_invite.status <> 'pending' OR v_invite.recipient_email_normalized <> v_email THEN
+  IF v_invite.status = 'pending' AND v_invite.expires_at <= now() THEN
+    UPDATE public.coach_athlete_invitations
+    SET status = 'expired', expired_at = now()
+    WHERE id = p_invitation_id;
+
+    UPDATE public.notification_outbox
+    SET secret_payload_ciphertext = NULL,
+        secret_key_version = NULL,
+        status = CASE WHEN status IN ('pending', 'claimed') THEN 'cancelled' ELSE status END,
+        claimed_by = NULL, lease_token = NULL, lease_expires_at = NULL
+    WHERE resource_type = 'invitation' AND resource_id = p_invitation_id
+      AND secret_payload_ciphertext IS NOT NULL;
+
+    RETURN jsonb_build_object('code', 'block_unavailable');
+  END IF;
+
+  IF v_invite.status <> 'pending'
+     OR v_invite.recipient_email_normalized <> v_email
+     OR v_invite.coach_user_id IS NULL THEN
     RETURN jsonb_build_object('code', 'block_unavailable');
   END IF;
 
