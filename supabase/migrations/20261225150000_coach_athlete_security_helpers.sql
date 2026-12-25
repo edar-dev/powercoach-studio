@@ -52,9 +52,12 @@ BEGIN
 
   -- Missing, malformed or non-boolean archive state fails closed. The Flutter
   -- Customer serializer persists isArchived as a JSON boolean.
-  RETURN v_deleted IS FALSE
-     AND jsonb_typeof(v_archived) = 'boolean'
-     AND v_archived = 'false'::jsonb;
+  RETURN COALESCE(
+    v_deleted IS FALSE
+    AND jsonb_typeof(v_archived) = 'boolean'
+    AND v_archived = 'false'::jsonb,
+    false
+  );
 END
 $function$;
 
@@ -167,6 +170,7 @@ BEGIN
 END
 $function$;
 
+GRANT CREATE ON SCHEMA public TO coach_athlete_owner;
 ALTER FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
   OWNER TO coach_athlete_owner;
 REVOKE ALL ON FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
@@ -213,6 +217,7 @@ $function$;
 
 ALTER FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
   OWNER TO coach_athlete_owner;
+REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
 REVOKE ALL ON FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
