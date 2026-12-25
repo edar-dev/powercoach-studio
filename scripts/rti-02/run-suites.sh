@@ -60,7 +60,7 @@ fnd02_log="$RTI02_EVIDENCE_DIR/fnd02-catalog-assertions.log"
 fnd02_exit=1
 if [[ -s "$fnd02_sql" ]]; then
   set +e
-  rti02_run fnd02-catalog-assertions psql "$db_url" -v ON_ERROR_STOP=1 -f "$fnd02_sql" > "$fnd02_log" 2>&1
+  rti02_run fnd02-catalog-assertions psql "$db_url" -v ON_ERROR_STOP=1 -f "$fnd02_sql" >/dev/null
   fnd02_exit=$?
   set -e
 fi
