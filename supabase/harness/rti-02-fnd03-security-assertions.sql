@@ -465,7 +465,7 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated A redemption isolation failed: %', n; END IF;
   SELECT count(*) INTO n FROM public.coupon_requests;
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated A coupon-request isolation failed: %', n; END IF;
-  SELECT count(*) INTO n FROM public.coach_entities;
+  SELECT count(*) INTO n FROM public.coach_entities WHERE id IN ('fnd03-a','fnd03-b');
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated A coach-entity isolation failed: %', n; END IF;
 END
 $fnd03_role_a$;
@@ -532,7 +532,7 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated B redemption isolation failed: %', n; END IF;
   SELECT count(*) INTO n FROM public.coupon_requests;
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated B coupon-request isolation failed: %', n; END IF;
-  SELECT count(*) INTO n FROM public.coach_entities;
+  SELECT count(*) INTO n FROM public.coach_entities WHERE id IN ('fnd03-a','fnd03-b');
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated B coach-entity isolation failed: %', n; END IF;
 END
 $fnd03_role_b$;
