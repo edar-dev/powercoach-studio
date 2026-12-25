@@ -336,6 +336,56 @@ BEGIN
 END
 $fnd03_role_a$;
 
+
+-- Exercise authenticated write policies, including cross-user negative cases.
+INSERT INTO public.coach_entities (user_id, type, id, payload)
+VALUES ('00000000-0000-4000-8000-0000000000a1','customer','fnd03-a-write','{"fixture":"fnd03-write"}');
+
+DO $fnd03_write_a$
+DECLARE
+  denied boolean := false;
+  affected integer;
+BEGIN
+  BEGIN
+    INSERT INTO public.coach_entities (user_id, type, id, payload)
+    VALUES ('00000000-0000-4000-8000-0000000000b2','customer','fnd03-a-forbidden','{"fixture":"fnd03-write"}');
+  EXCEPTION WHEN insufficient_privilege THEN
+    denied := true;
+  END;
+  IF NOT denied THEN
+    RAISE EXCEPTION 'FND-03 authenticated A inserted a coach entity for user B';
+  END IF;
+
+  UPDATE public.coach_entities SET payload='{"fixture":"fnd03-cross-update"}'::jsonb
+  WHERE user_id='00000000-0000-4000-8000-0000000000b2' AND id='fnd03-b';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 0 THEN
+    RAISE EXCEPTION 'FND-03 authenticated A updated user B coach entity';
+  END IF;
+
+  UPDATE public.coach_entities SET payload='{"fixture":"fnd03-own-update"}'::jsonb
+  WHERE user_id='00000000-0000-4000-8000-0000000000a1' AND id='fnd03-a-write';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN
+    RAISE EXCEPTION 'FND-03 authenticated A could not update own coach entity: %', affected;
+  END IF;
+
+  DELETE FROM public.coach_entities
+  WHERE user_id='00000000-0000-4000-8000-0000000000b2' AND id='fnd03-b';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 0 THEN
+    RAISE EXCEPTION 'FND-03 authenticated A deleted user B coach entity';
+  END IF;
+
+  DELETE FROM public.coach_entities
+  WHERE user_id='00000000-0000-4000-8000-0000000000a1' AND id='fnd03-a-write';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN
+    RAISE EXCEPTION 'FND-03 authenticated A could not delete own coach entity: %', affected;
+  END IF;
+END
+$fnd03_write_a$;
+
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-0000000000b2',true);
 
 DO $fnd03_role_b$
