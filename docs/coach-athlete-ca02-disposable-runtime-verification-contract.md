@@ -539,3 +539,93 @@ The completed RTI-02 work implements the previously approved local/disposable ha
 - promotion of plumbing checks to Coach–Athlete concurrency evidence.
 
 Any production or hosted operation requires a separate explicit decision naming the exact operation and target. The RTI-02 local runtime must remain disposable and synthetic-data-only.
+
+## 16.6 Execution-ready work breakdown — preparation baseline — 2026-12-25
+
+This breakdown converts the remaining gates into bounded work packages. It is a planning and traceability aid; it does not authorize implementation. "Ready to specify" means the expected assertions and evidence can be documented now. It does not mean that SQL, tests, workflows or application code may be created or executed.
+
+### Gate 1 — CA-02 Foundation
+
+| ID | Work package | Current status | Dependency | Deliverable | Acceptance / retained evidence |
+|---|---|---|---|---|---|
+| FND-01 | Complete runtime identity manifest | Partial; ENV-01 | Existing RTI-02 workflow and disposable stack | Retained manifest containing the resolved PostgreSQL image tag/digest, actual PostgreSQL server version, CLI pin/version, Docker runtime version and runner identity | Image identity is captured from the actual running stack, not inferred; manifest is attached to the workflow artifact and contains no credentials |
+| FND-02 | General schema/catalog assertion suite | Not Run; ENV-04 | FND-01; approved seven-migration baseline and exception register | Executable assertions and reviewed expected catalog baseline | Tables/columns, constraints, indexes, functions, triggers, extensions and migration state match the approved baseline; unexpected objects or drift fail the suite; exact replay exception is represented explicitly |
+| FND-03 | General grants/RLS/function-security suite | Not Run; ENV-04 | FND-02; approved role/policy baseline | Executable catalog assertions for table privileges, policies, RLS state and function owner/security/EXECUTE posture | Positive and negative role assertions pass; no unreviewed privilege, policy or RLS drift; SECURITY DEFINER functions have reviewed owner, fixed search_path and explicit grants |
+| FND-04 | Foundation CI orchestration and evidence | Partial; ENV-07/08 | FND-01 through FND-03 | Workflow runs each Foundation suite and retains redacted per-suite results | A missing or skipped mandatory suite fails the job; failure diagnostics identify the suite; teardown runs on success and failure; no hosted credentials or remote target |
+
+**Foundation gate exit rule:** FND-01 through FND-04 must have retained passing evidence for the scope they cover. Existing RTI-02 replay and Storage checks remain valid evidence, but do not substitute for FND-02/FND-03. The current Foundation gate is therefore **PARTIALLY VERIFIED**, not complete.
+
+### Gate 2 — implementation-linked verification
+
+This gate contains two independently governed workstreams. They share the disposable CA-02 runtime but do not authorize one another.
+
+#### 2A. CA-03/CA-04 identity, invitation and mapping
+
+| ID | Work package | Preparation that can be completed now | Implementation-linked acceptance / evidence |
+|---|---|---|---|
+| CA34-T01 | Physical schema and catalog test matrix | Map each approved physical object, FK, CHECK, unique/partial index and immutable field to the existing RTI package requirements | Catalog assertions prove Auth-link uniqueness, invitation independence from profile/mapping, mapping uniqueness/lifecycle, relationship uniqueness, block-history constraints and required composite FKs |
+| CA34-T02 | Auth and Customer precondition matrix | Convert §7 and Customer concurrency contract into positive/negative scenarios; retain D-01 external hard-delete uncertainty and authoritative Customer archived-state source as explicit preconditions | Pinned local Auth behavior proves current verified email semantics; Customer lock/revalidation handles deleted, soft-deleted, archived, wrong-type and ownership-changed states without profile/mapping/relationship side effects |
+| CA34-T03 | Invitation and block command matrix | Trace RPCs and outcomes in package §8 to INV/ID/SEC/IDEM acceptance identifiers | Create/list/inbox/resend/revoke/reject/block behaviors satisfy privacy, expiry, token, idempotency and block requirements; no raw token/hash or protected Customer/Coach identity leaks |
+| CA34-T04 | Acceptance and transaction atomicity matrix | Trace PD-UX-04/06/07/08 and AC-INV/AC-TX requirements to deterministic fixtures and expected state deltas | Successful, rejected, expired, blocked and conflict outcomes match the contract; injected failure leaves no partial profile, mapping, relationship, invitation, receipt, audit or outbox writes |
+| CA34-T05 | Independent-session concurrency matrix | Specify barriers, actors, session count, initial state and expected winner/invariants for each race in CA-02 §6.4 and RTI package §6 | Competing same-email acceptance, same-invitation retry, Auth-user profile race, mapping uniqueness, Customer state race, block/accept race and rollback/lock-order tests pass on separate DB sessions |
+| CA34-T06 | CI and traceability integration | Define required suite names and evidence fields without creating executable tests/workflows | CI runs all mandatory suites, fails on skipped suites, and retains per-suite redacted evidence tied to exact commit and runtime manifest |
+
+**Dependency boundary:** CA34-T01 through CA34-T06 may be specified as documentation now. Their executable tests and database execution require the separately authorized CA-03/CA-04 implementation artifacts. RTI-03 through RTI-09 remain the approved implementation sequence in `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`; this document does not reorder or authorize those tasks. RTI-10 is the implementation-linked verification and handover package.
+
+**Known stop conditions to preserve:** D-01 external/admin/other-client hard-delete and normalized Customer writer inventory is OPEN/UNKNOWN; the authoritative persisted Customer archived-state source must be identified and verified before implementing eligibility checks; Auth email-confirmation semantics must be proven on the pinned local runtime; Vault/pgcrypto encrypted delivery behavior must be validated before enabling durable token delivery. Do not resolve any of these by assumption.
+
+#### 2B. Critical RLS remediation
+
+| ID | Work package | Preparation that can be completed now | Implementation-linked acceptance / evidence |
+|---|---|---|---|
+| RLS-T01 | External-consumer inventory | Produce a bounded inventory checklist for deployed Edge Functions, SQL functions/jobs, scheduled jobs, BI/reporting, legacy app versions, third-party clients and other backends using `audit_events` or `idempotency_records` | Owner-reviewed evidence confirms consumers and access roles; unknown consumers remain a blocker to restricting access |
+| RLS-T02 | Three-table target-state test matrix | Map SEC-RLS-01..04 and the remediation plan's §6 assertions to catalog, role and data-preservation cases | `custom_exercises`, `audit_events` and `idempotency_records` meet the approved RLS/grant matrix; existing rows, constraints, indexes, FKs and service-role access are preserved |
+| RLS-T03 | Current application regression matrix | Specify regression coverage for the existing Flutter `coach_entities` custom-exercise path and dependent FKs | Existing behavior passes; no unrelated table, ACL, policy or RLS flag changes |
+| RLS-T04 | CI/evidence and rollout review | Define evidence package: before/after catalog and row counts, full role matrix, migration replay, tests and Security Advisor result | All SEC-IMP-01..06 acceptance points are evidenced; production apply remains separately authorized |
+
+**Dependency boundary:** RLS-T01 is a prerequisite to any restriction of `audit_events` or `idempotency_records`. The implementation and local verification of the target state require the separately approved remediation implementation and CA-02 runtime. Production deployment requires a separate explicit authorization. CA-03/CA-04 work does not close or waive this RLS workstream.
+
+### Gate 3 — CA-02 Final closure
+
+No separate shortcut or reduced DoD is introduced. Final closure is a roll-up of the complete §11 Definition of Done and the applicable workstreams above.
+
+| Final check | Required evidence source | Closure rule |
+|---|---|---|
+| Runtime identity and local-only safety | FND-01; existing RTI-02 workflow/artifacts | Exact runtime identity retained; destructive target guard demonstrated |
+| Exact migration replay and deterministic baseline | Existing RTI-02 evidence; FND-02 | Two clean replay results match the approved baseline and exception register |
+| Catalog, grants and RLS | FND-02/FND-03; RLS-T02 where applicable | All mandatory assertions pass; no unreviewed drift |
+| Coach–Athlete schema and acceptance | CA34-T01 through CA34-T04 | Physical contract and all required outcomes pass |
+| Independent-session concurrency and atomicity | CA34-T05 | Every mandatory race has deterministic passing evidence |
+| CI parity, skipped-suite failure and evidence retention | FND-04; CA34-T06; RLS-T04 where applicable | CI executes the required suites on the pinned disposable runtime and retains redacted per-suite artifacts |
+| Release/security boundaries | RLS-T01/T04 and separate authorization records | External-consumer dependencies resolved; production operations remain blocked absent explicit authorization |
+
+**CA-02 closure remains an evidence-based decision.** A work package can be marked Verified only with an execution artifact tied to the exact commit and runtime. A design document, passing Flutter CI, RTI-02 replay, advisory-lock plumbing, or a sequential test cannot be substituted for an unexecuted mandatory suite.
+
+## 16.7 Preparation outputs and implementation boundary
+
+The following documentation work is in scope before implementation starts:
+
+- Maintain the test traceability matrices above and map each assertion to the existing normative CA-03/CA-04 and Critical RLS identifiers.
+- Define deterministic synthetic fixture states, independent-session actors/barriers and expected database deltas.
+- Define evidence naming/content requirements and the rule for classifying Not Run, Blocked, Failed and Verified.
+- Record unresolved external dependencies and owner decisions as explicit stop gates.
+
+The following remain out of scope until separately authorized:
+
+- Creating or changing migrations, SQL functions, executable database tests, application code or CI workflows.
+- Running Docker/Supabase CLI/database commands or executing SQL.
+- Modifying hosted Supabase, remote migration history, production data, grants, policies or RLS.
+- Creating hosted projects/branches, deploying or releasing.
+
+The three-gate approval changes sequencing only. It does not convert the approved CA-03/CA-04 implementation package into an implementation authorization, and it does not authorize Critical RLS implementation.
+
+## 16.8 Current gate status after decomposition
+
+| Gate | Status | Remaining exit blockers |
+|---|---|---|
+| CA-02 Foundation | **PARTIALLY VERIFIED** | FND-01 complete runtime identity manifest; FND-02 general catalog suite; FND-03 general grants/RLS suite; FND-04 complete CI orchestration/evidence |
+| CA-03/CA-04 implementation-linked verification | **SPECIFIED / EXECUTION BLOCKED BY IMPLEMENTATION** | Executable schema, Auth, acceptance, atomicity and concurrency suites require separately authorized implementation artifacts and resolution of listed stop conditions |
+| Critical RLS implementation-linked verification | **SPECIFIED / EXECUTION BLOCKED BY PRECONDITIONS** | External-consumer inventory, target-state implementation, three-table regression suite and evidence; production apply separately gated |
+| CA-02 Final closure | **OPEN** | Every §11 DoD criterion must be satisfied with retained evidence |
+
+No application, migration, SQL test, workflow, hosted resource or database was changed or executed by this planning update.
