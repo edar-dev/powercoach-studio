@@ -324,3 +324,92 @@ Every suite record must include: suite ID, test ID, status, exact commit SHA, ru
 - **CA-02 Final closure:** OPEN. No test design in this document is execution evidence.
 
 This document is a test-design artifact only. It creates no SQL, migration, test code, workflow, application change, hosted operation, deployment or production authorization.
+
+
+## 10. Repository source audit of CA-02 Foundation — 2026-12-25
+
+This section records a static inspection of the current `main` implementation, not a new runtime execution. Inspected files and blob identities:
+
+| File | Main blob SHA | Finding |
+|---|---|---|
+| `.github/workflows/rti-02-database-harness.yml` | `fec376b223d2e39585658a6ea1d95a87de10755e` | Fresh `ubuntu-latest`; exact checkout; Docker server version recorded; installs unpinned PostgreSQL client package; invokes RTI-02 harness; uploads artifacts for 14 days with missing artifacts set to warn; teardown always attempted |
+| `tool/rti-02/cli-pin.env` | `db20502ebdec69b4e091faac1bb1094b135e53e0` | Supabase CLI 3.7.0 and per-platform SHA-256 pins; PostgreSQL major 17 |
+| `supabase/config.toml` | `583466a07cf12dcc374f597582d374d1a00f83d5` | PostgreSQL major 17; seed disabled |
+| `scripts/rti-02/run-harness.sh` | `0cbca3275c9f1621a94996d115195873a3613b74` | Exact tracked replay, local-target guard, Storage assertions, two clean catalog fingerprints, fixtures, independent-session plumbing, suite runner and teardown |
+| `scripts/rti-02/capture-catalog.sh` | `6ad20d8946ca7acd541bd20a314027f3c5613a8c` | Captures a deterministic catalog/ledger text snapshot and hashes it; does not compare the snapshot to a reviewed expected catalog baseline |
+| `supabase/harness/rti-02-catalog.sql` | `fd2b53fa541ad85916811181c06cd14432f9b949` | Captures extensions, schemas, relations/RLS flags, columns, constraints, indexes, policies, table grants, function owner/security mode/volatility, triggers, buckets and migration ledger |
+| `scripts/rti-02/run-suites.sh` | `43bb830142b133f2348a97c9c5d93a982bff446d` | Explicitly reports catalog, grants/RLS, Coach–Athlete, concurrency and Critical RLS suites as Not Run; pgTAP is conditional on discovered SQL files |
+| `scripts/rti-02/independent-sessions.sh` | `9d971b3277a04e043cbcca2e33ec41046c7acb81` | Proves two independent sessions observe advisory-lock contention; not a product-level race test |
+| `supabase/tests/coach_entities_rls.sql` | `daa54f62ebef4db60078bef95c9a288502506a6b` | Commented manual recipe, not executable assertions |
+
+### 10.1 FND-01 — actual evidence and remaining gap
+
+**Already present in source/evidence generation:**
+- Git commit SHA and runner OS/architecture.
+- Docker server version string (not a Docker pin).
+- Supabase CLI 3.7.0 release asset checksum and runtime version check.
+- PostgreSQL major 17 configured and checked by the live local-target guard; actual server version is written to `local-target-guard.txt`.
+- Loopback host, database name, PostgreSQL version and local Docker published port are checked before database commands.
+- Local-target guard rejects hosted credentials, hosted URL, linked checkout and remote flags.
+
+**Still missing for FND-01 Pass:**
+1. Resolved PostgreSQL image repository, tag and immutable digest retained for the exact run.
+2. One complete machine-readable manifest joining commit, runner, Docker engine, Supabase CLI/checksum, PostgreSQL image identity, server_version, architecture and run identity.
+3. PostgreSQL client package version and any other runtime dependency versions needed to reproduce the run.
+4. Evidence that the image identity is the one actually used by the local database container, not merely a configured tag.
+
+Docker pinning itself is not currently a normative requirement. Do not silently convert “record Docker version” into “pin Docker”; any decision to pin it is separate. FND-01 remains **PARTIAL**.
+
+### 10.2 FND-02 — catalog baseline: snapshot vs assertion
+
+**Already present:** the catalog SQL records a meaningful subset of schema/security metadata and the harness compares two clean replay snapshots for byte-identical fingerprints. The migration inventory checks exactly seven tracked migration files and their expected names.
+
+**Not yet demonstrated:** comparison against a reviewed, version-controlled expected catalog baseline; explicit assertions for required/forbidden objects and definitions; an explained allowlist for platform/runtime-generated objects; and complete coverage of the catalog dimensions required by the approved CA-02 §11 contract.
+
+The current fingerprint proves repeatability between two executions of the same capture query. It does not prove that the resulting catalog is correct. The catalog query does not currently capture every relevant dimension, including role memberships, schema privileges/default privileges, function EXECUTE ACLs, sequence properties/privileges, and complete function configuration/search_path. These omissions must be reconciled against §11 before the suite can be called complete.
+
+FND-02 remains **NOT RUN / ASSERTION BASELINE MISSING**. Do not label the current fingerprint as a passing catalog assertion suite.
+
+### 10.3 FND-03 — grants/RLS/function security
+
+**Already present:** the catalog snapshot includes table grants, RLS flags, policy definitions and function owner/SECURITY DEFINER/volatility metadata. RTI-02 separately verifies Storage RLS, private bucket and four Storage policies.
+
+**Not yet demonstrated:** a reviewed expected role/privilege matrix; schema and function EXECUTE ACL assertions; default privileges and role-membership assertions; effective-role positive/negative access probes; and function search_path/security-definer safety assertions against the complete approved scope.
+
+The suite runner explicitly records `rls_grants_suite=Not Run`. The commented `coach_entities_rls.sql` file is a manual recipe, not executable coverage. Storage-specific checks do not replace general grants/RLS/function-security verification.
+
+FND-03 remains **NOT RUN**.
+
+### 10.4 FND-04 — workflow orchestration
+
+**Already present:** workflow triggers for relevant migration/harness changes and manual dispatch; exact checkout; bounded disposable runtime; evidence upload under `if: always()`; teardown under `if: always()`; suite runner records current Not Run statuses.
+
+**Not yet demonstrated:** a mandatory suite registry that enumerates every required suite; fail-closed behavior when a required suite is missing, skipped or reports Not Run; per-suite machine-readable results and evidence; artifact presence as a required success condition; and a controlled failure-path test proving teardown and evidence retention.
+
+The artifact upload currently uses `if-no-files-found: warn`, so missing evidence does not itself fail the workflow. The suite runner explicitly reports multiple mandatory groups as Not Run without failing the harness for those statuses. The current workflow therefore passes the bounded RTI-02 task, not the full CA-02 Foundation gate.
+
+FND-04 remains **PARTIAL**.
+
+### 10.5 Minimal Foundation completion sequence
+
+| Order | Work item | Required result | Classification |
+|---|---|---|---|
+| 1 | FND-01 runtime identity evidence | Retain resolved PostgreSQL image digest and complete manifest | Harness/workflow change + new CI evidence |
+| 2 | FND-02 catalog assertion contract | Reviewed expected catalog baseline, explicit assertions, platform-object allowlist and coverage reconciliation | Test design followed by executable test implementation |
+| 3 | FND-03 security assertion contract | Expected grants/RLS/function-security matrix and role probes | Test design followed by executable test implementation |
+| 4 | FND-04 suite orchestration | Mandatory suite registry, skipped/Not Run failure, per-suite artifacts and failure-path validation | Workflow/harness change |
+| 5 | Foundation evidence run | All FND-01–04 pass on one exact commit/runtime; retain artifacts | CI execution |
+
+The work above is the bounded remaining CA-02 Foundation implementation scope. Steps 1–4 change harness/test/workflow behavior and are therefore **not performed by this documentation-only update**. They require explicit authorization to modify those artifacts. No claim is made that documentation can close them.
+
+### 10.6 Foundation exit decision
+
+| Work package | Source-audit status | Gate status |
+|---|---|---|
+| FND-01 | Partial evidence; image digest and unified manifest absent | PARTIAL |
+| FND-02 | Fingerprint only; expected catalog assertions absent | NOT RUN |
+| FND-03 | Metadata capture and Storage-specific assertions only; general suite absent | NOT RUN |
+| FND-04 | Current workflow runs bounded harness; Not Run suites do not fail workflow | PARTIAL |
+| CA-02 Foundation | Exit criteria not satisfied | **OPEN / PARTIALLY VERIFIED** |
+
+This audit does not execute Docker, Supabase CLI, SQL, database tests or GitHub Actions. It does not alter the approved CA-02 Definition of Done or authorize CA-03/CA-04, Critical RLS, hosted or production work.
