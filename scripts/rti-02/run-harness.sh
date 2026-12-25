@@ -152,6 +152,7 @@ fi
 
 "$SCRIPT_DIR/assert-local-target.sh" --require-db
 db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
+"$SCRIPT_DIR/capture-runtime-manifest.sh"
 rti02_run storage-rls-preflight psql "$db_url" -v ON_ERROR_STOP=1 -Atqc "SELECT relrowsecurity FROM pg_class WHERE oid='storage.objects'::regclass;"
 if ! grep -qx 't' "$RTI02_EVIDENCE_DIR/storage-rls-preflight.log"; then
   echo "storage.objects RLS is not enabled in the disposable runtime" >&2

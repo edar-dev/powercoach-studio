@@ -48,13 +48,15 @@ jobs:
           {
             echo "commit=$(git rev-parse HEAD)"
             echo "runner=${RUNNER_OS}-${RUNNER_ARCH}"
-            echo "docker=$(docker version --format '{{.Server.Version}}' || true)"
-          } | tee artifacts/rti-02/runtime-manifest.txt
+            echo "docker_client=$(docker version --format '{{.Client.Version}}' || true)"
+            echo "docker_server=$(docker version --format '{{.Server.Version}}' || true)"
+          } | tee artifacts/rti-02/runtime-bootstrap.txt
 
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql-client
+          dpkg-query -W -f='${Version}\n' postgresql-client | tee artifacts/rti-02/postgresql-client-package-version.txt
 
       - name: Run local-only harness
         run: bash scripts/rti-02/run-harness.sh
@@ -65,7 +67,7 @@ jobs:
         with:
           name: rti-02-evidence-${{ github.sha }}
           path: artifacts/rti-02/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       - name: Teardown local stack
