@@ -579,6 +579,9 @@ ALTER FUNCTION public.reactivate_coach_customer_athlete_mapping(uuid, text)
   OWNER TO coach_athlete_owner;
 
 REVOKE coach_athlete_owner FROM CURRENT_USER;
+-- The disposable Supabase migration executor is the postgres role. Explicitly
+-- remove its temporary membership after all ownership transfers are complete.
+REVOKE coach_athlete_owner FROM postgres;
 REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
 
 REVOKE ALL ON FUNCTION public.accept_coach_athlete_invitation(uuid, text, text)
