@@ -563,3 +563,16 @@ The Project Owner approved the three-gate sequencing model recorded in `docs/coa
 3. **CA-02 Final closure:** close CA-02 only after every mandatory §11 acceptance criterion has passing, retained evidence.
 
 The approval is limited to sequencing. It does not authorize application/schema/RPC implementation, Critical RLS remediation, hosted Supabase operations, deployment, or any production mutation. CA-02 remains OPEN; all Not Run suites and their evidence requirements remain mandatory.
+
+## 19. CA-02 work-package decomposition — 2026-12-25
+
+The CA-02 contract §16.6–§16.8 now decomposes the approved three-gate sequence into explicit preparation and verification work packages:
+
+- **Foundation:** FND-01 runtime identity manifest; FND-02 general catalog assertions; FND-03 general grants/RLS/function-security assertions; FND-04 CI orchestration, skipped-suite failure and evidence retention.
+- **CA-03/CA-04 implementation-linked verification:** CA34-T01 through CA34-T06 cover schema/catalog, Auth and Customer preconditions, invitation/block commands, acceptance/atomicity, independent-session concurrency, and CI/evidence traceability.
+- **Critical RLS implementation-linked verification:** RLS-T01 through RLS-T04 cover external-consumer inventory, three-table target-state tests, current `coach_entities` regression and rollout/evidence review.
+- **Final closure:** all mandatory CA-02 §11 Definition of Done criteria remain required; no partial gate or design document can substitute for execution evidence.
+
+**Current status:** Foundation remains PARTIALLY VERIFIED. CA-03/CA-04 test execution depends on separately authorized implementation artifacts and unresolved runtime/product preconditions. Critical RLS remains dependent on external-consumer confirmation and separately authorized implementation. CA-02 Final closure remains OPEN.
+
+This is documentation and planning only. No application code, migration, SQL test, workflow, hosted Supabase resource, remote database, grant, policy or deployment was changed or executed.
