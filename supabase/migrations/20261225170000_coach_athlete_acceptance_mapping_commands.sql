@@ -569,8 +569,9 @@ END
 $function$;
 
 GRANT CREATE ON SCHEMA public TO coach_athlete_owner;
--- postgres is a superuser and can transfer routine ownership without a
--- persistent role-membership grant.
+-- Grant the migration executor temporary SET ROLE authority for ownership
+-- transfer and ACL normalization; revoke it again at the end of this migration.
+GRANT coach_athlete_owner TO CURRENT_USER WITH SET TRUE;
 
 ALTER FUNCTION public.accept_coach_athlete_invitation(uuid, text, text)
   OWNER TO coach_athlete_owner;
