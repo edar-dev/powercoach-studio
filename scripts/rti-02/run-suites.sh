@@ -93,18 +93,23 @@ payload = {
 Path(out).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 PY
 
-# FND-03 remains Not Run until the privilege/RLS/function-security matrix is implemented.
-fnd03_status="Not Run"
-python3 - "$RTI02_EVIDENCE_DIR/fnd03-security-assertions.json" <<'PY'
+# FND-03 executes migration-derived privilege/RLS assertions and two-user
+# effective-role isolation probes against the disposable database.
+fnd03_status="Fail"
+set +e
+bash "$SCRIPT_DIR/run-fnd03.sh"
+fnd03_exit=$?
+set -e
+if [[ -s "$RTI02_EVIDENCE_DIR/fnd03-security-assertions.json" ]]; then
+  fnd03_status="$(python3 - "$RTI02_EVIDENCE_DIR/fnd03-security-assertions.json" <<'PY'
 import json, sys
-with open(sys.argv[1], "w", encoding="utf-8") as f:
-    json.dump({
-        "suite_id": "FND-03",
-        "status": "Not Run",
-        "reason": "Reviewed privilege/RLS/function-security baseline and executable assertions are not yet implemented."
-    }, f, indent=2)
-    f.write("\n")
+with open(sys.argv[1], encoding="utf-8") as f:
+    value=json.load(f)
+status=value.get("status")
+print(status if status in {"Pass","Fail","Partial","Not Run"} else "Fail")
 PY
+)"
+fi
 
 # FND-04 contract tests exercise success, missing/duplicate/unknown suites,
 # invalid status, missing artifact, non-Pass status and unsafe artifact paths.
