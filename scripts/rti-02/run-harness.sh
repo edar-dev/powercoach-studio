@@ -237,7 +237,7 @@ fi
 rti02_log "Two clean replays produced identical catalog fingerprints (mode=$replay_mode)"
 "$SCRIPT_DIR/apply-fixtures.sh"
 "$SCRIPT_DIR/independent-sessions.sh"
-"$SCRIPT_DIR/run-suites.sh"
+bash "$SCRIPT_DIR/run-suites.sh"
 
 {
   echo "exact_original_replay=$(grep '^original_replay=' "$RTI02_EVIDENCE_DIR/replay-classification.txt" | cut -d= -f2)"
