@@ -576,3 +576,19 @@ The CA-02 contract §16.6–§16.8 now decomposes the approved three-gate sequen
 **Current status:** Foundation remains PARTIALLY VERIFIED. CA-03/CA-04 test execution depends on separately authorized implementation artifacts and unresolved runtime/product preconditions. Critical RLS remains dependent on external-consumer confirmation and separately authorized implementation. CA-02 Final closure remains OPEN.
 
 This is documentation and planning only. No application code, migration, SQL test, workflow, hosted Supabase resource, remote database, grant, policy or deployment was changed or executed.
+
+
+## 20. Scenario-level verification matrix handoff — 2026-12-25
+
+The detailed scenario-level test design is maintained in `docs/ca02-ca34-critical-rls-verification-matrices.md`.
+
+It now specifies:
+- FND-01–FND-04: runtime manifest, catalog/replay, grants/RLS/function security, and CI/evidence.
+- CA34-T01–T06: schema/catalog, Auth/Customer preconditions, invitation/block commands, acceptance/atomicity, independent-session concurrency, and CI/traceability.
+- RLS-T01–T04: external-consumer inventory, three-table target-state matrix, current `coach_entities` regression, and CI/rollout evidence.
+
+Each matrix records normative source IDs, setup/actions, expected outcomes and evidence requirements. It also distinguishes designed tests from executed evidence and enumerates unresolved inputs. In particular, Customer archived-state source, external Customer writers/deleters, pinned Auth email semantics, Vault/pgcrypto behavior and external consumers of `audit_events` / `idempotency_records` remain unresolved stop conditions.
+
+**Readiness is unchanged:** CA-02 Foundation PARTIALLY VERIFIED; CA-03/CA-04 execution blocked pending separately authorized implementation and preconditions; Critical RLS blocked pending external-consumer inventory and separate authorization; CA-02 Final closure OPEN. All new scenarios are Designed / Not Run.
+
+Documentation-only change. No application code, SQL, migration, executable test, workflow, hosted resource or database operation was created or run.
