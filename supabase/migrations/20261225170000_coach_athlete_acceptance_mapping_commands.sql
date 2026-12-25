@@ -413,7 +413,7 @@ BEGIN
   FROM public.coach_customer_athlete_mappings AS m
   WHERE m.id = p_mapping_id;
 
-  IF v_actor IS NULL OR v_locator.coach_user_id <> v_actor THEN
+  IF v_actor IS NULL OR v_locator.coach_user_id IS DISTINCT FROM v_actor THEN
     RETURN jsonb_build_object('code', 'mapping_unavailable');
   END IF;
 
