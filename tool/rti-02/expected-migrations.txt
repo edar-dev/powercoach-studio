@@ -9,3 +9,4 @@
 20261225130000_coach_athlete_invitations.sql
 20261225140000_coach_athlete_transactional_support.sql
 20261225150000_coach_athlete_security_helpers.sql
+20261225160000_coach_athlete_invitation_commands.sql
