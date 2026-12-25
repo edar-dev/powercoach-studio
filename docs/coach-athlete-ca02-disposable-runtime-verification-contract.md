@@ -1,6 +1,6 @@
 # CA-02 — Pinned Disposable Supabase Runtime and Database Verification Contract
 
-**Status:** TEST/ENVIRONMENT DESIGN COMPLETE — RUNTIME NOT CREATED OR EXECUTED  
+**Status:** PARTIALLY IMPLEMENTED — RTI-02 local runtime, exact migration replay and Storage checks verified; full CA-02 verification remains OPEN  
 **Target compatibility:** PostgreSQL 17; Supabase project currently reports PostgreSQL 17.6.1.063  
 **Related:** `docs/coach-athlete-ca01-ca02-environment-readiness.md`, `docs/coach-athlete-ca03-ca04-implementation-contract.md`, `docs/supabase-critical-rls-remediation-plan.md`
 
@@ -23,15 +23,11 @@ It does not create migrations, modify `supabase/config.toml`, add test files, in
 
 ### 2.2 Supabase CLI
 
-The exact CLI version is deliberately **not guessed in this preparation document**. During implementation:
+**Selected RTI-02 pin:** Supabase CLI `3.7.0`, recorded with release tag and platform checksums in `tool/rti-02/cli-pin.env`. The GitHub Actions harness installs this exact release and verifies its checksum/version before execution. PostgreSQL major `17` is declared in `supabase/config.toml`.
 
-1. Select a stable CLI release compatible with the repository's Supabase config and PostgreSQL 17 local stack.
-2. Verify its release notes and `supabase --help`, `supabase start --help`, `supabase db reset --help`, `supabase migration list --help` and `supabase test db --help`.
-3. Pin the exact version in one repository-controlled mechanism and commit its lockfile or binary checksum.
-4. Use the same exact version locally and in CI.
-5. Record the CLI version, Docker version, PostgreSQL image tag/digest and PostgreSQL server version in every verification run.
+The RTI-02 evidence records the runner's Docker version and the live PostgreSQL server version. The Docker engine is not independently version-pinned; the runner-provided version is captured as execution evidence. The resolved PostgreSQL image tag/digest is not currently retained as a separate pinned artifact and remains an evidence-hardening item.
 
-Do not use a floating `latest` tag, unpinned `npx` invocation or implicit global CLI installation in CI.
+Do not replace the exact CLI pin with a floating `latest` tag, unpinned `npx` invocation or implicit global installation.
 
 ### 2.3 Runtime prerequisites
 
@@ -43,7 +39,7 @@ Do not use a floating `latest` tag, unpinned `npx` invocation or implicit global
 
 ## 3. Repository configuration contract
 
-The current `supabase/config.toml` contains the project ref and Auth/API/Edge Function settings, but no explicit `[db]` version declaration, seed configuration or CLI pin.
+The current `supabase/config.toml` now declares PostgreSQL major `17` and disables database seeds for migration-only replay. The exact Supabase CLI pin is maintained separately in `tool/rti-02/cli-pin.env`. RTI-02 applies ephemeral host-port overrides only to a temporary copy of the Supabase project; it does not rewrite the tracked configuration.
 
 Implementation must:
 
@@ -58,7 +54,7 @@ A local environment guard must fail closed if the target database host is not lo
 
 ## 4. Migration replay contract
 
-The clean replay is blocked until CA-01 migration ledger/provenance decisions are resolved sufficiently to establish an authoritative tracked migration set.
+The bounded clean replay baseline is now established for the seven tracked migrations: the `access_waitlist` ledger gap is an accepted historical exception, the `coach_entities_customer_maximal` migration identity was aligned to the observed remote version, and the RTI-02C Storage migration correction is merged. This does not close the separate normalized-table provenance investigation or certify full remote schema parity.
 
 Required sequence in the disposable environment:
 
@@ -461,10 +457,77 @@ No Supabase hosted project, branch, project reference, service-role secret or pr
 
 ### 15.4 Current status and authorization boundary
 
-**Execution route identified and documented; workflow not created; runtime tests not run.**
+**Superseded by §16.** The GitHub-hosted execution route is now implemented for the bounded RTI-02 migration/runtime and Storage verification scope. The workflow and harness results are recorded in §16. The broader CA-02 suites remain unimplemented or Not Run; this section must not be read as the current status.
 
-This removes the infrastructure-design blocker: a local disposable Supabase runtime can be hosted on the existing GitHub Actions platform without a local Docker installation or hosted Supabase project. The remaining CA-02 execution blocker is that the dedicated workflow and test harness have not been implemented or run.
 
-Creating the workflow, pinning the CLI, adding executable database tests and adding a concurrency harness are CI/test-infrastructure implementation tasks. They are outside this documentation-only preparation PR and require a separately started implementation phase. Until that work is authorized and executed, all runtime checks remain `Not run`, not `Verified`.
+## 16. Execution evidence and remaining CA-02 work — 2026-12-25
 
-No workflow, CLI pin, test, migration, hosted resource or remote database change was created or executed by this proposal.
+This section supersedes earlier statements in this document that the runtime, CLI pin, migration replay or database workflow have not been created. It does **not** supersede the full Definition of Done in §11.
+
+### 16.1 Implemented and verified baseline
+
+The following bounded infrastructure and replay work is present on `main`:
+
+- **Runtime:** dedicated GitHub Actions workflow `.github/workflows/rti-02-database-harness.yml`, using a fresh `ubuntu-latest` runner and a disposable local Supabase stack. It uses no hosted Supabase secrets and does not link a remote project.
+- **CLI:** exact Supabase CLI `3.7.0` pin and platform checksums in `tool/rti-02/cli-pin.env`; installer and harness verify the selected version.
+- **PostgreSQL:** major version `17` is declared in `supabase/config.toml`; seed execution is disabled for migration replay.
+- **Isolation:** the harness copies the tracked Supabase project into a temporary runtime directory, assigns free database/shadow host ports in that copy, and leaves tracked configuration unchanged. A local-target guard runs before destructive or database-verification commands.
+- **Replay:** the corrected seven-migration tracked set was applied without transformation or skipped migrations. Two clean exact replays produced identical catalog fingerprints.
+- **Storage verification:** the harness verifies `storage.objects` RLS is enabled, exactly one private `user-backups` bucket exists, and the four expected owner-folder policies have the expected command, authenticated role and bucket/UID predicates.
+- **Evidence and teardown:** redacted evidence is uploaded and the disposable stack is stopped/removed, including on failure.
+- **Independent-session plumbing:** two PostgreSQL sessions and advisory-lock contention are demonstrated. This is infrastructure plumbing only, not a Coach–Athlete concurrency acceptance suite.
+
+Evidence:
+- **RTI-02 run #27:** [51674358338](https://github.com/edar-dev/powercoach-studio/actions/runs/51674358338) — exact tracked replay and Storage verification passed on the corrected migration.
+- **RTI-02 run #28:** [51675500494](https://github.com/edar-dev/powercoach-studio/actions/runs/51675500494) — final PR-head rerun passed, including local-only harness, evidence upload and teardown.
+- **Flutter CI #959:** [51675500541](https://github.com/edar-dev/powercoach-studio/actions/runs/51675500541) — passed independently; it is not a substitute for the database suites below.
+- **RTI-02 evidence artifact:** [redacted evidence](https://github.com/edar-dev/powercoach-studio/actions/runs/51674358338/artifacts/17804551027).
+
+### 16.2 Work-package status
+
+| Work package | Current status | Evidence / remaining gap |
+|---|---|---|
+| ENV-01 CLI/runtime selection | **Partially verified** | CLI 3.7.0 pin/checksum and PostgreSQL 17 verified in CI. Docker version is recorded, not pinned; resolved PostgreSQL image tag/digest should be retained explicitly. |
+| ENV-02 Local Supabase config | **Verified for RTI-02 scope** | PostgreSQL 17, seed disabled, temporary port isolation and local-target guard are in place. No production config was changed. |
+| ENV-03 Migration baseline | **Verified for bounded tracked set** | Seven migrations replay exactly; two clean runs have matching catalog fingerprints. This is not a claim of full remote schema parity. |
+| ENV-04 Catalog/RLS suite | **Partial** | Storage RLS, bucket and four Storage policies are asserted. General catalog assertion suite and broad grants/RLS suite are Not Run. |
+| ENV-05 Coach–Athlete DB suite | **Not Run** | No executable Coach–Athlete schema/acceptance suite is implemented or claimed as passed. |
+| ENV-06 Concurrency harness | **Plumbing only** | Independent sessions and advisory-lock contention are demonstrated; the required Coach–Athlete race/atomicity matrix is Not Run. |
+| ENV-07 CI workflow | **Partial** | RTI-02 local harness workflow exists and passes. It does not yet execute the full pgTAP, Critical RLS, Coach–Athlete or concurrency suites. |
+| ENV-08 Evidence package | **Partial / baseline evidence retained** | Runtime manifest, replay classification, catalog fingerprints, redacted artifacts and workflow results exist. Complete evidence for the unimplemented suites does not exist. |
+
+The harness explicitly records the following as **Not Run**: pgTAP suite, general catalog assertion suite, general RLS/grants suite, Coach–Athlete suite, concurrency acceptance suite and Critical RLS suite. Do not infer completion from a successful RTI-02 workflow.
+
+### 16.3 Remaining CA-02 gates
+
+CA-02 remains **OPEN** until the applicable Definition of Done in §11 is satisfied. Remaining work includes:
+
+1. Retain the resolved PostgreSQL image identity/digest and complete the runtime manifest requirements.
+2. Implement executable general catalog and grants/RLS assertions against the approved baseline.
+3. Implement and execute the three-table Critical RLS regression suite, preserving existing rows, constraints and service-role access. Its production application remains separately gated by external-consumer verification and explicit authorization.
+4. Implement and execute the Coach–Athlete schema, acceptance, idempotency and transaction-atomicity suites against the approved CA-03/CA-04 physical contract.
+5. Implement deterministic independent-session race tests for competing acceptance, mapping uniqueness, Customer state races, rollback atomicity and lock ordering.
+6. Extend the database workflow to run every mandatory suite, fail on skipped suites, and retain redacted per-suite evidence.
+7. Update the acceptance/evidence register with exact commits, runtime versions, suite identifiers and results; no suite may be marked Verified without an execution artifact.
+
+### 16.4 Sequencing dependency requiring explicit resolution
+
+The current contract describes CA-02 as a prerequisite to physical CA-03/CA-04 implementation, while ENV-05 and parts of ENV-06 require the CA-03/CA-04 schema and RPCs to exist before their integration and concurrency tests can execute. The Critical RLS suite likewise depends on the separately approved remediation target state.
+
+A coherent staged interpretation is:
+
+- **CA-02 foundation gate (now partly verified):** pinned local runtime, local-only safety, exact clean migration replay, deterministic catalog baseline and existing-schema Storage checks.
+- **Implementation-linked verification:** author schema-specific tests with the separately authorized CA-03/CA-04 and Critical RLS changes; execute them against the resulting disposable database before those database changes can be accepted.
+- **CA-02 final closure:** only after all mandatory suites in §11 pass and evidence is retained.
+
+This staged interpretation is a proposed sequencing resolution, not an approved change to the Definition of Done. The Project Owner must confirm it before the contract is treated as fully reconciled. Until then, keep CA-02 OPEN and do not weaken or waive any acceptance criterion.
+
+### 16.5 Authorization and non-interference boundary
+
+The completed RTI-02 work implements the previously approved local/disposable harness scope only. It does not authorize or claim:
+- hosted Supabase SQL, migration repair, migration push, remote ledger changes or production data access;
+- application, Coach–Athlete schema/RPC, or Critical RLS remediation implementation;
+- hosted project/branch creation, deployment or release;
+- promotion of plumbing checks to Coach–Athlete concurrency evidence.
+
+Any production or hosted operation requires a separate explicit decision naming the exact operation and target. The RTI-02 local runtime must remain disposable and synthetic-data-only.
