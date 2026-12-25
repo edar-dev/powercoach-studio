@@ -11,7 +11,9 @@ DECLARE
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon')
      OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated')
-     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN
+     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role')
+     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='coach_athlete_owner'
+                    AND NOT rolcanlogin AND NOT rolbypassrls) THEN
     RAISE EXCEPTION 'FND-03 required Supabase roles are missing';
   END IF;
 
@@ -94,6 +96,19 @@ BEGIN
     AND c.relrowsecurity;
   IF mismatch_count <> 14 THEN
     RAISE EXCEPTION 'FND-03 expected RLS enabled on fourteen application tables; found %', mismatch_count;
+  END IF;
+
+  -- All eight Coach-Athlete tables must force RLS, not merely enable it.
+  SELECT count(*) INTO mismatch_count
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='public'
+    AND c.relname IN ('athlete_profiles','coach_customer_athlete_mappings','athlete_coach_blocks',
+                      'coach_athlete_invitations','coach_athlete_relationships',
+                      'coach_athlete_audit_events','operation_idempotency','notification_outbox')
+    AND c.relforcerowsecurity;
+  IF mismatch_count <> 8 THEN
+    RAISE EXCEPTION 'FND-03 expected FORCE RLS on eight Coach-Athlete tables; found %', mismatch_count;
   END IF;
 
   -- Exact migration-defined public policy inventory; unexpected policies fail.
