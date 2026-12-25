@@ -35,18 +35,22 @@ payload = {
     "evidence_log": "fnd03-security-assertions.log",
     "scope": [
         "effective anon/authenticated SELECT/INSERT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER/MAINTAIN privilege matrix for all six application tables",
+        "pinned PostgreSQL 17.12 runtime baseline hashes for role memberships, schema ACLs, default privileges and complete function ACL/security catalog",
+        "SECURITY DEFINER routine count, owner and fixed pg_catalog search_path assertions",
         "RLS enabled on all six application tables",
         "exact migration-defined public policy inventory, target roles, commands and user_id/auth.uid predicates",
         "Storage objects RLS and four user-backups policy roles, commands and bucket/folder/user predicates",
         "two authenticated synthetic users independently observe only their own billing, redemption, coupon-request and coach-entity rows",
+        "authenticated coach_entities own-row INSERT/UPDATE/DELETE succeeds and cross-user INSERT/UPDATE/DELETE is denied or filtered",
         "all synthetic rows are rolled back"
     ],
     "function_security": {
         "tracked_migration_routine_ddl": "none of the seven tracked migrations creates or alters an application routine",
-        "catalog_evidence": "function owner, ACL, SECURITY DEFINER, volatility and proconfig/search_path inventory is retained in the catalog snapshot",
-        "assertion_boundary": "No platform-owned function ACL or search_path expectation is invented or changed."
+        "catalog_evidence": "Complete function owner, ACL, SECURITY DEFINER, volatility and proconfig/search_path catalog is asserted against the pinned PostgreSQL 17.12 runtime baseline",
+        "security_definer_assertion": "Exactly three pinned runtime SECURITY DEFINER routines; all owned by supabase_storage_admin with search_path=pg_catalog",
+        "assertion_boundary": "These are platform-runtime regression assertions, not application routine requirements; no platform ACL or function configuration is changed."
     },
-    "schema_and_default_privileges": "Captured for diagnostics; no exact assertion is made because tracked migrations do not define schema grants or ALTER DEFAULT PRIVILEGES.",
+    "schema_and_default_privileges": "Complete role membership, schema ACL and default privilege catalogs are asserted against retained PostgreSQL 17.12 runtime baseline hashes; no grants are changed.",
     "security_observations": [
         "The pinned local runtime baseline retains TRUNCATE, REFERENCES, TRIGGER and MAINTAIN for anon/authenticated on billing_entitlements, promo_redemptions and coupon_requests; anon/authenticated SELECT is filtered by the absence of anon policies.",
         "The pinned local runtime baseline retains TRUNCATE, REFERENCES, TRIGGER and MAINTAIN for authenticated on coach_entities in addition to intended CRUD.",
