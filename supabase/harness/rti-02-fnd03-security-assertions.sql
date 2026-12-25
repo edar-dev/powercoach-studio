@@ -32,7 +32,31 @@ BEGIN
       ('access_waitlist','anon',false,false,false,false,false,false,false,false),
       ('access_waitlist','authenticated',false,false,false,false,false,false,false,false),
       ('coach_entities','anon',false,false,false,false,false,false,false,false),
-      ('coach_entities','authenticated',true,true,true,true,true,true,true,true)
+      ('coach_entities','authenticated',true,true,true,true,true,true,true,true),
+      ('athlete_profiles','anon',false,false,false,false,false,false,false,false),
+      ('athlete_profiles','authenticated',false,false,false,false,false,false,false,false),
+      ('athlete_profiles','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('coach_customer_athlete_mappings','anon',false,false,false,false,false,false,false,false),
+      ('coach_customer_athlete_mappings','authenticated',false,false,false,false,false,false,false,false),
+      ('coach_customer_athlete_mappings','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('athlete_coach_blocks','anon',false,false,false,false,false,false,false,false),
+      ('athlete_coach_blocks','authenticated',false,false,false,false,false,false,false,false),
+      ('athlete_coach_blocks','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('coach_athlete_invitations','anon',false,false,false,false,false,false,false,false),
+      ('coach_athlete_invitations','authenticated',false,false,false,false,false,false,false,false),
+      ('coach_athlete_invitations','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('coach_athlete_relationships','anon',false,false,false,false,false,false,false,false),
+      ('coach_athlete_relationships','authenticated',false,false,false,false,false,false,false,false),
+      ('coach_athlete_relationships','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('coach_athlete_audit_events','anon',false,false,false,false,false,false,false,false),
+      ('coach_athlete_audit_events','authenticated',false,false,false,false,false,false,false,false),
+      ('coach_athlete_audit_events','coach_athlete_owner',true,true,false,false,false,false,false,false),
+      ('operation_idempotency','anon',false,false,false,false,false,false,false,false),
+      ('operation_idempotency','authenticated',false,false,false,false,false,false,false,false),
+      ('operation_idempotency','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('notification_outbox','anon',false,false,false,false,false,false,false,false),
+      ('notification_outbox','authenticated',false,false,false,false,false,false,false,false),
+      ('notification_outbox','coach_athlete_owner',true,true,true,true,false,false,false,false)
   ),
   actual AS (
     SELECT table_name, role_name,
@@ -57,16 +81,19 @@ BEGIN
     RAISE EXCEPTION 'FND-03 effective application table privilege matrix mismatch: % differences', mismatch_count;
   END IF;
 
-  -- All six application tables must retain RLS. FORCE RLS is not migration-defined.
+  -- Every application table must retain RLS; Coach-Athlete tables additionally FORCE RLS.
   SELECT count(*) INTO mismatch_count
   FROM pg_class c
   JOIN pg_namespace n ON n.oid=c.relnamespace
   WHERE n.nspname='public'
     AND c.relname IN ('billing_entitlements','promo_codes','promo_redemptions',
-                      'coupon_requests','access_waitlist','coach_entities')
+                      'coupon_requests','access_waitlist','coach_entities',
+                      'athlete_profiles','coach_customer_athlete_mappings','athlete_coach_blocks',
+                      'coach_athlete_invitations','coach_athlete_relationships',
+                      'coach_athlete_audit_events','operation_idempotency','notification_outbox')
     AND c.relrowsecurity;
-  IF mismatch_count <> 6 THEN
-    RAISE EXCEPTION 'FND-03 expected RLS enabled on six application tables; found %', mismatch_count;
+  IF mismatch_count <> 14 THEN
+    RAISE EXCEPTION 'FND-03 expected RLS enabled on fourteen application tables; found %', mismatch_count;
   END IF;
 
   -- Exact migration-defined public policy inventory; unexpected policies fail.
@@ -117,6 +144,44 @@ BEGIN
     INTO mismatch_count;
   IF mismatch_count <> 0 THEN
     RAISE EXCEPTION 'FND-03 public RLS policy inventory/predicate mismatch: % differences', mismatch_count;
+  END IF;
+
+  -- New Coach-Athlete tables are accessible only to the non-login function owner.
+  WITH expected(tablename, policyname) AS (
+    VALUES
+      ('athlete_profiles','athlete_profiles_function_owner_all'),
+      ('coach_customer_athlete_mappings','coach_customer_athlete_mappings_function_owner_all'),
+      ('athlete_coach_blocks','athlete_coach_blocks_function_owner_all'),
+      ('coach_athlete_invitations','coach_athlete_invitations_function_owner_all'),
+      ('coach_athlete_relationships','coach_athlete_relationships_function_owner_all'),
+      ('coach_athlete_audit_events','coach_athlete_audit_events_function_owner_all'),
+      ('operation_idempotency','operation_idempotency_function_owner_all'),
+      ('notification_outbox','notification_outbox_function_owner_all')
+  ),
+  actual AS (
+    SELECT tablename, policyname, cmd, roles, qual, with_check
+    FROM pg_policies
+    WHERE schemaname='public'
+      AND tablename IN ('athlete_profiles','coach_customer_athlete_mappings','athlete_coach_blocks',
+                        'coach_athlete_invitations','coach_athlete_relationships',
+                        'coach_athlete_audit_events','operation_idempotency','notification_outbox')
+  )
+  SELECT count(*) INTO mismatch_count
+  FROM expected e
+  LEFT JOIN actual a USING (tablename, policyname)
+  WHERE a.policyname IS NULL
+     OR a.cmd <> 'ALL'
+     OR a.roles <> ARRAY['coach_athlete_owner']::name[]
+     OR a.qual <> 'true'
+     OR a.with_check <> 'true';
+
+  IF mismatch_count <> 0 OR
+     (SELECT count(*) FROM pg_policies
+      WHERE schemaname='public'
+        AND tablename IN ('athlete_profiles','coach_customer_athlete_mappings','athlete_coach_blocks',
+                          'coach_athlete_invitations','coach_athlete_relationships',
+                          'coach_athlete_audit_events','operation_idempotency','notification_outbox')) <> 8 THEN
+    RAISE EXCEPTION 'FND-03 Coach-Athlete function-owner policy inventory mismatch';
   END IF;
 
   -- The Storage migration owns exactly four authenticated user-backup policies.
