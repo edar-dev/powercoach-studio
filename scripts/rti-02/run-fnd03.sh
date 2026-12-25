@@ -28,7 +28,7 @@ fingerprint = Path(fingerprint_path)
 payload = {
     "suite_id": "FND-03",
     "status": status,
-    "baseline_kind": "tracked-migration-derived effective privilege and RLS contract",
+    "baseline_kind": "pinned Supabase PostgreSQL 17 runtime default ACL baseline plus tracked migration deltas",
     "assertion_file": "supabase/harness/rti-02-fnd03-security-assertions.sql",
     "assertion_file_sha256": hashlib.sha256(sql.read_bytes()).hexdigest() if sql.is_file() else None,
     "clean_replay_catalog_fingerprint": fingerprint.read_text().strip() if fingerprint.is_file() else None,
@@ -47,7 +47,7 @@ payload = {
         "assertion_boundary": "No platform-owned function ACL or search_path expectation is invented or changed."
     },
     "schema_and_default_privileges": "Captured for diagnostics; no exact assertion is made because tracked migrations do not define schema grants or ALTER DEFAULT PRIVILEGES.",
-    "evidence_status": status
+    "security_observations": [\n        "The pinned local runtime baseline retains TRUNCATE, REFERENCES, TRIGGER and MAINTAIN for anon/authenticated on billing_entitlements, promo_redemptions and coupon_requests; anon/authenticated SELECT is filtered by the absence of anon policies.",\n        "The pinned local runtime baseline retains TRUNCATE, REFERENCES, TRIGGER and MAINTAIN for authenticated on coach_entities in addition to intended CRUD.",\n        "These privileges are asserted as observed baseline, not changed. RLS does not protect TRUNCATE; least-privilege remediation requires a separately reviewed migration and is outside this harness authorization."\n    ],\n    "evidence_status": status
 }
 Path(out).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 PY
