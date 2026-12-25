@@ -241,9 +241,9 @@ BEGIN
     RAISE EXCEPTION 'FND-03 Storage user-backups policy contract mismatch';
   END IF;
 
-  -- None of the seven tracked migrations creates/alters application routines.
-  -- Function ACL/owner/SECURITY DEFINER/proconfig inventory is retained by the
-  -- catalog snapshot; no unapproved platform-function baseline is invented.
+  -- The pinned runtime function catalog is checked after the approved Coach-Athlete
+  -- migration deltas. The digest includes application RPC owner/ACL/security state
+  -- and platform functions; no platform ACL or function configuration is changed.
   RAISE NOTICE 'FND-03 catalog PASS: effective table privilege matrix, application RLS/policies and Storage policy contract match tracked migrations';
 END
 $fnd03_catalog$;
@@ -323,7 +323,7 @@ BEGIN
   CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
   LEFT JOIN pg_roles grantee ON grantee.oid=acl.grantee
   WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions');
-  IF actual_hash <> '5c8248749202d6ac1dd48d6676a13864c9deb2e75ccb22cca1111571e090dfd2' THEN
+  IF actual_hash <> '3118d4751b048942bf172bba2281c23021a70c87247d915fefb66bc11133177a' THEN
     RAISE EXCEPTION 'FND-03 function ACL/security catalog baseline mismatch: %', actual_hash;
   END IF;
 
