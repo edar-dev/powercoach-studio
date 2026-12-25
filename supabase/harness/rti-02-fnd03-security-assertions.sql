@@ -336,8 +336,8 @@ BEGIN
   JOIN pg_roles owner_role ON owner_role.oid=p.proowner
   WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions')
     AND p.prosecdef;
-  IF mismatch_count <> 3 THEN
-    RAISE EXCEPTION 'FND-03 expected three pinned SECURITY DEFINER routines; found %', mismatch_count;
+  IF mismatch_count <> 6 THEN
+    RAISE EXCEPTION 'FND-03 expected three platform and three Coach-Athlete SECURITY DEFINER helpers; found %', mismatch_count;
   END IF;
 
   SELECT count(*) INTO mismatch_count
@@ -346,10 +346,30 @@ BEGIN
   JOIN pg_roles owner_role ON owner_role.oid=p.proowner
   WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions')
     AND p.prosecdef
-    AND (owner_role.rolname <> 'supabase_storage_admin'
-         OR NOT COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=pg_catalog']);
+    AND NOT (
+      (owner_role.rolname = 'supabase_storage_admin'
+       AND COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=pg_catalog'])
+      OR
+      (owner_role.rolname = 'postgres'
+       AND p.proname IN ('coach_athlete_auth_context',
+                         'coach_athlete_lock_customer',
+                         'coach_athlete_encrypt_delivery_secret')
+       AND COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=pg_catalog'])
+    );
   IF mismatch_count <> 0 THEN
     RAISE EXCEPTION 'FND-03 SECURITY DEFINER owner/search_path safety mismatch: % routines', mismatch_count;
+  END IF;
+
+  SELECT count(*) INTO mismatch_count
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname='public'
+    AND p.prosecdef
+    AND p.proname IN ('coach_athlete_auth_context',
+                      'coach_athlete_lock_customer',
+                      'coach_athlete_encrypt_delivery_secret');
+  IF mismatch_count <> 3 THEN
+    RAISE EXCEPTION 'FND-03 expected exactly three postgres-owned Coach-Athlete security helpers; found %', mismatch_count;
   END IF;
 
   RAISE NOTICE 'FND-03 runtime ACL PASS: role memberships, schema ACLs, default privileges, function ACLs and SECURITY DEFINER search_path match pinned runtime baseline';
