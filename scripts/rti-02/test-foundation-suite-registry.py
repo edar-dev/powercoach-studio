@@ -55,9 +55,24 @@ class RegistryContractTests(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, "invalid status"):
             evaluate(self.payload(changed), self.evidence)
 
+    def test_non_string_status_is_rejected(self):
+        changed = [dict(x) for x in self.suites]
+        changed[0]["status"] = ["Pass"]
+        with self.assertRaisesRegex(RegistryError, "invalid status"):
+            evaluate(self.payload(changed), self.evidence)
+
     def test_pass_without_artifact_is_rejected(self):
         changed = [dict(x) for x in self.suites]
         (self.evidence / changed[0]["evidence_artifact"]).unlink()
+        with self.assertRaisesRegex(RegistryError, "evidence artifact is missing"):
+            evaluate(self.payload(changed), self.evidence)
+
+    def test_symlink_artifact_is_rejected(self):
+        changed = [dict(x) for x in self.suites]
+        outside = self.evidence.parent / "outside-evidence.json"
+        outside.write_text("{}\\n", encoding="utf-8")
+        (self.evidence / changed[0]["evidence_artifact"]).unlink()
+        (self.evidence / changed[0]["evidence_artifact"]).symlink_to(outside)
         with self.assertRaisesRegex(RegistryError, "evidence artifact is missing"):
             evaluate(self.payload(changed), self.evidence)
 
