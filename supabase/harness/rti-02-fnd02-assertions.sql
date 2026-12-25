@@ -1,5 +1,5 @@
 -- FND-02 migration-derived catalog assertions.
--- Read-only: validates objects created/altered by the seven tracked migrations.
+-- Read-only: validates objects created/altered by the tracked migrations.
 -- Platform-owned Supabase schemas and relations are intentionally not snapshot-pinned.
 
 DO $fnd02$
@@ -7,9 +7,17 @@ DECLARE
   actual_names text[];
   expected_names text[] := ARRAY[
     'access_waitlist',
+    'athlete_coach_blocks',
+    'athlete_profiles',
     'billing_entitlements',
+    'coach_athlete_audit_events',
+    'coach_athlete_invitations',
+    'coach_athlete_relationships',
+    'coach_customer_athlete_mappings',
     'coach_entities',
     'coupon_requests',
+    'notification_outbox',
+    'operation_idempotency',
     'promo_codes',
     'promo_redemptions'
   ];
@@ -52,6 +60,14 @@ BEGIN
       ('promo_codes','plan'),('promo_codes','max_redemptions'),('promo_codes','redemption_count'),
       ('promo_codes','expires_at'),('promo_codes','note'),('promo_codes','active'),
       ('promo_codes','created_at'),
+      ('athlete_profiles','id'),('athlete_profiles','user_id'),('athlete_profiles','created_at'),('athlete_profiles','updated_at'),
+      ('athlete_coach_blocks','id'),('athlete_coach_blocks','athlete_profile_id'),('athlete_coach_blocks','coach_user_id'),('athlete_coach_blocks','created_at'),('athlete_coach_blocks','removed_at'),
+      ('coach_customer_athlete_mappings','id'),('coach_customer_athlete_mappings','coach_user_id'),('coach_customer_athlete_mappings','customer_id'),('coach_customer_athlete_mappings','athlete_profile_id'),('coach_customer_athlete_mappings','created_at'),('coach_customer_athlete_mappings','archived_at'),('coach_customer_athlete_mappings','archived_by'),
+      ('coach_athlete_invitations','id'),('coach_athlete_invitations','coach_user_id'),('coach_athlete_invitations','customer_id'),('coach_athlete_invitations','recipient_email'),('coach_athlete_invitations','recipient_email_normalized'),('coach_athlete_invitations','token_hash'),('coach_athlete_invitations','status'),('coach_athlete_invitations','message'),('coach_athlete_invitations','created_at'),('coach_athlete_invitations','expires_at'),('coach_athlete_invitations','responded_at'),('coach_athlete_invitations','revoked_at'),('coach_athlete_invitations','expired_at'),('coach_athlete_invitations','invalidated_at'),('coach_athlete_invitations','invalidated_reason'),
+      ('coach_athlete_relationships','id'),('coach_athlete_relationships','coach_user_id'),('coach_athlete_relationships','customer_id'),('coach_athlete_relationships','athlete_profile_id'),('coach_athlete_relationships','mapping_id'),('coach_athlete_relationships','invitation_id'),('coach_athlete_relationships','status'),('coach_athlete_relationships','activated_at'),('coach_athlete_relationships','revoked_at'),('coach_athlete_relationships','revoked_by'),('coach_athlete_relationships','created_at'),
+      ('coach_athlete_audit_events','id'),('coach_athlete_audit_events','event_id'),('coach_athlete_audit_events','actor_user_id'),('coach_athlete_audit_events','event_type'),('coach_athlete_audit_events','resource_type'),('coach_athlete_audit_events','resource_id'),('coach_athlete_audit_events','outcome'),('coach_athlete_audit_events','metadata'),('coach_athlete_audit_events','created_at'),
+      ('operation_idempotency','actor_user_id'),('operation_idempotency','operation'),('operation_idempotency','idempotency_key'),('operation_idempotency','request_hash'),('operation_idempotency','result_code'),('operation_idempotency','resource_id'),('operation_idempotency','created_at'),('operation_idempotency','completed_at'),
+      ('notification_outbox','id'),('notification_outbox','event_id'),('notification_outbox','channel'),('notification_outbox','resource_type'),('notification_outbox','resource_id'),('notification_outbox','template_key'),('notification_outbox','payload'),('notification_outbox','secret_payload_ciphertext'),('notification_outbox','secret_key_version'),('notification_outbox','status'),('notification_outbox','attempt_count'),('notification_outbox','next_attempt_at'),('notification_outbox','claimed_by'),('notification_outbox','lease_token'),('notification_outbox','lease_expires_at'),('notification_outbox','created_at'),('notification_outbox','sent_at'),('notification_outbox','last_error_code'),
       ('promo_redemptions','id'),('promo_redemptions','promo_code_id'),
       ('promo_redemptions','user_id'),('promo_redemptions','redeemed_at')
   ),
@@ -72,7 +88,7 @@ BEGIN
       mismatch_count;
   END IF;
 
-  -- All six application tables are protected by row-level security.
+  -- All application tables are protected by row-level security.
   SELECT count(*) INTO mismatch_count
   FROM pg_class c
   JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -81,16 +97,17 @@ BEGIN
     AND c.relrowsecurity;
 
   IF mismatch_count <> cardinality(expected_names) THEN
-    RAISE EXCEPTION 'FND-02 expected RLS enabled on all six public application tables; found %',
+    RAISE EXCEPTION 'FND-02 expected RLS enabled on all public application tables; found %',
       mismatch_count;
   END IF;
 
-  -- Migration ledger must contain exactly the tracked seven-version baseline.
+  -- Migration ledger must contain exactly the tracked migration baseline.
   WITH expected(version) AS (
     VALUES
       ('20260709143000'),('20260716220000'),('20260719220000'),
       ('20260808220000'),('20261003200000'),('20261012120000'),
-      ('20261020122505')
+      ('20261020122505'),('20261225120000'),('20261225130000'),
+      ('20261225140000')
   ),
   actual AS (
     SELECT version::text FROM supabase_migrations.schema_migrations
@@ -121,7 +138,15 @@ BEGIN
       ('coach_entities_user_updated_at_idx'),
       ('coach_entities_user_payload_customer_id_idx'),
       ('access_waitlist_status_created_idx'),
-      ('access_waitlist_one_pending_per_email_idx')
+      ('access_waitlist_one_pending_per_email_idx'),
+      ('athlete_coach_blocks_one_active_pair_idx'),
+      ('coach_customer_athlete_mappings_one_active_coach_athlete_idx'),
+      ('coach_athlete_invitations_one_pending_per_coach_customer_idx'),
+      ('coach_athlete_invitations_recipient_status_expiry_idx'),
+      ('coach_athlete_invitations_coach_created_idx'),
+      ('coach_athlete_relationships_one_active_per_athlete_idx'),
+      ('coach_athlete_relationships_coach_created_idx'),
+      ('notification_outbox_pending_due_idx')
     ) AS required(index_name)
     LEFT JOIN pg_class idx ON idx.relname = required.index_name
       AND idx.relkind = 'i'
