@@ -513,11 +513,11 @@ This repository review narrows but does not close CA-01's broader persistence/se
 
 The current execution host still has no local Supabase CLI, Docker daemon or mounted repository checkout. However, the repository already has GitHub Actions enabled and uses `ubuntu-latest` for Flutter CI. The repository is public; GitHub documents standard hosted runners for public repositories as free and unlimited. Supabase officially supports starting its local stack and running database tests from GitHub Actions.
 
-**Revised disposition:** no local Docker host or hosted Supabase project is required for CA-02. Use an ephemeral GitHub-hosted runner with a local-only Supabase stack. The dedicated database workflow, CLI pin, migration replay, pgTAP/catalog/RLS tests and independent-session concurrency harness are not yet created or executed.
+**Current disposition (2026-12-25):** the RTI-02 local-only GitHub Actions workflow, Supabase CLI 3.7.0 pin, PostgreSQL 17 configuration, exact replay of all seven tracked migrations, deterministic catalog fingerprints, Storage RLS/bucket/policy checks and redacted evidence/teardown are implemented and verified. The workflow does not yet execute the full CA-02 catalog, grants/RLS, Critical RLS, Coach–Athlete acceptance or concurrency suites. See `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §16 for the authoritative work-package status.
 
 No production secrets, `supabase link`, remote flags, hosted project or production mutation are required. The accepted `access_waitlist` historical exception removes the need for a hosted migration-repair test.
 
-CA-02 remains **Not run** until the dedicated workflow is separately implemented and produces retained evidence. See `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §15.
+CA-02 is **partially verified, not closed**. RTI-02 proves the bounded runtime/replay/Storage baseline only; all unimplemented suites remain Not Run. See `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §16.
 
 ## 17. Bounded Coach–Athlete CA-01/CA-02 disposition — 2026-12-18
 
@@ -536,9 +536,9 @@ This section supersedes earlier CA-01 status summaries in §§1, 5–7 and 10–
 
 ### CA-02 — runtime disposition
 
-The dedicated GitHub Actions local-only execution route is specified in §15. It avoids local Docker and a hosted disposable Supabase project. However, the workflow, pinned CLI/runtime and executable test harness have not been created or run.
+The dedicated GitHub Actions local-only execution route is implemented for the RTI-02 baseline: CLI 3.7.0, PostgreSQL 17, exact seven-migration replay, deterministic catalog fingerprint, Storage RLS/bucket/policy checks, local-only guard, redacted evidence and teardown all passed. Full CA-02 test suites remain incomplete.
 
-**CA-02 disposition:** verification contract complete; runtime evidence Not run. Before database-change acceptance/deployment, execute clean migration replay, catalog/constraint, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency suites on the disposable PostgreSQL 17/Supabase stack. Do not mark any test Verified without retained evidence.
+**CA-02 disposition:** partially verified. The RTI-02 baseline is passed; broad catalog/grants/RLS, Critical RLS, Coach–Athlete schema/acceptance, and contract-level concurrency suites remain Not Run. Full CA-02 closure and database-change acceptance remain blocked until the applicable suites pass with retained evidence.
 
 ### Current gate matrix
 
@@ -547,7 +547,7 @@ The dedicated GitHub Actions local-only execution route is specified in §15. It
 | CA-01 accepted exception + Customer source boundary | Closed for this slice | No remaining ledger decision; no normalized-table mutation permitted |
 | Normalized-table provenance | Open, separate | Any future work that reads/writes/consolidates those tables |
 | Critical RLS remediation | Open, separate | Production use of affected legacy tables; not this slice's new tables if isolated |
-| CA-02 runtime | Not run | Acceptance/deployment of executable DB changes |
+| CA-02 runtime | Partially verified | Full CA-02 closure and acceptance/deployment of executable DB changes remain blocked |
 | Auth email verification semantics | Not run | Enabling verified invitation acceptance |
 | Vault/pgcrypto encrypted delivery | Not run | Enabling durable same-token email delivery |
 | D-05/D-07/D-09/D-10 | External/operational | Only their affected deletion, operations, email and rollout capabilities |
