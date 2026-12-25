@@ -569,7 +569,7 @@ END
 $function$;
 
 GRANT CREATE ON SCHEMA public TO coach_athlete_owner;
-GRANT coach_athlete_owner TO CURRENT_USER;
+GRANT coach_athlete_owner TO CURRENT_USER WITH SET TRUE;
 
 ALTER FUNCTION public.accept_coach_athlete_invitation(uuid, text, text)
   OWNER TO coach_athlete_owner;
@@ -578,21 +578,77 @@ ALTER FUNCTION public.archive_coach_customer_athlete_mapping(uuid, text)
 ALTER FUNCTION public.reactivate_coach_customer_athlete_mapping(uuid, text)
   OWNER TO coach_athlete_owner;
 
-REVOKE coach_athlete_owner FROM CURRENT_USER;
--- The disposable Supabase migration executor is the postgres role. Explicitly
--- remove its temporary membership after all ownership transfers are complete.
-REVOKE coach_athlete_owner FROM postgres;
-REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
+-- Normalize the complete public RPC ACL while acting as its dedicated owner.
+SET ROLE coach_athlete_owner;
 
+REVOKE ALL ON FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
+  FROM PUBLIC, anon, authenticated, service_role;
+
+REVOKE ALL ON FUNCTION public.create_coach_athlete_invitation(text, text, text, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.create_coach_athlete_invitation(text, text, text, text)
+  TO authenticated;
+REVOKE ALL ON FUNCTION public.list_my_coach_invitations(timestamptz, uuid, text, integer)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.list_my_coach_invitations(timestamptz, uuid, text, integer)
+  TO authenticated;
+REVOKE ALL ON FUNCTION public.list_my_invitation_inbox(timestamptz, uuid, integer)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.list_my_invitation_inbox(timestamptz, uuid, integer)
+  TO authenticated;
+REVOKE ALL ON FUNCTION public.resend_coach_athlete_invitation(uuid, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.resend_coach_athlete_invitation(uuid, text)
+  TO authenticated;
+REVOKE ALL ON FUNCTION public.revoke_coach_athlete_invitation(uuid, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.revoke_coach_athlete_invitation(uuid, text)
+  TO authenticated;
+REVOKE ALL ON FUNCTION public.reject_coach_athlete_invitation(uuid, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.reject_coach_athlete_invitation(uuid, text)
+  TO authenticated;
+REVOKE ALL ON FUNCTION public.block_coach(uuid, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.block_coach(uuid, text)
+  TO authenticated;
 REVOKE ALL ON FUNCTION public.accept_coach_athlete_invitation(uuid, text, text)
-  FROM PUBLIC, anon;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.accept_coach_athlete_invitation(uuid, text, text)
   TO authenticated;
 REVOKE ALL ON FUNCTION public.archive_coach_customer_athlete_mapping(uuid, text)
-  FROM PUBLIC, anon;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.archive_coach_customer_athlete_mapping(uuid, text)
   TO authenticated;
 REVOKE ALL ON FUNCTION public.reactivate_coach_customer_athlete_mapping(uuid, text)
-  FROM PUBLIC, anon;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.reactivate_coach_customer_athlete_mapping(uuid, text)
   TO authenticated;
+
+RESET ROLE;
+
+-- Helpers owned by postgres and trigger functions are never directly callable by
+-- clients or service_role. Only the dedicated function owner can call the helpers.
+REVOKE ALL ON FUNCTION public.coach_athlete_auth_context()
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.coach_athlete_auth_context()
+  TO coach_athlete_owner;
+REVOKE ALL ON FUNCTION public.coach_athlete_lock_customer(uuid, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.coach_athlete_lock_customer(uuid, text)
+  TO coach_athlete_owner;
+REVOKE ALL ON FUNCTION public.coach_athlete_encrypt_delivery_secret(text)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.coach_athlete_encrypt_delivery_secret(text)
+  TO coach_athlete_owner;
+
+REVOKE ALL ON FUNCTION public.prevent_coach_athlete_mapping_identity_change()
+  FROM PUBLIC, anon, authenticated, service_role, coach_athlete_owner;
+REVOKE ALL ON FUNCTION public.guard_coach_athlete_invitation_update()
+  FROM PUBLIC, anon, authenticated, service_role, coach_athlete_owner;
+
+REVOKE coach_athlete_owner FROM CURRENT_USER;
+REVOKE coach_athlete_owner FROM postgres;
+REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
