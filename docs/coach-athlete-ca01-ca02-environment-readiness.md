@@ -553,3 +553,13 @@ The dedicated GitHub Actions local-only execution route is implemented for the R
 | D-05/D-07/D-09/D-10 | External/operational | Only their affected deletion, operations, email and rollout capabilities |
 
 The authoritative physical and task-level handover is `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`. This environment report records evidence and gate boundaries; it does not authorize implementation, migration, CI workflow creation or remote Supabase mutation.
+
+## 18. CA-02 staged verification sequence — Project Owner approved 2026-12-25
+
+The Project Owner approved the three-gate sequencing model recorded in `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §16.4. This resolves the dependency-order ambiguity without changing or waiving the CA-02 Definition of Done.
+
+1. **CA-02 Foundation gate:** complete the pinned disposable runtime, local-only safety, exact migration replay and deterministic baseline verification. RTI-02 satisfies the implemented portion; the ENV-01 image-identity/runtime-manifest and ENV-04 general catalog/grants/RLS gaps remain open.
+2. **Implementation-linked verification:** after separately authorized CA-03/CA-04 and Critical RLS implementation changes exist, author and execute the corresponding schema-specific acceptance, security, transaction and concurrency suites against the disposable database. Test design that does not assume unapproved physical schema decisions may be prepared earlier.
+3. **CA-02 Final closure:** close CA-02 only after every mandatory §11 acceptance criterion has passing, retained evidence.
+
+The approval is limited to sequencing. It does not authorize application/schema/RPC implementation, Critical RLS remediation, hosted Supabase operations, deployment, or any production mutation. CA-02 remains OPEN; all Not Run suites and their evidence requirements remain mandatory.
