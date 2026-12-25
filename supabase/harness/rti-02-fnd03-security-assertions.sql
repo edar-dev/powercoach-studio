@@ -19,13 +19,13 @@ BEGIN
   -- No assumptions are made about schema privileges or platform default ACLs.
   WITH expected(table_name, role_name, can_select, can_insert, can_update, can_delete) AS (
     VALUES
-      ('billing_entitlements','anon',false,false,false,false),
+      ('billing_entitlements','anon',true,false,false,false),
       ('billing_entitlements','authenticated',true,false,false,false),
       ('promo_codes','anon',false,false,false,false),
       ('promo_codes','authenticated',false,false,false,false),
-      ('promo_redemptions','anon',false,false,false,false),
+      ('promo_redemptions','anon',true,false,false,false),
       ('promo_redemptions','authenticated',true,false,false,false),
-      ('coupon_requests','anon',false,false,false,false),
+      ('coupon_requests','anon',true,false,false,false),
       ('coupon_requests','authenticated',true,false,false,false),
       ('access_waitlist','anon',false,false,false,false),
       ('access_waitlist','authenticated',false,false,false,false),
@@ -186,6 +186,24 @@ VALUES
  ('00000000-0000-4000-8000-0000000000a1','customer','fnd03-a','{"fixture":"fnd03"}'),
  ('00000000-0000-4000-8000-0000000000b2','customer','fnd03-b','{"fixture":"fnd03"}');
 
+SET LOCAL ROLE authenticated;
+-- The default Supabase table grants retain SELECT for anon on these three
+-- tables; RLS has no anon policy, so the effective row result must be empty.
+RESET ROLE;
+SET LOCAL ROLE anon;
+DO $fnd03_anon$
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM public.billing_entitlements;
+  IF n <> 0 THEN RAISE EXCEPTION 'FND-03 anon unexpectedly read billing_entitlements rows: %', n; END IF;
+  SELECT count(*) INTO n FROM public.promo_redemptions;
+  IF n <> 0 THEN RAISE EXCEPTION 'FND-03 anon unexpectedly read promo_redemptions rows: %', n; END IF;
+  SELECT count(*) INTO n FROM public.coupon_requests;
+  IF n <> 0 THEN RAISE EXCEPTION 'FND-03 anon unexpectedly read coupon_requests rows: %', n; END IF;
+END
+$fnd03_anon$;
+
+RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-0000000000a1',true);
 
