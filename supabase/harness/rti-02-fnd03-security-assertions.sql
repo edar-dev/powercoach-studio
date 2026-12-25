@@ -15,8 +15,9 @@ BEGIN
     RAISE EXCEPTION 'FND-03 required Supabase roles are missing';
   END IF;
 
-  -- Effective table privileges derived strictly from the tracked migrations.
-  -- No assumptions are made about schema privileges or platform default ACLs.
+  -- Effective table privileges are pinned from the retained Supabase PostgreSQL 17
+  -- runtime catalog baseline, including platform default ACLs and tracked migration
+  -- REVOKE/GRANT deltas. Schema ACLs remain diagnostic-only.
   WITH expected(table_name, role_name, can_select, can_insert, can_update, can_delete,
                  can_truncate, can_references, can_trigger, can_maintain) AS (
     VALUES
