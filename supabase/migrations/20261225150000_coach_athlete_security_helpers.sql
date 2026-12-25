@@ -171,6 +171,7 @@ END
 $function$;
 
 GRANT CREATE ON SCHEMA public TO coach_athlete_owner;
+GRANT coach_athlete_owner TO CURRENT_USER;
 ALTER FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
   OWNER TO coach_athlete_owner;
 REVOKE ALL ON FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
@@ -217,6 +218,7 @@ $function$;
 
 ALTER FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
   OWNER TO coach_athlete_owner;
+REVOKE coach_athlete_owner FROM CURRENT_USER;
 REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
 REVOKE ALL ON FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
   FROM PUBLIC, anon, authenticated;
