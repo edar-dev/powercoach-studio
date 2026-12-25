@@ -22,10 +22,10 @@ if ! diff -u "$expected" <(printf '%s\n' "${files[@]}"); then
 fi
 
 count="${#files[@]}"
-if [[ "$count" -ne 12 ]]; then
-  echo "Expected 12 tracked migrations, found $count" >&2
+if [[ "$count" -ne 13 ]]; then
+  echo "Expected 13 tracked migrations, found $count" >&2
   exit 1
 fi
 
-rti02_log "Migration inventory matches 12 tracked files"
+rti02_log "Migration inventory matches 13 tracked files"
 cat "$actual"
