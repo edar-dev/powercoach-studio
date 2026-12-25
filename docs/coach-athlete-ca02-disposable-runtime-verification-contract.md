@@ -638,3 +638,16 @@ The scenario-level matrices are maintained in `docs/ca02-ca34-critical-rls-verif
 The matrix document is subordinate to this contract and the approved CA-03/CA-04 and Critical RLS source contracts. It does not create new product behavior or alter the Definition of Done. All newly specified cases are Designed / Not Run. Execution remains gated by the three-gate model, the listed stop conditions, and separate implementation authorization. Unknown Customer archived-state semantics, external Customer writers/deleters, Auth verification behavior, encrypted-delivery runtime behavior and external consumers of operational tables remain explicit blockers; no assumptions are introduced.
 
 Evidence naming, minimum per-run metadata, independent-session barrier traces, rollback assertions, role/privilege probes and suite-skipping failure criteria are defined in the matrix document. CA-02 Final closure remains OPEN until all mandatory §11 criteria have passing evidence tied to the exact commit and runtime.
+
+
+## 16.10 CA-02 Foundation source audit — 2026-12-25
+
+A static audit of the current `main` workflow, RTI-02 scripts, CLI pin, Supabase config, catalog query and test runner is recorded in `docs/ca02-ca34-critical-rls-verification-matrices.md` §10.
+
+The audit distinguishes existing RTI-02 evidence from the full Foundation exit criteria:
+- FND-01 remains partial: CLI and PostgreSQL major are checked; Docker version is recorded; resolved PostgreSQL image digest and a unified runtime manifest are missing.
+- FND-02 remains Not Run: two clean replay fingerprints prove repeatability, not correctness against a reviewed expected catalog baseline.
+- FND-03 remains Not Run: catalog metadata and Storage-specific assertions exist, but the general grants/RLS/function-security role matrix and effective-role probes do not.
+- FND-04 remains partial: the workflow runs the bounded harness and uploads evidence, but required suites can remain Not Run without failing the workflow; missing artifacts are configured as warnings.
+
+The minimum remaining Foundation implementation sequence is FND-01 runtime identity evidence, FND-02 catalog assertions, FND-03 security assertions, FND-04 fail-closed suite orchestration, then one retained passing evidence run. These steps require changes to harness/test/workflow artifacts and are not performed by this documentation-only audit. CA-02 Foundation remains PARTIALLY VERIFIED; CA-02 Final closure remains OPEN.
