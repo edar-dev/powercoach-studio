@@ -52,20 +52,58 @@ then
   fnd01_status="Pass"
 fi
 
-# FND-02 and FND-03 remain explicitly Not Run until the reviewed expected
-# catalog and privilege/security baselines are implemented. Their status
-# artifacts are retained so Not Run cannot be confused with missing execution.
-fnd02_status="Not Run"
+# FND-02 executes migration-derived catalog assertions against the disposable DB.
+fnd02_status="Fail"
+db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
+fnd02_sql="$RTI02_ROOT/supabase/harness/rti-02-fnd02-assertions.sql"
+fnd02_log="$RTI02_EVIDENCE_DIR/fnd02-catalog-assertions.log"
+fnd02_exit=1
+if [[ -s "$fnd02_sql" ]]; then
+  set +e
+  rti02_run fnd02-catalog-assertions psql "$db_url" -v ON_ERROR_STOP=1 -f "$fnd02_sql" > "$fnd02_log" 2>&1
+  fnd02_exit=$?
+  set -e
+fi
+if [[ "$fnd02_exit" -eq 0 ]]; then
+  fnd02_status="Pass"
+fi
+python3 - "$RTI02_EVIDENCE_DIR/fnd02-catalog-assertions.json" "$fnd02_status" "$RTI02_EVIDENCE_DIR/replay-1.sha256" "$fnd02_sql" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+out, status, fingerprint_path, sql_path = sys.argv[1:]
+sql = Path(sql_path)
+payload = {
+    "suite_id": "FND-02",
+    "status": status,
+    "baseline_kind": "migration-derived application catalog contract",
+    "assertion_file": "supabase/harness/rti-02-fnd02-assertions.sql",
+    "assertion_file_sha256": hashlib.sha256(sql.read_bytes()).hexdigest() if sql.is_file() else None,
+    "clean_replay_catalog_fingerprint": Path(fingerprint_path).read_text().strip() if Path(fingerprint_path).is_file() else None,
+    "evidence_log": "fnd02-catalog-assertions.log",
+    "scope": [
+        "exact public application table and column set",
+        "RLS enabled on all six migration-created public tables",
+        "exact seven-version tracked migration ledger",
+        "required migration-defined indexes",
+        "stored generated normalization columns",
+        "approved coach_entities type check and composite primary key"
+    ],
+    "platform_owned_schema_objects": "captured for diagnostics; not exact-pinned by this migration-derived assertion suite"
+}
+Path(out).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+PY
+
+# FND-03 remains Not Run until the privilege/RLS/function-security matrix is implemented.
 fnd03_status="Not Run"
-python3 - "$RTI02_EVIDENCE_DIR/fnd02-catalog-assertions.json" "$RTI02_EVIDENCE_DIR/fnd03-security-assertions.json" <<'PY'
+python3 - "$RTI02_EVIDENCE_DIR/fnd03-security-assertions.json" <<'PY'
 import json, sys
-for path, suite_id, reason in [
-    (sys.argv[1], "FND-02", "Reviewed expected catalog baseline and executable assertions are not yet implemented."),
-    (sys.argv[2], "FND-03", "Reviewed privilege/RLS/function-security baseline and executable assertions are not yet implemented."),
-]:
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump({"suite_id": suite_id, "status": "Not Run", "reason": reason}, f, indent=2)
-        f.write("\n")
+with open(sys.argv[1], "w", encoding="utf-8") as f:
+    json.dump({
+        "suite_id": "FND-03",
+        "status": "Not Run",
+        "reason": "Reviewed privilege/RLS/function-security baseline and executable assertions are not yet implemented."
+    }, f, indent=2)
+    f.write("\n")
 PY
 
 # FND-04 contract tests exercise success, missing/duplicate/unknown suites,
