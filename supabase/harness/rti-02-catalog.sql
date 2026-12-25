@@ -102,7 +102,7 @@ ORDER BY n.nspname, COALESCE(grantee.rolname, 'PUBLIC'), acl.privilege_type;
 
 -- Default privileges are scoped by owner and optionally schema.
 SELECT 'default_acl|' || owner_role.rolname || '|schema=' || COALESCE(ns.nspname, '*')
-  || '|object_type=' || d.defaclobjtype || '|grantee=' || COALESCE(grantee.rolname, 'PUBLIC')
+  || '|object_type=' || d.defaclobjtype::text || '|grantee=' || COALESCE(grantee.rolname, 'PUBLIC')
   || '|' || acl.privilege_type || '|grantable=' || acl.is_grantable
 FROM pg_default_acl d
 JOIN pg_roles owner_role ON owner_role.oid = d.defaclrole
@@ -115,7 +115,7 @@ ORDER BY owner_role.rolname, COALESCE(ns.nspname, '*'), d.defaclobjtype,
 -- Function EXECUTE and other function ACLs, ownership and security properties.
 SELECT 'function_acl|' || n.nspname || '|' || p.proname || '|'
   || pg_get_function_identity_arguments(p.oid) || '|owner=' || owner_role.rolname
-  || '|secdef=' || p.prosecdef || '|volatility=' || p.provolatile
+  || '|secdef=' || p.prosecdef || '|volatility=' || p.provolatile::text
   || '|config=' || COALESCE(array_to_string(p.proconfig, ','), '')
   || '|grantee=' || COALESCE(grantee.rolname, 'PUBLIC')
   || '|' || acl.privilege_type || '|grantable=' || acl.is_grantable
