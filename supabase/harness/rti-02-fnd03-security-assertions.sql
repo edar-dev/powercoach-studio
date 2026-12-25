@@ -17,27 +17,32 @@ BEGIN
 
   -- Effective table privileges derived strictly from the tracked migrations.
   -- No assumptions are made about schema privileges or platform default ACLs.
-  WITH expected(table_name, role_name, can_select, can_insert, can_update, can_delete) AS (
+  WITH expected(table_name, role_name, can_select, can_insert, can_update, can_delete,
+                 can_truncate, can_references, can_trigger, can_maintain) AS (
     VALUES
-      ('billing_entitlements','anon',true,false,false,false),
-      ('billing_entitlements','authenticated',true,false,false,false),
-      ('promo_codes','anon',false,false,false,false),
-      ('promo_codes','authenticated',false,false,false,false),
-      ('promo_redemptions','anon',true,false,false,false),
-      ('promo_redemptions','authenticated',true,false,false,false),
-      ('coupon_requests','anon',true,false,false,false),
-      ('coupon_requests','authenticated',true,false,false,false),
-      ('access_waitlist','anon',false,false,false,false),
-      ('access_waitlist','authenticated',false,false,false,false),
-      ('coach_entities','anon',false,false,false,false),
-      ('coach_entities','authenticated',true,true,true,true)
+      ('billing_entitlements','anon',true,false,false,false,true,true,true,true),
+      ('billing_entitlements','authenticated',true,false,false,false,true,true,true,true),
+      ('promo_codes','anon',false,false,false,false,false,false,false,false),
+      ('promo_codes','authenticated',false,false,false,false,false,false,false,false),
+      ('promo_redemptions','anon',true,false,false,false,true,true,true,true),
+      ('promo_redemptions','authenticated',true,false,false,false,true,true,true,true),
+      ('coupon_requests','anon',true,false,false,false,true,true,true,true),
+      ('coupon_requests','authenticated',true,false,false,false,true,true,true,true),
+      ('access_waitlist','anon',false,false,false,false,false,false,false,false),
+      ('access_waitlist','authenticated',false,false,false,false,false,false,false,false),
+      ('coach_entities','anon',false,false,false,false,false,false,false,false),
+      ('coach_entities','authenticated',true,true,true,true,true,true,true,true)
   ),
   actual AS (
     SELECT table_name, role_name,
       has_table_privilege(role_name, format('public.%I', table_name), 'SELECT') AS can_select,
       has_table_privilege(role_name, format('public.%I', table_name), 'INSERT') AS can_insert,
       has_table_privilege(role_name, format('public.%I', table_name), 'UPDATE') AS can_update,
-      has_table_privilege(role_name, format('public.%I', table_name), 'DELETE') AS can_delete
+      has_table_privilege(role_name, format('public.%I', table_name), 'DELETE') AS can_delete,
+      has_table_privilege(role_name, format('public.%I', table_name), 'TRUNCATE') AS can_truncate,
+      has_table_privilege(role_name, format('public.%I', table_name), 'REFERENCES') AS can_references,
+      has_table_privilege(role_name, format('public.%I', table_name), 'TRIGGER') AS can_trigger,
+      has_table_privilege(role_name, format('public.%I', table_name), 'MAINTAIN') AS can_maintain
     FROM expected
   ),
   differences AS (
