@@ -50,7 +50,8 @@ postgres_client_version="$(psql --version | tr -s ' ')"
 postgres_client_package="$(dpkg-query -W -f='${Version}' postgresql-client 2>/dev/null || true)"
 docker_client_version="$(docker version --format '{{.Client.Version}}')"
 docker_server_version="$(docker version --format '{{.Server.Version}}')"
-cli_version="$("$("$SCRIPT_DIR/../rti-02/install-cli.sh" >/dev/null 2>&1; rti02_supabase_bin)" --version 2>/dev/null || rti02_require_cli_version | xargs -r basename)"
+cli_bin="$(rti02_require_cli_version)"
+cli_version="$("$cli_bin" --version | tr -d '[:space:]')"
 cli_checksum="$(grep -Eo 'sha256=[a-f0-9]{64}' "$RTI02_EVIDENCE_DIR/harness.log" | tail -n 1 | cut -d= -f2)"
 if [[ -z "$cli_checksum" ]]; then
   echo "Pinned Supabase CLI asset checksum evidence is missing from harness.log" >&2
