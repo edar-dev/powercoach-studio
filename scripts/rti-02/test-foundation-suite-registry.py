@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Contract tests for the CA-02 Foundation suite registry."""
-import json
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
 
-from foundation_suite_registry import REQUIRED_SUITES, RegistryError, evaluate
+MODULE_PATH = Path(__file__).with_name("foundation-suite-registry.py")
+SPEC = importlib.util.spec_from_file_location("foundation_suite_registry", MODULE_PATH)
+REGISTRY = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(REGISTRY)
+REQUIRED_SUITES = REGISTRY.REQUIRED_SUITES
+RegistryError = REGISTRY.RegistryError
+evaluate = REGISTRY.evaluate
 
 
 class RegistryContractTests(unittest.TestCase):
