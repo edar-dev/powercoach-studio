@@ -592,3 +592,17 @@ Each matrix records normative source IDs, setup/actions, expected outcomes and e
 **Readiness is unchanged:** CA-02 Foundation PARTIALLY VERIFIED; CA-03/CA-04 execution blocked pending separately authorized implementation and preconditions; Critical RLS blocked pending external-consumer inventory and separate authorization; CA-02 Final closure OPEN. All new scenarios are Designed / Not Run.
 
 Documentation-only change. No application code, SQL, migration, executable test, workflow, hosted resource or database operation was created or run.
+
+
+## 21. CA-02 Foundation source audit and exit decision — 2026-12-25
+
+A static inspection of the current `main` RTI-02 workflow and scripts is documented in `docs/ca02-ca34-critical-rls-verification-matrices.md` §10.
+
+The inspection confirms that the existing harness has meaningful bounded controls: pinned/checksummed Supabase CLI, PostgreSQL major 17, local-target guard, exact migration replay, Storage assertions, deterministic two-replay fingerprint, independent-session advisory-lock plumbing, redaction and teardown. It also confirms that these do not complete the broader Foundation gate:
+
+- **FND-01 — PARTIAL:** Docker server version and PostgreSQL server version are recorded across separate artifacts, but the resolved PostgreSQL image digest and unified runtime manifest are absent.
+- **FND-02 — NOT RUN:** catalog snapshots and equal replay fingerprints exist; a reviewed expected catalog baseline and assertion suite do not.
+- **FND-03 — NOT RUN:** Storage-specific checks and catalog metadata exist; general grants/RLS/function-security assertions and effective-role probes do not.
+- **FND-04 — PARTIAL:** the workflow uploads evidence and tears down the stack, but the suite runner reports mandatory suites as Not Run without making those statuses fail the workflow; missing artifacts are warnings.
+
+**Foundation exit decision:** not satisfied. Completing FND-01–04 requires harness, executable test and workflow changes, followed by a retained passing CI run. The current documentation-only scope does not authorize or perform those changes. CA-02 remains OPEN / PARTIALLY VERIFIED; no acceptance criterion is waived.
