@@ -168,6 +168,114 @@ BEGIN
 END
 $fnd03_catalog$;
 
+
+DO $fnd03_runtime_acl$
+DECLARE
+  actual_hash text;
+  mismatch_count integer;
+BEGIN
+  -- Pin the full Supabase PostgreSQL 17.12 disposable-runtime security catalog
+  -- baseline. The digest includes the complete rows emitted by rti-02-catalog.sql.
+  -- This detects drift without inventing app-level grants or changing platform ACLs.
+
+  SELECT encode(digest(convert_to(
+    COALESCE(string_agg(
+      'role_membership|' || parent.rolname || '|' || member.rolname
+      || '|admin=' || m.admin_option || '|inherit=' || m.inherit_option
+      || '|set=' || m.set_option, E'\n' ORDER BY parent.rolname, member.rolname
+    ), '') || E'\n', 'UTF8'), 'sha256'), 'hex')
+  INTO actual_hash
+  FROM pg_auth_members m
+  JOIN pg_roles parent ON parent.oid=m.roleid
+  JOIN pg_roles member ON member.oid=m.member;
+  IF actual_hash <> '304ffd36c04a1873ba4c705264c703f84908682e806a9be0100a2d9b8b67db14' THEN
+    RAISE EXCEPTION 'FND-03 role-membership catalog baseline mismatch: %', actual_hash;
+  END IF;
+
+  SELECT encode(digest(convert_to(
+    COALESCE(string_agg(
+      'schema_acl|' || n.nspname || '|' || COALESCE(grantee.rolname, 'PUBLIC')
+      || '|' || acl.privilege_type || '|grantable=' || acl.is_grantable,
+      E'\n' ORDER BY n.nspname, COALESCE(grantee.rolname, 'PUBLIC'), acl.privilege_type
+    ), '') || E'\n', 'UTF8'), 'sha256'), 'hex')
+  INTO actual_hash
+  FROM pg_namespace n
+  CROSS JOIN LATERAL aclexplode(COALESCE(n.nspacl, acldefault('n', n.nspowner))) acl
+  LEFT JOIN pg_roles grantee ON grantee.oid=acl.grantee
+  WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname <> 'information_schema';
+  IF actual_hash <> '088d2925ce5ff11d8cac0e8fa4982ee64369f9baa83ad009a98f54a1d18d3a47' THEN
+    RAISE EXCEPTION 'FND-03 schema ACL catalog baseline mismatch: %', actual_hash;
+  END IF;
+
+  SELECT encode(digest(convert_to(
+    COALESCE(string_agg(
+      'default_acl|' || owner_role.rolname || '|schema=' || COALESCE(ns.nspname, '*')
+      || '|object_type=' || d.defaclobjtype::text || '|grantee=' || COALESCE(grantee.rolname, 'PUBLIC')
+      || '|' || acl.privilege_type || '|grantable=' || acl.is_grantable,
+      E'\n' ORDER BY owner_role.rolname, COALESCE(ns.nspname, '*'), d.defaclobjtype,
+        COALESCE(grantee.rolname, 'PUBLIC'), acl.privilege_type
+    ), '') || E'\n', 'UTF8'), 'sha256'), 'hex')
+  INTO actual_hash
+  FROM pg_default_acl d
+  JOIN pg_roles owner_role ON owner_role.oid=d.defaclrole
+  LEFT JOIN pg_namespace ns ON ns.oid=d.defaclnamespace
+  CROSS JOIN LATERAL aclexplode(d.defaclacl) acl
+  LEFT JOIN pg_roles grantee ON grantee.oid=acl.grantee;
+  IF actual_hash <> '6435f6b1e8d1c981c71adebd868d74842a821aaa91d7326f6ebc41556805edc1' THEN
+    RAISE EXCEPTION 'FND-03 default-privilege catalog baseline mismatch: %', actual_hash;
+  END IF;
+
+  SELECT encode(digest(convert_to(
+    COALESCE(string_agg(
+      'function_acl|' || n.nspname || '|' || p.proname || '|'
+      || pg_get_function_identity_arguments(p.oid) || '|owner=' || owner_role.rolname
+      || '|secdef=' || p.prosecdef || '|volatility=' || p.provolatile::text
+      || '|config=' || COALESCE(array_to_string(p.proconfig, ','), '')
+      || '|grantee=' || COALESCE(grantee.rolname, 'PUBLIC')
+      || '|' || acl.privilege_type || '|grantable=' || acl.is_grantable,
+      E'\n' ORDER BY n.nspname, p.proname, pg_get_function_identity_arguments(p.oid),
+        COALESCE(grantee.rolname, 'PUBLIC'), acl.privilege_type
+    ), '') || E'\n', 'UTF8'), 'sha256'), 'hex')
+  INTO actual_hash
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  JOIN pg_roles owner_role ON owner_role.oid=p.proowner
+  CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+  LEFT JOIN pg_roles grantee ON grantee.oid=acl.grantee
+  WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions');
+  IF actual_hash <> '5c8248749202d6ac1dd48d6676a13864c9deb2e75ccb22cca1111571e090dfd2' THEN
+    RAISE EXCEPTION 'FND-03 function ACL/security catalog baseline mismatch: %', actual_hash;
+  END IF;
+
+  -- The pinned runtime currently has three SECURITY DEFINER Storage routines.
+  -- Require their owner and fixed pg_catalog search_path; all remaining routine
+  -- owner/ACL/config properties are covered by the complete catalog digest above.
+  SELECT count(*) INTO mismatch_count
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  JOIN pg_roles owner_role ON owner_role.oid=p.proowner
+  WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions')
+    AND p.prosecdef;
+  IF mismatch_count <> 3 THEN
+    RAISE EXCEPTION 'FND-03 expected three pinned SECURITY DEFINER routines; found %', mismatch_count;
+  END IF;
+
+  SELECT count(*) INTO mismatch_count
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  JOIN pg_roles owner_role ON owner_role.oid=p.proowner
+  WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions')
+    AND p.prosecdef
+    AND (owner_role.rolname <> 'supabase_storage_admin'
+         OR NOT COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=pg_catalog']);
+  IF mismatch_count <> 0 THEN
+    RAISE EXCEPTION 'FND-03 SECURITY DEFINER owner/search_path safety mismatch: % routines', mismatch_count;
+  END IF;
+
+  RAISE NOTICE 'FND-03 runtime ACL PASS: role memberships, schema ACLs, default privileges, function ACLs and SECURITY DEFINER search_path match pinned runtime baseline';
+END
+$fnd03_runtime_acl$;
+
 -- Synthetic rows are scoped to this transaction and disappear on ROLLBACK.
 INSERT INTO public.billing_entitlements (user_id, plan, status)
 VALUES
