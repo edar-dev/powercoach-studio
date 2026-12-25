@@ -56,7 +56,43 @@ BEGIN
 
   IF public.coach_athlete_lock_customer(v_actor, p_customer_id) IS NOT TRUE THEN
     v_result_code := 'customer_unavailable';
-  ELSE
+  END IF;
+
+  -- Lock the existing Coach/Customer Pending invitation before mapping/profile
+  -- rows, preserving the documented Customer -> Pending -> Profile -> Mapping order.
+  SELECT i.id, i.recipient_email_normalized, i.expires_at
+    INTO v_pending
+  FROM public.coach_athlete_invitations AS i
+  WHERE i.coach_user_id = v_actor
+    AND i.customer_id = p_customer_id
+    AND i.status = 'pending'
+  ORDER BY i.id
+  LIMIT 1
+  FOR UPDATE;
+
+  IF v_pending.id IS NOT NULL AND v_pending.expires_at <= now() THEN
+    UPDATE public.coach_athlete_invitations
+    SET status = 'expired', expired_at = now()
+    WHERE id = v_pending.id;
+
+    UPDATE public.notification_outbox
+    SET secret_payload_ciphertext = NULL,
+        secret_key_version = NULL,
+        status = CASE WHEN status IN ('pending', 'claimed') THEN 'cancelled' ELSE status END,
+        claimed_by = NULL, lease_token = NULL, lease_expires_at = NULL
+    WHERE resource_type = 'invitation' AND resource_id = v_pending.id
+      AND secret_payload_ciphertext IS NOT NULL;
+
+    v_pending.id := NULL;
+  ELSIF v_pending.id IS NOT NULL AND v_result_code = 'created' THEN
+    IF v_pending.recipient_email_normalized = v_email THEN
+      v_result_code := 'existing_pending';
+    ELSE
+      v_result_code := 'invitation_unavailable';
+    END IF;
+  END IF;
+
+  IF v_result_code = 'created' THEN
     -- A mapped target can be checked without resolving anyone by recipient email.
     SELECT m.id, m.athlete_profile_id
       INTO v_mapping_id, v_profile_id
@@ -97,24 +133,6 @@ BEGIN
     END IF;
   END IF;
 
-  SELECT i.id, i.recipient_email_normalized, i.expires_at
-    INTO v_pending
-  FROM public.coach_athlete_invitations AS i
-  WHERE i.coach_user_id = v_actor
-    AND i.customer_id = p_customer_id
-    AND i.status = 'pending'
-  ORDER BY i.id
-  LIMIT 1
-  FOR UPDATE;
-
-  IF v_pending.id IS NOT NULL AND v_result_code = 'created' THEN
-    IF v_pending.recipient_email_normalized = v_email THEN
-      v_result_code := 'existing_pending';
-    ELSE
-      v_result_code := 'invitation_unavailable';
-    END IF;
-  END IF;
-
   v_request_hash := extensions.digest(
     pg_catalog.convert_to(
       pg_catalog.jsonb_build_object(
@@ -147,9 +165,12 @@ BEGIN
   IF v_result_code <> 'created' THEN
     PERFORM public.coach_athlete_complete_idempotency(
       v_actor, 'create_coach_athlete_invitation', p_idempotency_key,
-      v_result_code, v_pending.id
+      v_result_code, CASE WHEN v_result_code = 'existing_pending' THEN v_pending.id ELSE NULL END
     );
-    RETURN jsonb_build_object('code', v_result_code, 'invitation_id', v_pending.id);
+    RETURN jsonb_build_object(
+      'code', v_result_code,
+      'invitation_id', CASE WHEN v_result_code = 'existing_pending' THEN v_pending.id ELSE NULL END
+    );
   END IF;
 
   v_token := pg_catalog.encode(extensions.gen_random_bytes(32), 'hex');
