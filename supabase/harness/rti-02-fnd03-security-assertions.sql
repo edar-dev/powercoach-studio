@@ -178,7 +178,7 @@ BEGIN
   -- baseline. The digest includes the complete rows emitted by rti-02-catalog.sql.
   -- This detects drift without inventing app-level grants or changing platform ACLs.
 
-  SELECT encode(digest(convert_to(
+  SELECT encode(extensions.digest(convert_to(
     COALESCE(string_agg(
       'role_membership|' || parent.rolname || '|' || member.rolname
       || '|admin=' || m.admin_option || '|inherit=' || m.inherit_option
@@ -192,7 +192,7 @@ BEGIN
     RAISE EXCEPTION 'FND-03 role-membership catalog baseline mismatch: %', actual_hash;
   END IF;
 
-  SELECT encode(digest(convert_to(
+  SELECT encode(extensions.digest(convert_to(
     COALESCE(string_agg(
       'schema_acl|' || n.nspname || '|' || COALESCE(grantee.rolname, 'PUBLIC')
       || '|' || acl.privilege_type || '|grantable=' || acl.is_grantable,
@@ -207,7 +207,7 @@ BEGIN
     RAISE EXCEPTION 'FND-03 schema ACL catalog baseline mismatch: %', actual_hash;
   END IF;
 
-  SELECT encode(digest(convert_to(
+  SELECT encode(extensions.digest(convert_to(
     COALESCE(string_agg(
       'default_acl|' || owner_role.rolname || '|schema=' || COALESCE(ns.nspname, '*')
       || '|object_type=' || d.defaclobjtype::text || '|grantee=' || COALESCE(grantee.rolname, 'PUBLIC')
@@ -225,7 +225,7 @@ BEGIN
     RAISE EXCEPTION 'FND-03 default-privilege catalog baseline mismatch: %', actual_hash;
   END IF;
 
-  SELECT encode(digest(convert_to(
+  SELECT encode(extensions.digest(convert_to(
     COALESCE(string_agg(
       'function_acl|' || n.nspname || '|' || p.proname || '|'
       || pg_get_function_identity_arguments(p.oid) || '|owner=' || owner_role.rolname
