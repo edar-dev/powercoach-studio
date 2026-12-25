@@ -13,7 +13,9 @@ insert into storage.buckets (id, name, public)
 values ('user-backups', 'user-backups', false)
 on conflict (id) do nothing;
 
-alter table storage.objects enable row level security;
+-- Supabase Storage owns storage.objects and manages its RLS baseline.
+-- Do not attempt to enable RLS on the platform-owned table from this migration.
+-- The policies below rely on the platform-provided RLS being enabled.
 
 -- Authenticated users may only read/write objects under their own uid folder
 -- within the user-backups bucket. No anon access is granted (RLS default-denies
