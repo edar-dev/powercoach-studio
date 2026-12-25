@@ -513,11 +513,11 @@ This repository review narrows but does not close CA-01's broader persistence/se
 
 The current execution host still has no local Supabase CLI, Docker daemon or mounted repository checkout. However, the repository already has GitHub Actions enabled and uses `ubuntu-latest` for Flutter CI. The repository is public; GitHub documents standard hosted runners for public repositories as free and unlimited. Supabase officially supports starting its local stack and running database tests from GitHub Actions.
 
-**Revised disposition:** no local Docker host or hosted Supabase project is required for CA-02. Use an ephemeral GitHub-hosted runner with a local-only Supabase stack. The dedicated database workflow, CLI pin, migration replay, pgTAP/catalog/RLS tests and independent-session concurrency harness are not yet created or executed.
+**Current disposition (2026-12-25):** the RTI-02 local-only GitHub Actions workflow, Supabase CLI 3.7.0 pin, PostgreSQL 17 configuration, exact replay of all seven tracked migrations, deterministic catalog fingerprints, Storage RLS/bucket/policy checks and redacted evidence/teardown are implemented and verified. The workflow does not yet execute the full CA-02 catalog, grants/RLS, Critical RLS, Coach–Athlete acceptance or concurrency suites. See `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §16 for the authoritative work-package status.
 
 No production secrets, `supabase link`, remote flags, hosted project or production mutation are required. The accepted `access_waitlist` historical exception removes the need for a hosted migration-repair test.
 
-CA-02 remains **Not run** until the dedicated workflow is separately implemented and produces retained evidence. See `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §15.
+CA-02 is **partially verified, not closed**. RTI-02 proves the bounded runtime/replay/Storage baseline only; all unimplemented suites remain Not Run. See `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §16.
 
 ## 17. Bounded Coach–Athlete CA-01/CA-02 disposition — 2026-12-18
 
@@ -536,9 +536,9 @@ This section supersedes earlier CA-01 status summaries in §§1, 5–7 and 10–
 
 ### CA-02 — runtime disposition
 
-The dedicated GitHub Actions local-only execution route is specified in §15. It avoids local Docker and a hosted disposable Supabase project. However, the workflow, pinned CLI/runtime and executable test harness have not been created or run.
+The dedicated GitHub Actions local-only execution route is implemented for the RTI-02 baseline: CLI 3.7.0, PostgreSQL 17, exact seven-migration replay, deterministic catalog fingerprint, Storage RLS/bucket/policy checks, local-only guard, redacted evidence and teardown all passed. Full CA-02 test suites remain incomplete.
 
-**CA-02 disposition:** verification contract complete; runtime evidence Not run. Before database-change acceptance/deployment, execute clean migration replay, catalog/constraint, Auth, Vault/pgcrypto, RLS/grants and independent-session concurrency suites on the disposable PostgreSQL 17/Supabase stack. Do not mark any test Verified without retained evidence.
+**CA-02 disposition:** partially verified. The RTI-02 baseline is passed; broad catalog/grants/RLS, Critical RLS, Coach–Athlete schema/acceptance, and contract-level concurrency suites remain Not Run. Full CA-02 closure and database-change acceptance remain blocked until the applicable suites pass with retained evidence.
 
 ### Current gate matrix
 
@@ -547,9 +547,62 @@ The dedicated GitHub Actions local-only execution route is specified in §15. It
 | CA-01 accepted exception + Customer source boundary | Closed for this slice | No remaining ledger decision; no normalized-table mutation permitted |
 | Normalized-table provenance | Open, separate | Any future work that reads/writes/consolidates those tables |
 | Critical RLS remediation | Open, separate | Production use of affected legacy tables; not this slice's new tables if isolated |
-| CA-02 runtime | Not run | Acceptance/deployment of executable DB changes |
+| CA-02 runtime | Partially verified | Full CA-02 closure and acceptance/deployment of executable DB changes remain blocked |
 | Auth email verification semantics | Not run | Enabling verified invitation acceptance |
 | Vault/pgcrypto encrypted delivery | Not run | Enabling durable same-token email delivery |
 | D-05/D-07/D-09/D-10 | External/operational | Only their affected deletion, operations, email and rollout capabilities |
 
 The authoritative physical and task-level handover is `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`. This environment report records evidence and gate boundaries; it does not authorize implementation, migration, CI workflow creation or remote Supabase mutation.
+
+## 18. CA-02 staged verification sequence — Project Owner approved 2026-12-25
+
+The Project Owner approved the three-gate sequencing model recorded in `docs/coach-athlete-ca02-disposable-runtime-verification-contract.md` §16.4. This resolves the dependency-order ambiguity without changing or waiving the CA-02 Definition of Done.
+
+1. **CA-02 Foundation gate:** complete the pinned disposable runtime, local-only safety, exact migration replay and deterministic baseline verification. RTI-02 satisfies the implemented portion; the ENV-01 image-identity/runtime-manifest and ENV-04 general catalog/grants/RLS gaps remain open.
+2. **Implementation-linked verification:** after separately authorized CA-03/CA-04 and Critical RLS implementation changes exist, author and execute the corresponding schema-specific acceptance, security, transaction and concurrency suites against the disposable database. Test design that does not assume unapproved physical schema decisions may be prepared earlier.
+3. **CA-02 Final closure:** close CA-02 only after every mandatory §11 acceptance criterion has passing, retained evidence.
+
+The approval is limited to sequencing. It does not authorize application/schema/RPC implementation, Critical RLS remediation, hosted Supabase operations, deployment, or any production mutation. CA-02 remains OPEN; all Not Run suites and their evidence requirements remain mandatory.
+
+## 19. CA-02 work-package decomposition — 2026-12-25
+
+The CA-02 contract §16.6–§16.8 now decomposes the approved three-gate sequence into explicit preparation and verification work packages:
+
+- **Foundation:** FND-01 runtime identity manifest; FND-02 general catalog assertions; FND-03 general grants/RLS/function-security assertions; FND-04 CI orchestration, skipped-suite failure and evidence retention.
+- **CA-03/CA-04 implementation-linked verification:** CA34-T01 through CA34-T06 cover schema/catalog, Auth and Customer preconditions, invitation/block commands, acceptance/atomicity, independent-session concurrency, and CI/evidence traceability.
+- **Critical RLS implementation-linked verification:** RLS-T01 through RLS-T04 cover external-consumer inventory, three-table target-state tests, current `coach_entities` regression and rollout/evidence review.
+- **Final closure:** all mandatory CA-02 §11 Definition of Done criteria remain required; no partial gate or design document can substitute for execution evidence.
+
+**Current status:** Foundation remains PARTIALLY VERIFIED. CA-03/CA-04 test execution depends on separately authorized implementation artifacts and unresolved runtime/product preconditions. Critical RLS remains dependent on external-consumer confirmation and separately authorized implementation. CA-02 Final closure remains OPEN.
+
+This is documentation and planning only. No application code, migration, SQL test, workflow, hosted Supabase resource, remote database, grant, policy or deployment was changed or executed.
+
+
+## 20. Scenario-level verification matrix handoff — 2026-12-25
+
+The detailed scenario-level test design is maintained in `docs/ca02-ca34-critical-rls-verification-matrices.md`.
+
+It now specifies:
+- FND-01–FND-04: runtime manifest, catalog/replay, grants/RLS/function security, and CI/evidence.
+- CA34-T01–T06: schema/catalog, Auth/Customer preconditions, invitation/block commands, acceptance/atomicity, independent-session concurrency, and CI/traceability.
+- RLS-T01–T04: external-consumer inventory, three-table target-state matrix, current `coach_entities` regression, and CI/rollout evidence.
+
+Each matrix records normative source IDs, setup/actions, expected outcomes and evidence requirements. It also distinguishes designed tests from executed evidence and enumerates unresolved inputs. In particular, Customer archived-state source, external Customer writers/deleters, pinned Auth email semantics, Vault/pgcrypto behavior and external consumers of `audit_events` / `idempotency_records` remain unresolved stop conditions.
+
+**Readiness is unchanged:** CA-02 Foundation PARTIALLY VERIFIED; CA-03/CA-04 execution blocked pending separately authorized implementation and preconditions; Critical RLS blocked pending external-consumer inventory and separate authorization; CA-02 Final closure OPEN. All new scenarios are Designed / Not Run.
+
+Documentation-only change. No application code, SQL, migration, executable test, workflow, hosted resource or database operation was created or run.
+
+
+## 21. CA-02 Foundation source audit and exit decision — 2026-12-25
+
+A static inspection of the current `main` RTI-02 workflow and scripts is documented in `docs/ca02-ca34-critical-rls-verification-matrices.md` §10.
+
+The inspection confirms that the existing harness has meaningful bounded controls: pinned/checksummed Supabase CLI, PostgreSQL major 17, local-target guard, exact migration replay, Storage assertions, deterministic two-replay fingerprint, independent-session advisory-lock plumbing, redaction and teardown. It also confirms that these do not complete the broader Foundation gate:
+
+- **FND-01 — PARTIAL:** Docker server version and PostgreSQL server version are recorded across separate artifacts, but the resolved PostgreSQL image digest and unified runtime manifest are absent.
+- **FND-02 — NOT RUN:** catalog snapshots and equal replay fingerprints exist; a reviewed expected catalog baseline and assertion suite do not.
+- **FND-03 — NOT RUN:** Storage-specific checks and catalog metadata exist; general grants/RLS/function-security assertions and effective-role probes do not.
+- **FND-04 — PARTIAL:** the workflow uploads evidence and tears down the stack, but the suite runner reports mandatory suites as Not Run without making those statuses fail the workflow; missing artifacts are warnings.
+
+**Foundation exit decision:** not satisfied. Completing FND-01–04 requires harness, executable test and workflow changes, followed by a retained passing CI run. The current documentation-only scope does not authorize or perform those changes. CA-02 remains OPEN / PARTIALLY VERIFIED; no acceptance criterion is waived.
