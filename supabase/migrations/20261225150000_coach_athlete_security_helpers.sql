@@ -174,11 +174,6 @@ GRANT CREATE ON SCHEMA public TO coach_athlete_owner;
 GRANT coach_athlete_owner TO CURRENT_USER;
 ALTER FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
   OWNER TO coach_athlete_owner;
-REVOKE ALL ON FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
-  FROM PUBLIC, anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
-  TO coach_athlete_owner;
-
 CREATE FUNCTION public.coach_athlete_complete_idempotency(
   p_actor_user_id uuid,
   p_operation text,
@@ -218,9 +213,40 @@ $function$;
 
 ALTER FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
   OWNER TO coach_athlete_owner;
-REVOKE coach_athlete_owner FROM CURRENT_USER;
-REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
+
+-- Normalize helper ACLs while the migration executor can SET ROLE to the
+-- dedicated owner. PostgreSQL 16+ does not let the executor alter owner ACLs
+-- after this temporary membership has been revoked.
+SET ROLE coach_athlete_owner;
+REVOKE ALL ON FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.coach_athlete_claim_idempotency(uuid, text, text, bytea)
+  TO coach_athlete_owner;
 REVOKE ALL ON FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
   FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.coach_athlete_complete_idempotency(uuid, text, text, text, uuid)
   TO coach_athlete_owner;
+RESET ROLE;
+
+REVOKE coach_athlete_owner FROM CURRENT_USER;
+REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
+
+DO $coach_athlete_helper_acl$
+DECLARE
+  v_function regprocedure;
+BEGIN
+  FOREACH v_function IN ARRAY ARRAY[
+    'public.coach_athlete_claim_idempotency(uuid,text,text,bytea)'::regprocedure,
+    'public.coach_athlete_complete_idempotency(uuid,text,text,text,uuid)'::regprocedure
+  ] LOOP
+    IF has_function_privilege('anon', v_function, 'EXECUTE')
+       OR has_function_privilege('authenticated', v_function, 'EXECUTE')
+       OR has_function_privilege('service_role', v_function, 'EXECUTE') THEN
+      RAISE EXCEPTION 'Coach-Athlete internal helper unexpectedly executable by a client/service role: %', v_function;
+    END IF;
+    IF NOT has_function_privilege('coach_athlete_owner', v_function, 'EXECUTE') THEN
+      RAISE EXCEPTION 'Coach-Athlete owner cannot execute its internal helper: %', v_function;
+    END IF;
+  END LOOP;
+END
+$coach_athlete_helper_acl$;
