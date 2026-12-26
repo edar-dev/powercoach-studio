@@ -656,6 +656,7 @@ DECLARE
   v_confirmed_at timestamptz;
   v_profile_id uuid;
   v_idem record;
+  v_receipt record;
   v_request_hash bytea;
 BEGIN
   SELECT i.coach_user_id, i.recipient_email_normalized
@@ -704,6 +705,30 @@ BEGIN
   WHERE i.id = p_invitation_id
   FOR UPDATE;
 
+  v_request_hash := pg_catalog.sha256(
+    convert_to(jsonb_build_object('invitation_id', p_invitation_id)::text, 'UTF8')
+  );
+
+  -- A completed receipt is replayed before the Pending check, because the first
+  -- execution itself invalidated this invitation.
+  SELECT i.request_hash, i.result_code, i.completed_at
+    INTO v_receipt
+  FROM public.operation_idempotency AS i
+  WHERE i.actor_user_id = v_actor
+    AND i.operation = 'block_coach'
+    AND i.idempotency_key = p_idempotency_key
+  FOR UPDATE;
+
+  IF FOUND THEN
+    IF v_receipt.request_hash IS DISTINCT FROM v_request_hash THEN
+      RETURN jsonb_build_object('code', 'idempotency_conflict');
+    END IF;
+    IF v_receipt.completed_at IS NULL OR v_receipt.result_code IS NULL THEN
+      RAISE EXCEPTION 'incomplete_idempotency_receipt' USING ERRCODE = '55000';
+    END IF;
+    RETURN jsonb_build_object('code', v_receipt.result_code, 'replayed', true);
+  END IF;
+
   IF v_invite.status = 'pending' AND v_invite.expires_at <= now() THEN
     UPDATE public.coach_athlete_invitations
     SET status = 'expired', expired_at = now()
@@ -726,9 +751,6 @@ BEGIN
     RETURN jsonb_build_object('code', 'block_unavailable');
   END IF;
 
-  v_request_hash := pg_catalog.sha256(
-    convert_to(jsonb_build_object('invitation_id', p_invitation_id)::text, 'UTF8')
-  );
   SELECT * INTO v_idem
   FROM public.coach_athlete_claim_idempotency(
     v_actor, 'block_coach', p_idempotency_key, v_request_hash

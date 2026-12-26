@@ -27,6 +27,7 @@ DECLARE
   v_blocked boolean := false;
   v_active_relationship boolean := false;
   v_idem record;
+  v_receipt record;
   v_request_hash bytea;
   v_result_code text;
 BEGIN
@@ -75,8 +76,8 @@ BEGIN
     INTO v_auth_email, v_confirmed_at
   FROM public.coach_athlete_auth_context() AS a;
 
+  -- Identity and token checks do not depend on the invitation state.
   IF v_invite.id IS NULL
-     OR v_invite.status <> 'pending'
      OR v_confirmed_at IS NULL
      OR lower(btrim(v_auth_email)) <> v_invite.recipient_email_normalized
      OR pg_catalog.sha256(convert_to(p_raw_token, 'UTF8'))
@@ -93,6 +94,48 @@ BEGIN
       'UTF8'
     )
   );
+
+  -- A completed receipt is replayed before the Pending check, because the first
+  -- execution may itself have made the invitation terminal.
+  SELECT i.request_hash, i.result_code, i.resource_id, i.completed_at
+    INTO v_receipt
+  FROM public.operation_idempotency AS i
+  WHERE i.actor_user_id = v_actor
+    AND i.operation = 'accept_coach_athlete_invitation'
+    AND i.idempotency_key = p_idempotency_key
+  FOR UPDATE;
+
+  IF FOUND THEN
+    IF v_receipt.request_hash IS DISTINCT FROM v_request_hash THEN
+      RETURN jsonb_build_object('code', 'idempotency_conflict');
+    END IF;
+    IF v_receipt.completed_at IS NULL OR v_receipt.result_code IS NULL THEN
+      RAISE EXCEPTION 'incomplete_idempotency_receipt' USING ERRCODE = '55000';
+    END IF;
+    IF v_receipt.result_code = 'accepted' THEN
+      -- Current authorized projection, re-read now; never the stored response.
+      SELECT r.id, r.status INTO v_relationship_id, v_result_code
+      FROM public.coach_athlete_relationships AS r
+      WHERE r.id = v_receipt.resource_id
+        AND r.athlete_profile_id IN (
+          SELECT ap.id FROM public.athlete_profiles AS ap WHERE ap.user_id = v_actor
+        );
+      IF v_relationship_id IS NULL THEN
+        RETURN jsonb_build_object('code', 'invitation_unavailable');
+      END IF;
+      RETURN jsonb_build_object(
+        'code', 'accepted',
+        'relationship_id', v_relationship_id,
+        'status', v_result_code,
+        'replayed', true
+      );
+    END IF;
+    RETURN jsonb_build_object('code', v_receipt.result_code, 'replayed', true);
+  END IF;
+
+  IF v_invite.status <> 'pending' THEN
+    RETURN jsonb_build_object('code', 'invitation_unavailable');
+  END IF;
 
   SELECT * INTO v_idem
   FROM public.coach_athlete_claim_idempotency(
@@ -173,6 +216,14 @@ BEGIN
           AND i.invalidated_reason = 'customer_unavailable'
       )
       AND o.secret_payload_ciphertext IS NOT NULL;
+
+    INSERT INTO public.coach_athlete_audit_events (
+      event_id, actor_user_id, event_type, resource_type, resource_id, outcome, metadata
+    )
+    VALUES (
+      gen_random_uuid(), v_actor, 'invitation_invalidated', 'invitation',
+      p_invitation_id, 'customer_unavailable', '{}'::jsonb
+    );
 
     PERFORM public.coach_athlete_complete_idempotency(
       v_actor, 'accept_coach_athlete_invitation', p_idempotency_key,
@@ -279,6 +330,14 @@ BEGIN
       )
       AND o.secret_payload_ciphertext IS NOT NULL;
 
+    INSERT INTO public.coach_athlete_audit_events (
+      event_id, actor_user_id, event_type, resource_type, resource_id, outcome, metadata
+    )
+    VALUES (
+      gen_random_uuid(), v_actor, 'invitation_invalidated', 'invitation',
+      p_invitation_id, 'coach_blocked', '{}'::jsonb
+    );
+
     PERFORM public.coach_athlete_complete_idempotency(
       v_actor, 'accept_coach_athlete_invitation', p_idempotency_key,
       'invitation_unavailable', p_invitation_id
@@ -311,6 +370,14 @@ BEGIN
           AND i.invalidated_reason = 'active_relationship_exists'
       )
       AND o.secret_payload_ciphertext IS NOT NULL;
+
+    INSERT INTO public.coach_athlete_audit_events (
+      event_id, actor_user_id, event_type, resource_type, resource_id, outcome, metadata
+    )
+    VALUES (
+      gen_random_uuid(), v_actor, 'invitation_invalidated', 'invitation',
+      p_invitation_id, 'active_relationship_exists', '{}'::jsonb
+    );
 
     PERFORM public.coach_athlete_complete_idempotency(
       v_actor, 'accept_coach_athlete_invitation', p_idempotency_key,
@@ -366,6 +433,17 @@ BEGIN
         AND i.status <> 'pending'
     )
     AND o.secret_payload_ciphertext IS NOT NULL;
+
+  -- Coach notification intent for the new relationship; same channel and shape as
+  -- the rejection intent, without any secret or personal data.
+  INSERT INTO public.notification_outbox (
+    event_id, channel, resource_type, resource_id, template_key, payload
+  )
+  VALUES (
+    gen_random_uuid(), 'email', 'relationship', v_relationship_id,
+    'coach_athlete_invitation_accepted',
+    jsonb_build_object('relationship_id', v_relationship_id)
+  );
 
   INSERT INTO public.coach_athlete_audit_events (
     event_id, actor_user_id, event_type, resource_type, resource_id, outcome, metadata
@@ -445,7 +523,7 @@ BEGIN
     SELECT 1 FROM public.coach_athlete_relationships AS r
     WHERE r.mapping_id = p_mapping_id AND r.status = 'active'
   ) THEN
-    v_result_code := 'active_relationship_exists';
+    v_result_code := 'relationship_must_be_revoked_first';
   ELSIF v_mapping.archived_at IS NOT NULL THEN
     v_result_code := 'already_archived';
   ELSE
@@ -496,7 +574,7 @@ BEGIN
   FROM public.coach_customer_athlete_mappings AS m
   WHERE m.id = p_mapping_id;
 
-  IF v_actor IS NULL OR v_locator.coach_user_id <> v_actor THEN
+  IF v_actor IS NULL OR v_locator.coach_user_id IS DISTINCT FROM v_actor THEN
     RETURN jsonb_build_object('code', 'mapping_unavailable');
   END IF;
 
