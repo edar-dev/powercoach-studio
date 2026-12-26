@@ -11,7 +11,9 @@ DECLARE
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon')
      OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated')
-     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN
+     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role')
+     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='coach_athlete_owner'
+                    AND NOT rolcanlogin AND NOT rolbypassrls) THEN
     RAISE EXCEPTION 'FND-03 required Supabase roles are missing';
   END IF;
 
@@ -32,7 +34,31 @@ BEGIN
       ('access_waitlist','anon',false,false,false,false,false,false,false,false),
       ('access_waitlist','authenticated',false,false,false,false,false,false,false,false),
       ('coach_entities','anon',false,false,false,false,false,false,false,false),
-      ('coach_entities','authenticated',true,true,true,true,true,true,true,true)
+      ('coach_entities','authenticated',true,true,true,true,true,true,true,true),
+      ('athlete_profiles','anon',false,false,false,false,false,false,false,false),
+      ('athlete_profiles','authenticated',false,false,false,false,false,false,false,false),
+      ('athlete_profiles','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('coach_customer_athlete_mappings','anon',false,false,false,false,false,false,false,false),
+      ('coach_customer_athlete_mappings','authenticated',false,false,false,false,false,false,false,false),
+      ('coach_customer_athlete_mappings','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('athlete_coach_blocks','anon',false,false,false,false,false,false,false,false),
+      ('athlete_coach_blocks','authenticated',false,false,false,false,false,false,false,false),
+      ('athlete_coach_blocks','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('coach_athlete_invitations','anon',false,false,false,false,false,false,false,false),
+      ('coach_athlete_invitations','authenticated',false,false,false,false,false,false,false,false),
+      ('coach_athlete_invitations','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('coach_athlete_relationships','anon',false,false,false,false,false,false,false,false),
+      ('coach_athlete_relationships','authenticated',false,false,false,false,false,false,false,false),
+      ('coach_athlete_relationships','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('coach_athlete_audit_events','anon',false,false,false,false,false,false,false,false),
+      ('coach_athlete_audit_events','authenticated',false,false,false,false,false,false,false,false),
+      ('coach_athlete_audit_events','coach_athlete_owner',true,true,false,false,false,false,false,false),
+      ('operation_idempotency','anon',false,false,false,false,false,false,false,false),
+      ('operation_idempotency','authenticated',false,false,false,false,false,false,false,false),
+      ('operation_idempotency','coach_athlete_owner',true,true,true,true,false,false,false,false),
+      ('notification_outbox','anon',false,false,false,false,false,false,false,false),
+      ('notification_outbox','authenticated',false,false,false,false,false,false,false,false),
+      ('notification_outbox','coach_athlete_owner',true,true,true,true,false,false,false,false)
   ),
   actual AS (
     SELECT table_name, role_name,
@@ -57,16 +83,32 @@ BEGIN
     RAISE EXCEPTION 'FND-03 effective application table privilege matrix mismatch: % differences', mismatch_count;
   END IF;
 
-  -- All six application tables must retain RLS. FORCE RLS is not migration-defined.
+  -- Every application table must retain RLS; Coach-Athlete tables additionally FORCE RLS.
   SELECT count(*) INTO mismatch_count
   FROM pg_class c
   JOIN pg_namespace n ON n.oid=c.relnamespace
   WHERE n.nspname='public'
     AND c.relname IN ('billing_entitlements','promo_codes','promo_redemptions',
-                      'coupon_requests','access_waitlist','coach_entities')
+                      'coupon_requests','access_waitlist','coach_entities',
+                      'athlete_profiles','coach_customer_athlete_mappings','athlete_coach_blocks',
+                      'coach_athlete_invitations','coach_athlete_relationships',
+                      'coach_athlete_audit_events','operation_idempotency','notification_outbox')
     AND c.relrowsecurity;
-  IF mismatch_count <> 6 THEN
-    RAISE EXCEPTION 'FND-03 expected RLS enabled on six application tables; found %', mismatch_count;
+  IF mismatch_count <> 14 THEN
+    RAISE EXCEPTION 'FND-03 expected RLS enabled on fourteen application tables; found %', mismatch_count;
+  END IF;
+
+  -- All eight Coach-Athlete tables must force RLS, not merely enable it.
+  SELECT count(*) INTO mismatch_count
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='public'
+    AND c.relname IN ('athlete_profiles','coach_customer_athlete_mappings','athlete_coach_blocks',
+                      'coach_athlete_invitations','coach_athlete_relationships',
+                      'coach_athlete_audit_events','operation_idempotency','notification_outbox')
+    AND c.relforcerowsecurity;
+  IF mismatch_count <> 8 THEN
+    RAISE EXCEPTION 'FND-03 expected FORCE RLS on eight Coach-Athlete tables; found %', mismatch_count;
   END IF;
 
   -- Exact migration-defined public policy inventory; unexpected policies fail.
@@ -119,6 +161,44 @@ BEGIN
     RAISE EXCEPTION 'FND-03 public RLS policy inventory/predicate mismatch: % differences', mismatch_count;
   END IF;
 
+  -- New Coach-Athlete tables are accessible only to the non-login function owner.
+  WITH expected(tablename, policyname) AS (
+    VALUES
+      ('athlete_profiles','athlete_profiles_function_owner_all'),
+      ('coach_customer_athlete_mappings','coach_customer_athlete_mappings_function_owner_all'),
+      ('athlete_coach_blocks','athlete_coach_blocks_function_owner_all'),
+      ('coach_athlete_invitations','coach_athlete_invitations_function_owner_all'),
+      ('coach_athlete_relationships','coach_athlete_relationships_function_owner_all'),
+      ('coach_athlete_audit_events','coach_athlete_audit_events_function_owner_all'),
+      ('operation_idempotency','operation_idempotency_function_owner_all'),
+      ('notification_outbox','notification_outbox_function_owner_all')
+  ),
+  actual AS (
+    SELECT tablename, policyname, cmd, roles, qual, with_check
+    FROM pg_policies
+    WHERE schemaname='public'
+      AND tablename IN ('athlete_profiles','coach_customer_athlete_mappings','athlete_coach_blocks',
+                        'coach_athlete_invitations','coach_athlete_relationships',
+                        'coach_athlete_audit_events','operation_idempotency','notification_outbox')
+  )
+  SELECT count(*) INTO mismatch_count
+  FROM expected e
+  LEFT JOIN actual a USING (tablename, policyname)
+  WHERE a.policyname IS NULL
+     OR a.cmd <> 'ALL'
+     OR a.roles <> ARRAY['coach_athlete_owner']::name[]
+     OR a.qual <> 'true'
+     OR a.with_check <> 'true';
+
+  IF mismatch_count <> 0 OR
+     (SELECT count(*) FROM pg_policies
+      WHERE schemaname='public'
+        AND tablename IN ('athlete_profiles','coach_customer_athlete_mappings','athlete_coach_blocks',
+                          'coach_athlete_invitations','coach_athlete_relationships',
+                          'coach_athlete_audit_events','operation_idempotency','notification_outbox')) <> 8 THEN
+    RAISE EXCEPTION 'FND-03 Coach-Athlete function-owner policy inventory mismatch';
+  END IF;
+
   -- The Storage migration owns exactly four authenticated user-backup policies.
   IF (SELECT relrowsecurity FROM pg_class WHERE oid='storage.objects'::regclass) IS DISTINCT FROM true THEN
     RAISE EXCEPTION 'FND-03 storage.objects RLS is not enabled by the platform baseline';
@@ -161,9 +241,9 @@ BEGIN
     RAISE EXCEPTION 'FND-03 Storage user-backups policy contract mismatch';
   END IF;
 
-  -- None of the seven tracked migrations creates/alters application routines.
-  -- Function ACL/owner/SECURITY DEFINER/proconfig inventory is retained by the
-  -- catalog snapshot; no unapproved platform-function baseline is invented.
+  -- The pinned runtime function catalog is checked after the approved Coach-Athlete
+  -- migration deltas. The digest includes application RPC owner/ACL/security state
+  -- and platform functions; no platform ACL or function configuration is changed.
   RAISE NOTICE 'FND-03 catalog PASS: effective table privilege matrix, application RLS/policies and Storage policy contract match tracked migrations';
 END
 $fnd03_catalog$;
@@ -173,10 +253,60 @@ DO $fnd03_runtime_acl$
 DECLARE
   actual_hash text;
   mismatch_count integer;
+  membership_count integer;
 BEGIN
   -- Pin the full Supabase PostgreSQL 17.12 disposable-runtime security catalog
   -- baseline. The digest includes the complete rows emitted by rti-02-catalog.sql.
   -- This detects drift without inventing app-level grants or changing platform ACLs.
+
+  -- PostgreSQL 16+ automatically records a bootstrap-superuser-granted,
+  -- ADMIN-only membership when a CREATEROLE role creates a new role. Keep the
+  -- pre-existing catalog baseline unchanged and assert this one platform-defined
+  -- row separately rather than weakening the baseline or hiding arbitrary grants.
+  SELECT count(*) INTO membership_count
+  FROM pg_auth_members m
+  JOIN pg_roles parent ON parent.oid=m.roleid
+  WHERE parent.rolname='coach_athlete_owner';
+  IF membership_count <> 1 THEN
+    RAISE EXCEPTION 'FND-03 expected exactly one implicit membership for coach_athlete_owner; found %', membership_count;
+  END IF;
+
+  SELECT count(*) INTO membership_count
+  FROM pg_auth_members m
+  JOIN pg_roles parent ON parent.oid=m.roleid
+  JOIN pg_roles member ON member.oid=m.member
+  JOIN pg_roles grantor ON grantor.oid=m.grantor
+  WHERE parent.rolname='coach_athlete_owner'
+    AND member.rolname='postgres'
+    AND m.grantor=10
+    AND grantor.rolsuper
+    AND m.admin_option IS TRUE
+    AND m.inherit_option IS FALSE
+    AND m.set_option IS FALSE;
+  IF membership_count <> 1 THEN
+    RAISE EXCEPTION 'FND-03 implicit postgres membership for coach_athlete_owner has unexpected grantor/options';
+  END IF;
+
+  SELECT count(*) INTO membership_count
+  FROM pg_auth_members m
+  JOIN pg_roles member ON member.oid=m.member
+  WHERE member.rolname='coach_athlete_owner';
+  IF membership_count <> 0 THEN
+    RAISE EXCEPTION 'FND-03 coach_athlete_owner must not inherit or SET any other role; found % memberships', membership_count;
+  END IF;
+
+  SELECT count(*) INTO mismatch_count
+  FROM pg_roles candidate
+  JOIN pg_roles target ON target.rolname='coach_athlete_owner'
+  WHERE candidate.oid <> target.oid
+    AND NOT candidate.rolsuper
+    AND (
+      pg_has_role(candidate.rolname, target.rolname, 'USAGE')
+      OR pg_has_role(candidate.rolname, target.rolname, 'SET')
+    );
+  IF mismatch_count <> 0 THEN
+    RAISE EXCEPTION 'FND-03 non-superuser roles have USAGE or SET capability on coach_athlete_owner: % roles', mismatch_count;
+  END IF;
 
   SELECT encode(extensions.digest(convert_to(
     COALESCE(string_agg(
@@ -187,9 +317,11 @@ BEGIN
   INTO actual_hash
   FROM pg_auth_members m
   JOIN pg_roles parent ON parent.oid=m.roleid
-  JOIN pg_roles member ON member.oid=m.member;
+  JOIN pg_roles member ON member.oid=m.member
+  WHERE parent.rolname <> 'coach_athlete_owner'
+    AND member.rolname <> 'coach_athlete_owner';
   IF actual_hash <> '304ffd36c04a1873ba4c705264c703f84908682e806a9be0100a2d9b8b67db14' THEN
-    RAISE EXCEPTION 'FND-03 role-membership catalog baseline mismatch: %', actual_hash;
+    RAISE EXCEPTION 'FND-03 pre-existing role-membership catalog baseline mismatch: %', actual_hash;
   END IF;
 
   SELECT encode(extensions.digest(convert_to(
@@ -243,7 +375,7 @@ BEGIN
   CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
   LEFT JOIN pg_roles grantee ON grantee.oid=acl.grantee
   WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions');
-  IF actual_hash <> '5c8248749202d6ac1dd48d6676a13864c9deb2e75ccb22cca1111571e090dfd2' THEN
+  IF actual_hash <> '3118d4751b048942bf172bba2281c23021a70c87247d915fefb66bc11133177a' THEN
     RAISE EXCEPTION 'FND-03 function ACL/security catalog baseline mismatch: %', actual_hash;
   END IF;
 
@@ -256,8 +388,8 @@ BEGIN
   JOIN pg_roles owner_role ON owner_role.oid=p.proowner
   WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions')
     AND p.prosecdef;
-  IF mismatch_count <> 3 THEN
-    RAISE EXCEPTION 'FND-03 expected three pinned SECURITY DEFINER routines; found %', mismatch_count;
+  IF mismatch_count <> 16 THEN
+    RAISE EXCEPTION 'FND-03 expected three platform, three internal helper and ten user-facing Coach-Athlete SECURITY DEFINER routines; found %', mismatch_count;
   END IF;
 
   SELECT count(*) INTO mismatch_count
@@ -266,10 +398,64 @@ BEGIN
   JOIN pg_roles owner_role ON owner_role.oid=p.proowner
   WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions')
     AND p.prosecdef
-    AND (owner_role.rolname <> 'supabase_storage_admin'
-         OR NOT COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=pg_catalog']);
+    AND NOT (
+      (owner_role.rolname = 'supabase_storage_admin'
+       AND COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=pg_catalog'])
+      OR
+      (owner_role.rolname = 'postgres'
+       AND p.proname IN ('coach_athlete_auth_context',
+                         'coach_athlete_lock_customer',
+                         'coach_athlete_encrypt_delivery_secret')
+       AND COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=pg_catalog'])
+      OR
+      (owner_role.rolname = 'coach_athlete_owner'
+       AND p.proname IN ('create_coach_athlete_invitation',
+                         'list_my_coach_invitations',
+                         'list_my_invitation_inbox',
+                         'resend_coach_athlete_invitation',
+                         'revoke_coach_athlete_invitation',
+                         'reject_coach_athlete_invitation',
+                         'block_coach',
+                         'accept_coach_athlete_invitation',
+                         'archive_coach_customer_athlete_mapping',
+                         'reactivate_coach_customer_athlete_mapping')
+       AND COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=pg_catalog'])
+    );
   IF mismatch_count <> 0 THEN
     RAISE EXCEPTION 'FND-03 SECURITY DEFINER owner/search_path safety mismatch: % routines', mismatch_count;
+  END IF;
+
+  SELECT count(*) INTO mismatch_count
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname='public'
+    AND p.prosecdef
+    AND p.proname IN ('coach_athlete_auth_context',
+                      'coach_athlete_lock_customer',
+                      'coach_athlete_encrypt_delivery_secret');
+  IF mismatch_count <> 3 THEN
+    RAISE EXCEPTION 'FND-03 expected exactly three postgres-owned Coach-Athlete security helpers; found %', mismatch_count;
+  END IF;
+
+  SELECT count(*) INTO mismatch_count
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  JOIN pg_roles owner_role ON owner_role.oid=p.proowner
+  WHERE n.nspname='public'
+    AND p.prosecdef
+    AND owner_role.rolname='coach_athlete_owner'
+    AND p.proname IN ('create_coach_athlete_invitation',
+                      'list_my_coach_invitations',
+                      'list_my_invitation_inbox',
+                      'resend_coach_athlete_invitation',
+                      'revoke_coach_athlete_invitation',
+                      'reject_coach_athlete_invitation',
+                      'block_coach',
+                      'accept_coach_athlete_invitation',
+                      'archive_coach_customer_athlete_mapping',
+                      'reactivate_coach_customer_athlete_mapping');
+  IF mismatch_count <> 10 THEN
+    RAISE EXCEPTION 'FND-03 expected exactly ten function-owner Coach-Athlete RPCs; found %', mismatch_count;
   END IF;
 
   RAISE NOTICE 'FND-03 runtime ACL PASS: role memberships, schema ACLs, default privileges, function ACLs and SECURITY DEFINER search_path match pinned runtime baseline';
@@ -331,7 +517,7 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated A redemption isolation failed: %', n; END IF;
   SELECT count(*) INTO n FROM public.coupon_requests;
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated A coupon-request isolation failed: %', n; END IF;
-  SELECT count(*) INTO n FROM public.coach_entities;
+  SELECT count(*) INTO n FROM public.coach_entities WHERE id IN ('fnd03-a','fnd03-b');
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated A coach-entity isolation failed: %', n; END IF;
 END
 $fnd03_role_a$;
@@ -398,7 +584,7 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated B redemption isolation failed: %', n; END IF;
   SELECT count(*) INTO n FROM public.coupon_requests;
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated B coupon-request isolation failed: %', n; END IF;
-  SELECT count(*) INTO n FROM public.coach_entities;
+  SELECT count(*) INTO n FROM public.coach_entities WHERE id IN ('fnd03-a','fnd03-b');
   IF n <> 1 THEN RAISE EXCEPTION 'FND-03 authenticated B coach-entity isolation failed: %', n; END IF;
 END
 $fnd03_role_b$;

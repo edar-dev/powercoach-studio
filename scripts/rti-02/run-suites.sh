@@ -19,7 +19,7 @@ mapfile -t pgtap_files < <(find "$RTI02_ROOT/supabase/tests" -type f -name '*.sq
 if [[ "${#pgtap_files[@]}" -eq 0 ]]; then
   record_suite "pgtap=Not Run (no executable pgTAP suite implemented)"
 else
-  rti02_run test-db "$bin" test db
+  (cd "$RTI02_RUNTIME_ROOT" && rti02_run test-db "$bin" test db)
   record_suite "pgtap=Run"
 fi
 
@@ -82,8 +82,8 @@ payload = {
     "evidence_log": "fnd02-catalog-assertions.log",
     "scope": [
         "exact public application table and column set",
-        "RLS enabled on all six migration-created public tables",
-        "exact seven-version tracked migration ledger",
+        "RLS enabled on all fourteen migration-created public application tables",
+        "exact tracked migration ledger including approved Coach-Athlete migrations",
         "required migration-defined indexes",
         "stored generated normalization columns",
         "approved coach_entities type check and composite primary key"
