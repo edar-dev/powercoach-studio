@@ -807,34 +807,64 @@ ALTER FUNCTION public.reject_coach_athlete_invitation(uuid, text)
 ALTER FUNCTION public.block_coach(uuid, text)
   OWNER TO coach_athlete_owner;
 
-REVOKE coach_athlete_owner FROM CURRENT_USER;
-REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
+-- Apply ACLs while acting as the dedicated function owner. In PostgreSQL 16+
+-- the migration executor must use the temporary SET ROLE membership before it
+-- is revoked; otherwise these owner-only ACL statements can become no-ops.
+SET ROLE coach_athlete_owner;
 
 REVOKE ALL ON FUNCTION public.create_coach_athlete_invitation(text, text, text, text)
-  FROM PUBLIC, anon;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.create_coach_athlete_invitation(text, text, text, text)
   TO authenticated;
 REVOKE ALL ON FUNCTION public.list_my_coach_invitations(timestamptz, uuid, text, integer)
-  FROM PUBLIC, anon;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.list_my_coach_invitations(timestamptz, uuid, text, integer)
   TO authenticated;
 REVOKE ALL ON FUNCTION public.list_my_invitation_inbox(timestamptz, uuid, integer)
-  FROM PUBLIC, anon;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.list_my_invitation_inbox(timestamptz, uuid, integer)
   TO authenticated;
 REVOKE ALL ON FUNCTION public.resend_coach_athlete_invitation(uuid, text)
-  FROM PUBLIC, anon;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.resend_coach_athlete_invitation(uuid, text)
   TO authenticated;
 REVOKE ALL ON FUNCTION public.revoke_coach_athlete_invitation(uuid, text)
-  FROM PUBLIC, anon;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.revoke_coach_athlete_invitation(uuid, text)
   TO authenticated;
 REVOKE ALL ON FUNCTION public.reject_coach_athlete_invitation(uuid, text)
-  FROM PUBLIC, anon;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.reject_coach_athlete_invitation(uuid, text)
   TO authenticated;
 REVOKE ALL ON FUNCTION public.block_coach(uuid, text)
-  FROM PUBLIC, anon;
+  FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.block_coach(uuid, text)
   TO authenticated;
+
+RESET ROLE;
+REVOKE coach_athlete_owner FROM CURRENT_USER;
+REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
+
+DO $coach_athlete_rpc_acl$
+DECLARE
+  v_function regprocedure;
+BEGIN
+  FOREACH v_function IN ARRAY ARRAY[
+    'public.create_coach_athlete_invitation(text,text,text,text)'::regprocedure,
+    'public.list_my_coach_invitations(timestamptz,uuid,text,integer)'::regprocedure,
+    'public.list_my_invitation_inbox(timestamptz,uuid,integer)'::regprocedure,
+    'public.resend_coach_athlete_invitation(uuid,text)'::regprocedure,
+    'public.revoke_coach_athlete_invitation(uuid,text)'::regprocedure,
+    'public.reject_coach_athlete_invitation(uuid,text)'::regprocedure,
+    'public.block_coach(uuid,text)'::regprocedure
+  ] LOOP
+    IF NOT has_function_privilege('authenticated', v_function, 'EXECUTE') THEN
+      RAISE EXCEPTION 'Authenticated role cannot execute Coach-Athlete RPC: %', v_function;
+    END IF;
+    IF has_function_privilege('anon', v_function, 'EXECUTE')
+       OR has_function_privilege('service_role', v_function, 'EXECUTE') THEN
+      RAISE EXCEPTION 'Coach-Athlete RPC unexpectedly executable by anon/service_role: %', v_function;
+    END IF;
+  END LOOP;
+END
+$coach_athlete_rpc_acl$;
