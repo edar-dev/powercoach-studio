@@ -1,5 +1,6 @@
 -- RTI-07: invitation and block commands.
--- Every mutation derives actor identity from auth.uid(), uses transaction-scoped
+-- Every mutation derives actor identity from the postgres-owned Auth context helper
+-- (auth.uid() resolved against auth.users), uses transaction-scoped
 -- coordination locks, writes an idempotency receipt and keeps delivery secrets encrypted.
 
 CREATE FUNCTION public.create_coach_athlete_invitation(
@@ -15,7 +16,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a);
   v_email text;
   v_request_hash bytea;
   v_idem record;
@@ -133,7 +134,7 @@ BEGIN
     END IF;
   END IF;
 
-  v_request_hash := extensions.digest(
+  v_request_hash := pg_catalog.sha256(
     pg_catalog.convert_to(
       pg_catalog.jsonb_build_object(
         'customer_id', p_customer_id,
@@ -141,8 +142,7 @@ BEGIN
         'message', p_message
       )::text,
       'UTF8'
-    ),
-    'sha256'
+    )
   );
 
   SELECT * INTO v_idem
@@ -173,8 +173,8 @@ BEGIN
     );
   END IF;
 
-  v_token := pg_catalog.encode(extensions.gen_random_bytes(32), 'hex');
-  v_token_hash := extensions.digest(pg_catalog.convert_to(v_token, 'UTF8'), 'sha256');
+  v_token := public.coach_athlete_generate_delivery_token();
+  v_token_hash := pg_catalog.sha256(pg_catalog.convert_to(v_token, 'UTF8'));
 
   BEGIN
     v_ciphertext := public.coach_athlete_encrypt_delivery_secret(v_token);
@@ -255,7 +255,7 @@ SET search_path = pg_catalog
 AS $function$
   SELECT i.id, i.customer_id, i.recipient_email, i.status, i.created_at, i.expires_at
   FROM public.coach_athlete_invitations AS i
-  WHERE i.coach_user_id = auth.uid()
+  WHERE i.coach_user_id = (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a)
     AND (p_status IS NULL OR i.status = p_status)
     AND (
       (p_cursor_created_at IS NULL AND p_cursor_id IS NULL)
@@ -324,7 +324,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a);
   v_email text;
   v_invite record;
   v_ciphertext bytea;
@@ -357,9 +357,8 @@ BEGIN
     RETURN jsonb_build_object('code', 'invitation_unavailable');
   END IF;
 
-  v_request_hash := extensions.digest(
-    convert_to(jsonb_build_object('invitation_id', p_invitation_id)::text, 'UTF8'),
-    'sha256'
+  v_request_hash := pg_catalog.sha256(
+    convert_to(jsonb_build_object('invitation_id', p_invitation_id)::text, 'UTF8')
   );
   SELECT * INTO v_idem
   FROM public.coach_athlete_claim_idempotency(
@@ -447,7 +446,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a);
   v_email text;
   v_invite record;
   v_idem record;
@@ -474,9 +473,8 @@ BEGIN
     RETURN jsonb_build_object('code', 'invitation_unavailable');
   END IF;
 
-  v_request_hash := extensions.digest(
-    convert_to(jsonb_build_object('invitation_id', p_invitation_id)::text, 'UTF8'),
-    'sha256'
+  v_request_hash := pg_catalog.sha256(
+    convert_to(jsonb_build_object('invitation_id', p_invitation_id)::text, 'UTF8')
   );
   SELECT * INTO v_idem
   FROM public.coach_athlete_claim_idempotency(
@@ -543,7 +541,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a);
   v_email text;
   v_confirmed_at timestamptz;
   v_invite record;
@@ -576,9 +574,8 @@ BEGIN
     RETURN jsonb_build_object('code', 'invitation_unavailable');
   END IF;
 
-  v_request_hash := extensions.digest(
-    convert_to(jsonb_build_object('invitation_id', p_invitation_id)::text, 'UTF8'),
-    'sha256'
+  v_request_hash := pg_catalog.sha256(
+    convert_to(jsonb_build_object('invitation_id', p_invitation_id)::text, 'UTF8')
   );
   SELECT * INTO v_idem
   FROM public.coach_athlete_claim_idempotency(
@@ -652,7 +649,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a);
   v_email text;
   v_invite record;
   v_auth_email text;
@@ -729,9 +726,8 @@ BEGIN
     RETURN jsonb_build_object('code', 'block_unavailable');
   END IF;
 
-  v_request_hash := extensions.digest(
-    convert_to(jsonb_build_object('invitation_id', p_invitation_id)::text, 'UTF8'),
-    'sha256'
+  v_request_hash := pg_catalog.sha256(
+    convert_to(jsonb_build_object('invitation_id', p_invitation_id)::text, 'UTF8')
   );
   SELECT * INTO v_idem
   FROM public.coach_athlete_claim_idempotency(

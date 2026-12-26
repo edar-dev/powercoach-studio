@@ -14,7 +14,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a);
   v_locator record;
   v_invite record;
   v_auth_email text;
@@ -79,20 +79,19 @@ BEGIN
      OR v_invite.status <> 'pending'
      OR v_confirmed_at IS NULL
      OR lower(btrim(v_auth_email)) <> v_invite.recipient_email_normalized
-     OR extensions.digest(convert_to(p_raw_token, 'UTF8'), 'sha256')
+     OR pg_catalog.sha256(convert_to(p_raw_token, 'UTF8'))
           IS DISTINCT FROM v_invite.token_hash THEN
     RETURN jsonb_build_object('code', 'invitation_unavailable');
   END IF;
 
-  v_request_hash := extensions.digest(
+  v_request_hash := pg_catalog.sha256(
     convert_to(
       jsonb_build_object(
         'invitation_id', p_invitation_id,
-        'token_hash', encode(extensions.digest(convert_to(p_raw_token, 'UTF8'), 'sha256'), 'hex')
+        'token_hash', encode(pg_catalog.sha256(convert_to(p_raw_token, 'UTF8')), 'hex')
       )::text,
       'UTF8'
-    ),
-    'sha256'
+    )
   );
 
   SELECT * INTO v_idem
@@ -401,7 +400,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a);
   v_locator record;
   v_mapping record;
   v_idem record;
@@ -428,9 +427,8 @@ BEGIN
   WHERE m.id = p_mapping_id
   FOR UPDATE;
 
-  v_request_hash := extensions.digest(
-    convert_to(jsonb_build_object('mapping_id', p_mapping_id)::text, 'UTF8'),
-    'sha256'
+  v_request_hash := pg_catalog.sha256(
+    convert_to(jsonb_build_object('mapping_id', p_mapping_id)::text, 'UTF8')
   );
   SELECT * INTO v_idem
   FROM public.coach_athlete_claim_idempotency(
@@ -485,7 +483,7 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
 DECLARE
-  v_actor uuid := auth.uid();
+  v_actor uuid := (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a);
   v_locator record;
   v_customer_ok boolean;
   v_mapping record;
@@ -517,9 +515,8 @@ BEGIN
   WHERE m.id = p_mapping_id
   FOR UPDATE;
 
-  v_request_hash := extensions.digest(
-    convert_to(jsonb_build_object('mapping_id', p_mapping_id)::text, 'UTF8'),
-    'sha256'
+  v_request_hash := pg_catalog.sha256(
+    convert_to(jsonb_build_object('mapping_id', p_mapping_id)::text, 'UTF8')
   );
   SELECT * INTO v_idem
   FROM public.coach_athlete_claim_idempotency(
@@ -645,12 +642,46 @@ REVOKE ALL ON FUNCTION public.coach_athlete_encrypt_delivery_secret(text)
   FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.coach_athlete_encrypt_delivery_secret(text)
   TO coach_athlete_owner;
+REVOKE ALL ON FUNCTION public.coach_athlete_generate_delivery_token()
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.coach_athlete_generate_delivery_token()
+  TO coach_athlete_owner;
 
 REVOKE ALL ON FUNCTION public.prevent_coach_athlete_mapping_identity_change()
   FROM PUBLIC, anon, authenticated, service_role, coach_athlete_owner;
 REVOKE ALL ON FUNCTION public.guard_coach_athlete_invitation_update()
   FROM PUBLIC, anon, authenticated, service_role, coach_athlete_owner;
 
+-- Only the temporary SET ROLE grant above is revoked here. The PostgreSQL 16+
+-- implicit ADMIN-only membership created by CREATE ROLE is owned by the bootstrap
+-- superuser and cannot be revoked by the executor; FND-03 asserts it separately.
 REVOKE coach_athlete_owner FROM CURRENT_USER;
-REVOKE coach_athlete_owner FROM postgres;
 REVOKE CREATE ON SCHEMA public FROM coach_athlete_owner;
+
+DO $coach_athlete_protected_schema_boundary$
+DECLARE
+  v_function regprocedure;
+BEGIN
+  IF has_schema_privilege('coach_athlete_owner', 'auth', 'USAGE')
+     OR has_schema_privilege('coach_athlete_owner', 'extensions', 'USAGE')
+     OR has_schema_privilege('coach_athlete_owner', 'vault', 'USAGE')
+     OR has_schema_privilege('coach_athlete_owner', 'public', 'CREATE') THEN
+    RAISE EXCEPTION 'coach_athlete_owner must not have USAGE on auth/extensions/vault or CREATE on public';
+  END IF;
+
+  FOREACH v_function IN ARRAY ARRAY[
+    'public.coach_athlete_auth_context()'::regprocedure,
+    'public.coach_athlete_lock_customer(uuid,text)'::regprocedure,
+    'public.coach_athlete_encrypt_delivery_secret(text)'::regprocedure,
+    'public.coach_athlete_generate_delivery_token()'::regprocedure
+  ] LOOP
+    IF has_function_privilege('anon', v_function, 'EXECUTE')
+       OR has_function_privilege('authenticated', v_function, 'EXECUTE')
+       OR has_function_privilege('service_role', v_function, 'EXECUTE')
+       OR NOT has_function_privilege('coach_athlete_owner', v_function, 'EXECUTE')
+       OR pg_get_userbyid((SELECT proowner FROM pg_proc WHERE oid = v_function)) <> 'postgres' THEN
+      RAISE EXCEPTION 'Coach-Athlete protected-schema helper ACL/owner mismatch: %', v_function;
+    END IF;
+  END LOOP;
+END
+$coach_athlete_protected_schema_boundary$;

@@ -1,15 +1,25 @@
 -- RTI-06: narrow server-only helpers and the common idempotency envelope.
 -- Customer/Auth access helpers are separately owned by postgres so the application
 -- function owner never receives direct access to auth.users or coach_entities.
+--
+-- coach_athlete_owner deliberately has no USAGE on the auth or extensions schemas.
+-- On the pinned Supabase runtime the auth schema is owned by supabase_admin and the
+-- migration executor (postgres) holds USAGE without grant option, so a GRANT to the
+-- function owner would be a warning-only no-op. Every protected-schema access the
+-- RPCs need therefore goes through the postgres-owned helpers below, executable
+-- only by coach_athlete_owner. SHA-256 uses core pg_catalog.sha256(), which needs
+-- no schema privilege.
 
+-- The only path to the caller's identity: the Auth subject of the current request,
+-- resolved against auth.users. No row means no authenticated actor.
 CREATE FUNCTION public.coach_athlete_auth_context()
-RETURNS TABLE (email text, email_confirmed_at timestamptz)
+RETURNS TABLE (user_id uuid, email text, email_confirmed_at timestamptz)
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
-  SELECT u.email, u.email_confirmed_at
+  SELECT u.id, u.email, u.email_confirmed_at
   FROM auth.users AS u
   WHERE u.id = auth.uid()
 $function$;
@@ -104,6 +114,24 @@ REVOKE ALL ON FUNCTION public.coach_athlete_encrypt_delivery_secret(text)
 GRANT EXECUTE ON FUNCTION public.coach_athlete_encrypt_delivery_secret(text)
   TO coach_athlete_owner;
 
+-- Fixed-size invitation delivery token: 32 random bytes from pgcrypto, hex encoded.
+-- No parameters, so a caller cannot widen it into a general random-bytes primitive.
+CREATE FUNCTION public.coach_athlete_generate_delivery_token()
+RETURNS text
+LANGUAGE sql
+VOLATILE
+SECURITY DEFINER
+SET search_path = pg_catalog
+AS $function$
+  SELECT pg_catalog.encode(extensions.gen_random_bytes(32), 'hex')
+$function$;
+
+ALTER FUNCTION public.coach_athlete_generate_delivery_token() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.coach_athlete_generate_delivery_token()
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.coach_athlete_generate_delivery_token()
+  TO coach_athlete_owner;
+
 CREATE FUNCTION public.coach_athlete_claim_idempotency(
   p_actor_user_id uuid,
   p_operation text,
@@ -128,7 +156,7 @@ DECLARE
   v_resource_id uuid;
   v_completed_at timestamptz;
 BEGIN
-  IF p_actor_user_id IS DISTINCT FROM auth.uid()
+  IF p_actor_user_id IS DISTINCT FROM (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a)
      OR p_operation IS NULL OR p_operation = ''
      OR p_idempotency_key IS NULL OR char_length(p_idempotency_key) NOT BETWEEN 1 AND 200
      OR p_request_hash IS NULL OR octet_length(p_request_hash) <> 32 THEN
@@ -190,7 +218,7 @@ AS $function$
 DECLARE
   v_updated integer;
 BEGIN
-  IF p_actor_user_id IS DISTINCT FROM auth.uid()
+  IF p_actor_user_id IS DISTINCT FROM (SELECT a.user_id FROM public.coach_athlete_auth_context() AS a)
      OR p_result_code IS NULL OR p_result_code = '' THEN
     RAISE EXCEPTION 'invalid_idempotency_completion' USING ERRCODE = '22023';
   END IF;
@@ -236,6 +264,10 @@ DECLARE
   v_function regprocedure;
 BEGIN
   FOREACH v_function IN ARRAY ARRAY[
+    'public.coach_athlete_auth_context()'::regprocedure,
+    'public.coach_athlete_lock_customer(uuid,text)'::regprocedure,
+    'public.coach_athlete_encrypt_delivery_secret(text)'::regprocedure,
+    'public.coach_athlete_generate_delivery_token()'::regprocedure,
     'public.coach_athlete_claim_idempotency(uuid,text,text,bytea)'::regprocedure,
     'public.coach_athlete_complete_idempotency(uuid,text,text,text,uuid)'::regprocedure
   ] LOOP
@@ -248,5 +280,12 @@ BEGIN
       RAISE EXCEPTION 'Coach-Athlete owner cannot execute its internal helper: %', v_function;
     END IF;
   END LOOP;
+
+  -- The helper model above is the only protected-schema path for the function owner.
+  IF has_schema_privilege('coach_athlete_owner', 'auth', 'USAGE')
+     OR has_schema_privilege('coach_athlete_owner', 'extensions', 'USAGE')
+     OR has_schema_privilege('coach_athlete_owner', 'vault', 'USAGE') THEN
+    RAISE EXCEPTION 'coach_athlete_owner must not have USAGE on auth, extensions or vault';
+  END IF;
 END
 $coach_athlete_helper_acl$;

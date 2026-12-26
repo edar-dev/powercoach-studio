@@ -375,7 +375,11 @@ BEGIN
   CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
   LEFT JOIN pg_roles grantee ON grantee.oid=acl.grantee
   WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions');
-  IF actual_hash <> '3118d4751b048942bf172bba2281c23021a70c87247d915fefb66bc11133177a' THEN
+  -- Baseline 3118d475... plus exactly two rows for the postgres-owned
+  -- coach_athlete_generate_delivery_token() helper (SECURITY DEFINER,
+  -- search_path=pg_catalog, EXECUTE only postgres and coach_athlete_owner) added by
+  -- the RPC protected-schema fix; every other function row is unchanged.
+  IF actual_hash <> 'a4fabc1a5ccc30c49cf937d82d57979d6ebd01313f6e75b23c4964cf36f7c9bb' THEN
     RAISE EXCEPTION 'FND-03 function ACL/security catalog baseline mismatch: %', actual_hash;
   END IF;
 
@@ -388,8 +392,8 @@ BEGIN
   JOIN pg_roles owner_role ON owner_role.oid=p.proowner
   WHERE n.nspname IN ('public', 'storage', 'auth', 'extensions')
     AND p.prosecdef;
-  IF mismatch_count <> 16 THEN
-    RAISE EXCEPTION 'FND-03 expected three platform, three internal helper and ten user-facing Coach-Athlete SECURITY DEFINER routines; found %', mismatch_count;
+  IF mismatch_count <> 17 THEN
+    RAISE EXCEPTION 'FND-03 expected three platform, four internal helper and ten user-facing Coach-Athlete SECURITY DEFINER routines; found %', mismatch_count;
   END IF;
 
   SELECT count(*) INTO mismatch_count
@@ -405,7 +409,8 @@ BEGIN
       (owner_role.rolname = 'postgres'
        AND p.proname IN ('coach_athlete_auth_context',
                          'coach_athlete_lock_customer',
-                         'coach_athlete_encrypt_delivery_secret')
+                         'coach_athlete_encrypt_delivery_secret',
+                         'coach_athlete_generate_delivery_token')
        AND COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=pg_catalog'])
       OR
       (owner_role.rolname = 'coach_athlete_owner'
@@ -432,9 +437,10 @@ BEGIN
     AND p.prosecdef
     AND p.proname IN ('coach_athlete_auth_context',
                       'coach_athlete_lock_customer',
-                      'coach_athlete_encrypt_delivery_secret');
-  IF mismatch_count <> 3 THEN
-    RAISE EXCEPTION 'FND-03 expected exactly three postgres-owned Coach-Athlete security helpers; found %', mismatch_count;
+                      'coach_athlete_encrypt_delivery_secret',
+                      'coach_athlete_generate_delivery_token');
+  IF mismatch_count <> 4 THEN
+    RAISE EXCEPTION 'FND-03 expected exactly four postgres-owned Coach-Athlete security helpers; found %', mismatch_count;
   END IF;
 
   SELECT count(*) INTO mismatch_count

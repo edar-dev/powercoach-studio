@@ -47,7 +47,7 @@ payload = {
     "function_security": {
         "tracked_migration_routine_ddl": "approved Coach-Athlete migrations create and alter application routines; complete owner, ACL and security configuration is pinned in the post-migration catalog digest",
         "catalog_evidence": "Complete function owner, ACL, SECURITY DEFINER, volatility and proconfig/search_path catalog is asserted against the pinned PostgreSQL 17.12 runtime baseline",
-        "security_definer_assertion": "Exactly sixteen SECURITY DEFINER routines: three platform routines, three internal Coach-Athlete helpers and ten user-facing Coach-Athlete RPCs; ownership and fixed search_path are asserted by category",
+        "security_definer_assertion": "Exactly seventeen SECURITY DEFINER routines: three platform routines, four postgres-owned Coach-Athlete protected-schema helpers and ten user-facing Coach-Athlete RPCs; ownership and fixed search_path are asserted by category",
         "assertion_boundary": "These are platform-runtime regression assertions, not application routine requirements; no platform ACL or function configuration is changed."
     },
     "schema_and_default_privileges": "Complete role membership, schema ACL and default privilege catalogs are asserted against retained PostgreSQL 17.12 runtime baseline hashes; no grants are changed.",
