@@ -468,3 +468,9 @@ This removes the infrastructure-design blocker: a local disposable Supabase runt
 Creating the workflow, pinning the CLI, adding executable database tests and adding a concurrency harness are CI/test-infrastructure implementation tasks. They are outside this documentation-only preparation PR and require a separately started implementation phase. Until that work is authorized and executed, all runtime checks remain `Not run`, not `Verified`.
 
 No workflow, CLI pin, test, migration, hosted resource or remote database change was created or executed by this proposal.
+
+## 16. CA-03/CA-04 suite execution status — 2026-12-26
+
+The workflow, CLI pin and harness from §15 now also run the CA-03/CA-04 suites required by §§6.3–6.4 (registry IDs `CA34-*`, see `coach-athlete-rti-02-harness.md`). The §6.4 races are exercised by `CA34-CONCURRENCY` with independent PostgreSQL sessions, a gate barrier and recorded lock-wait evidence. The critical RLS suite (§6.2) remains a separate gate and is not part of this status.
+
+Results on the pinned disposable runtime and the open defects are recorded in `coach-athlete-ca03-ca04-verification-matrix.md`. While any mandatory CA34 suite is not Pass, the registry keeps the overall result Blocked and **CA-02 is not closed**. This section changes no acceptance criterion.
