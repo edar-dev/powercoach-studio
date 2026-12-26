@@ -5,7 +5,7 @@
 -- no migration or production code path contains a fault hook.
 BEGIN;
 \ir helpers/ca34_fixtures.psql
-SELECT plan(10);
+SELECT plan(14);
 
 CREATE TEMP TABLE ca34_ids (k text PRIMARY KEY, id uuid NOT NULL) ON COMMIT DROP;
 CREATE FUNCTION pg_temp.aid(p_key text) RETURNS uuid LANGUAGE sql AS $$ SELECT id FROM ca34_ids WHERE k = p_key $$;
@@ -62,6 +62,28 @@ BEGIN
   DELETE FROM public.coach_entities WHERE user_id = c1 AND id = 'atm-gone';
   p := pg_temp.ca34_profile(pg_temp.ca34_user('00000000-0000-4000-8107-0000000000b5', 'ca34.atm.b5@example.test'));
   INSERT INTO ca34_ids VALUES ('map', pg_temp.ca34_mapping(c1, 'atm-map', p));
+
+  -- D-2: a second first-time acceptance for the outbox fault.
+  PERFORM pg_temp.ca34_user('00000000-0000-4000-8107-0000000000a6', 'ca34.atm.a6@example.test');
+  PERFORM pg_temp.ca34_customer(c1, 'atm-outbox');
+  INSERT INTO ca34_ids VALUES ('outbox', pg_temp.ca34_invite(c1, 'atm-outbox', 'ca34.atm.a6@example.test', 'atm-tok-outbox'));
+
+  -- D-3 branches: customer_unavailable, active_relationship_exists, coach_blocked.
+  PERFORM pg_temp.ca34_user('00000000-0000-4000-8107-0000000000a7', 'ca34.atm.a7@example.test');
+  PERFORM pg_temp.ca34_customer(c1, 'atm-gone2');
+  INSERT INTO ca34_ids VALUES ('gone2', pg_temp.ca34_invite(c1, 'atm-gone2', 'ca34.atm.a7@example.test', 'atm-tok-gone2'));
+  DELETE FROM public.coach_entities WHERE user_id = c1 AND id = 'atm-gone2';
+
+  p := pg_temp.ca34_profile(pg_temp.ca34_user('00000000-0000-4000-8107-0000000000a8', 'ca34.atm.a8@example.test'));
+  PERFORM pg_temp.ca34_customer(c1, 'atm-rel');
+  PERFORM pg_temp.ca34_relationship(c1, 'atm-rel', p, pg_temp.ca34_mapping(c1, 'atm-rel', p), 'ca34.atm.a8@example.test');
+  PERFORM pg_temp.ca34_customer(c2, 'atm-rel-c2');
+  INSERT INTO ca34_ids VALUES ('active', pg_temp.ca34_invite(c2, 'atm-rel-c2', 'ca34.atm.a8@example.test', 'atm-tok-active'));
+
+  p := pg_temp.ca34_profile(pg_temp.ca34_user('00000000-0000-4000-8107-0000000000a9', 'ca34.atm.a9@example.test'));
+  INSERT INTO public.athlete_coach_blocks (athlete_profile_id, coach_user_id) VALUES (p, c1);
+  PERFORM pg_temp.ca34_customer(c1, 'atm-blocked');
+  INSERT INTO ca34_ids VALUES ('blocked', pg_temp.ca34_invite(c1, 'atm-blocked', 'ca34.atm.a9@example.test', 'atm-tok-blocked'));
 END
 $fixtures$;
 
@@ -144,6 +166,39 @@ SELECT ok(
   AND pg_temp.ca34_delta('react') = pg_temp.ca34_expect()
   AND (SELECT archived_at IS NOT NULL FROM public.coach_customer_athlete_mappings WHERE id = pg_temp.aid('map')),
   '[AC-TX-01] reactivation fault leaves the mapping archived and writes no receipt');
+
+-- D-2: the success outbox intent commits only with everything else ---------------------------
+SELECT pg_temp.ca34_snap('outbox');
+SELECT pg_temp.arm('notification_outbox');
+SELECT pg_temp.ca34_accept('outbox', '00000000-0000-4000-8107-0000000000a6', pg_temp.aid('outbox'), 'atm-tok-outbox', 'atm-k-outbox');
+SELECT pg_temp.disarm('notification_outbox');
+SELECT ok(
+  pg_temp.faulted('outbox')
+  AND pg_temp.ca34_delta('outbox') = pg_temp.ca34_expect()
+  AND (SELECT status FROM public.coach_athlete_invitations WHERE id = pg_temp.aid('outbox')) = 'pending'
+  AND NOT EXISTS (SELECT 1 FROM public.athlete_profiles WHERE user_id = '00000000-0000-4000-8107-0000000000a6'),
+  '[D-2,AC-TX-01] a failing relationship outbox insert rolls back profile, mapping, relationship, transitions, audit and receipt');
+
+-- D-3: the audit row of each committed rejection is atomic with invalidation and receipt -------
+SELECT pg_temp.ca34_snap('d3');
+SELECT pg_temp.arm('coach_athlete_audit_events');
+SELECT pg_temp.ca34_accept('d3-customer', '00000000-0000-4000-8107-0000000000a7', pg_temp.aid('gone2'), 'atm-tok-gone2', 'atm-k-d3-1');
+SELECT pg_temp.ca34_accept('d3-active', '00000000-0000-4000-8107-0000000000a8', pg_temp.aid('active'), 'atm-tok-active', 'atm-k-d3-2');
+SELECT pg_temp.ca34_accept('d3-blocked', '00000000-0000-4000-8107-0000000000a9', pg_temp.aid('blocked'), 'atm-tok-blocked', 'atm-k-d3-3');
+SELECT pg_temp.disarm('coach_athlete_audit_events');
+SELECT ok(
+  pg_temp.faulted('d3-customer')
+  AND (SELECT status FROM public.coach_athlete_invitations WHERE id = pg_temp.aid('gone2')) = 'pending',
+  '[D-3,AC-TX-01] customer_unavailable audit fault undoes the invalidation and receipt');
+SELECT ok(
+  pg_temp.faulted('d3-active')
+  AND (SELECT status FROM public.coach_athlete_invitations WHERE id = pg_temp.aid('active')) = 'pending',
+  '[D-3,AC-TX-01] active_relationship_exists audit fault undoes the invalidation and receipt');
+SELECT ok(
+  pg_temp.faulted('d3-blocked')
+  AND (SELECT status FROM public.coach_athlete_invitations WHERE id = pg_temp.aid('blocked')) = 'pending'
+  AND pg_temp.ca34_delta('d3') = pg_temp.ca34_expect(),
+  '[D-3,AC-TX-01] coach_blocked audit fault undoes the invalidation and receipt; the three faults wrote nothing');
 
 -- Hygiene: no fault hook survives -------------------------------------------------------------------
 SELECT is(

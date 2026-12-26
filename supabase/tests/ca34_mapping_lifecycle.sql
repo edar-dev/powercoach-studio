@@ -3,7 +3,7 @@
 -- the transaction is rolled back.
 BEGIN;
 \ir helpers/ca34_fixtures.psql
-SELECT plan(20);
+SELECT plan(23);
 
 CREATE TEMP TABLE ca34_ids (k text PRIMARY KEY, id uuid NOT NULL) ON COMMIT DROP;
 
@@ -54,6 +54,8 @@ CREATE FUNCTION pg_temp.mrow(p_key text) RETURNS jsonb LANGUAGE sql AS $$
 $$;
 INSERT INTO ca34_results (k, r) SELECT 'm_rel-before', pg_temp.mrow('m_rel');
 INSERT INTO ca34_results (k, r) SELECT 'm1-before', pg_temp.mrow('m1');
+INSERT INTO ca34_results (k, r)
+SELECT 'rel-before', to_jsonb(r) FROM public.coach_athlete_relationships r WHERE r.mapping_id = pg_temp.mid('m_rel');
 
 -- Archive ----------------------------------------------------------------------------------
 SELECT pg_temp.ca34_snap('rel');
@@ -65,8 +67,12 @@ SELECT ok(
 SELECT is(pg_temp.ca34_code('rel'), 'relationship_must_be_revoked_first',
   '[AC-MAP-04,RTI §8] archive refusal uses the contract outcome relationship_must_be_revoked_first');
 SELECT ok(
-  (pg_temp.ca34_delta('rel') - 'audit_events' - 'idempotency') = (pg_temp.ca34_expect() - 'audit_events' - 'idempotency'),
-  '[AC-MAP-04] refused archive changes no mapping, relationship, profile or invitation');
+  pg_temp.ca34_delta('rel') = pg_temp.ca34_expect('{"audit_events":1,"idempotency":1}')
+  AND (SELECT to_jsonb(r) FROM public.coach_athlete_relationships r WHERE r.mapping_id = pg_temp.mid('m_rel'))
+      = pg_temp.ca34_r('rel-before')
+  AND (SELECT outcome FROM public.coach_athlete_audit_events
+       WHERE resource_id = pg_temp.mid('m_rel') AND event_type = 'mapping_archive') = 'relationship_must_be_revoked_first',
+  '[D-4,AC-MAP-04] refused archive leaves mapping and Active relationship identical; only its audit row and receipt are written');
 
 SELECT pg_temp.ca34_snap('arch');
 SELECT pg_temp.ca34_archive('arch', '00000000-0000-4000-8104-0000000000c1', pg_temp.mid('m1'), 'map-k-arch');
@@ -82,7 +88,10 @@ SELECT is(pg_temp.ca34_code('arch-again'), 'already_archived', '[ID-032] archivi
 SELECT pg_temp.ca34_snap('foreign');
 SELECT pg_temp.ca34_archive('arch-other', '00000000-0000-4000-8104-0000000000c2', pg_temp.mid('m2'), 'map-k-arch-other');
 SELECT pg_temp.ca34_archive('arch-missing', '00000000-0000-4000-8104-0000000000c1', '00000000-0000-4000-8104-00000000dead', 'map-k-arch-missing');
+SELECT pg_temp.ca34_snap('react-other');
 SELECT pg_temp.ca34_reactivate('react-other', '00000000-0000-4000-8104-0000000000c2', pg_temp.mid('m2'), 'map-k-react-other');
+INSERT INTO ca34_snapshots (k, v) VALUES ('react-other-after', pg_temp.ca34_counts());
+SELECT pg_temp.ca34_snap('react-missing');
 SELECT pg_temp.ca34_reactivate('react-missing', '00000000-0000-4000-8104-0000000000c1', '00000000-0000-4000-8104-00000000dead', 'map-k-react-missing');
 SELECT ok(
   pg_temp.ca34_code('arch-other') = 'mapping_unavailable' AND pg_temp.ca34_code('react-other') = 'mapping_unavailable',
@@ -93,6 +102,14 @@ SELECT ok(
   '[ID-034] archive of an unknown mapping is indistinguishable from another Coach''s mapping');
 SELECT is(pg_temp.ca34_code('react-missing'), 'mapping_unavailable',
   '[ID-034] reactivation of an unknown mapping is indistinguishable from another Coach''s mapping');
+SELECT ok(
+  pg_temp.ca34_r('react-missing') = pg_temp.ca34_r('react-other')
+  AND pg_temp.ca34_r('react-missing') = '{"code": "mapping_unavailable"}'::jsonb,
+  '[D-5,ID-034] missing and foreign mapping reactivation return byte-identical responses');
+SELECT is(pg_temp.ca34_delta('react-missing'), pg_temp.ca34_expect(),
+  '[D-5,ID-034] reactivation of a missing mapping writes no row in any table (no audit, no receipt)');
+SELECT is(pg_temp.ca34_snapv('react-other-after'), pg_temp.ca34_snapv('react-other'),
+  '[D-5,SEC-002] reactivation of another Coach''s mapping writes no row in any table');
 SELECT is(pg_temp.ca34_delta('foreign'), pg_temp.ca34_expect(),
   '[SEC-002,ID-034] foreign/unknown mapping commands write nothing, not even audit or receipts');
 

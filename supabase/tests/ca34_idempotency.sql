@@ -4,7 +4,7 @@
 -- only; the transaction is rolled back.
 BEGIN;
 \ir helpers/ca34_fixtures.psql
-SELECT plan(19);
+SELECT plan(21);
 
 CREATE TEMP TABLE ca34_ids (k text PRIMARY KEY, id uuid NOT NULL) ON COMMIT DROP;
 CREATE FUNCTION pg_temp.iid(p_key text) RETURNS uuid LANGUAGE sql AS $$ SELECT id FROM ca34_ids WHERE k = p_key $$;
@@ -41,6 +41,8 @@ BEGIN
   INSERT INTO ca34_ids VALUES ('accept', pg_temp.ca34_invite(c1, 'idm-accept', 'ca34.idm.a1@example.test', 'idm-tok-accept'));
   PERFORM pg_temp.ca34_profile('00000000-0000-4000-8106-0000000000a3');
   INSERT INTO ca34_ids VALUES ('block', pg_temp.ca34_invite(c1, 'idm-block', 'ca34.idm.a3@example.test', 'idm-tok-block'));
+  PERFORM pg_temp.ca34_customer(c2, 'idm-block-c2');
+  INSERT INTO ca34_ids VALUES ('block_c2', pg_temp.ca34_invite(c2, 'idm-block-c2', 'ca34.idm.a3@example.test', 'idm-tok-block-c2'));
   INSERT INTO ca34_ids VALUES ('expired', pg_temp.ca34_invite(c1, 'idm-expired', 'ca34.idm.a4@example.test', 'idm-tok-expired', interval '8 days'));
   INSERT INTO ca34_ids VALUES ('gone', pg_temp.ca34_invite(c1, 'idm-cust-gone', 'ca34.idm.a5@example.test', 'idm-tok-gone'));
   DELETE FROM public.coach_entities WHERE user_id = c1 AND id = 'idm-cust-gone';
@@ -114,8 +116,12 @@ SELECT ok(
 SELECT pg_temp.ca34_accept('accept', '00000000-0000-4000-8106-0000000000a1', pg_temp.iid('accept'), 'idm-tok-accept', 'idm-k-accept');
 SELECT pg_temp.ca34_snap('accept-replay');
 SELECT pg_temp.ca34_accept('accept-replay', '00000000-0000-4000-8106-0000000000a1', pg_temp.iid('accept'), 'idm-tok-accept', 'idm-k-accept');
-SELECT is(pg_temp.ca34_code('accept-replay'), 'accepted',
-  '[IDEM-001,ID-028,Contract §6] accept replay with the same key returns the same logical outcome (accepted)');
+SELECT ok(
+  pg_temp.ca34_code('accept-replay') = 'accepted'
+  AND (pg_temp.ca34_r('accept-replay') ->> 'replayed')::boolean
+  AND pg_temp.ca34_r('accept-replay') ->> 'relationship_id' = pg_temp.ca34_r('accept') ->> 'relationship_id'
+  AND pg_temp.ca34_r('accept-replay') ->> 'status' = 'active',
+  '[D-1,IDEM-001,ID-028] accept replay returns accepted with the same relationship and its current status');
 SELECT ok(
   pg_temp.ca34_code('accept') = 'accepted'
   AND pg_temp.ca34_delta('accept-replay') = pg_temp.ca34_expect()
@@ -136,10 +142,10 @@ SET status = 'revoked', revoked_at = now(), revoked_by = '00000000-0000-4000-810
 WHERE invitation_id = pg_temp.iid('accept');
 SELECT pg_temp.ca34_accept('accept-after-revoke', '00000000-0000-4000-8106-0000000000a1', pg_temp.iid('accept'), 'idm-tok-accept', 'idm-k-accept');
 SELECT ok(
-  pg_temp.ca34_code('accept-after-revoke') NOT LIKE 'ERROR%'
-  AND COALESCE(pg_temp.ca34_r('accept-after-revoke') ->> 'status', '') <> 'active'
+  pg_temp.ca34_code('accept-after-revoke') = 'accepted'
+  AND pg_temp.ca34_r('accept-after-revoke') ->> 'status' = 'revoked'
   AND NOT (pg_temp.ca34_r('accept-after-revoke') ?| ARRAY['customer_id','mapping_id','athlete_profile_id','token_hash']),
-  '[IDEM-003,IDEM-004] replay after relationship revocation discloses no active relationship or protected identifiers');
+  '[D-1,IDEM-003,IDEM-004] replay after revocation re-reads the current projection (revoked) and discloses no protected identifiers');
 
 -- block, expiry and PD-UX-06 committed outcomes -------------------------------------------------
 SELECT pg_temp.ca34_block('block', '00000000-0000-4000-8106-0000000000a3', pg_temp.iid('block'), 'idm-k-block');
@@ -147,18 +153,39 @@ SELECT pg_temp.ca34_snap('block-replay');
 SELECT pg_temp.ca34_block('block-replay', '00000000-0000-4000-8106-0000000000a3', pg_temp.iid('block'), 'idm-k-block');
 SELECT ok(
   pg_temp.ca34_code('block') = 'blocked' AND pg_temp.ca34_code('block-replay') = 'blocked'
+  AND (pg_temp.ca34_r('block-replay') ->> 'replayed')::boolean
   AND pg_temp.ca34_delta('block-replay') = pg_temp.ca34_expect(),
-  '[IDEM-001,Contract §6] block replay returns blocked without new writes');
+  '[D-1,IDEM-001,Contract §6] block replay returns blocked without new writes');
+SELECT pg_temp.ca34_snap('block-conflict');
+SELECT pg_temp.ca34_block('block-conflict', '00000000-0000-4000-8106-0000000000a3', pg_temp.iid('block_c2'), 'idm-k-block');
+SELECT ok(
+  pg_temp.ca34_code('block-conflict') = 'idempotency_conflict'
+  AND pg_temp.ca34_delta('block-conflict') = pg_temp.ca34_expect()
+  AND (SELECT status FROM public.coach_athlete_invitations WHERE id = pg_temp.iid('block_c2')) = 'pending'
+  AND NOT EXISTS (SELECT 1 FROM public.athlete_coach_blocks WHERE coach_user_id = '00000000-0000-4000-8106-0000000000c2'),
+  '[D-1,IDEM-002,ID-029] block key reused for another Coach''s invitation conflicts with no block or invalidation');
 SELECT pg_temp.ca34_accept('expired', '00000000-0000-4000-8106-0000000000a4', pg_temp.iid('expired'), 'idm-tok-expired', 'idm-k-expired');
+SELECT pg_temp.ca34_snap('expired-replay');
 SELECT pg_temp.ca34_accept('expired-replay', '00000000-0000-4000-8106-0000000000a4', pg_temp.iid('expired'), 'idm-tok-expired', 'idm-k-expired');
 SELECT ok(
-  pg_temp.ca34_code('expired') = 'invitation_expired' AND pg_temp.ca34_code('expired-replay') = 'invitation_expired',
-  '[IDEM-001,Contract §6] expiry materialization replays as invitation_expired');
+  pg_temp.ca34_code('expired') = 'invitation_expired' AND pg_temp.ca34_code('expired-replay') = 'invitation_expired'
+  AND (pg_temp.ca34_r('expired-replay') ->> 'replayed')::boolean
+  AND pg_temp.ca34_delta('expired-replay') = pg_temp.ca34_expect(),
+  '[D-1,IDEM-001,Contract §6] expiry materialization replays as invitation_expired without writes');
 SELECT pg_temp.ca34_accept('gone', '00000000-0000-4000-8106-0000000000a5', pg_temp.iid('gone'), 'idm-tok-gone', 'idm-k-gone');
+SELECT pg_temp.ca34_snap('gone-replay');
 SELECT pg_temp.ca34_accept('gone-replay', '00000000-0000-4000-8106-0000000000a5', pg_temp.iid('gone'), 'idm-tok-gone', 'idm-k-gone');
 SELECT ok(
-  pg_temp.ca34_code('gone') = 'customer_unavailable' AND pg_temp.ca34_code('gone-replay') = 'customer_unavailable',
-  '[IDEM-001,Contract §6] PD-UX-06 committed rejection replays as customer_unavailable');
+  pg_temp.ca34_code('gone') = 'customer_unavailable' AND pg_temp.ca34_code('gone-replay') = 'customer_unavailable'
+  AND (pg_temp.ca34_r('gone-replay') ->> 'replayed')::boolean
+  AND pg_temp.ca34_delta('gone-replay') = pg_temp.ca34_expect(),
+  '[D-1,IDEM-001,Contract §6] PD-UX-06 committed rejection replays as customer_unavailable without writes');
+SELECT pg_temp.ca34_snap('gone-conflict');
+SELECT pg_temp.ca34_accept('gone-conflict', '00000000-0000-4000-8106-0000000000a5', pg_temp.iid('gone'), 'idm-tok-gone', 'idm-k-gone-other');
+SELECT ok(
+  pg_temp.ca34_code('gone-conflict') = 'invitation_unavailable'
+  AND pg_temp.ca34_delta('gone-conflict') = pg_temp.ca34_expect(),
+  '[D-1] a new key on an already-terminal invitation still gets the safe unavailable result with no writes');
 
 -- mapping commands --------------------------------------------------------------------------------
 SELECT pg_temp.ca34_archive('archive', '00000000-0000-4000-8106-0000000000c1', pg_temp.iid('map'), 'idm-k-archive');

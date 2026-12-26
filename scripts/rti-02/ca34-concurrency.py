@@ -398,8 +398,13 @@ def scenarios() -> list[dict]:
         b_actor=a1, b_sql=accept(inv(c1, "cc3-c1"), "cc3-tok", "cc3-k"),
         a_expect="accepted", a_check=lambda r: r.get("code") == "accepted",
         b_expect="accepted replay with the same relationship_id",
-        b_check=lambda r, ra: r.get("code") == "accepted" and r.get("relationship_id") == ra.get("relationship_id"),
+        b_check=lambda r, ra: (r.get("code") == "accepted" and r.get("replayed") is True
+                               and r.get("relationship_id") == ra.get("relationship_id")),
         final=[
+            ("one profile, mapping, relationship, outbox intent and receipt",
+             f"SELECT (SELECT count(*) FROM public.athlete_profiles WHERE user_id = '{a1}') = 1 "
+             f"AND (SELECT count(*) FROM public.coach_customer_athlete_mappings WHERE coach_user_id = '{c1}') = 1 "
+             f"AND (SELECT count(*) FROM public.notification_outbox o JOIN public.coach_athlete_relationships r ON r.id = o.resource_id WHERE r.coach_user_id = '{c1}') = 1"),
             ("one relationship and one receipt",
              f"SELECT (SELECT count(*) FROM public.coach_athlete_relationships WHERE coach_user_id = '{c1}') = 1 "
              f"AND (SELECT count(*) FROM public.operation_idempotency WHERE actor_user_id = '{a1}') = 1"),
@@ -563,6 +568,26 @@ def scenarios() -> list[dict]:
                      f"SELECT (SELECT count(*) FROM public.coach_athlete_relationships WHERE coach_user_id = '{c1}' AND status = 'active') = 1 "
                      f"AND NOT EXISTS (SELECT 1 FROM public.athlete_coach_blocks WHERE coach_user_id = '{c1}')"),
                 ]))
+
+    # C12: the same block request sent twice concurrently with the same key (D-1, IDEM-001).
+    n = 12; c1, a1 = uid(n, "c1"), uid(n, "a1"); em = "ca34.ccc.a1@example.test"
+    blk = rpc(f"public.block_coach({inv(c1, 'cc12-1')}, 'cc12-k')")
+    out.append(dict(
+        num=n, id="C12", title="Same block request sent twice concurrently with the same idempotency key",
+        test_ids=["ID-028", "IDEM-001", "ID-039"],
+        expected_text="A blocked; B waits and replays blocked; exactly one block row, one receipt, one audit event",
+        setup=user_sql(c1, "ca34.ccc.c1@example.test") + user_sql(a1, em)
+        + f"INSERT INTO public.athlete_profiles (user_id) VALUES ('{a1}');"
+        + customer_sql(c1, "cc12-1") + invite_sql(c1, "cc12-1", em, "cc12-tok"),
+        a_actor=a1, a_sql=blk, b_actor=a1, b_sql=blk,
+        a_expect="blocked", a_check=lambda r: r.get("code") == "blocked",
+        b_expect="blocked replay", b_check=lambda r, ra: r.get("code") == "blocked" and r.get("replayed") is True,
+        final=[
+            ("one block row, one receipt and one block audit event",
+             f"SELECT (SELECT count(*) FROM public.athlete_coach_blocks WHERE coach_user_id = '{c1}') = 1 "
+             f"AND (SELECT count(*) FROM public.operation_idempotency WHERE actor_user_id = '{a1}') = 1 "
+             f"AND (SELECT count(*) FROM public.coach_athlete_audit_events WHERE actor_user_id = '{a1}' AND event_type = 'coach_blocked') = 1"),
+        ]))
     return out
 
 

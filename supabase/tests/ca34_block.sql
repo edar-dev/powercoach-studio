@@ -125,8 +125,8 @@ SELECT pg_temp.ca34_accept('accept-blocked', '00000000-0000-4000-8105-0000000000
 SELECT is(pg_temp.ca34_code('accept-blocked'), 'invitation_unavailable',
   '[ID-036,AC-BLOCK-03] blocked acceptance returns the generic unavailable outcome');
 SELECT ok(
-  (pg_temp.ca34_delta('accept-blocked') - 'audit_events')
-    = (pg_temp.ca34_expect('{"invitations_pending":-2,"outbox_with_secret":-2,"idempotency":1}') - 'audit_events')
+  pg_temp.ca34_delta('accept-blocked')
+    = pg_temp.ca34_expect('{"invitations_pending":-2,"outbox_with_secret":-2,"audit_events":1,"idempotency":1}')
   AND (SELECT bool_and(status = 'invalidated' AND invalidated_reason = 'coach_blocked')
        FROM public.coach_athlete_invitations WHERE recipient_email_normalized = 'ca34.blk.a1@example.test'
          AND id IN ((pg_temp.ca34_r('unmapped') ->> 'invitation_id')::uuid, pg_temp.bid('inv_a1_c2'))),
@@ -134,8 +134,9 @@ SELECT ok(
 SELECT ok(
   EXISTS (SELECT 1 FROM public.coach_athlete_audit_events a
           WHERE a.resource_id = (pg_temp.ca34_r('unmapped') ->> 'invitation_id')::uuid
-            AND a.event_type <> 'invitation_created'),
-  '[Contract 5.4 step 8] blocked acceptance commits a minimal audit event');
+            AND a.event_type = 'invitation_invalidated' AND a.outcome = 'coach_blocked'
+            AND a.metadata = '{}'::jsonb),
+  '[D-3,Contract 5.4 step 8] blocked acceptance commits one minimal coach_blocked audit event');
 
 -- Block does not revoke an Active relationship (INV-013) -------------------------------------
 SELECT pg_temp.ca34_block('active', '00000000-0000-4000-8105-0000000000a5', pg_temp.bid('inv_a5'), 'blk-k-a5');

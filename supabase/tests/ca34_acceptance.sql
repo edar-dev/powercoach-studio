@@ -142,16 +142,22 @@ SELECT ok(
   '[INV-008,PD-UX-04] every same-normalized-email competitor is Invalidated in the same transaction');
 SELECT is((SELECT status FROM public.coach_athlete_invitations WHERE customer_id = 'acc-c2-a1plus'), 'pending',
   '[INV-019,AC-INV-09] a different normalized address is not grouped with the winner');
-SELECT is(pg_temp.ca34_delta('a1') - 'outbox' - 'audit_events',
-  pg_temp.ca34_expect('{"athlete_profiles":1,"mappings":1,"mappings_active":1,"relationships":1,"relationships_active":1,"invitations_pending":-3,"outbox_with_secret":-3,"idempotency":1}') - 'outbox' - 'audit_events',
-  '[AC-INV-08,AC-TX-01] success writes exactly one profile, mapping and relationship plus group transitions and receipt');
+SELECT is(pg_temp.ca34_delta('a1'),
+  pg_temp.ca34_expect('{"athlete_profiles":1,"mappings":1,"mappings_active":1,"relationships":1,"relationships_active":1,"invitations_pending":-3,"outbox":1,"outbox_with_secret":-3,"audit_events":1,"idempotency":1}'),
+  '[AC-INV-08,AC-TX-01,D-2] success writes exactly one profile, mapping, relationship, outbox intent, audit and receipt plus group transitions');
 SELECT ok(
-  EXISTS (SELECT 1 FROM public.notification_outbox o
-          WHERE o.resource_id = (pg_temp.ca34_r('a1') ->> 'relationship_id')::uuid
-            AND o.secret_payload_ciphertext IS NULL)
+  (SELECT count(*) = 1
+          AND bool_and(o.channel = 'email' AND o.resource_type = 'relationship'
+                       AND o.template_key = 'coach_athlete_invitation_accepted' AND o.status = 'pending'
+                       AND o.payload = jsonb_build_object('relationship_id', o.resource_id)
+                       AND o.secret_payload_ciphertext IS NULL AND o.secret_key_version IS NULL
+                       AND position('@' IN o.payload::text) = 0
+                       AND position('acc-tok' IN o.payload::text) = 0)
+   FROM public.notification_outbox o
+   WHERE o.resource_id = (pg_temp.ca34_r('a1') ->> 'relationship_id')::uuid)
   AND EXISTS (SELECT 1 FROM public.coach_athlete_audit_events a
               WHERE a.resource_id = (pg_temp.ca34_r('a1') ->> 'relationship_id')::uuid AND a.outcome = 'accepted'),
-  '[Contract 5.4 step 12,RTI 6.4] success persists audit and an outbox intent for the relationship event');
+  '[D-2,Contract 5.4 step 12,RTI 6.4] success persists exactly one non-secret relationship outbox intent and an audit event');
 
 -- Existing profile reuse (ID-011) ---------------------------------------------------
 SELECT pg_temp.ca34_snap('a2');
@@ -194,23 +200,25 @@ SELECT pg_temp.ca34_snap('a6');
 SELECT pg_temp.ca34_accept('a6', '00000000-0000-4000-8103-0000000000a6', pg_temp.inv_id('acc-c1-a6'), 'acc-tok-a6', 'acc-k-a6');
 SELECT is(pg_temp.ca34_code('a6'), 'customer_unavailable', '[INV-022,ID-017] soft-deleted Customer yields customer_unavailable');
 SELECT ok(
-  (pg_temp.ca34_delta('a6') - 'audit_events')
-    = (pg_temp.ca34_expect('{"invitations_pending":-2,"outbox_with_secret":-2,"idempotency":1}') - 'audit_events')
+  pg_temp.ca34_delta('a6')
+    = pg_temp.ca34_expect('{"invitations_pending":-2,"outbox_with_secret":-2,"audit_events":1,"idempotency":1}')
   AND (SELECT bool_and(status = 'invalidated' AND invalidated_reason = 'customer_unavailable')
        FROM public.coach_athlete_invitations WHERE customer_id IN ('acc-c1-a6', 'acc-c2-a6'))
   AND NOT EXISTS (SELECT 1 FROM public.athlete_profiles WHERE user_id = '00000000-0000-4000-8103-0000000000a6'),
   '[INV-022,ID-017,AC-INV-06] same-email Pending group is Invalidated; no profile, mapping or relationship');
 SELECT ok(
   EXISTS (SELECT 1 FROM public.coach_athlete_audit_events a
-          WHERE a.resource_id = pg_temp.inv_id('acc-c1-a6') AND a.outcome = 'customer_unavailable'),
-  '[Contract 5.4 step 6] customer_unavailable commits a minimal audit event');
+          WHERE a.resource_id = pg_temp.inv_id('acc-c1-a6') AND a.outcome = 'customer_unavailable'
+            AND a.event_type = 'invitation_invalidated' AND a.resource_type = 'invitation'
+            AND a.actor_user_id = '00000000-0000-4000-8103-0000000000a6' AND a.metadata = '{}'::jsonb),
+  '[D-3,Contract 5.4 step 6] customer_unavailable commits one minimal audit event without email, token or Customer data');
 DELETE FROM public.coach_entities WHERE user_id = '00000000-0000-4000-8103-0000000000c1' AND id = 'acc-c1-a7';
 SELECT pg_temp.ca34_snap('a7');
 SELECT pg_temp.ca34_accept('a7', '00000000-0000-4000-8103-0000000000a7', pg_temp.inv_id('acc-c1-a7'), 'acc-tok-a7', 'acc-k-a7');
 SELECT ok(
   pg_temp.ca34_code('a7') = 'customer_unavailable'
-  AND (pg_temp.ca34_delta('a7') - 'audit_events')
-      = (pg_temp.ca34_expect('{"invitations_pending":-1,"outbox_with_secret":-1,"idempotency":1}') - 'audit_events')
+  AND pg_temp.ca34_delta('a7')
+      = pg_temp.ca34_expect('{"invitations_pending":-1,"outbox_with_secret":-1,"audit_events":1,"idempotency":1}')
   AND (SELECT status FROM public.coach_athlete_invitations WHERE id = pg_temp.inv_id('acc-c1-a7')) = 'invalidated',
   '[ID-017,ID-031] hard-deleted Customer: invitation preserved and Invalidated; no identity side effects');
 DELETE FROM public.coach_entities WHERE user_id = '00000000-0000-4000-8103-0000000000c1' AND id = 'acc-c1-a8';
@@ -219,8 +227,8 @@ SELECT pg_temp.ca34_snap('a8');
 SELECT pg_temp.ca34_accept('a8', '00000000-0000-4000-8103-0000000000a8', pg_temp.inv_id('acc-c1-a8'), 'acc-tok-a8', 'acc-k-a8');
 SELECT ok(
   pg_temp.ca34_code('a8') = 'customer_unavailable'
-  AND (pg_temp.ca34_delta('a8') - 'audit_events')
-      = (pg_temp.ca34_expect('{"invitations_pending":-1,"outbox_with_secret":-1,"idempotency":1}') - 'audit_events')
+  AND pg_temp.ca34_delta('a8')
+      = pg_temp.ca34_expect('{"invitations_pending":-1,"outbox_with_secret":-1,"audit_events":1,"idempotency":1}')
   AND NOT EXISTS (SELECT 1 FROM public.coach_athlete_invitations
                   WHERE coach_user_id = '00000000-0000-4000-8103-0000000000c3' AND customer_id = 'acc-c1-a8'),
   '[ID-018] ownership transfer invalidates; the new owner does not inherit the invitation');
@@ -239,8 +247,8 @@ SELECT pg_temp.ca34_snap('aa');
 SELECT pg_temp.ca34_accept('aa', '00000000-0000-4000-8103-0000000000aa', pg_temp.inv_id('acc-c2-aa'), 'acc-tok-aa-c2', 'acc-k-aa');
 SELECT is(pg_temp.ca34_code('aa'), 'active_relationship_exists', '[INV-023,ID-022] Athlete with an Active relationship cannot accept');
 SELECT ok(
-  (pg_temp.ca34_delta('aa') - 'audit_events')
-    = (pg_temp.ca34_expect('{"invitations_pending":-2,"outbox_with_secret":-2,"idempotency":1}') - 'audit_events')
+  pg_temp.ca34_delta('aa')
+    = pg_temp.ca34_expect('{"invitations_pending":-2,"outbox_with_secret":-2,"audit_events":1,"idempotency":1}')
   AND (SELECT bool_and(status = 'invalidated' AND invalidated_reason = 'active_relationship_exists')
        FROM public.coach_athlete_invitations WHERE customer_id IN ('acc-c2-aa', 'acc-c3-aa'))
   AND (SELECT count(*) = 1 AND bool_and(r.status = 'active' AND r.coach_user_id = '00000000-0000-4000-8103-0000000000c1')
@@ -249,8 +257,9 @@ SELECT ok(
   '[INV-023,ID-022,AC-INV-07] existing relationship preserved; same-email group Invalidated; no new profile/mapping/relationship');
 SELECT ok(
   EXISTS (SELECT 1 FROM public.coach_athlete_audit_events a
-          WHERE a.resource_id = pg_temp.inv_id('acc-c2-aa') AND a.outcome = 'active_relationship_exists'),
-  '[Contract 5.4 step 9] active_relationship_exists commits a minimal audit event');
+          WHERE a.resource_id = pg_temp.inv_id('acc-c2-aa') AND a.outcome = 'active_relationship_exists'
+            AND a.event_type = 'invitation_invalidated' AND a.metadata = '{}'::jsonb),
+  '[D-3,Contract 5.4 step 9] active_relationship_exists commits one minimal audit event');
 
 -- Self invitation, mapping conflicts and reactivation ----------------------------------------
 SELECT pg_temp.ca34_snap('self');
