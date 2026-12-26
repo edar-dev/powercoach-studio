@@ -253,10 +253,60 @@ DO $fnd03_runtime_acl$
 DECLARE
   actual_hash text;
   mismatch_count integer;
+  membership_count integer;
 BEGIN
   -- Pin the full Supabase PostgreSQL 17.12 disposable-runtime security catalog
   -- baseline. The digest includes the complete rows emitted by rti-02-catalog.sql.
   -- This detects drift without inventing app-level grants or changing platform ACLs.
+
+  -- PostgreSQL 16+ automatically records a bootstrap-superuser-granted,
+  -- ADMIN-only membership when a CREATEROLE role creates a new role. Keep the
+  -- pre-existing catalog baseline unchanged and assert this one platform-defined
+  -- row separately rather than weakening the baseline or hiding arbitrary grants.
+  SELECT count(*) INTO membership_count
+  FROM pg_auth_members m
+  JOIN pg_roles parent ON parent.oid=m.roleid
+  WHERE parent.rolname='coach_athlete_owner';
+  IF membership_count <> 1 THEN
+    RAISE EXCEPTION 'FND-03 expected exactly one implicit membership for coach_athlete_owner; found %', membership_count;
+  END IF;
+
+  SELECT count(*) INTO membership_count
+  FROM pg_auth_members m
+  JOIN pg_roles parent ON parent.oid=m.roleid
+  JOIN pg_roles member ON member.oid=m.member
+  JOIN pg_roles grantor ON grantor.oid=m.grantor
+  WHERE parent.rolname='coach_athlete_owner'
+    AND member.rolname='postgres'
+    AND m.grantor=10
+    AND grantor.rolsuper
+    AND m.admin_option IS TRUE
+    AND m.inherit_option IS FALSE
+    AND m.set_option IS FALSE;
+  IF membership_count <> 1 THEN
+    RAISE EXCEPTION 'FND-03 implicit postgres membership for coach_athlete_owner has unexpected grantor/options';
+  END IF;
+
+  SELECT count(*) INTO membership_count
+  FROM pg_auth_members m
+  JOIN pg_roles member ON member.oid=m.member
+  WHERE member.rolname='coach_athlete_owner';
+  IF membership_count <> 0 THEN
+    RAISE EXCEPTION 'FND-03 coach_athlete_owner must not inherit or SET any other role; found % memberships', membership_count;
+  END IF;
+
+  SELECT count(*) INTO mismatch_count
+  FROM pg_roles candidate
+  JOIN pg_roles target ON target.rolname='coach_athlete_owner'
+  WHERE candidate.oid <> target.oid
+    AND NOT candidate.rolsuper
+    AND (
+      pg_has_role(candidate.rolname, target.rolname, 'USAGE')
+      OR pg_has_role(candidate.rolname, target.rolname, 'SET')
+    );
+  IF mismatch_count <> 0 THEN
+    RAISE EXCEPTION 'FND-03 non-superuser roles have USAGE or SET capability on coach_athlete_owner: % roles', mismatch_count;
+  END IF;
 
   SELECT encode(extensions.digest(convert_to(
     COALESCE(string_agg(
@@ -267,9 +317,11 @@ BEGIN
   INTO actual_hash
   FROM pg_auth_members m
   JOIN pg_roles parent ON parent.oid=m.roleid
-  JOIN pg_roles member ON member.oid=m.member;
+  JOIN pg_roles member ON member.oid=m.member
+  WHERE parent.rolname <> 'coach_athlete_owner'
+    AND member.rolname <> 'coach_athlete_owner';
   IF actual_hash <> '304ffd36c04a1873ba4c705264c703f84908682e806a9be0100a2d9b8b67db14' THEN
-    RAISE EXCEPTION 'FND-03 role-membership catalog baseline mismatch: %', actual_hash;
+    RAISE EXCEPTION 'FND-03 pre-existing role-membership catalog baseline mismatch: %', actual_hash;
   END IF;
 
   SELECT encode(extensions.digest(convert_to(
