@@ -1,14 +1,14 @@
 BEGIN;
 SELECT plan(21);
 
-SELECT has_table('public', 'athlete_profiles', 'Auth-linked AthleteProfile table exists');
-SELECT has_table('public', 'coach_customer_athlete_mappings', 'Coach/Customer/Athlete mapping table exists');
-SELECT has_table('public', 'athlete_coach_blocks', 'Athlete-controlled block table exists');
-SELECT has_table('public', 'coach_athlete_invitations', 'invite-first invitation table exists');
-SELECT has_table('public', 'coach_athlete_relationships', 'relationship provenance table exists');
-SELECT has_table('public', 'coach_athlete_audit_events', 'dedicated audit table exists');
-SELECT has_table('public', 'operation_idempotency', 'dedicated idempotency table exists');
-SELECT has_table('public', 'notification_outbox', 'server-only notification outbox exists');
+SELECT has_table('public', 'athlete_profiles', '[AC-ID-01] Auth-linked AthleteProfile table exists');
+SELECT has_table('public', 'coach_customer_athlete_mappings', '[AC-MAP-01] Coach/Customer/Athlete mapping table exists');
+SELECT has_table('public', 'athlete_coach_blocks', '[AC-BLOCK-01] Athlete-controlled block table exists');
+SELECT has_table('public', 'coach_athlete_invitations', '[AC-INV-01] invite-first invitation table exists');
+SELECT has_table('public', 'coach_athlete_relationships', '[AC-INV-08] relationship provenance table exists');
+SELECT has_table('public', 'coach_athlete_audit_events', '[RTI §3.5] dedicated audit table exists');
+SELECT has_table('public', 'operation_idempotency', '[AC-IDEM-01] dedicated idempotency table exists');
+SELECT has_table('public', 'notification_outbox', '[AC-INV-03] server-only notification outbox exists');
 
 SELECT ok(
   (SELECT attnotnull FROM pg_attribute
@@ -18,7 +18,7 @@ SELECT ok(
     WHERE conrelid='public.athlete_profiles'::regclass AND contype='u'
       AND pg_get_constraintdef(oid) LIKE 'UNIQUE (user_id)%'
   ),
-  'AthleteProfile Auth link is NOT NULL and unique'
+  '[AC-ID-01,ID-003] AthleteProfile Auth link is NOT NULL and unique'
 );
 
 SELECT ok(
@@ -28,14 +28,14 @@ SELECT ok(
   AND EXISTS (SELECT 1 FROM pg_index
               WHERE indexrelid='public.coach_customer_athlete_mappings_one_active_coach_athlete_idx'::regclass
                 AND indisunique AND indpred IS NOT NULL),
-  'mapping history and active Coach/Athlete cardinality are enforced'
+  '[AC-MAP-01,AC-MAP-02] mapping history and active Coach/Athlete cardinality are enforced'
 );
 
 SELECT ok(
   EXISTS (SELECT 1 FROM pg_attribute
           WHERE attrelid='public.coach_athlete_invitations'::regclass
             AND attname='recipient_email_normalized' AND attgenerated='s' AND NOT attisdropped),
-  'invitation normalized recipient is a stored generated column'
+  '[INV-014] invitation normalized recipient is a stored generated column'
 );
 
 SELECT ok(
@@ -46,7 +46,7 @@ SELECT ok(
       AND confrelid IN ('public.athlete_profiles'::regclass,
                         'public.coach_customer_athlete_mappings'::regclass)
   ),
-  'Pending invitation has no AthleteProfile or mapping foreign key'
+  '[AC-INV-01,ID-016] Pending invitation has no AthleteProfile or mapping foreign key'
 );
 
 SELECT ok(
@@ -56,7 +56,7 @@ SELECT ok(
   AND EXISTS (SELECT 1 FROM pg_index
               WHERE indexrelid='public.coach_athlete_invitations_one_pending_per_coach_customer_idx'::regclass
                 AND indisunique AND indpred IS NOT NULL),
-  'invitation terminal state and one-Pending-per-Coach/Customer constraints exist'
+  '[AC-INV-02,INV-009] invitation terminal state and one-Pending-per-Coach/Customer constraints exist'
 );
 
 SELECT ok(
@@ -69,7 +69,7 @@ SELECT ok(
   AND EXISTS (SELECT 1 FROM pg_index
               WHERE indexrelid='public.coach_athlete_relationships_one_active_per_athlete_idx'::regclass
                 AND indisunique AND indpred IS NOT NULL),
-  'relationship has composite mapping/invitation provenance and one-active-per-Athlete constraint'
+  '[AC-INV-08,AC-INV-09] relationship has composite mapping/invitation provenance and one-active-per-Athlete constraint'
 );
 
 SELECT ok(
@@ -80,7 +80,7 @@ SELECT ok(
                        'coach_athlete_invitations','coach_athlete_relationships',
                        'coach_athlete_audit_events','operation_idempotency','notification_outbox')
      AND c.relrowsecurity AND c.relforcerowsecurity),
-  'all eight Coach-Athlete tables enable and force RLS'
+  '[SEC-001,ID-033] all eight Coach-Athlete tables enable and force RLS'
 );
 
 SELECT ok(
@@ -89,7 +89,7 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated','public.coach_athlete_invitations','SELECT')
   AND NOT has_table_privilege('authenticated','public.operation_idempotency','INSERT')
   AND NOT has_table_privilege('authenticated','public.notification_outbox','SELECT'),
-  'anon and authenticated have no direct privileges on protected lifecycle tables'
+  '[SEC-008,ID-033] anon and authenticated have no direct privileges on protected lifecycle tables'
 );
 
 SELECT ok(
@@ -97,7 +97,7 @@ SELECT ok(
   AND has_table_privilege('coach_athlete_owner','public.coach_athlete_invitations','UPDATE')
   AND has_table_privilege('coach_athlete_owner','public.notification_outbox','UPDATE')
   AND NOT has_table_privilege('coach_athlete_owner','public.coach_athlete_audit_events','UPDATE'),
-  'function owner has least-privilege table grants and audit is append-only'
+  '[SEC-005] function owner has least-privilege table grants and audit is append-only'
 );
 
 SELECT ok(
@@ -107,7 +107,7 @@ SELECT ok(
   AND EXISTS (SELECT 1 FROM pg_constraint
               WHERE conrelid='public.athlete_coach_blocks'::regclass
                 AND conname='athlete_coach_blocks_removed_at_reserved_check'),
-  'block pair is unique and unblock remains disabled'
+  '[AC-BLOCK-06] block pair is unique and unblock remains disabled'
 );
 
 SELECT ok(
@@ -115,7 +115,7 @@ SELECT ok(
           WHERE conrelid='public.operation_idempotency'::regclass
             AND contype='p'
             AND pg_get_constraintdef(oid) LIKE 'PRIMARY KEY (actor_user_id, operation, idempotency_key)%'),
-  'idempotency key scope is actor plus operation plus key'
+  '[AC-IDEM-01] idempotency key scope is actor plus operation plus key'
 );
 
 SELECT ok(
@@ -128,7 +128,7 @@ SELECT ok(
   AND EXISTS (SELECT 1 FROM pg_attribute
               WHERE attrelid='public.notification_outbox'::regclass
                 AND attname='secret_payload_ciphertext' AND NOT attisdropped),
-  'outbox stores encrypted secret material without duplicated recipient or raw token columns'
+  '[AC-INV-03] outbox stores encrypted secret material without duplicated recipient or raw token columns'
 );
 
 SELECT ok(
@@ -142,7 +142,7 @@ SELECT ok(
                         'coach_athlete_audit_events','operation_idempotency','notification_outbox')
       AND p.polcmd <> '*'
   ),
-  'new table policies are function-owner-only ALL policies'
+  '[SEC-008] new table policies are function-owner-only ALL policies'
 );
 
 SELECT * FROM finish();
