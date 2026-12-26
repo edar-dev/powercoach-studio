@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed evaluator for mandatory CA-02 Foundation suite evidence."""
+"""Fail-closed evaluator for mandatory CA-02 Foundation and CA-03/CA-04 suite evidence."""
 from __future__ import annotations
 
 import argparse
@@ -8,12 +8,68 @@ import sys
 from pathlib import Path
 from typing import Any
 
-REQUIRED_SUITES = ("FND-01", "FND-02", "FND-03", "FND-04")
+FOUNDATION_SUITES = ("FND-01", "FND-02", "FND-03", "FND-04")
+CA34_SUITES = (
+    "CA34-SCHEMA",
+    "CA34-IDENTITY",
+    "CA34-PRIVILEGE",
+    "CA34-INVITATION",
+    "CA34-ACCEPTANCE",
+    "CA34-MAPPING",
+    "CA34-BLOCK",
+    "CA34-IDEMPOTENCY",
+    "CA34-ATOMICITY",
+    "CA34-CONCURRENCY",
+)
+REQUIRED_SUITES = FOUNDATION_SUITES + CA34_SUITES
 ALLOWED_STATUSES = {"Pass", "Partial", "Not Run", "Fail", "Blocked"}
+CA34_REQUIRED_FIELDS = (
+    "suite_id", "status", "commit_sha", "runtime", "started_at", "finished_at",
+    "planned", "executed", "passed", "failed", "tests", "covered_test_ids", "evidence_log",
+)
 
 
 class RegistryError(ValueError):
     pass
+
+
+def ca34_artifact_problems(path: Path, suite_id: str, declared_status: str) -> list[str]:
+    """Validate the machine-readable CA34 suite artifact; return the problems found."""
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"artifact is not valid JSON: {exc}"]
+    if not isinstance(value, dict):
+        return ["artifact is not a JSON object"]
+    problems = [f"missing field {k}" for k in CA34_REQUIRED_FIELDS if k not in value]
+    if problems:
+        return problems
+    if value["suite_id"] != suite_id:
+        problems.append(f"artifact suite_id {value['suite_id']!r} does not match {suite_id}")
+    if value["status"] != declared_status:
+        problems.append(f"artifact status {value['status']!r} does not match declared {declared_status!r}")
+    if not value["commit_sha"]:
+        problems.append("commit_sha is empty")
+    runtime = value["runtime"] if isinstance(value["runtime"], dict) else {}
+    if not runtime.get("postgres_server_version"):
+        problems.append("runtime postgres_server_version is empty")
+    counts = [value[k] for k in ("planned", "executed", "passed", "failed")]
+    if not all(isinstance(c, int) and c >= 0 for c in counts):
+        problems.append("counts must be non-negative integers")
+        return problems
+    tests = value["tests"]
+    if not isinstance(tests, list) or len(tests) != value["executed"]:
+        problems.append("tests list does not match executed count")
+    if value["passed"] + value["failed"] != value["executed"]:
+        problems.append("passed + failed does not equal executed")
+    if declared_status == "Pass":
+        if value["executed"] == 0 or value["executed"] != value["planned"]:
+            problems.append("Pass requires executed == planned > 0")
+        if value["failed"] != 0 or not all(isinstance(t, dict) and t.get("ok") is True for t in tests or []):
+            problems.append("Pass requires every executed test to pass")
+        if not value["covered_test_ids"]:
+            problems.append("Pass requires covered test IDs")
+    return problems
 
 
 def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
@@ -57,12 +113,28 @@ def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
         )
         if suite["status"] == "Pass" and not artifact_present:
             raise RegistryError(f"{suite_id} is Pass but evidence artifact is missing, empty, or unsafe: {artifact_path.name}")
-        evaluated.append({**suite, "evidence_present": artifact_present})
+        problems: list[str] = []
+        if suite_id in CA34_SUITES:
+            problems = (ca34_artifact_problems(artifact_path, suite_id, suite["status"])
+                        if artifact_present else ["evidence artifact is missing, empty, or unsafe"])
+            if suite["status"] == "Pass" and problems:
+                raise RegistryError(f"{suite_id} is Pass but its evidence is inconsistent: {'; '.join(problems)}")
+        # Missing or invalid evidence can never count as anything but Fail.
+        effective = suite["status"] if artifact_present and not problems else "Fail"
+        evaluated.append({**suite, "evidence_present": artifact_present,
+                          "effective_status": effective, "evidence_problems": problems})
 
-    overall = "Pass" if all(item["status"] == "Pass" and item["evidence_present"] for item in evaluated) else "Blocked"
+    def group(ids: tuple[str, ...]) -> str:
+        items = [s for s in evaluated if s["suite_id"] in ids]
+        return "Pass" if all(s["effective_status"] == "Pass" for s in items) else "Blocked"
+
+    foundation = group(FOUNDATION_SUITES)
+    ca34 = group(CA34_SUITES)
     return {
-        "registry_version": 2,
-        "overall_status": overall,
+        "registry_version": 3,
+        "foundation_overall": foundation,
+        "ca34_overall": ca34,
+        "overall_status": "Pass" if foundation == "Pass" and ca34 == "Pass" else "Blocked",
         "mandatory_suites": evaluated,
     }
 
@@ -80,10 +152,10 @@ def main() -> int:
         result = evaluate(payload, args.evidence_dir)
         args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     except (OSError, json.JSONDecodeError, RegistryError) as exc:
-        print(f"Foundation suite registry error: {exc}", file=sys.stderr)
+        print(f"Mandatory suite registry error: {exc}", file=sys.stderr)
         return 2
     if result["overall_status"] != "Pass":
-        print("CA-02 Foundation mandatory suite registry is incomplete; refusing a green result.", file=sys.stderr)
+        print("Mandatory CA-02/CA-03/CA-04 suite registry is incomplete; refusing a green result.", file=sys.stderr)
         return 1
     return 0
 
