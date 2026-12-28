@@ -553,3 +553,19 @@ The dedicated GitHub Actions local-only execution route is specified in §15. It
 | D-05/D-07/D-09/D-10 | External/operational | Only their affected deletion, operations, email and rollout capabilities |
 
 The authoritative physical and task-level handover is `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`. This environment report records evidence and gate boundaries; it does not authorize implementation, migration, CI workflow creation or remote Supabase mutation.
+
+## 18. Final verification readiness — 2026-12-28
+
+This section updates the current readiness without changing the historical inventory above. No hosted database was accessed.
+
+| Gate | Current status |
+|---|---|
+| CA-02 Foundation FND-01..04 | Pass on the pinned disposable runtime |
+| CA-03/CA-04 CA34 suites | Pass on the pinned disposable runtime |
+| Local GoTrue GOTRUE-01..10 | Pass on the pinned disposable runtime |
+| Outbox OUTBOX-01, OUTBOX-08 | Pass; acceptance producer and replay |
+| Outbox OUTBOX-02..07 | Blocked; no consumer, and the stored email channel differs from R-71 in-app routing |
+| Critical RLS RLS-T01..04 | Blocked; external consumers unknown, legacy tables absent locally, remediation not authorized |
+| Hosted compatibility | Not proven; static assessment in `coach-athlete-hosted-compatibility-runbook.md` |
+
+**CA-02 remains OPEN.** CA-03/CA-04 are not fully integrated while the acceptance notification has no consumer.

@@ -1,7 +1,7 @@
 # Coach–Athlete — CA-03/CA-04 verification and traceability matrix
 
-**Status:** all mandatory CA-02 Foundation and CA-03/CA-04 suites Pass on the pinned disposable runtime; defects D-0..D-5 resolved and verified. CA-03/CA-04 remain **not release-ready**: hosted parity, Supabase Auth service flows and Critical RLS are separate open gates (§5).  
-**Date:** 2026-12-26  
+**Status:** all mandatory CA-02 Foundation and CA-03/CA-04 suites Pass on the pinned disposable runtime; defects D-0..D-5 resolved and verified. Real local GoTrue flows pass (§6). CA-03/CA-04 remain **not fully integrated or release-ready**: the outbox consumer is missing, and hosted parity and Critical RLS remain open (§5).  
+**Date:** 2026-12-28  
 **Runtime:** disposable local Supabase stack only — Supabase CLI 3.7.0, `public.ecr.aws/supabase/postgres:17.12.0.009`, PostgreSQL 17.12, exact tracked migration replay  
 **Sources:** `coach-athlete-ca03-ca04-implementation-contract.md` (ID-016–ID-039, §§4–6), `coach-athlete-ca03-ca04-rti-implementation-package.md` (AC-*, §§3–9), `coach-athlete-verification-and-cursor-handover.md` (ID-001–ID-015, INV-*, SEC-*, IDEM-*), `coach-athlete-ca02-disposable-runtime-verification-contract.md` §6.4 (races)
 
@@ -43,7 +43,8 @@ Each suite writes `ca34-<id>.json` (status, executed test list, pass/fail counts
 | CA34-ATOMICITY | Pass 14/14 |
 | CA34-CONCURRENCY | Pass 12/12 scenarios |
 | Exact replay, second replay fingerprint | passed, identical, empty catalog diff |
-| Registry | foundation Pass, CA34 Pass, overall Pass |
+| Registry before the 2026-12-28 extension | foundation Pass, CA34 Pass, overall Pass |
+| Registry with final verification suites | foundation Pass, CA34 Pass; overall Blocked because outbox and Critical RLS suites are Blocked (§6) |
 
 CI evidence for the pushed head is recorded in the PR description and the RTI-02 harness guide.
 
@@ -126,7 +127,30 @@ CI evidence for the pushed head is recorded in the PR description and the RTI-02
 
 ## 5. Not executable here (explicit)
 
-- **Supabase Auth service canonicalization** (contract §11): the suites insert synthetic `auth.users` rows; GoTrue sign-up/verification flows are not exercised. **Not Run.**
-- **Hosted parity:** no hosted database was accessed. Helper ownership and executor privileges are documented in `coach-athlete-rti-02-harness.md`; hosted compatibility is **not claimed**.
+- **Supabase Auth service canonicalization** (contract §11): the CA34 suites insert synthetic `auth.users` rows. The separate GOTRUE suites exercise the local GoTrue service (§6). Hosted Auth settings are **Not Run**.
+- **Outbox delivery:** acceptance stores one intent; no consumer delivers it. **Blocked.** See `coach-athlete-outbox.md`.
+- **Hosted parity:** no hosted database was accessed. See `coach-athlete-hosted-compatibility-runbook.md`; hosted compatibility is **not claimed**.
 - **D-01 external Customer hard-delete actors:** hard delete is simulated by the owning role in the database only.
-- **Critical RLS remediation:** separate gate, unchanged.
+- **Critical RLS remediation:** separate gate, unchanged. **Blocked.** See `ca02-ca34-critical-rls-verification-matrices.md` §11.
+
+## 6. Final verification suites — 2026-12-28
+
+| Suite | Scope | Result on disposable runtime |
+|---|---|---|
+| GOTRUE-01 | Signup creates an Auth user; duplicate and malformed signup | Pass |
+| GOTRUE-02 | Email verification through local Mailpit; invalid and reused tokens | Pass |
+| GOTRUE-03 | Login and session issuance | Pass |
+| GOTRUE-04 | JWT claims, `auth.uid()` and `coach_athlete_auth_context()` | Pass |
+| GOTRUE-05 | Verified and unverified email; metadata cannot confirm email | Pass |
+| GOTRUE-06 | Email normalization, alias, mismatch and email change | Pass |
+| GOTRUE-07 | Expired and invalid tokens | Pass |
+| GOTRUE-08 | Logout invalidates the session and refresh token | Pass, with the observation below |
+| GOTRUE-09 | RPCs with real JWTs; anonymous denial; user isolation | Pass |
+| GOTRUE-10 | Payload or metadata cannot forge identity | Pass |
+| OUTBOX-01, OUTBOX-08 | Acceptance creates one intent; replay creates no second event | Pass |
+| OUTBOX-02..OUTBOX-07 | Consumer recognition, template, validation, recipient, message, retry and recovery | Blocked |
+| RLS-T01..RLS-T04 | Critical RLS inventory, target state, application regression and rollout | Blocked |
+
+Observation from GOTRUE-08: after logout, GoTrue rejects both the access token and the refresh token, and the session row is deleted. PostgREST continues to accept the previously issued access token until its expiry because it validates the JWT signature and expiry. The tests record this behavior; no product change was made.
+
+GOTRUE-05: GoTrue does not issue a password session to an unverified user. To exercise the RPC's own verification check, that test sends a locally signed JWT for the unverified subject through PostgREST. All other authenticated flows use tokens issued by GoTrue.

@@ -74,6 +74,20 @@ Every Supabase CLI command that inspects or operates on the disposable stack mus
 
 Every CA34 suite writes `ca34-<id>.json` with status, executed tests, pass/fail counts, commit SHA, PR head SHA, PostgreSQL version, timestamps and covered test IDs, plus a sanitized log (and `ca34-<id>.tap` for pgTAP). `scripts/rti-02/foundation-suite-registry.py` evaluates FND-01..04 and the ten CA34 suites: a missing or duplicate suite is rejected, a Pass without consistent evidence is rejected, and Not Run, Fail, Blocked, missing, empty or invalid evidence keep `overall` non-green. `final-classification.txt` reports `foundation_suites`, `coach_athlete_suites` and `mandatory_suites_overall`. Results and traceability: `docs/coach-athlete-ca03-ca04-verification-matrix.md`.
 
+### Final verification suites
+
+After the CA34 suites, `scripts/rti-02/run-final-verification.sh` runs:
+
+| Suite IDs | Source |
+|---|---|
+| OUTBOX-01..OUTBOX-08 | `scripts/rti-02/outbox-integration.py` |
+| GOTRUE-01..GOTRUE-10 | `scripts/rti-02/gotrue-integration.py` |
+| RLS-T01..RLS-T04 | `scripts/rti-02/critical-rls-baseline.py` |
+
+Registry version 4 requires all 36 suites. Each new suite writes a lowercase JSON artifact and log containing the test ID, user context, result, error code, final database state, commit SHA and runtime. The registry rejects stale commits and missing logs. Any Blocked, Fail, Partial or Not Run suite makes the overall result Blocked and the harness exit non-zero. Group results still show Foundation, CA34, outbox, GoTrue and Critical RLS separately. A failed full pgTAP run also fails the harness.
+
+The default local GoTrue service auto-confirms email. For verification tests, the GoTrue suite starts a second container from the same GoTrue image on the same disposable database, with auto-confirmation disabled, and a local Mailpit container (`public.ecr.aws/supabase/mailpit:v1.31.3`). Both containers publish only on loopback and are removed afterwards. The tracked configuration and pinned database runtime are unchanged.
+
 The concurrency suite opens separate `psql` backends per scenario. Session A runs its command inside an open transaction and parks on a gate advisory lock held by a third connection; session B starts only after A is observed parked and must be observed in a lock wait whose blocker (`pg_blocking_pids`) is A, otherwise the scenario fails as "no overlap". The gate is then released and commit order, both outcomes, final state, duplicates and deadlocks are asserted. Atomicity faults are triggers created and dropped inside a rolled-back pgTAP transaction; no migration contains a fault hook.
 
 Local reproduction outside GitHub Actions needs Docker, the pinned CLI, a PostgreSQL client and the `postgresql-client` package (FND-01 reads its version); run `bash scripts/rti-02/run-harness.sh` with `RUNNER_TEMP` and `RTI02_EVIDENCE_DIR` set.
@@ -96,8 +110,8 @@ SHA-256 uses core `pg_catalog.sha256()`, which needs no schema privilege and is 
 ## Out of scope / Not Run by this harness
 
 - Hosted `migration repair`, `db push`, `supabase link`
-- Supabase Auth (GoTrue) service flows; suites use synthetic `auth.users` rows
-- Critical RLS remediation (separate gate)
+- Hosted Supabase Auth flows; the CA34 suites use synthetic `auth.users` rows, and the separate GOTRUE suites use local GoTrue only
+- Critical RLS remediation (separate gate); RLS-T01..T04 collect read-only baseline evidence
 
 ## Execution evidence — 2026-12-19
 

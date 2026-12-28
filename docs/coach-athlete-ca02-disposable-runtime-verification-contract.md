@@ -474,3 +474,14 @@ No workflow, CLI pin, test, migration, hosted resource or remote database change
 The workflow, CLI pin and harness from §15 now also run the CA-03/CA-04 suites required by §§6.3–6.4 (registry IDs `CA34-*`, see `coach-athlete-rti-02-harness.md`). The §6.4 races are exercised by `CA34-CONCURRENCY` with independent PostgreSQL sessions, a gate barrier and recorded lock-wait evidence. The critical RLS suite (§6.2) remains a separate gate and is not part of this status.
 
 Results on the pinned disposable runtime are recorded in `coach-athlete-ca03-ca04-verification-matrix.md`. While any mandatory CA34 suite is not Pass, the registry keeps the overall result Blocked. After the D-0–D-5 corrections all FND and CA34 suites pass on the pinned runtime with retained evidence; the critical RLS suite (§6.2) is still not implemented, so CA-02 as a whole is **not closed** by this record. This section changes no acceptance criterion.
+
+## 17. Final verification workstream — 2026-12-28
+
+The disposable runtime remains pinned to PostgreSQL 17.12, Supabase PostgreSQL image 17.12.0.009 and Supabase CLI 3.7.0. After the Foundation and CA34 suites, the harness runs OUTBOX-01..08, GOTRUE-01..10 and RLS-T01..04 (`coach-athlete-rti-02-harness.md`).
+
+- GOTRUE-01..10 exercise the local Auth service and PostgREST with real local JWTs. Email verification uses an additional instance of the same GoTrue image with auto-confirmation disabled and a local mail sink.
+- OUTBOX-01 and OUTBOX-08 verify the acceptance producer. OUTBOX-02..07 are Blocked because no consumer exists (`coach-athlete-outbox.md`).
+- RLS-T01..04 are read-only baseline and evidence collection. They are Blocked; Critical RLS remediation remains unauthorized (`ca02-ca34-critical-rls-verification-matrices.md` §11).
+- The registry requires every suite. While any suite is Blocked, the overall registry result is Blocked and the harness exits non-zero.
+
+**CA-02 remains OPEN.** The §11 requirement for executable RLS tests on the three Critical remediation tables is not satisfied. Hosted compatibility is not proven (`coach-athlete-hosted-compatibility-runbook.md`).
