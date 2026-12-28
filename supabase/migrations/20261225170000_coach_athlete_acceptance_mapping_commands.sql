@@ -434,13 +434,13 @@ BEGIN
     )
     AND o.secret_payload_ciphertext IS NOT NULL;
 
-  -- Coach notification intent for the new relationship; same channel and shape as
-  -- the rejection intent, without any secret or personal data.
+  -- D-06 / R-71: Coach in-app intent for the new relationship. The payload stays
+  -- {relationship_id} with no secret or personal data. Delivery is deferred to CA-09.
   INSERT INTO public.notification_outbox (
     event_id, channel, resource_type, resource_id, template_key, payload
   )
   VALUES (
-    gen_random_uuid(), 'email', 'relationship', v_relationship_id,
+    gen_random_uuid(), 'in_app', 'relationship', v_relationship_id,
     'coach_athlete_invitation_accepted',
     jsonb_build_object('relationship_id', v_relationship_id)
   );

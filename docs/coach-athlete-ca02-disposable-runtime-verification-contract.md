@@ -480,7 +480,8 @@ Results on the pinned disposable runtime are recorded in `coach-athlete-ca03-ca0
 The disposable runtime remains pinned to PostgreSQL 17.12, Supabase PostgreSQL image 17.12.0.009 and Supabase CLI 3.7.0. After the Foundation and CA34 suites, the harness runs OUTBOX-01..08, GOTRUE-01..10 and RLS-T01..04 (`coach-athlete-rti-02-harness.md`).
 
 - GOTRUE-01..10 exercise the local Auth service and PostgREST with real local JWTs. Email verification uses an additional instance of the same GoTrue image with auto-confirmation disabled and a local mail sink.
-- OUTBOX-01 and OUTBOX-08 verify the acceptance producer. OUTBOX-02..07 are Blocked because no consumer exists (`coach-athlete-outbox.md`).
+- OUTBOX-01 and OUTBOX-08 verify the acceptance producer. After D-06 the acceptance intent uses `channel='in_app'`. OUTBOX-02..07 remain Blocked because delivery is deferred to CA-09 (`coach-athlete-outbox.md`).
+- D-09 residual risk: logout invalidates the GoTrue session and refresh token; an already issued access JWT remains usable by PostgREST until expiry.
 - RLS-T01..04 are read-only baseline and evidence collection. They are Blocked; Critical RLS remediation remains unauthorized (`ca02-ca34-critical-rls-verification-matrices.md` §11).
 - The registry requires every suite. While any suite is Blocked, the overall registry result is Blocked and the harness exits non-zero.
 

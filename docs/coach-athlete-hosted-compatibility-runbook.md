@@ -30,8 +30,8 @@ Classifications:
 | Incremental hosted migration | A clean local replay does not prove that the six Coach–Athlete migrations apply cleanly to the existing hosted schema and data. | Not verifiable without hosted access |
 | GoTrue | The RPC contract depends on `auth.uid()`, `auth.users.id`, `auth.users.email` and `auth.users.email_confirmed_at`, and on PostgREST forwarding verified JWTs. Local GoTrue is v2.199.0. | Verified from repository; Verified in disposable runtime |
 | Hosted Auth settings | Hosted confirmation, signup, JWT signing keys, expiry, hooks and PostgREST exposed schemas are unknown. The default local service auto-confirms email; verification tests use a second local instance with confirmation required. | Not verifiable without hosted access |
-| Logout | After logout, local GoTrue rejects the access and refresh tokens. PostgREST still accepts the already issued access token until it expires. | Verified in disposable runtime |
-| Delivery | No outbox consumer exists. Email provider and retry policy remain D-09/CA-26; in-app routing is CA-09. | Verified from repository; documented external prerequisite |
+| Logout (D-09 residual risk) | Logout invalidates the GoTrue session and refresh token. An already issued access JWT remains usable by PostgREST until expiration. Local GOTRUE-08 observed PostgREST HTTP 200 after logout. Hosted JWT lifetime and session settings are unknown. Authentication behavior was not changed. | Verified in disposable runtime; Not verifiable without hosted access |
+| Delivery | D-06 stores the acceptance intent as `in_app`. No outbox consumer or in-app persistence model exists. Delivery is deferred to CA-09 and is not implemented. Invitation email remains a separate producer channel. | Verified from repository; documented external prerequisite |
 | API exposure | The ten user-facing RPCs must be in a schema exposed by PostgREST (`public`). Internal helpers must remain non-executable by client roles. | Verified from repository; Verified in disposable runtime |
 
 ## 2. Offline preparation
@@ -112,6 +112,7 @@ Stop and record the discrepancy if any of these occur:
 - the hosted migration ledger contains unexplained differences;
 - the Vault secret is missing or duplicated;
 - hosted Auth settings allow unverified identities to be treated as verified;
+- the D-09 residual risk is still open: an access JWT issued before logout remains usable by PostgREST until it expires;
 - Critical RLS consumer confirmation is missing.
 
 Provisioning, migration and deployment each require their own authorization. This runbook performs no remote operation.

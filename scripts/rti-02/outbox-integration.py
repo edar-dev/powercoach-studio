@@ -133,8 +133,8 @@ VALUES ('{COACH}','customer','fv-outbox-customer','','{{"isArchived":false}}',fa
         rec["observations"]["consumer_inventory"] = self.inventory
         raise Blocked(
             f"{what}: no outbox consumer, template registry or email dispatcher exists in the repository or database. "
-            "R-71 routes invitation accepted to the Coach in-app, while the stored intent uses channel 'email'; "
-            "in-app routing is CA-09. Owner decision required before implementing delivery.")
+            "D-06 stores the acceptance intent as channel 'in_app' for the Coach (R-71). "
+            "In-app delivery, storage and routing are deferred to CA-09 and are not implemented.")
 
     def t01(self, check, rec):
         ev = self.acceptance_events()
@@ -142,6 +142,7 @@ VALUES ('{COACH}','customer','fv-outbox-customer','','{{"isArchived":false}}',fa
         e = ev[0]
         check("intent is pending and never attempted", e["status"] == "pending" and e["attempt_count"] == 0, e)
         check("intent carries the acceptance template", e["template_key"] == TEMPLATE, e["template_key"])
+        check("intent uses the approved in-app channel", e["channel"] == "in_app", e["channel"])
         delivery = [x for x in self.events() if x["resource_type"] == "invitation"]
         check("original invitation delivery secret was cleared",
               delivery and all(not x["has_secret"] and x["status"] == "cancelled" for x in delivery), delivery)
@@ -204,6 +205,8 @@ VALUES ('{COACH}','customer','fv-outbox-customer','','{{"isArchived":false}}',fa
               and replay.get("relationship_id") == self.rel, replay)
         check("replay created no additional outbox event", self.events() == before)
         check("exactly one acceptance intent remains", len(self.acceptance_events()) == 1)
+        check("the remaining intent stays on the in-app channel",
+              self.acceptance_events()[0]["channel"] == "in_app", self.acceptance_events()[0]["channel"])
 
 
 TESTS = [

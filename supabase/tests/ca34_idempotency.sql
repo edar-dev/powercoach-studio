@@ -4,7 +4,7 @@
 -- only; the transaction is rolled back.
 BEGIN;
 \ir helpers/ca34_fixtures.psql
-SELECT plan(21);
+SELECT plan(22);
 
 CREATE TEMP TABLE ca34_ids (k text PRIMARY KEY, id uuid NOT NULL) ON COMMIT DROP;
 CREATE FUNCTION pg_temp.iid(p_key text) RETURNS uuid LANGUAGE sql AS $$ SELECT id FROM ca34_ids WHERE k = p_key $$;
@@ -128,6 +128,12 @@ SELECT ok(
   AND (SELECT count(*) FROM public.coach_athlete_relationships r JOIN public.athlete_profiles ap ON ap.id = r.athlete_profile_id
        WHERE ap.user_id = '00000000-0000-4000-8106-0000000000a1') = 1,
   '[IDEM-001,ID-028] accept retry creates no duplicate profile, mapping, relationship or receipt');
+SELECT ok(
+  (SELECT count(*) = 1 AND bool_and(o.channel = 'in_app' AND o.status = 'pending')
+   FROM public.notification_outbox o
+   WHERE o.resource_id = (pg_temp.ca34_r('accept') ->> 'relationship_id')::uuid
+     AND o.template_key = 'coach_athlete_invitation_accepted'),
+  '[D-06,IDEM-001] accept and its replay leave exactly one pending in-app acceptance intent');
 SELECT pg_temp.ca34_accept('conflict-first', '00000000-0000-4000-8106-0000000000a6', pg_temp.iid('conflict'), 'idm-tok-conflict', 'idm-k-a6');
 SELECT pg_temp.ca34_snap('accept-conflict');
 SELECT pg_temp.ca34_accept('accept-conflict', '00000000-0000-4000-8106-0000000000a6', pg_temp.iid('conflict_c2'), 'idm-tok-conflict-c2', 'idm-k-a6');

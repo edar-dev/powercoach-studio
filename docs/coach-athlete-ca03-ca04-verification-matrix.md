@@ -1,6 +1,6 @@
 # Coach–Athlete — CA-03/CA-04 verification and traceability matrix
 
-**Status:** all mandatory CA-02 Foundation and CA-03/CA-04 suites Pass on the pinned disposable runtime; defects D-0..D-5 resolved and verified. Real local GoTrue flows pass (§6). CA-03/CA-04 remain **not fully integrated or release-ready**: the outbox consumer is missing, and hosted parity and Critical RLS remain open (§5).  
+**Status:** D-06 stores the acceptance outbox intent as `in_app`. Delivery remains deferred to CA-09 and is not implemented. D-09 residual risk: logout invalidates the GoTrue session and refresh token, but an already issued access JWT remains usable by PostgREST until expiry. CA-03/CA-04 remain **not fully integrated or release-ready** while delivery, hosted parity and Critical RLS stay open (§5).  
 **Date:** 2026-12-28  
 **Runtime:** disposable local Supabase stack only — Supabase CLI 3.7.0, `public.ecr.aws/supabase/postgres:17.12.0.009`, PostgreSQL 17.12, exact tracked migration replay  
 **Sources:** `coach-athlete-ca03-ca04-implementation-contract.md` (ID-016–ID-039, §§4–6), `coach-athlete-ca03-ca04-rti-implementation-package.md` (AC-*, §§3–9), `coach-athlete-verification-and-cursor-handover.md` (ID-001–ID-015, INV-*, SEC-*, IDEM-*), `coach-athlete-ca02-disposable-runtime-verification-contract.md` §6.4 (races)
@@ -36,10 +36,10 @@ Each suite writes `ca34-<id>.json` (status, executed test list, pass/fail counts
 | CA34-IDENTITY | Pass 32/32 |
 | CA34-PRIVILEGE | Pass 23/23 |
 | CA34-INVITATION | Pass 44/44 |
-| CA34-ACCEPTANCE | Pass 30/30 |
+| CA34-ACCEPTANCE | Pass 32/32 after D-06 (see §7) |
 | CA34-MAPPING | Pass 23/23 |
 | CA34-BLOCK | Pass 18/18 |
-| CA34-IDEMPOTENCY | Pass 21/21 |
+| CA34-IDEMPOTENCY | Pass 22/22 after D-06 (see §7) |
 | CA34-ATOMICITY | Pass 14/14 |
 | CA34-CONCURRENCY | Pass 12/12 scenarios |
 | Exact replay, second replay fingerprint | passed, identical, empty catalog diff |
@@ -54,7 +54,7 @@ CI evidence for the pushed head is recorded in the PR description and the RTI-02
 |---|---|---|---|---|
 | D-0 | Every SECURITY DEFINER RPC failed with `42501 permission denied for schema auth` | Identity through `coach_athlete_auth_context()`, token bytes through `coach_athlete_generate_delivery_token()`, SHA-256 through core `pg_catalog.sha256()`; owner keeps no USAGE on `auth`/`extensions` | CA34-PRIVILEGE 1–23 | Resolved |
 | D-1 | Same-key retry of accept/block could not replay once the first call made the invitation terminal | After locks and identity/token checks, a completed receipt (actor, operation, key) is looked up before the Pending check: same hash replays (acceptance re-reads the current authorized relationship), different hash conflicts | CA34-IDEMPOTENCY 9–17; CONCURRENCY C3, C12 | Resolved |
-| D-2 | Successful acceptance persisted no outbox intent | One `coach_athlete_invitation_accepted` intent (`resource_type='relationship'`, payload `{relationship_id}`, no secret) in the acceptance transaction | CA34-ACCEPTANCE 8–9; IDEMPOTENCY 10; ATOMICITY 9; CONCURRENCY C3 | Resolved |
+| D-2 | Successful acceptance persisted no outbox intent | One `coach_athlete_invitation_accepted` intent (`resource_type='relationship'`, payload `{relationship_id}`, no secret) in the acceptance transaction. D-06 later set that intent's channel to `in_app`. | CA34-ACCEPTANCE; IDEMPOTENCY; ATOMICITY 9; CONCURRENCY C3 | Resolved |
 | D-3 | PD-UX-06/07/08 committed rejections persisted no audit event | One `invitation_invalidated` audit row (outcome = reason, empty metadata) in the same transaction as invalidation and receipt | CA34-ACCEPTANCE 18–25; BLOCK 12–13; ATOMICITY 10–12 | Resolved |
 | D-4 | Archive refused by an Active relationship returned `active_relationship_exists` | Returns `relationship_must_be_revoked_first`; mapping and relationship unchanged | CA34-MAPPING 1–3 | Resolved |
 | D-5 | Reactivating a missing mapping returned `customer_unavailable` and wrote audit + receipt | NULL-safe owner comparison (`IS DISTINCT FROM`), consistent with archive | CA34-MAPPING 8–12 | Resolved |
@@ -128,7 +128,8 @@ CI evidence for the pushed head is recorded in the PR description and the RTI-02
 ## 5. Not executable here (explicit)
 
 - **Supabase Auth service canonicalization** (contract §11): the CA34 suites insert synthetic `auth.users` rows. The separate GOTRUE suites exercise the local GoTrue service (§6). Hosted Auth settings are **Not Run**.
-- **Outbox delivery:** acceptance stores one intent; no consumer delivers it. **Blocked.** See `coach-athlete-outbox.md`.
+- **Outbox delivery:** acceptance stores one `in_app` intent. No consumer delivers it. Delivery is deferred to CA-09 and is not implemented. OUTBOX-02..07 remain **Blocked**. See `coach-athlete-outbox.md`.
+- **D-09 residual risk:** logout deletes the GoTrue session and invalidates the refresh token. An already issued access JWT remains usable by PostgREST until it expires. Authentication behavior was not changed.
 - **Hosted parity:** no hosted database was accessed. See `coach-athlete-hosted-compatibility-runbook.md`; hosted compatibility is **not claimed**.
 - **D-01 external Customer hard-delete actors:** hard delete is simulated by the owning role in the database only.
 - **Critical RLS remediation:** separate gate, unchanged. **Blocked.** See `ca02-ca34-critical-rls-verification-matrices.md` §11.
@@ -147,10 +148,10 @@ CI evidence for the pushed head is recorded in the PR description and the RTI-02
 | GOTRUE-08 | Logout invalidates the session and refresh token | Pass, with the observation below |
 | GOTRUE-09 | RPCs with real JWTs; anonymous denial; user isolation | Pass |
 | GOTRUE-10 | Payload or metadata cannot forge identity | Pass |
-| OUTBOX-01, OUTBOX-08 | Acceptance creates one intent; replay creates no second event | Pass |
+| OUTBOX-01, OUTBOX-08 | Acceptance creates one `in_app` intent; replay creates no second event | Pass when executed after D-06 |
 | OUTBOX-02..OUTBOX-07 | Consumer recognition, template, validation, recipient, message, retry and recovery | Blocked |
 | RLS-T01..RLS-T04 | Critical RLS inventory, target state, application regression and rollout | Blocked |
 
-Observation from GOTRUE-08: after logout, GoTrue rejects both the access token and the refresh token, and the session row is deleted. PostgREST continues to accept the previously issued access token until its expiry because it validates the JWT signature and expiry. The tests record this behavior; no product change was made.
+**D-09 residual risk (GOTRUE-08):** logout invalidates the GoTrue session and the refresh token. An already issued access JWT remains usable by PostgREST until expiration. The local tests record PostgREST HTTP 200 after logout. Authentication and RPC behavior were not changed. This risk stays open for hosted review.
 
 GOTRUE-05: GoTrue does not issue a password session to an unverified user. To exercise the RPC's own verification check, that test sends a locally signed JWT for the unverified subject through PostgREST. All other authenticated flows use tokens issued by GoTrue.

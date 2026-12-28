@@ -401,10 +401,11 @@ def scenarios() -> list[dict]:
         b_check=lambda r, ra: (r.get("code") == "accepted" and r.get("replayed") is True
                                and r.get("relationship_id") == ra.get("relationship_id")),
         final=[
-            ("one profile, mapping, relationship, outbox intent and receipt",
+            ("one profile, mapping, relationship, in-app outbox intent and receipt",
              f"SELECT (SELECT count(*) FROM public.athlete_profiles WHERE user_id = '{a1}') = 1 "
              f"AND (SELECT count(*) FROM public.coach_customer_athlete_mappings WHERE coach_user_id = '{c1}') = 1 "
-             f"AND (SELECT count(*) FROM public.notification_outbox o JOIN public.coach_athlete_relationships r ON r.id = o.resource_id WHERE r.coach_user_id = '{c1}') = 1"),
+             f"AND (SELECT count(*) FROM public.notification_outbox o JOIN public.coach_athlete_relationships r ON r.id = o.resource_id "
+             f"WHERE r.coach_user_id = '{c1}' AND o.channel = 'in_app' AND o.template_key = 'coach_athlete_invitation_accepted') = 1"),
             ("one relationship and one receipt",
              f"SELECT (SELECT count(*) FROM public.coach_athlete_relationships WHERE coach_user_id = '{c1}') = 1 "
              f"AND (SELECT count(*) FROM public.operation_idempotency WHERE actor_user_id = '{a1}') = 1"),

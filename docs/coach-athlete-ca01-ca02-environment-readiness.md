@@ -563,9 +563,11 @@ This section updates the current readiness without changing the historical inven
 | CA-02 Foundation FND-01..04 | Pass on the pinned disposable runtime |
 | CA-03/CA-04 CA34 suites | Pass on the pinned disposable runtime |
 | Local GoTrue GOTRUE-01..10 | Pass on the pinned disposable runtime |
-| Outbox OUTBOX-01, OUTBOX-08 | Pass; acceptance producer and replay |
-| Outbox OUTBOX-02..07 | Blocked; no consumer, and the stored email channel differs from R-71 in-app routing |
+| Outbox OUTBOX-01, OUTBOX-08 | D-06 stores the acceptance intent as `in_app`; producer and replay checks |
+| Outbox OUTBOX-02..07 | Blocked; delivery deferred to CA-09 and not implemented |
 | Critical RLS RLS-T01..04 | Blocked; external consumers unknown, legacy tables absent locally, remediation not authorized |
 | Hosted compatibility | Not proven; static assessment in `coach-athlete-hosted-compatibility-runbook.md` |
 
-**CA-02 remains OPEN.** CA-03/CA-04 are not fully integrated while the acceptance notification has no consumer.
+**CA-02 remains OPEN.** CA-03/CA-04 are not fully integrated while acceptance delivery is deferred to CA-09.
+
+D-09 residual risk: logout invalidates the GoTrue session and refresh token; an already issued access JWT remains usable by PostgREST until expiry.

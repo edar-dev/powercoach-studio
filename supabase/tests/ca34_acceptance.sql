@@ -3,7 +3,7 @@
 -- the transaction is rolled back.
 BEGIN;
 \ir helpers/ca34_fixtures.psql
-SELECT plan(30);
+SELECT plan(32);
 
 DO $fixtures$
 DECLARE
@@ -147,7 +147,7 @@ SELECT is(pg_temp.ca34_delta('a1'),
   '[AC-INV-08,AC-TX-01,D-2] success writes exactly one profile, mapping, relationship, outbox intent, audit and receipt plus group transitions');
 SELECT ok(
   (SELECT count(*) = 1
-          AND bool_and(o.channel = 'email' AND o.resource_type = 'relationship'
+          AND bool_and(o.channel = 'in_app' AND o.resource_type = 'relationship'
                        AND o.template_key = 'coach_athlete_invitation_accepted' AND o.status = 'pending'
                        AND o.payload = jsonb_build_object('relationship_id', o.resource_id)
                        AND o.secret_payload_ciphertext IS NULL AND o.secret_key_version IS NULL
@@ -157,7 +157,24 @@ SELECT ok(
    WHERE o.resource_id = (pg_temp.ca34_r('a1') ->> 'relationship_id')::uuid)
   AND EXISTS (SELECT 1 FROM public.coach_athlete_audit_events a
               WHERE a.resource_id = (pg_temp.ca34_r('a1') ->> 'relationship_id')::uuid AND a.outcome = 'accepted'),
-  '[D-2,Contract 5.4 step 12,RTI 6.4] success persists exactly one non-secret relationship outbox intent and an audit event');
+  '[D-2,D-06,Contract 5.4 step 12,RTI 6.4] success persists exactly one non-secret in-app relationship outbox intent and an audit event');
+SELECT pg_temp.ca34_snap('a1-replay');
+SELECT pg_temp.ca34_accept('a1-replay', '00000000-0000-4000-8103-0000000000a1', pg_temp.inv_id('acc-c1-a1'), 'acc-tok-a1-c1', 'acc-k-a1');
+SELECT ok(
+  pg_temp.ca34_code('a1-replay') = 'accepted'
+  AND (pg_temp.ca34_r('a1-replay') ->> 'replayed')::boolean
+  AND pg_temp.ca34_r('a1-replay') ->> 'relationship_id' = pg_temp.ca34_r('a1') ->> 'relationship_id'
+  AND pg_temp.ca34_delta('a1-replay') = pg_temp.ca34_expect()
+  AND (SELECT count(*) FROM public.notification_outbox o
+       WHERE o.resource_id = (pg_temp.ca34_r('a1') ->> 'relationship_id')::uuid
+         AND o.channel = 'in_app'
+         AND o.template_key = 'coach_athlete_invitation_accepted') = 1,
+  '[D-06,IDEM-001,ID-028] acceptance replay returns the same relationship and creates no second in-app intent');
+SELECT is(
+  (SELECT count(*)::int FROM public.notification_outbox
+   WHERE template_key = 'coach_athlete_invitation_accepted' AND channel <> 'in_app'),
+  0,
+  '[D-06] no acceptance intent is stored on a channel other than in_app');
 
 -- Existing profile reuse (ID-011) ---------------------------------------------------
 SELECT pg_temp.ca34_snap('a2');
