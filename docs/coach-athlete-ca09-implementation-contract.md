@@ -161,7 +161,7 @@ Retry transient failures only up to a finite configured maximum, with bounded ba
 
 Adding a failed status requires a migration and a matching constraint/test update. Do not represent terminal failure as cancelled, because cancellation means the business producer deliberately invalidated delivery.
 
-**Numeric values are not yet approved**; see §12. They must be recorded as version-controlled configuration and tested at boundary values before implementation is considered complete.
+**Numeric values are approved** as recorded in §12. They must be recorded as version-controlled configuration and tested at boundary values before implementation is considered complete.
 
 ### CA09-FR-10 — Recipient list and read
 
@@ -377,21 +377,29 @@ CI plan:
 
 ## 12. Remaining operational parameters and decisions
 
-The Project Owner approved bounded retries and fixed-duration leases, but did not approve numerical values. These values remain a blocking implementation input.
+The Project Owner approved bounded retries, fixed-duration leases, and the numeric MVP baseline below on 2026-12-28. Runtime compatibility and boundary tests remain required.
 
 | Parameter | Required decision | Current status |
 |---|---|---|
-| Maximum attempts | Positive finite integer; define whether first claim counts as attempt 1 | Pending |
-| Backoff | Bounded exponential schedule, jitter range, minimum and maximum delay | Policy approved as bounded; numbers pending |
-| Lease duration | Fixed duration in seconds | Fixed-duration policy approved; number pending |
-| Batch size | Maximum rows per claim | Pending |
-| Worker execution timeout | Hard runtime budget compatible with lease | Pending |
-| Scheduler cadence | Invocation frequency and overlap policy | Pending |
+| Maximum attempts | 5 total, including first claim | Approved |
+| Backoff | Exponential, 30-second initial delay, 15-minute cap, bounded jitter within computed delay cap | Approved |
+| Lease duration | Fixed 60 seconds | Approved |
+| Batch size | 25 events | Approved |
+| Worker execution timeout | 45 seconds, shorter than the 60-second lease | Approved |
+| Scheduler cadence | Every minute; overlap-safe atomic claims | Approved |
 | Permanent vs transient error taxonomy | Explicit safe codes and retry classification | Pending |
 | Terminal state | Add failed to status CHECK and expose operational visibility | Recommended; requires confirmation of exact schema treatment |
 | Redrive | Whether and how an operator can requeue a failed event | Not in MVP unless required to satisfy DB-26; operational behavior needs decision |
 
-**Engineering proposal for review (not approved):** maximum 5 attempts including the first claim; exponential backoff starting at 30 seconds, capped at 15 minutes, with bounded jitter; fixed lease 60 seconds; batch size 25; worker execution timeout 45 seconds; scheduled invocation every minute with overlap-safe claims. These are starting values only. They must be checked against the selected Edge Function runtime and workload assumptions before approval. Do not implement them as normative defaults without Project Owner confirmation.
+**Project Owner approved baseline (2026-12-28):**
+- Maximum attempts: 5 total, including the first claim.
+- Retry delay: exponential backoff, starting at 30 seconds and capped at 15 minutes, with bounded jitter. The jitter must remain within the computed delay cap; the implementation must document the exact deterministic formula and test its lower/upper bounds.
+- Lease duration: fixed 60 seconds.
+- Claim batch size: 25 events.
+- Worker execution timeout: 45 seconds, shorter than the lease duration.
+- Scheduler cadence: every minute; overlapping invocations are permitted only because atomic claim and lease fencing prevent duplicate ownership.
+
+These values are approved as the CA-09 MVP operational baseline. Implementation must still validate compatibility with the selected Edge Function runtime and prove timing behavior in the disposable harness. Any change to these approved values requires a new Project Owner decision.
 
 Other approved decisions:
 - No notification archive/delete in MVP.
@@ -443,7 +451,7 @@ No implementation step authorizes hosted migration or production worker activati
 The product scope and logical/technical contract are consolidated, and the Project Owner decisions listed at the top are recorded. Two implementation gates remain:
 
 1. **Base dependency:** PR #360 must be merged; the Project Owner has explicitly chosen to wait. No CA-09 implementation branch should be created from the current outbox-less main.
-2. **Numeric operational parameters:** retry count/backoff, lease duration, batch size, worker timeout and schedule cadence must be confirmed. The engineering proposal in §12 is not approval.
+2. **Runtime compatibility:** the approved numeric baseline in §12 must be validated against the selected Edge Function runtime and covered by boundary/timing tests. This is an engineering verification gate, not a pending product decision.
 
 Once these are closed, CA-09 is ready for implementation within the boundaries above. CA-31, CA-26, CA-08 full revocation verification, D-05 retention approval, hosted migration and production deployment remain separate gates.
 
