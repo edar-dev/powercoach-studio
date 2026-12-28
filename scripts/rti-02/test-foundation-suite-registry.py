@@ -49,6 +49,17 @@ class RegistryContractTests(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, "unknown mandatory suite"):
             evaluate(self.payload(unknown), self.evidence)
 
+    def test_missing_critical_rls_suite_is_rejected(self):
+        foundation_only = [item for item in self.suites if item["suite_id"].startswith("FND-")]
+        with self.assertRaisesRegex(RegistryError, "missing mandatory suites"):
+            evaluate(self.payload(foundation_only), self.evidence)
+
+    def test_skipped_status_is_rejected(self):
+        changed = [dict(x) for x in self.suites]
+        changed[-1]["status"] = "Skipped"
+        with self.assertRaisesRegex(RegistryError, "invalid status"):
+            evaluate(self.payload(changed), self.evidence)
+
     def test_invalid_status_is_rejected(self):
         changed = [dict(x) for x in self.suites]
         changed[0]["status"] = "Skipped"

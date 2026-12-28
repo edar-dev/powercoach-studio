@@ -237,6 +237,7 @@ fi
 rti02_log "Two clean replays produced identical catalog fingerprints (mode=$replay_mode)"
 "$SCRIPT_DIR/apply-fixtures.sh"
 "$SCRIPT_DIR/independent-sessions.sh"
+export RTI02_COMMIT_SHA="${RTI02_COMMIT_SHA:-$(git -C "$RTI02_ROOT" rev-parse HEAD)}"
 bash "$SCRIPT_DIR/run-suites.sh"
 
 {
@@ -250,5 +251,13 @@ bash "$SCRIPT_DIR/run-suites.sh"
   echo "storage_rls_preflight=passed"
   echo "storage_policies=4_verified"
   echo "coach_athlete_suites=Not Run"
+  if [[ -s "$RTI02_EVIDENCE_DIR/critical-rls-summary.json" ]]; then
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); print("critical_rls_disposable="+v.get("disposable_target_state","Fail")); print("critical_rls_production_remediation=Blocked"); print("ca02_final_closure=Open")' \
+      "$RTI02_EVIDENCE_DIR/critical-rls-summary.json"
+  else
+    echo "critical_rls_disposable=Not Run"
+    echo "critical_rls_production_remediation=Blocked"
+    echo "ca02_final_closure=Open"
+  fi
 } | tee "$RTI02_EVIDENCE_DIR/final-classification.txt"
 rti02_log "RTI-02 harness completed; replay classification retained (mode=$replay_mode)"

@@ -144,8 +144,9 @@ PY
 registry_exit=0
 python3 "$SCRIPT_DIR/foundation-suite-registry.py" \
   --input "$RTI02_EVIDENCE_DIR/suite-registry-input.json" \
-  --output "$RTI02_EVIDENCE_DIR/suite-results.json" \
-  --evidence-dir "$RTI02_EVIDENCE_DIR" || registry_exit=$?
+  --output "$RTI02_EVIDENCE_DIR/foundation-suite-results.json" \
+  --evidence-dir "$RTI02_EVIDENCE_DIR" \
+  --scope foundation || registry_exit=$?
 
 for pair in "FND-01:$fnd01_status" "FND-02:$fnd02_status" "FND-03:$fnd03_status" "FND-04:$fnd04_status"; do
   record_suite "${pair/:/=}"
@@ -157,3 +158,50 @@ if [[ "$registry_exit" -ne 0 ]]; then
 fi
 
 record_suite "foundation_overall=Pass"
+
+# Critical RLS fixtures must not run until Foundation assertions have passed.
+# FND-02 pins the exact six-table migration catalog; the disposable fixture is
+# applied only after that baseline is proven.
+crls_status="Fail"
+set +e
+bash "$SCRIPT_DIR/run-critical-rls.sh"
+crls_exit=$?
+set -e
+if [[ "$crls_exit" -eq 0 && -s "$RTI02_EVIDENCE_DIR/critical-rls-summary.json" ]]; then
+  crls_status="$(python3 - "$RTI02_EVIDENCE_DIR/critical-rls-summary.json" <<'PY'
+import json, sys
+value = json.load(open(sys.argv[1], encoding="utf-8"))
+print(value.get("disposable_target_state", "Fail"))
+PY
+)"
+fi
+
+python3 - "$RTI02_EVIDENCE_DIR/suite-registry-input.json" "$RTI02_EVIDENCE_DIR/critical-rls-registry-input.json" <<'PY'
+import json, sys
+from pathlib import Path
+foundation_path, crls_path = map(Path, sys.argv[1:])
+foundation = json.loads(foundation_path.read_text(encoding="utf-8"))
+if crls_path.is_file():
+    crls = json.loads(crls_path.read_text(encoding="utf-8"))
+else:
+    crls = {"mandatory_suites": []}
+suites = list(foundation.get("mandatory_suites") or []) + list(crls.get("mandatory_suites") or [])
+foundation_path.write_text(json.dumps({"mandatory_suites": suites}, indent=2) + "\n", encoding="utf-8")
+PY
+
+registry_exit=0
+python3 "$SCRIPT_DIR/foundation-suite-registry.py" \
+  --input "$RTI02_EVIDENCE_DIR/suite-registry-input.json" \
+  --output "$RTI02_EVIDENCE_DIR/suite-results.json" \
+  --evidence-dir "$RTI02_EVIDENCE_DIR" || registry_exit=$?
+
+record_suite "critical_rls_disposable=$crls_status"
+record_suite "critical_rls_production_remediation=Blocked"
+record_suite "ca02_final_closure=Open"
+
+if [[ "$registry_exit" -ne 0 ]]; then
+  record_suite "mandatory_overall=Blocked"
+  exit 1
+fi
+
+record_suite "mandatory_overall=Pass"

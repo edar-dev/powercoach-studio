@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed evaluator for mandatory CA-02 Foundation suite evidence."""
+"""Fail-closed evaluator for mandatory CA-02 Foundation and Critical RLS suite evidence."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-REQUIRED_SUITES = ("FND-01", "FND-02", "FND-03", "FND-04")
+FOUNDATION_SUITES = ("FND-01", "FND-02", "FND-03", "FND-04")
+CRITICAL_RLS_SUITES = ("CRLS-BASELINE",) + tuple(f"CRLS-{i:02d}" for i in range(1, 13))
+REQUIRED_SUITES = FOUNDATION_SUITES + CRITICAL_RLS_SUITES
 ALLOWED_STATUSES = {"Pass", "Partial", "Not Run", "Fail", "Blocked"}
 
 
@@ -16,7 +18,7 @@ class RegistryError(ValueError):
     pass
 
 
-def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
+def evaluate(payload: dict[str, Any], evidence_dir: Path, required_suites: tuple[str, ...] = REQUIRED_SUITES) -> dict[str, Any]:
     raw = payload.get("mandatory_suites")
     if not isinstance(raw, list):
         raise RegistryError("mandatory_suites must be an array")
@@ -28,7 +30,7 @@ def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
         suite_id = item.get("suite_id")
         if not isinstance(suite_id, str) or not suite_id:
             raise RegistryError("suite_id must be a non-empty string")
-        if suite_id not in REQUIRED_SUITES:
+        if suite_id not in required_suites:
             raise RegistryError(f"unknown mandatory suite: {suite_id}")
         if suite_id in by_id:
             raise RegistryError(f"duplicate mandatory suite: {suite_id}")
@@ -40,13 +42,13 @@ def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
             raise RegistryError(f"{suite_id} must declare a safe evidence_artifact filename")
         by_id[suite_id] = {"suite_id": suite_id, "status": status, "evidence_artifact": artifact}
 
-    missing = [suite_id for suite_id in REQUIRED_SUITES if suite_id not in by_id]
+    missing = [suite_id for suite_id in required_suites if suite_id not in by_id]
     if missing:
         raise RegistryError("missing mandatory suites: " + ", ".join(missing))
 
     evidence_root = evidence_dir.resolve()
     evaluated = []
-    for suite_id in REQUIRED_SUITES:
+    for suite_id in required_suites:
         suite = by_id[suite_id]
         artifact_path = evidence_dir / suite["evidence_artifact"]
         artifact_present = (
@@ -72,12 +74,14 @@ def main() -> int:
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--evidence-dir", required=True, type=Path)
+    parser.add_argument("--scope", choices=("all", "foundation"), default="all")
     args = parser.parse_args()
+    required = FOUNDATION_SUITES if args.scope == "foundation" else REQUIRED_SUITES
     try:
         payload = json.loads(args.input.read_text(encoding="utf-8"))
         if not isinstance(payload, dict):
             raise RegistryError("registry input must be a JSON object")
-        result = evaluate(payload, args.evidence_dir)
+        result = evaluate(payload, args.evidence_dir, required)
         args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     except (OSError, json.JSONDecodeError, RegistryError) as exc:
         print(f"Foundation suite registry error: {exc}", file=sys.stderr)
