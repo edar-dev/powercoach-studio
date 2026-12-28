@@ -36,15 +36,17 @@ Each suite writes `ca34-<id>.json` (status, executed test list, pass/fail counts
 | CA34-IDENTITY | Pass 32/32 |
 | CA34-PRIVILEGE | Pass 23/23 |
 | CA34-INVITATION | Pass 44/44 |
-| CA34-ACCEPTANCE | Pass 32/32 after D-06 (see §7) |
+| CA34-ACCEPTANCE | Pass 32/32 |
 | CA34-MAPPING | Pass 23/23 |
 | CA34-BLOCK | Pass 18/18 |
-| CA34-IDEMPOTENCY | Pass 22/22 after D-06 (see §7) |
+| CA34-IDEMPOTENCY | Pass 22/22 |
 | CA34-ATOMICITY | Pass 14/14 |
 | CA34-CONCURRENCY | Pass 12/12 scenarios |
 | Exact replay, second replay fingerprint | passed, identical, empty catalog diff |
 | Registry before the 2026-12-28 extension | foundation Pass, CA34 Pass, overall Pass |
-| Registry with final verification suites | foundation Pass, CA34 Pass; overall Blocked because outbox and Critical RLS suites are Blocked (§6) |
+| Registry with final verification suites | foundation Pass, CA34 Pass; overall Blocked because outbox delivery and Critical RLS suites are Blocked (§6) |
+
+CI evidence for D-06: database run [52323341376](https://github.com/edar-dev/powercoach-studio/actions/runs/52323341376), PR head `41ca7c80b2cbc88b0b8daf228ce4d07f385bd94a`, merge commit `156aa5887c6f2d453d402b0ecdf1e72658221c5c`, artifact `18061128172`. FND-01..04 and all CA34 suites passed. OUTBOX-01 and OUTBOX-08 passed with the acceptance intent on `in_app`. OUTBOX-02..07 and RLS-T01..04 remained Blocked, so the registry overall result stayed Blocked.
 
 CI evidence for the pushed head is recorded in the PR description and the RTI-02 harness guide.
 
@@ -148,7 +150,7 @@ CI evidence for the pushed head is recorded in the PR description and the RTI-02
 | GOTRUE-08 | Logout invalidates the session and refresh token | Pass, with the observation below |
 | GOTRUE-09 | RPCs with real JWTs; anonymous denial; user isolation | Pass |
 | GOTRUE-10 | Payload or metadata cannot forge identity | Pass |
-| OUTBOX-01, OUTBOX-08 | Acceptance creates one `in_app` intent; replay creates no second event | Pass when executed after D-06 |
+| OUTBOX-01, OUTBOX-08 | Acceptance creates one `in_app` intent; replay creates no second event | Pass |
 | OUTBOX-02..OUTBOX-07 | Consumer recognition, template, validation, recipient, message, retry and recovery | Blocked |
 | RLS-T01..RLS-T04 | Critical RLS inventory, target state, application regression and rollout | Blocked |
 

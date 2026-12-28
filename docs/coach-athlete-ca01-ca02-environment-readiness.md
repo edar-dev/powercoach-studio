@@ -563,7 +563,7 @@ This section updates the current readiness without changing the historical inven
 | CA-02 Foundation FND-01..04 | Pass on the pinned disposable runtime |
 | CA-03/CA-04 CA34 suites | Pass on the pinned disposable runtime |
 | Local GoTrue GOTRUE-01..10 | Pass on the pinned disposable runtime |
-| Outbox OUTBOX-01, OUTBOX-08 | D-06 stores the acceptance intent as `in_app`; producer and replay checks |
+| Outbox OUTBOX-01, OUTBOX-08 | Pass; D-06 stores the acceptance intent as `in_app` |
 | Outbox OUTBOX-02..07 | Blocked; delivery deferred to CA-09 and not implemented |
 | Critical RLS RLS-T01..04 | Blocked; external consumers unknown, legacy tables absent locally, remediation not authorized |
 | Hosted compatibility | Not proven; static assessment in `coach-athlete-hosted-compatibility-runbook.md` |

@@ -45,13 +45,15 @@ Those remain CA-09. OUTBOX-02..OUTBOX-07 stay **Blocked**.
 
 | Suite | Check | Current result |
 |---|---|---|
-| OUTBOX-01 | Acceptance creates exactly one `in_app` intent; original invitation token is cleared | Pass when executed |
+| OUTBOX-01 | Acceptance creates exactly one `in_app` intent; original invitation token is cleared | Pass |
 | OUTBOX-02 | Consumer recognizes the event | Blocked |
 | OUTBOX-03 | Template is resolved | Blocked |
 | OUTBOX-04 | Payload is validated | Blocked; stored payload shape and database rejection of a non-object payload are checked |
 | OUTBOX-05 | Recipient is resolved under the existing security model | Blocked; relationship identifies the inviting Coach |
 | OUTBOX-06 | Message is built without tokens or secrets | Blocked; stored intent is checked for token, email and ciphertext |
 | OUTBOX-07 | Retry creates no duplicates; consumer failure is recoverable | Blocked; database uniqueness constraint is checked |
-| OUTBOX-08 | Acceptance replay creates no second event and the intent stays `in_app` | Pass when executed |
+| OUTBOX-08 | Acceptance replay creates no second event and the intent stays `in_app` | Pass |
+
+CI run [52323341376](https://github.com/edar-dev/powercoach-studio/actions/runs/52323341376) retained these results in artifact `18061128172`.
 
 CA34-ACCEPTANCE and CA34-IDEMPOTENCY also assert that acceptance stores exactly one pending `in_app` intent and that replay does not add another.
