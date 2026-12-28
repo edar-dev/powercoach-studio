@@ -54,9 +54,17 @@ Harness files:
 
 These files are **not** added to `supabase/migrations/`.
 
-## 3. Executable suites
+## 3. Executable suites and PR #361 gate
 
-The suite runs only after FND-03 baseline assertions complete. FND-03 literals stay intact. Registry evaluation is fail-closed: missing or skipped is not Pass.
+The suite runs only after FND-03 baseline assertions complete. FND-03 literals stay intact. The PR #361 registry gate is `pr-361-critical-rls-disposable`. It fails only for this PR's mandatory set. Missing, skipped, required-but-not-run, or failed is not Pass.
+
+| Classification | Meaning on this branch |
+|---|---|
+| Mandatory | FND-01..04, CRLS-BASELINE, CRLS-01..12. Must Pass with retained evidence. |
+| Not applicable | CA34, GoTrue, OUTBOX-01 and OUTBOX-08 are owned by PR #360. Visible, never Pass here. |
+| Deferred | OUTBOX-02..07 belong to CA-09. Visible, never Pass here, and not added as executable suites. |
+| Required but not run | A mandatory suite that did not execute. Blocks the gate. |
+| Failed | A mandatory suite executed and did not hold. Blocks the gate. |
 
 | Suite | Assertion |
 |---|---|

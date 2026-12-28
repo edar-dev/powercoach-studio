@@ -137,7 +137,7 @@ suites = [
     for suite_id, status, artifact in zip(ids, statuses, artifacts)
 ]
 with open(path, "w", encoding="utf-8") as f:
-    json.dump({"mandatory_suites": suites}, f, indent=2)
+    json.dump({"gate": "pr-361-critical-rls-disposable", "mandatory_suites": suites}, f, indent=2)
     f.write("\n")
 PY
 
@@ -186,7 +186,25 @@ if crls_path.is_file():
 else:
     crls = {"mandatory_suites": []}
 suites = list(foundation.get("mandatory_suites") or []) + list(crls.get("mandatory_suites") or [])
-foundation_path.write_text(json.dumps({"mandatory_suites": suites}, indent=2) + "\n", encoding="utf-8")
+payload = {
+    "gate": "pr-361-critical-rls-disposable",
+    "mandatory_suites": suites,
+    "non_mandatory_suites": [
+        {"suite_id": suite_id, "status": "Not Applicable", "owner": "pr-360"}
+        for suite_id in (
+            "CA34-SCHEMA", "CA34-IDENTITY", "CA34-PRIVILEGE", "CA34-INVITATION",
+            "CA34-ACCEPTANCE", "CA34-MAPPING", "CA34-BLOCK", "CA34-IDEMPOTENCY",
+            "CA34-ATOMICITY", "CA34-CONCURRENCY",
+            "GOTRUE-01", "GOTRUE-02", "GOTRUE-03", "GOTRUE-04", "GOTRUE-05",
+            "GOTRUE-06", "GOTRUE-07", "GOTRUE-08", "GOTRUE-09", "GOTRUE-10",
+            "OUTBOX-01", "OUTBOX-08",
+        )
+    ] + [
+        {"suite_id": f"OUTBOX-{i:02d}", "status": "Deferred", "owner": "ca-09"}
+        for i in range(2, 8)
+    ],
+}
+foundation_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 PY
 
 registry_exit=0

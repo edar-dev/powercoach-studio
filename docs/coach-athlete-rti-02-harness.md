@@ -57,7 +57,7 @@ Every Supabase CLI command that inspects or operates on the disposable stack mus
 
 ## Critical RLS disposable verification
 
-After FND-01..FND-04 pass on the clean migration replay, `scripts/rti-02/run-critical-rls.sh` applies `supabase/harness/critical-rls-baseline-fixture.sql`, then `supabase/harness/critical-rls-target-state.sql`, and runs suites CRLS-BASELINE and CRLS-01..CRLS-12. The fixture is intentionally applied only after Foundation assertions, because FND-02 pins the six-table tracked catalog. These harness files are not production migrations. Disposable target-state Pass does not authorize hosted apply and does not close CA-02. See `docs/critical-rls-disposable-verification.md`.
+After FND-01..FND-04 pass on the clean migration replay, `scripts/rti-02/run-critical-rls.sh` applies `supabase/harness/critical-rls-baseline-fixture.sql`, then `supabase/harness/critical-rls-target-state.sql`, and runs suites CRLS-BASELINE and CRLS-01..CRLS-12. The fixture is intentionally applied only after Foundation assertions, because FND-02 pins the six-table tracked catalog. These harness files are not production migrations. The PR #361 registry fails only for FND-01..04 and CRLS-BASELINE/CRLS-01..12. PR #360 suites are recorded as not applicable; CA-09 OUTBOX-02..07 are recorded as deferred and are never Pass on this branch. Disposable target-state Pass does not authorize hosted apply and does not close CA-02. See `docs/critical-rls-disposable-verification.md` and `docs/critical-rls-hosted-rollout-runbook.md`.
 
 ## Out of scope / Not Run by this harness
 
