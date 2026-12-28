@@ -134,7 +134,7 @@ CI evidence for the pushed head is recorded in the PR description and the RTI-02
 - **D-09 residual risk:** logout deletes the GoTrue session and invalidates the refresh token. An already issued access JWT remains usable by PostgREST until it expires. Authentication behavior was not changed.
 - **Hosted parity:** no hosted database was accessed. See `coach-athlete-hosted-compatibility-runbook.md`; hosted compatibility is **not claimed**.
 - **D-01 external Customer hard-delete actors:** hard delete is simulated by the owning role in the database only.
-- **Critical RLS remediation:** separate gate, unchanged. **Blocked.** See `ca02-ca34-critical-rls-verification-matrices.md` §11.
+- **Critical RLS remediation:** separate gate on PR #361. Final retained evidence: head `4d746c997361db3c95a3c8fe05d178108f1e616f`, run `52388553862`, artifact `18089256517`. Disposable target-state Pass; hosted production remediation Blocked; CA-02 Final Closure Open. RLS-T01..04 on this PR stay deferred and Blocked.
 
 ## 6. Final verification suites — 2026-12-28
 
