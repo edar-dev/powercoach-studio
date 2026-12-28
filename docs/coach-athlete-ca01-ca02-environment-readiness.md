@@ -553,3 +553,22 @@ The dedicated GitHub Actions local-only execution route is specified in §15. It
 | D-05/D-07/D-09/D-10 | External/operational | Only their affected deletion, operations, email and rollout capabilities |
 
 The authoritative physical and task-level handover is `docs/coach-athlete-ca03-ca04-rti-implementation-package.md`. This environment report records evidence and gate boundaries; it does not authorize implementation, migration, CI workflow creation or remote Supabase mutation.
+
+## 18. Final verification readiness — 2026-12-28
+
+This section updates the current readiness without changing the historical inventory above. No hosted database was accessed.
+
+| Gate | Current status |
+|---|---|
+| CA-02 Foundation FND-01..04 | Pass on the pinned disposable runtime |
+| CA-03/CA-04 CA34 suites | Pass on the pinned disposable runtime |
+| Local GoTrue GOTRUE-01..10 | Pass on the pinned disposable runtime |
+| Outbox OUTBOX-01, OUTBOX-08 | Pass; D-06 stores the acceptance intent as `in_app` |
+| Outbox OUTBOX-02..07 | Blocked; delivery deferred to CA-09 and not implemented |
+| Critical RLS RLS-T01..04 | Deferred and Blocked on PR #360; target-state suites belong to PR #361 |
+| PR #361 Critical RLS evidence | Head `4d746c997361db3c95a3c8fe05d178108f1e616f`, run `52388553862`, artifact `18089256517`: FND-01..04 and CRLS-BASELINE plus CRLS-01..12 Pass; disposable target-state Pass; hosted production remediation Blocked |
+| Hosted compatibility | Not proven; static assessment in `coach-athlete-hosted-compatibility-runbook.md` |
+
+**CA-02 remains OPEN.** CA-02 Final Closure is not Pass. CA-03/CA-04 are not fully integrated while acceptance delivery is deferred to CA-09.
+
+D-09 residual risk: logout invalidates the GoTrue session and refresh token; an already issued access JWT remains usable by PostgREST until expiry.

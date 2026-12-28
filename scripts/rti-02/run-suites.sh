@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RTI-02 / CA-02 Foundation mandatory suite registry. Fails closed on missing evidence.
+# RTI-02 / CA-02 Foundation and CA-03/CA-04 mandatory suite registry. Fails closed on missing evidence.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,13 +14,22 @@ record_suite() { printf '%s\n' "$1" | tee -a "$summary"; }
 record_suite "RTI-02 harness plumbing summary"
 record_suite "catalog_fingerprint=$(cat "$RTI02_EVIDENCE_DIR/replay-1.sha256" 2>/dev/null || echo missing)"
 
-# Preserve existing RTI-02 pgTAP discovery; do not treat commented recipes as tests.
+# Full pgTAP run through the Supabase CLI over every executable suite. A failing
+# suite is recorded (and fails the registry through its CA34 suite) instead of
+# aborting before the Foundation suites are evaluated.
 mapfile -t pgtap_files < <(find "$RTI02_ROOT/supabase/tests" -type f -name '*.sql' ! -name 'coach_entities_rls.sql' 2>/dev/null | sort || true)
 if [[ "${#pgtap_files[@]}" -eq 0 ]]; then
-  record_suite "pgtap=Not Run (no executable pgTAP suite implemented)"
+  record_suite "pgtap_full=Not Run (no executable pgTAP suite implemented)"
 else
-  rti02_run test-db "$bin" test db
-  record_suite "pgtap=Run"
+  set +e
+  (cd "$RTI02_RUNTIME_ROOT" && rti02_run test-db "$bin" test db) >/dev/null
+  pgtap_full_exit=$?
+  set -e
+  if [[ "$pgtap_full_exit" -eq 0 ]]; then
+    record_suite "pgtap_full=Pass (${#pgtap_files[@]} files, supabase test db)"
+  else
+    record_suite "pgtap_full=Fail (${#pgtap_files[@]} files, supabase test db exit $pgtap_full_exit)"
+  fi
 fi
 
 # FND-01 passes only when the retained manifest is complete and identifies the
@@ -82,8 +91,8 @@ payload = {
     "evidence_log": "fnd02-catalog-assertions.log",
     "scope": [
         "exact public application table and column set",
-        "RLS enabled on all six migration-created public tables",
-        "exact seven-version tracked migration ledger",
+        "RLS enabled on all fourteen migration-created public application tables",
+        "exact tracked migration ledger including approved Coach-Athlete migrations",
         "required migration-defined indexes",
         "stored generated normalization columns",
         "approved coach_entities type check and composite primary key"
@@ -122,9 +131,23 @@ if [[ "$fnd04_test_exit" -eq 0 && -s "$RTI02_EVIDENCE_DIR/fnd04-registry-tests.l
   fnd04_status="Pass"
 fi
 
-python3 - "$RTI02_EVIDENCE_DIR/suite-registry-input.json" "$fnd01_status" "$fnd02_status" "$fnd03_status" "$fnd04_status" <<'PY'
+# CA-03/CA-04 suites run after FND-03 so test tooling never alters the catalog it pins.
+set +e
+bash "$SCRIPT_DIR/run-ca34-suites.sh"
+ca34_exit=$?
+set -e
+record_suite "ca34_runner_exit=$ca34_exit"
+
+set +e
+bash "$SCRIPT_DIR/run-final-verification.sh"
+final_verification_exit=$?
+set -e
+record_suite "final_verification_runner_exit=$final_verification_exit"
+
+python3 - "$RTI02_EVIDENCE_DIR/suite-registry-input.json" "$RTI02_EVIDENCE_DIR" "$fnd01_status" "$fnd02_status" "$fnd03_status" "$fnd04_status" <<'PY'
 import json, sys
-path, *statuses = sys.argv[1:]
+from pathlib import Path
+path, evidence, *statuses = sys.argv[1:]
 ids = ["FND-01", "FND-02", "FND-03", "FND-04"]
 artifacts = [
     "runtime-manifest.json",
@@ -136,6 +159,20 @@ suites = [
     {"suite_id": suite_id, "status": status, "evidence_artifact": artifact}
     for suite_id, status, artifact in zip(ids, statuses, artifacts)
 ]
+for suite_id in ["CA34-SCHEMA", "CA34-IDENTITY", "CA34-PRIVILEGE", "CA34-INVITATION", "CA34-ACCEPTANCE",
+                 "CA34-MAPPING", "CA34-BLOCK", "CA34-IDEMPOTENCY", "CA34-ATOMICITY", "CA34-CONCURRENCY"] + \
+        [f"OUTBOX-{i:02d}" for i in range(1, 9)] + \
+        [f"GOTRUE-{i:02d}" for i in range(1, 11)] + \
+        [f"RLS-T{i:02d}" for i in range(1, 5)]:
+    artifact = f"{suite_id.lower()}.json"
+    status = "Not Run"
+    try:
+        value = json.loads((Path(evidence) / artifact).read_text(encoding="utf-8"))
+        if value.get("status") in {"Pass", "Partial", "Not Run", "Fail", "Blocked"}:
+            status = value["status"]
+    except (OSError, ValueError, AttributeError):
+        status = "Not Run"
+    suites.append({"suite_id": suite_id, "status": status, "evidence_artifact": artifact})
 with open(path, "w", encoding="utf-8") as f:
     json.dump({"mandatory_suites": suites}, f, indent=2)
     f.write("\n")
@@ -147,13 +184,29 @@ python3 "$SCRIPT_DIR/foundation-suite-registry.py" \
   --output "$RTI02_EVIDENCE_DIR/suite-results.json" \
   --evidence-dir "$RTI02_EVIDENCE_DIR" || registry_exit=$?
 
-for pair in "FND-01:$fnd01_status" "FND-02:$fnd02_status" "FND-03:$fnd03_status" "FND-04:$fnd04_status"; do
-  record_suite "${pair/:/=}"
-done
-
-if [[ "$registry_exit" -ne 0 ]]; then
-  record_suite "foundation_overall=Blocked"
-  exit 1
+if [[ -s "$RTI02_EVIDENCE_DIR/suite-results.json" ]]; then
+  python3 -c '
+import json, sys
+value = json.load(open(sys.argv[1], encoding="utf-8"))
+for s in value["mandatory_suites"]:
+    print(s["suite_id"] + "=" + s["effective_status"])
+print("foundation_overall=" + value["foundation_overall"])
+print("ca34_overall=" + value["ca34_overall"])
+print("outbox_producer_overall=" + value["outbox_producer_overall"])
+print("outbox_delivery_overall=" + value["outbox_delivery_overall"])
+print("gotrue_overall=" + value["gotrue_overall"])
+print("critical_rls_overall=" + value["critical_rls_overall"])
+print("ca02_final_closure=" + value["ca02_final_closure"])
+print("unexpected_failure_suites=" + (",".join(value["unexpected_failure_suites"]) or "none"))
+print("overall=" + value["overall_status"])
+' "$RTI02_EVIDENCE_DIR/suite-results.json" | tee -a "$summary"
+else
+  for pair in "FND-01:$fnd01_status" "FND-02:$fnd02_status" "FND-03:$fnd03_status" "FND-04:$fnd04_status"; do
+    record_suite "${pair/:/=}"
+  done
+  record_suite "overall=Blocked (registry rejected the input)"
 fi
 
-record_suite "foundation_overall=Pass"
+if [[ "$registry_exit" -ne 0 || "$final_verification_exit" -ne 0 || "$ca34_exit" -ne 0 || "${pgtap_full_exit:-1}" -ne 0 ]]; then
+  exit 1
+fi

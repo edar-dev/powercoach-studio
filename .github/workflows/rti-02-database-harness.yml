@@ -38,6 +38,7 @@ jobs:
       SUPABASE_TELEMETRY_DISABLED: "1"
       DO_NOT_TRACK: "1"
       RTI02_EVIDENCE_DIR: ${{ github.workspace }}/artifacts/rti-02
+      RTI02_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Checkout exact commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

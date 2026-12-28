@@ -55,14 +55,72 @@ The harness now reserves two distinct available host ports and writes them as `[
 
 Every Supabase CLI command that inspects or operates on the disposable stack must execute with the temporary runtime directory as its working directory. In particular, both `supabase migration list` invocations and `supabase db reset` must use the temporary project's port overrides; running a CLI command from the tracked repository root silently selects the default `54322` configuration. Workflow run [51671935375](https://github.com/edar-dev/powercoach-studio/actions/runs/51671935375) exposed this working-directory defect after the compatibility runtime had started. The harness now runs both migration-list commands from the disposable runtime directory. This is a harness correction only; a successful rerun is still required.
 
+## Mandatory suites and registry
+
+`scripts/rti-02/run-suites.sh` runs, in this order: the full pgTAP set through `supabase test db` (result recorded as `pgtap_full`, never aborting the run), FND-01..FND-04, then `scripts/rti-02/run-ca34-suites.sh`, then the registry. The CA34 suites run after FND-03 because pgTAP is installed only for that phase and dropped afterwards, so the function catalog FND-03 pins is never altered by test tooling.
+
+| Suite ID | Source |
+|---|---|
+| CA34-SCHEMA | `supabase/tests/coach_athlete_schema.sql` |
+| CA34-IDENTITY | `supabase/tests/ca34_identity.sql` |
+| CA34-PRIVILEGE | `supabase/tests/ca34_rpc_privileges.sql` |
+| CA34-INVITATION | `supabase/tests/ca34_invitation_lifecycle.sql` |
+| CA34-ACCEPTANCE | `supabase/tests/ca34_acceptance.sql` |
+| CA34-MAPPING | `supabase/tests/ca34_mapping_lifecycle.sql` |
+| CA34-BLOCK | `supabase/tests/ca34_block.sql` |
+| CA34-IDEMPOTENCY | `supabase/tests/ca34_idempotency.sql` |
+| CA34-ATOMICITY | `supabase/tests/ca34_atomicity.sql` |
+| CA34-CONCURRENCY | `scripts/rti-02/ca34-concurrency.py` (independent PostgreSQL sessions) |
+
+Every CA34 suite writes `ca34-<id>.json` with status, executed tests, pass/fail counts, commit SHA, PR head SHA, PostgreSQL version, timestamps and covered test IDs, plus a sanitized log (and `ca34-<id>.tap` for pgTAP). `scripts/rti-02/foundation-suite-registry.py` evaluates FND-01..04 and the ten CA34 suites: a missing or duplicate suite is rejected, a Pass without consistent evidence is rejected, and Not Run, Fail, Blocked, missing, empty or invalid evidence keep `overall` non-green. `final-classification.txt` reports `foundation_suites`, `coach_athlete_suites` and `mandatory_suites_overall`. Results and traceability: `docs/coach-athlete-ca03-ca04-verification-matrix.md`.
+
+### Final verification suites
+
+After the CA34 suites, `scripts/rti-02/run-final-verification.sh` runs:
+
+| Suite IDs | Source |
+|---|---|
+| OUTBOX-01..OUTBOX-08 | `scripts/rti-02/outbox-integration.py` |
+| GOTRUE-01..GOTRUE-10 | `scripts/rti-02/gotrue-integration.py` |
+| RLS-T01..RLS-T04 | `scripts/rti-02/critical-rls-baseline.py` |
+
+Registry version 5 records all 36 suites and assigns ownership. The PR #360 gate is mandatory only for FND-01..04, the ten CA34 suites, GOTRUE-01..10, OUTBOX-01 and OUTBOX-08. OUTBOX-02..07 are deferred to CA-09. RLS-T01..04 are deferred to PR #361. Deferred suites must remain present and Blocked. They cannot be marked Pass, and they do not fail this PR's gate. CRLS-BASELINE and CRLS-01..12 are not applicable to PR #360.
+
+Each new suite writes a lowercase JSON artifact and log containing the test ID, user context, result, error code, final database state, commit SHA and runtime. The registry rejects stale commits and missing logs. Inside the mandatory set, Pass requires consistent evidence. Missing, skipped, Not Run, Fail, Partial or Blocked is not Pass. A failed full pgTAP run also fails the harness.
+
+Gate dispositions:
+- `pass`: a mandatory suite passed with retained evidence.
+- `deferred`: a recorded suite owned by CA-09 or PR #361, still Blocked.
+- `required-but-not-run`: a mandatory suite was Not Run.
+- `failed`: a mandatory suite failed, or a deferred suite was missing, failed or not left Blocked.
+- `not-applicable`: a suite owned by another PR and not executed here.
+
+The default local GoTrue service auto-confirms email. For verification tests, the GoTrue suite starts a second container from the same GoTrue image on the same disposable database, with auto-confirmation disabled, and a local Mailpit container (`public.ecr.aws/supabase/mailpit:v1.31.3`). Both containers publish only on loopback and are removed afterwards. The tracked configuration and pinned database runtime are unchanged.
+
+The concurrency suite opens separate `psql` backends per scenario. Session A runs its command inside an open transaction and parks on a gate advisory lock held by a third connection; session B starts only after A is observed parked and must be observed in a lock wait whose blocker (`pg_blocking_pids`) is A, otherwise the scenario fails as "no overlap". The gate is then released and commit order, both outcomes, final state, duplicates and deadlocks are asserted. Atomicity faults are triggers created and dropped inside a rolled-back pgTAP transaction; no migration contains a fault hook.
+
+Local reproduction outside GitHub Actions needs Docker, the pinned CLI, a PostgreSQL client and the `postgresql-client` package (FND-01 reads its version); run `bash scripts/rti-02/run-harness.sh` with `RUNNER_TEMP` and `RTI02_EVIDENCE_DIR` set.
+
+## SECURITY DEFINER protected-schema prerequisites
+
+The ten user-facing RPCs are owned by `coach_athlete_owner` (`NOLOGIN NOBYPASSRLS`, PHY-05). That role has no USAGE on `auth`, `extensions` or `vault` and no CREATE on `public`; the migrations assert this and fail otherwise. On the pinned image `auth` and `vault` are owned by `supabase_admin` and `extensions` by `postgres`; the migration executor `postgres` holds USAGE on `auth` without grant option, so a GRANT to the function owner would be a warning-only no-op.
+
+Protected-schema access therefore goes through four `postgres`-owned SECURITY DEFINER helpers with `search_path=pg_catalog`, typed signatures and EXECUTE granted only to `coach_athlete_owner`:
+
+| Helper | Protected access | Requires on the executor (`postgres`) |
+|---|---|---|
+| `coach_athlete_auth_context()` → `(user_id, email, email_confirmed_at)` | `auth.uid()`, `auth.users` for the current subject only | USAGE on `auth`, EXECUTE on `auth.uid()`, SELECT on `auth.users` |
+| `coach_athlete_generate_delivery_token()` → hex of 32 random bytes | `extensions.gen_random_bytes` | USAGE on `extensions` |
+| `coach_athlete_encrypt_delivery_secret(text)` | `vault.decrypted_secrets`, `extensions.pgp_sym_encrypt` | USAGE on `vault` and `extensions`, SELECT on `vault.decrypted_secrets` |
+| `coach_athlete_lock_customer(uuid, text)` | `public.coach_entities` row lock | owner-level access to `coach_entities` (bypasses its RLS) |
+
+SHA-256 uses core `pg_catalog.sha256()`, which needs no schema privilege and is bit-identical to `extensions.digest(..., 'sha256')`. External provisioning: the Vault secret `coach_athlete_outbox_v1` (synthetic in the harness). Hosted Supabase is expected to run migrations as `postgres` with the same schema ownership, but no hosted database was inspected; hosted compatibility is not claimed until it is verified in an authorized environment.
+
 ## Out of scope / Not Run by this harness
 
-- Coach–Athlete tables, RPCs, RLS, grants
-- pgTAP catalog/RLS assertion suites
-- Independent-session Coach–Athlete races
 - Hosted `migration repair`, `db push`, `supabase link`
-
-`scripts/rti-02/run-suites.sh` records those suites as **Not Run**.
+- Hosted Supabase Auth flows; the CA34 suites use synthetic `auth.users` rows, and the separate GOTRUE suites use local GoTrue only
+- Critical RLS remediation (separate gate); RLS-T01..T04 collect read-only baseline evidence
 
 ## Execution evidence — 2026-12-19
 

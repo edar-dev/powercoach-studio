@@ -237,7 +237,11 @@ fi
 rti02_log "Two clean replays produced identical catalog fingerprints (mode=$replay_mode)"
 "$SCRIPT_DIR/apply-fixtures.sh"
 "$SCRIPT_DIR/independent-sessions.sh"
+export RTI02_COMMIT_SHA="${RTI02_COMMIT_SHA:-$(git -C "$RTI02_ROOT" rev-parse HEAD)}"
+set +e
 bash "$SCRIPT_DIR/run-suites.sh"
+suites_exit=$?
+set -e
 
 {
   echo "exact_original_replay=$(grep '^original_replay=' "$RTI02_EVIDENCE_DIR/replay-classification.txt" | cut -d= -f2)"
@@ -249,6 +253,13 @@ bash "$SCRIPT_DIR/run-suites.sh"
   fi
   echo "storage_rls_preflight=passed"
   echo "storage_policies=4_verified"
-  echo "coach_athlete_suites=Not Run"
+  if [[ -s "$RTI02_EVIDENCE_DIR/suite-results.json" ]]; then
+    python3 -c 'import json, sys; v = json.load(open(sys.argv[1])); print("foundation_suites=" + v["foundation_overall"]); print("coach_athlete_suites=" + v["ca34_overall"]); print("gotrue_suites=" + v["gotrue_overall"]); print("outbox_producer_suites=" + v["outbox_producer_overall"]); print("outbox_delivery_suites=" + v["outbox_delivery_overall"]); print("critical_rls_suites=" + v["critical_rls_overall"]); print("ca02_final_closure=" + v["ca02_final_closure"]); print("mandatory_suites_overall=" + v["overall_status"])' \
+      "$RTI02_EVIDENCE_DIR/suite-results.json"
+  else
+    echo "coach_athlete_suites=Not Run"
+    echo "mandatory_suites_overall=Blocked"
+  fi
 } | tee "$RTI02_EVIDENCE_DIR/final-classification.txt"
 rti02_log "RTI-02 harness completed; replay classification retained (mode=$replay_mode)"
+exit "$suites_exit"

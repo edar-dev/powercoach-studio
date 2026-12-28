@@ -1,0 +1,298 @@
+-- CA-03/CA-04 (CA34) shared pgTAP fixtures. Included with \ir by every CA34 suite.
+-- Disposable local runtime only. Every object below is a pg_temp function or a
+-- temporary table created inside the caller's transaction; each suite ends with
+-- ROLLBACK, so no fixture row, trigger or helper survives the suite.
+-- Synthetic data only: deterministic UUIDs and example.test addresses.
+
+CREATE TEMP TABLE ca34_snapshots (k text PRIMARY KEY, v jsonb NOT NULL) ON COMMIT DROP;
+CREATE TEMP TABLE ca34_results (k text PRIMARY KEY, r jsonb) ON COMMIT DROP;
+
+CREATE FUNCTION pg_temp.ca34_user(p_id uuid, p_email text, p_confirmed boolean DEFAULT true)
+RETURNS uuid LANGUAGE sql AS $$
+  INSERT INTO auth.users (
+    instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    created_at, updated_at, raw_app_meta_data, raw_user_meta_data, is_super_admin
+  ) VALUES (
+    '00000000-0000-0000-0000-000000000000', p_id, 'authenticated', 'authenticated',
+    p_email, 'ca34-local-only-not-a-password',
+    CASE WHEN p_confirmed THEN now() END,
+    now(), now(), '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, false
+  )
+  RETURNING id
+$$;
+
+CREATE FUNCTION pg_temp.ca34_customer(
+  p_coach uuid, p_id text,
+  p_payload jsonb DEFAULT '{"isArchived":false}'::jsonb,
+  p_deleted boolean DEFAULT false
+) RETURNS text LANGUAGE sql AS $$
+  INSERT INTO public.coach_entities (user_id, type, id, scope_id, payload, deleted)
+  VALUES (p_coach, 'customer', p_id, '', p_payload || jsonb_build_object('id', p_id), p_deleted)
+  RETURNING id
+$$;
+
+CREATE FUNCTION pg_temp.ca34_token_hash(p_token text)
+RETURNS bytea LANGUAGE sql IMMUTABLE AS $$
+  SELECT extensions.digest(convert_to(p_token, 'UTF8'), 'sha256')
+$$;
+
+-- Direct invitation fixture with a known raw token. Used only to establish a
+-- precondition for the command under test; lifecycle commands themselves are
+-- always exercised through their RPCs.
+CREATE FUNCTION pg_temp.ca34_invite(
+  p_coach uuid, p_customer text, p_email text, p_token text,
+  p_age interval DEFAULT interval '0',
+  p_status text DEFAULT 'pending',
+  p_outbox boolean DEFAULT true
+) RETURNS uuid LANGUAGE plpgsql AS $$
+DECLARE
+  v_id uuid;
+  v_created timestamptz := clock_timestamp() - p_age;
+BEGIN
+  INSERT INTO public.coach_athlete_invitations (
+    coach_user_id, customer_id, recipient_email, token_hash, status,
+    created_at, expires_at, responded_at
+  ) VALUES (
+    p_coach, p_customer, p_email, pg_temp.ca34_token_hash(p_token), p_status,
+    v_created, v_created + interval '7 days',
+    CASE WHEN p_status IN ('accepted', 'rejected') THEN v_created END
+  ) RETURNING id INTO v_id;
+
+  IF p_outbox AND p_status = 'pending' THEN
+    INSERT INTO public.notification_outbox (
+      event_id, channel, resource_type, resource_id, template_key, payload,
+      secret_payload_ciphertext, secret_key_version
+    ) VALUES (
+      gen_random_uuid(), 'email', 'invitation', v_id, 'coach_athlete_invitation',
+      jsonb_build_object('invitation_id', v_id),
+      public.coach_athlete_encrypt_delivery_secret(p_token), 'v1'
+    );
+  END IF;
+  RETURN v_id;
+END
+$$;
+
+CREATE FUNCTION pg_temp.ca34_profile(p_user uuid)
+RETURNS uuid LANGUAGE sql AS $$
+  INSERT INTO public.athlete_profiles (user_id) VALUES (p_user) RETURNING id
+$$;
+
+CREATE FUNCTION pg_temp.ca34_mapping(p_coach uuid, p_customer text, p_profile uuid, p_archived boolean DEFAULT false)
+RETURNS uuid LANGUAGE sql AS $$
+  INSERT INTO public.coach_customer_athlete_mappings (
+    coach_user_id, customer_id, athlete_profile_id, archived_at, archived_by
+  ) VALUES (
+    p_coach, p_customer, p_profile,
+    CASE WHEN p_archived THEN now() END,
+    CASE WHEN p_archived THEN p_coach END
+  ) RETURNING id
+$$;
+
+-- Accepted-invitation + mapping + relationship fixture for an already-established
+-- relationship. p_status 'revoked' produces a historical relationship.
+CREATE FUNCTION pg_temp.ca34_relationship(
+  p_coach uuid, p_customer text, p_profile uuid, p_mapping uuid, p_email text,
+  p_status text DEFAULT 'active'
+) RETURNS uuid LANGUAGE plpgsql AS $$
+DECLARE
+  v_inv uuid;
+  v_rel uuid;
+BEGIN
+  v_inv := pg_temp.ca34_invite(p_coach, p_customer, p_email,
+                               'ca34-accepted-' || gen_random_uuid()::text,
+                               interval '1 day', 'accepted', false);
+  INSERT INTO public.coach_athlete_relationships (
+    coach_user_id, customer_id, athlete_profile_id, mapping_id, invitation_id,
+    status, activated_at, revoked_at, revoked_by
+  ) VALUES (
+    p_coach, p_customer, p_profile, p_mapping, v_inv, p_status, now(),
+    CASE WHEN p_status = 'revoked' THEN now() END,
+    CASE WHEN p_status = 'revoked' THEN p_coach END
+  ) RETURNING id INTO v_rel;
+  RETURN v_rel;
+END
+$$;
+
+-- Executes one statement as a Supabase API role with the given Auth subject.
+-- Errors are captured (sqlstate + message) instead of aborting the suite, so a
+-- failing RPC produces a failing assertion with diagnostics.
+CREATE FUNCTION pg_temp.ca34_rpc(p_actor uuid, p_sql text, p_role text DEFAULT 'authenticated')
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE
+  r jsonb;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', COALESCE(p_actor::text, ''), true);
+  PERFORM set_config('request.jwt.claims',
+    CASE WHEN p_actor IS NULL THEN ''
+         ELSE jsonb_build_object('sub', p_actor, 'role', p_role)::text END, true);
+  EXECUTE format('SET LOCAL ROLE %I', p_role);
+  BEGIN
+    EXECUTE p_sql INTO r;
+  EXCEPTION WHEN OTHERS THEN
+    r := jsonb_build_object('error', SQLERRM, 'sqlstate', SQLSTATE);
+  END;
+  EXECUTE 'RESET ROLE';
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  PERFORM set_config('request.jwt.claims', '', true);
+  RETURN r;
+END
+$$;
+
+CREATE FUNCTION pg_temp.ca34_call(p_key text, p_actor uuid, p_sql text, p_role text DEFAULT 'authenticated')
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE
+  r jsonb := pg_temp.ca34_rpc(p_actor, p_sql, p_role);
+BEGIN
+  INSERT INTO ca34_results (k, r) VALUES (p_key, r)
+  ON CONFLICT (k) DO UPDATE SET r = EXCLUDED.r;
+  RETURN r;
+END
+$$;
+
+CREATE FUNCTION pg_temp.ca34_r(p_key text)
+RETURNS jsonb LANGUAGE sql AS $$ SELECT r FROM ca34_results WHERE k = p_key $$;
+
+-- Result code, or the captured error so that a failing assertion reports it.
+CREATE FUNCTION pg_temp.ca34_code(p_key text)
+RETURNS text LANGUAGE sql AS $$
+  SELECT COALESCE(r ->> 'code', 'ERROR ' || (r ->> 'sqlstate') || ': ' || (r ->> 'error'), r::text, '<no result>')
+  FROM (SELECT pg_temp.ca34_r(p_key) AS r) AS s
+$$;
+
+-- Typed wrappers for the ten user-facing RPCs. Each stores its result under p_key.
+CREATE FUNCTION pg_temp.ca34_create(p_key text, p_actor uuid, p_customer text, p_email text, p_idem text, p_message text DEFAULT NULL)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_call(p_key, p_actor, format(
+    'SELECT public.create_coach_athlete_invitation(%L, %L, %L, %L)', p_customer, p_email, p_message, p_idem))
+$$;
+CREATE FUNCTION pg_temp.ca34_accept(p_key text, p_actor uuid, p_invitation uuid, p_token text, p_idem text)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_call(p_key, p_actor, format(
+    'SELECT public.accept_coach_athlete_invitation(%L::uuid, %L, %L)', p_invitation, p_token, p_idem))
+$$;
+CREATE FUNCTION pg_temp.ca34_revoke(p_key text, p_actor uuid, p_invitation uuid, p_idem text)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_call(p_key, p_actor, format(
+    'SELECT public.revoke_coach_athlete_invitation(%L::uuid, %L)', p_invitation, p_idem))
+$$;
+CREATE FUNCTION pg_temp.ca34_reject(p_key text, p_actor uuid, p_invitation uuid, p_idem text)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_call(p_key, p_actor, format(
+    'SELECT public.reject_coach_athlete_invitation(%L::uuid, %L)', p_invitation, p_idem))
+$$;
+CREATE FUNCTION pg_temp.ca34_resend(p_key text, p_actor uuid, p_invitation uuid, p_idem text)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_call(p_key, p_actor, format(
+    'SELECT public.resend_coach_athlete_invitation(%L::uuid, %L)', p_invitation, p_idem))
+$$;
+CREATE FUNCTION pg_temp.ca34_block(p_key text, p_actor uuid, p_invitation uuid, p_idem text)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_call(p_key, p_actor, format(
+    'SELECT public.block_coach(%L::uuid, %L)', p_invitation, p_idem))
+$$;
+CREATE FUNCTION pg_temp.ca34_archive(p_key text, p_actor uuid, p_mapping uuid, p_idem text)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_call(p_key, p_actor, format(
+    'SELECT public.archive_coach_customer_athlete_mapping(%L::uuid, %L)', p_mapping, p_idem))
+$$;
+CREATE FUNCTION pg_temp.ca34_reactivate(p_key text, p_actor uuid, p_mapping uuid, p_idem text)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_call(p_key, p_actor, format(
+    'SELECT public.reactivate_coach_customer_athlete_mapping(%L::uuid, %L)', p_mapping, p_idem))
+$$;
+CREATE FUNCTION pg_temp.ca34_inbox(p_key text, p_actor uuid)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_call(p_key, p_actor,
+    'SELECT COALESCE(jsonb_agg(to_jsonb(t)), ''[]''::jsonb) FROM public.list_my_invitation_inbox() AS t')
+$$;
+CREATE FUNCTION pg_temp.ca34_coach_list(p_key text, p_actor uuid)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_call(p_key, p_actor,
+    'SELECT COALESCE(jsonb_agg(to_jsonb(t)), ''[]''::jsonb) FROM public.list_my_coach_invitations() AS t')
+$$;
+
+-- Whole-table counts for every Coach-Athlete table plus derived state, used to
+-- assert the final state of all involved tables after negative outcomes.
+CREATE FUNCTION pg_temp.ca34_counts()
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT jsonb_build_object(
+    'athlete_profiles', (SELECT count(*) FROM public.athlete_profiles),
+    'mappings', (SELECT count(*) FROM public.coach_customer_athlete_mappings),
+    'mappings_active', (SELECT count(*) FROM public.coach_customer_athlete_mappings WHERE archived_at IS NULL),
+    'blocks', (SELECT count(*) FROM public.athlete_coach_blocks),
+    'invitations', (SELECT count(*) FROM public.coach_athlete_invitations),
+    'invitations_pending', (SELECT count(*) FROM public.coach_athlete_invitations WHERE status = 'pending'),
+    'relationships', (SELECT count(*) FROM public.coach_athlete_relationships),
+    'relationships_active', (SELECT count(*) FROM public.coach_athlete_relationships WHERE status = 'active'),
+    'audit_events', (SELECT count(*) FROM public.coach_athlete_audit_events),
+    'idempotency', (SELECT count(*) FROM public.operation_idempotency),
+    'outbox', (SELECT count(*) FROM public.notification_outbox),
+    'outbox_with_secret', (SELECT count(*) FROM public.notification_outbox WHERE secret_payload_ciphertext IS NOT NULL)
+  )
+$$;
+
+CREATE FUNCTION pg_temp.ca34_snap(p_key text)
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE
+  v jsonb := pg_temp.ca34_counts();
+BEGIN
+  INSERT INTO ca34_snapshots (k, v) VALUES (p_key, v)
+  ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v;
+  RETURN v;
+END
+$$;
+
+CREATE FUNCTION pg_temp.ca34_snapv(p_key text)
+RETURNS jsonb LANGUAGE sql AS $$ SELECT v FROM ca34_snapshots WHERE k = p_key $$;
+
+-- Per-table delta between a stored snapshot and the current counts.
+CREATE FUNCTION pg_temp.ca34_delta(p_key text)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT jsonb_object_agg(c.key, (c.value::text)::bigint - (s.value::text)::bigint)
+  FROM jsonb_each(pg_temp.ca34_counts()) AS c
+  JOIN jsonb_each(pg_temp.ca34_snapv(p_key)) AS s USING (key)
+$$;
+
+-- Expected delta with unspecified tables defaulting to zero.
+CREATE FUNCTION pg_temp.ca34_expect(p_changes jsonb DEFAULT '{}'::jsonb)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT jsonb_object_agg(k.key, COALESCE((p_changes ->> k.key)::bigint, 0))
+  FROM jsonb_each(pg_temp.ca34_counts()) AS k
+$$;
+
+-- Trusted delivery-worker emulation: decrypt the newest outbox ciphertext.
+CREATE FUNCTION pg_temp.ca34_outbox_token(p_invitation uuid)
+RETURNS text LANGUAGE sql AS $$
+  SELECT extensions.pgp_sym_decrypt(
+    o.secret_payload_ciphertext,
+    (SELECT ds.decrypted_secret FROM vault.decrypted_secrets ds WHERE ds.name = 'coach_athlete_outbox_v1')
+  )
+  FROM public.notification_outbox o
+  WHERE o.resource_type = 'invitation' AND o.resource_id = p_invitation
+    AND o.secret_payload_ciphertext IS NOT NULL
+  ORDER BY o.created_at DESC, o.id DESC
+  LIMIT 1
+$$;
+
+CREATE FUNCTION pg_temp.ca34_inv(p_id uuid)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT to_jsonb(i) - 'token_hash' FROM public.coach_athlete_invitations i WHERE i.id = p_id
+$$;
+
+CREATE FUNCTION pg_temp.ca34_secret_count(p_invitation uuid)
+RETURNS bigint LANGUAGE sql AS $$
+  SELECT count(*) FROM public.notification_outbox
+  WHERE resource_type = 'invitation' AND resource_id = p_invitation
+    AND secret_payload_ciphertext IS NOT NULL
+$$;
+
+-- RTI-02 fixtures normally provide this key; keep suites self-contained when a
+-- suite is executed alone against a fresh disposable database.
+DO $ca34_vault$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM vault.decrypted_secrets WHERE name = 'coach_athlete_outbox_v1') THEN
+    PERFORM vault.create_secret('rti02-local-only-coach-athlete-outbox-key', 'coach_athlete_outbox_v1',
+      'Synthetic key for disposable RTI-02 Coach-Athlete tests only');
+  END IF;
+END
+$ca34_vault$;

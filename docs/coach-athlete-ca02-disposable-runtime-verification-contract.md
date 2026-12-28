@@ -468,3 +468,21 @@ This removes the infrastructure-design blocker: a local disposable Supabase runt
 Creating the workflow, pinning the CLI, adding executable database tests and adding a concurrency harness are CI/test-infrastructure implementation tasks. They are outside this documentation-only preparation PR and require a separately started implementation phase. Until that work is authorized and executed, all runtime checks remain `Not run`, not `Verified`.
 
 No workflow, CLI pin, test, migration, hosted resource or remote database change was created or executed by this proposal.
+
+## 16. CA-03/CA-04 suite execution status — 2026-12-26
+
+The workflow, CLI pin and harness from §15 now also run the CA-03/CA-04 suites required by §§6.3–6.4 (registry IDs `CA34-*`, see `coach-athlete-rti-02-harness.md`). The §6.4 races are exercised by `CA34-CONCURRENCY` with independent PostgreSQL sessions, a gate barrier and recorded lock-wait evidence. The critical RLS suite (§6.2) remains a separate gate and is not part of this status.
+
+Results on the pinned disposable runtime are recorded in `coach-athlete-ca03-ca04-verification-matrix.md`. While any mandatory CA34 suite is not Pass, the registry keeps the overall result Blocked. After the D-0–D-5 corrections all FND and CA34 suites pass on the pinned runtime with retained evidence; the critical RLS suite (§6.2) is still not implemented, so CA-02 as a whole is **not closed** by this record. This section changes no acceptance criterion.
+
+## 17. Final verification workstream — 2026-12-28
+
+The disposable runtime remains pinned to PostgreSQL 17.12, Supabase PostgreSQL image 17.12.0.009 and Supabase CLI 3.7.0. After the Foundation and CA34 suites, the harness runs OUTBOX-01..08, GOTRUE-01..10 and RLS-T01..04 (`coach-athlete-rti-02-harness.md`).
+
+- GOTRUE-01..10 exercise the local Auth service and PostgREST with real local JWTs. Email verification uses an additional instance of the same GoTrue image with auto-confirmation disabled and a local mail sink.
+- OUTBOX-01 and OUTBOX-08 verify the acceptance producer. After D-06 the acceptance intent uses `channel='in_app'`. OUTBOX-02..07 remain Blocked because delivery is deferred to CA-09 (`coach-athlete-outbox.md`).
+- D-09 residual risk: logout invalidates the GoTrue session and refresh token; an already issued access JWT remains usable by PostgREST until expiry.
+- RLS-T01..04 are read-only baseline and evidence collection. They are Blocked; Critical RLS remediation remains unauthorized (`ca02-ca34-critical-rls-verification-matrices.md` §11).
+- The registry records every suite. The PR #360 gate fails only when a suite mandatory to this PR is missing, skipped, not run, or failed. OUTBOX-02..07 and RLS-T01..04 remain visible as deferred and Blocked. They are not Pass. CA-02 Final Closure remains Open.
+
+**CA-02 remains OPEN.** PR #361 owns the Critical RLS target-state suites. Its final retained evidence is head `4d746c997361db3c95a3c8fe05d178108f1e616f`, database run [52388553862](https://github.com/edar-dev/powercoach-studio/actions/runs/52388553862), artifact [18089256517](https://github.com/edar-dev/powercoach-studio/actions/runs/52388553862/artifacts/18089256517): FND-01..04, CRLS-BASELINE and CRLS-01..12 Pass; disposable target-state Pass; hosted production remediation Blocked; CA-02 Final Closure Open. Hosted compatibility is not proven (`coach-athlete-hosted-compatibility-runbook.md`).
