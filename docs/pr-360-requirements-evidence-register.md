@@ -28,11 +28,11 @@ Gate dispositions used by the registry:
 
 ## Register
 
-PR #360 evidence is run [52389668182](https://github.com/edar-dev/powercoach-studio/actions/runs/52389668182), artifact `18090316476`. The registry overall result for this PR's mandatory scope is Pass. CA-02 Final Closure remains Open.
+PR #360 evidence is run [52391565768](https://github.com/edar-dev/powercoach-studio/actions/runs/52391565768), artifact `18090346999`. The registry overall result for this PR's mandatory scope is Pass. CA-02 Final Closure remains Open.
 
 | Requirement ID | Owning PR / workstream | Test suite | Evidence artifact | Commit SHA | Result | Dependency | Remaining blocker |
 |---|---|---|---|---|---|---|---|
-| CA-02 Foundation | PR #360 | FND-01..FND-04 | artifact `18090316476`: `runtime-manifest.json`, `fnd02-catalog-assertions.json`, `fnd03-security-assertions.json`, `fnd04-registry-tests.log` | head `74e39113970b054d379ec624c174e8f5c8e5b83d`; run `52389668182` tested merge commit `e3f3edf81af72e45c3a630412df0355d399a4a01` | Pass | Pinned disposable runtime | None inside this PR |
+| CA-02 Foundation | PR #360 | FND-01..FND-04 | artifact `18090346999`: `runtime-manifest.json`, `fnd02-catalog-assertions.json`, `fnd03-security-assertions.json`, `fnd04-registry-tests.log` | head `7dc8ae3c8627e4367f7db091caea7787b8a49883`; run `52391565768` tested merge commit `8b485a801b1204708392d767f15ce769a0afd6ee` | Pass | Pinned disposable runtime | None inside this PR |
 | CA-03/CA-04 database behavior | PR #360 | CA34 suites | artifact `18090316476`: `ca34-*.json` | same run and head | Pass | FND suites | None inside this PR |
 | GoTrue local integration | PR #360 | GOTRUE-01..GOTRUE-10 | artifact `18090316476`: `gotrue-01.json`..`gotrue-10.json` | same run and head | Pass | Disposable GoTrue | Hosted Auth remains unverified |
 | Outbox producer | PR #360 | OUTBOX-01, OUTBOX-08 | artifact `18090316476`: `outbox-01.json`, `outbox-08.json` | same run and head | Pass | Acceptance RPC | None for the producer |
