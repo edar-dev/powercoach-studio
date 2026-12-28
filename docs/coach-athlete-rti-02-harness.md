@@ -55,14 +55,19 @@ The harness now reserves two distinct available host ports and writes them as `[
 
 Every Supabase CLI command that inspects or operates on the disposable stack must execute with the temporary runtime directory as its working directory. In particular, both `supabase migration list` invocations and `supabase db reset` must use the temporary project's port overrides; running a CLI command from the tracked repository root silently selects the default `54322` configuration. Workflow run [51671935375](https://github.com/edar-dev/powercoach-studio/actions/runs/51671935375) exposed this working-directory defect after the compatibility runtime had started. The harness now runs both migration-list commands from the disposable runtime directory. This is a harness correction only; a successful rerun is still required.
 
+## Critical RLS disposable verification
+
+After FND-01..FND-04 pass on the clean migration replay, `scripts/rti-02/run-critical-rls.sh` applies `supabase/harness/critical-rls-baseline-fixture.sql`, then `supabase/harness/critical-rls-target-state.sql`, and runs suites CRLS-BASELINE and CRLS-01..CRLS-12. The fixture is intentionally applied only after Foundation assertions, because FND-02 pins the six-table tracked catalog. These harness files are not production migrations. The PR #361 registry fails only for FND-01..04 and CRLS-BASELINE/CRLS-01..12. PR #360 suites are recorded as not applicable; CA-09 OUTBOX-02..07 are recorded as deferred and are never Pass on this branch. Disposable target-state Pass does not authorize hosted apply and does not close CA-02. See `docs/critical-rls-disposable-verification.md` and `docs/critical-rls-hosted-rollout-runbook.md`.
+
 ## Out of scope / Not Run by this harness
 
 - Coach–Athlete tables, RPCs, RLS, grants
 - pgTAP catalog/RLS assertion suites
 - Independent-session Coach–Athlete races
 - Hosted `migration repair`, `db push`, `supabase link`
+- Production Critical RLS remediation
 
-`scripts/rti-02/run-suites.sh` records those suites as **Not Run**.
+`scripts/rti-02/run-suites.sh` records those out-of-scope suites as **Not Run**.
 
 ## Execution evidence — 2026-12-19
 

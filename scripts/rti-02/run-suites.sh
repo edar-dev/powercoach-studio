@@ -137,15 +137,16 @@ suites = [
     for suite_id, status, artifact in zip(ids, statuses, artifacts)
 ]
 with open(path, "w", encoding="utf-8") as f:
-    json.dump({"mandatory_suites": suites}, f, indent=2)
+    json.dump({"gate": "pr-361-critical-rls-disposable", "mandatory_suites": suites}, f, indent=2)
     f.write("\n")
 PY
 
 registry_exit=0
 python3 "$SCRIPT_DIR/foundation-suite-registry.py" \
   --input "$RTI02_EVIDENCE_DIR/suite-registry-input.json" \
-  --output "$RTI02_EVIDENCE_DIR/suite-results.json" \
-  --evidence-dir "$RTI02_EVIDENCE_DIR" || registry_exit=$?
+  --output "$RTI02_EVIDENCE_DIR/foundation-suite-results.json" \
+  --evidence-dir "$RTI02_EVIDENCE_DIR" \
+  --scope foundation || registry_exit=$?
 
 for pair in "FND-01:$fnd01_status" "FND-02:$fnd02_status" "FND-03:$fnd03_status" "FND-04:$fnd04_status"; do
   record_suite "${pair/:/=}"
@@ -157,3 +158,68 @@ if [[ "$registry_exit" -ne 0 ]]; then
 fi
 
 record_suite "foundation_overall=Pass"
+
+# Critical RLS fixtures must not run until Foundation assertions have passed.
+# FND-02 pins the exact six-table migration catalog; the disposable fixture is
+# applied only after that baseline is proven.
+crls_status="Fail"
+set +e
+bash "$SCRIPT_DIR/run-critical-rls.sh"
+crls_exit=$?
+set -e
+if [[ "$crls_exit" -eq 0 && -s "$RTI02_EVIDENCE_DIR/critical-rls-summary.json" ]]; then
+  crls_status="$(python3 - "$RTI02_EVIDENCE_DIR/critical-rls-summary.json" <<'PY'
+import json, sys
+value = json.load(open(sys.argv[1], encoding="utf-8"))
+print(value.get("disposable_target_state", "Fail"))
+PY
+)"
+fi
+
+python3 - "$RTI02_EVIDENCE_DIR/suite-registry-input.json" "$RTI02_EVIDENCE_DIR/critical-rls-registry-input.json" <<'PY'
+import json, sys
+from pathlib import Path
+foundation_path, crls_path = map(Path, sys.argv[1:])
+foundation = json.loads(foundation_path.read_text(encoding="utf-8"))
+if crls_path.is_file():
+    crls = json.loads(crls_path.read_text(encoding="utf-8"))
+else:
+    crls = {"mandatory_suites": []}
+suites = list(foundation.get("mandatory_suites") or []) + list(crls.get("mandatory_suites") or [])
+payload = {
+    "gate": "pr-361-critical-rls-disposable",
+    "mandatory_suites": suites,
+    "non_mandatory_suites": [
+        {"suite_id": suite_id, "status": "Not Applicable", "owner": "pr-360"}
+        for suite_id in (
+            "CA34-SCHEMA", "CA34-IDENTITY", "CA34-PRIVILEGE", "CA34-INVITATION",
+            "CA34-ACCEPTANCE", "CA34-MAPPING", "CA34-BLOCK", "CA34-IDEMPOTENCY",
+            "CA34-ATOMICITY", "CA34-CONCURRENCY",
+            "GOTRUE-01", "GOTRUE-02", "GOTRUE-03", "GOTRUE-04", "GOTRUE-05",
+            "GOTRUE-06", "GOTRUE-07", "GOTRUE-08", "GOTRUE-09", "GOTRUE-10",
+            "OUTBOX-01", "OUTBOX-08",
+        )
+    ] + [
+        {"suite_id": f"OUTBOX-{i:02d}", "status": "Deferred", "owner": "ca-09"}
+        for i in range(2, 8)
+    ],
+}
+foundation_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+PY
+
+registry_exit=0
+python3 "$SCRIPT_DIR/foundation-suite-registry.py" \
+  --input "$RTI02_EVIDENCE_DIR/suite-registry-input.json" \
+  --output "$RTI02_EVIDENCE_DIR/suite-results.json" \
+  --evidence-dir "$RTI02_EVIDENCE_DIR" || registry_exit=$?
+
+record_suite "critical_rls_disposable=$crls_status"
+record_suite "critical_rls_production_remediation=Blocked"
+record_suite "ca02_final_closure=Open"
+
+if [[ "$registry_exit" -ne 0 ]]; then
+  record_suite "mandatory_overall=Blocked"
+  exit 1
+fi
+
+record_suite "mandatory_overall=Pass"

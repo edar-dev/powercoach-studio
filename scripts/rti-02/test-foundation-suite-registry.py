@@ -28,8 +28,14 @@ class RegistryContractTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def payload(self, suites=None):
-        return {"mandatory_suites": self.suites if suites is None else suites}
+    def payload(self, suites=None, non_mandatory=None):
+        body = {
+            "gate": REGISTRY.GATE_ID,
+            "mandatory_suites": self.suites if suites is None else suites,
+        }
+        if non_mandatory is not None:
+            body["non_mandatory_suites"] = non_mandatory
+        return body
 
     def test_all_required_suites_with_evidence_pass(self):
         result = evaluate(self.payload(), self.evidence)
@@ -48,6 +54,17 @@ class RegistryContractTests(unittest.TestCase):
         unknown = self.suites + [{"suite_id": "FND-99", "status": "Pass", "evidence_artifact": "unknown.json"}]
         with self.assertRaisesRegex(RegistryError, "unknown mandatory suite"):
             evaluate(self.payload(unknown), self.evidence)
+
+    def test_missing_critical_rls_suite_is_rejected(self):
+        foundation_only = [item for item in self.suites if item["suite_id"].startswith("FND-")]
+        with self.assertRaisesRegex(RegistryError, "missing mandatory suites"):
+            evaluate(self.payload(foundation_only), self.evidence)
+
+    def test_skipped_status_is_rejected(self):
+        changed = [dict(x) for x in self.suites]
+        changed[-1]["status"] = "Skipped"
+        with self.assertRaisesRegex(RegistryError, "invalid status"):
+            evaluate(self.payload(changed), self.evidence)
 
     def test_invalid_status_is_rejected(self):
         changed = [dict(x) for x in self.suites]
@@ -88,6 +105,26 @@ class RegistryContractTests(unittest.TestCase):
         changed[0]["evidence_artifact"] = "../outside.json"
         with self.assertRaisesRegex(RegistryError, "safe evidence_artifact"):
             evaluate(self.payload(changed), self.evidence)
+
+    def test_deferred_suite_marked_pass_is_rejected(self):
+        deferred = REGISTRY.default_non_mandatory_entries()
+        deferred[0]["status"] = "Pass"
+        with self.assertRaisesRegex(RegistryError, "must never be Pass"):
+            evaluate(self.payload(non_mandatory=deferred), self.evidence)
+
+    def test_visible_deferred_suites_are_retained(self):
+        result = evaluate(self.payload(), self.evidence)
+        ids = [item["suite_id"] for item in result["non_mandatory_suites"]]
+        self.assertIn("CA34-SCHEMA", ids)
+        self.assertIn("OUTBOX-02", ids)
+        self.assertTrue(all(item["status"] != "Pass" for item in result["non_mandatory_suites"]))
+        self.assertEqual(result["gate"], REGISTRY.GATE_ID)
+
+    def test_required_not_run_is_not_pass(self):
+        changed = [dict(x) for x in self.suites]
+        changed[-1]["status"] = "Not Run"
+        result = evaluate(self.payload(changed), self.evidence)
+        self.assertEqual(result["overall_status"], "Blocked")
 
 
 if __name__ == "__main__":
