@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -21,7 +22,11 @@ CA34_SUITES = (
     "CA34-ATOMICITY",
     "CA34-CONCURRENCY",
 )
-REQUIRED_SUITES = FOUNDATION_SUITES + CA34_SUITES
+OUTBOX_SUITES = tuple(f"OUTBOX-{i:02d}" for i in range(1, 9))
+GOTRUE_SUITES = tuple(f"GOTRUE-{i:02d}" for i in range(1, 11))
+RLS_SUITES = tuple(f"RLS-T{i:02d}" for i in range(1, 5))
+FINAL_SUITES = OUTBOX_SUITES + GOTRUE_SUITES + RLS_SUITES
+REQUIRED_SUITES = FOUNDATION_SUITES + CA34_SUITES + FINAL_SUITES
 ALLOWED_STATUSES = {"Pass", "Partial", "Not Run", "Fail", "Blocked"}
 CA34_REQUIRED_FIELDS = (
     "suite_id", "status", "commit_sha", "runtime", "started_at", "finished_at",
@@ -72,6 +77,46 @@ def ca34_artifact_problems(path: Path, suite_id: str, declared_status: str) -> l
     return problems
 
 
+def final_artifact_problems(path: Path, suite_id: str, declared_status: str) -> list[str]:
+    problems = ca34_artifact_problems(path, suite_id, declared_status)
+    if problems:
+        return problems
+    value = json.loads(path.read_text(encoding="utf-8"))
+    expected = os.environ.get("RTI02_COMMIT_SHA")
+    if expected and value["commit_sha"] != expected:
+        problems.append("commit_sha does not match the current run")
+    log = value["evidence_log"]
+    if not isinstance(log, str) or not log or Path(log).name != log:
+        problems.append("evidence_log must be a safe filename")
+    else:
+        log_path = path.parent / log
+        if log_path.is_symlink() or not log_path.is_file() or log_path.stat().st_size == 0:
+            problems.append("evidence log is missing, empty, or unsafe")
+    tests = value["tests"]
+    if not isinstance(tests, list) or len(tests) != 1 or not isinstance(tests[0], dict):
+        return problems + ["final verification artifact must contain exactly one test"]
+    test = tests[0]
+    if test.get("id") != suite_id or test.get("status") != declared_status:
+        problems.append("test ID or test status does not match the suite")
+    for key in ("user_context", "error_code", "final_db_state"):
+        if key not in test:
+            problems.append(f"test is missing {key}")
+    if not test.get("user_context"):
+        problems.append("user_context is empty")
+    if test.get("final_db_state") is None:
+        problems.append("final_db_state is missing")
+    if declared_status == "Pass":
+        assertions = test.get("assertions")
+        if not isinstance(assertions, list) or not assertions or not all(
+                isinstance(a, dict) and a.get("ok") is True for a in assertions):
+            problems.append("Pass requires executed assertions and every assertion to pass")
+        if suite_id not in value["covered_test_ids"]:
+            problems.append("Pass does not cover its suite ID")
+    if declared_status == "Blocked" and not test.get("reason"):
+        problems.append("Blocked requires a recorded reason")
+    return problems
+
+
 def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
     raw = payload.get("mandatory_suites")
     if not isinstance(raw, list):
@@ -114,8 +159,9 @@ def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
         if suite["status"] == "Pass" and not artifact_present:
             raise RegistryError(f"{suite_id} is Pass but evidence artifact is missing, empty, or unsafe: {artifact_path.name}")
         problems: list[str] = []
-        if suite_id in CA34_SUITES:
-            problems = (ca34_artifact_problems(artifact_path, suite_id, suite["status"])
+        if suite_id in CA34_SUITES or suite_id in FINAL_SUITES:
+            validator = final_artifact_problems if suite_id in FINAL_SUITES else ca34_artifact_problems
+            problems = (validator(artifact_path, suite_id, suite["status"])
                         if artifact_present else ["evidence artifact is missing, empty, or unsafe"])
             if suite["status"] == "Pass" and problems:
                 raise RegistryError(f"{suite_id} is Pass but its evidence is inconsistent: {'; '.join(problems)}")
@@ -130,11 +176,27 @@ def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
 
     foundation = group(FOUNDATION_SUITES)
     ca34 = group(CA34_SUITES)
+    outbox = group(OUTBOX_SUITES)
+    gotrue = group(GOTRUE_SUITES)
+    critical_rls = group(RLS_SUITES)
+    groups = (foundation, ca34, outbox, gotrue, critical_rls)
+    # Diagnostic only: documented blockers are separated from unexpected failures.
+    # This field never makes the overall result green.
+    unexpected = [
+        s["suite_id"] for s in evaluated
+        if s["effective_status"] != "Pass"
+        and not (s["suite_id"] in FINAL_SUITES and s["effective_status"] == "Blocked")
+    ]
     return {
-        "registry_version": 3,
+        "registry_version": 4,
         "foundation_overall": foundation,
         "ca34_overall": ca34,
-        "overall_status": "Pass" if foundation == "Pass" and ca34 == "Pass" else "Blocked",
+        "outbox_overall": outbox,
+        "gotrue_overall": gotrue,
+        "critical_rls_overall": critical_rls,
+        "overall_status": "Pass" if all(g == "Pass" for g in groups) else "Blocked",
+        "blocked_suites": [s["suite_id"] for s in evaluated if s["effective_status"] == "Blocked"],
+        "unexpected_failure_suites": unexpected,
         "mandatory_suites": evaluated,
     }
 

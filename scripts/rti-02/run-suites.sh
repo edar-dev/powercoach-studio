@@ -138,6 +138,12 @@ ca34_exit=$?
 set -e
 record_suite "ca34_runner_exit=$ca34_exit"
 
+set +e
+bash "$SCRIPT_DIR/run-final-verification.sh"
+final_verification_exit=$?
+set -e
+record_suite "final_verification_runner_exit=$final_verification_exit"
+
 python3 - "$RTI02_EVIDENCE_DIR/suite-registry-input.json" "$RTI02_EVIDENCE_DIR" "$fnd01_status" "$fnd02_status" "$fnd03_status" "$fnd04_status" <<'PY'
 import json, sys
 from pathlib import Path
@@ -154,7 +160,10 @@ suites = [
     for suite_id, status, artifact in zip(ids, statuses, artifacts)
 ]
 for suite_id in ["CA34-SCHEMA", "CA34-IDENTITY", "CA34-PRIVILEGE", "CA34-INVITATION", "CA34-ACCEPTANCE",
-                 "CA34-MAPPING", "CA34-BLOCK", "CA34-IDEMPOTENCY", "CA34-ATOMICITY", "CA34-CONCURRENCY"]:
+                 "CA34-MAPPING", "CA34-BLOCK", "CA34-IDEMPOTENCY", "CA34-ATOMICITY", "CA34-CONCURRENCY"] + \
+        [f"OUTBOX-{i:02d}" for i in range(1, 9)] + \
+        [f"GOTRUE-{i:02d}" for i in range(1, 11)] + \
+        [f"RLS-T{i:02d}" for i in range(1, 5)]:
     artifact = f"{suite_id.lower()}.json"
     status = "Not Run"
     try:
@@ -183,6 +192,10 @@ for s in value["mandatory_suites"]:
     print(s["suite_id"] + "=" + s["effective_status"])
 print("foundation_overall=" + value["foundation_overall"])
 print("ca34_overall=" + value["ca34_overall"])
+print("outbox_overall=" + value["outbox_overall"])
+print("gotrue_overall=" + value["gotrue_overall"])
+print("critical_rls_overall=" + value["critical_rls_overall"])
+print("unexpected_failure_suites=" + (",".join(value["unexpected_failure_suites"]) or "none"))
 print("overall=" + value["overall_status"])
 ' "$RTI02_EVIDENCE_DIR/suite-results.json" | tee -a "$summary"
 else
@@ -192,6 +205,6 @@ else
   record_suite "overall=Blocked (registry rejected the input)"
 fi
 
-if [[ "$registry_exit" -ne 0 ]]; then
+if [[ "$registry_exit" -ne 0 || "$final_verification_exit" -ne 0 || "$ca34_exit" -ne 0 || "${pgtap_full_exit:-1}" -ne 0 ]]; then
   exit 1
 fi

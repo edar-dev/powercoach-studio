@@ -2,7 +2,9 @@
 """Contract tests for the CA-02 Foundation and CA-03/CA-04 mandatory suite registry."""
 import importlib.util
 import json
+import os
 import tempfile
+from unittest import mock
 import unittest
 from pathlib import Path
 
@@ -30,8 +32,23 @@ def ca34_artifact(suite_id, status="Pass", tests=None):
     }
 
 
+def final_artifact(suite_id, status="Pass"):
+    test = {
+        "n": 1, "id": suite_id, "ok": status == "Pass", "status": status,
+        "description": f"[{suite_id}] x", "test_ids": [suite_id],
+        "user_context": "synthetic user", "error_code": None,
+        "final_db_state": {"count": 0}, "assertions": [{"name": "x", "ok": True}],
+    }
+    if status == "Blocked":
+        test["reason"] = "owner decision required"
+    return ca34_artifact(suite_id, status=status, tests=[test])
+
+
 class RegistryContractTests(unittest.TestCase):
     def setUp(self):
+        env = mock.patch.dict(os.environ, {"RTI02_COMMIT_SHA": "0" * 40})
+        env.start()
+        self.addCleanup(env.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.evidence = Path(self.temp.name)
         self.suites = [
@@ -40,6 +57,9 @@ class RegistryContractTests(unittest.TestCase):
         ]
         for item in self.suites:
             body = ca34_artifact(item["suite_id"]) if item["suite_id"] in CA34_SUITES else {}
+            if item["suite_id"] in REGISTRY.FINAL_SUITES:
+                body = final_artifact(item["suite_id"])
+                (self.evidence / body["evidence_log"]).write_text("executed\n", encoding="utf-8")
             self.write(item["evidence_artifact"], body)
 
     def tearDown(self):
@@ -170,6 +190,69 @@ class RegistryContractTests(unittest.TestCase):
         mapping = next(s for s in result["mandatory_suites"] if s["suite_id"] == "CA34-MAPPING")
         self.assertEqual(mapping["effective_status"], "Fail")
         self.assertEqual(result["ca34_overall"], "Blocked")
+
+
+    def test_final_verification_ids_are_stable(self):
+        self.assertEqual(len(REGISTRY.OUTBOX_SUITES), 8)
+        self.assertEqual(len(REGISTRY.GOTRUE_SUITES), 10)
+        self.assertEqual(REGISTRY.RLS_SUITES, ("RLS-T01", "RLS-T02", "RLS-T03", "RLS-T04"))
+        self.assertEqual(len(REQUIRED_SUITES), 36)
+
+    def test_each_final_suite_is_mandatory(self):
+        for suite_id in REGISTRY.FINAL_SUITES:
+            with self.subTest(suite_id=suite_id):
+                without = [s for s in self.suites if s["suite_id"] != suite_id]
+                with self.assertRaisesRegex(RegistryError, "missing mandatory suites: " + suite_id):
+                    evaluate(self.payload(without), self.evidence)
+
+    def test_final_non_pass_statuses_block_overall(self):
+        for status in ("Blocked", "Partial", "Not Run", "Fail"):
+            with self.subTest(status=status):
+                self.write("outbox-02.json", final_artifact("OUTBOX-02", status))
+                result = evaluate(self.payload(self.changed("OUTBOX-02", status=status)), self.evidence)
+                self.assertEqual(result["overall_status"], "Blocked")
+                self.assertEqual(result["outbox_overall"], "Blocked")
+                self.assertEqual(result["foundation_overall"], "Pass")
+                self.assertEqual(result["ca34_overall"], "Pass")
+
+    def test_final_skipped_status_is_rejected(self):
+        with self.assertRaisesRegex(RegistryError, "invalid status"):
+            evaluate(self.payload(self.changed("GOTRUE-01", status="Skipped")), self.evidence)
+
+    def test_final_missing_evidence_fails(self):
+        (self.evidence / "rls-t01.json").unlink()
+        result = evaluate(self.payload(self.changed("RLS-T01", status="Blocked")), self.evidence)
+        item = next(s for s in result["mandatory_suites"] if s["suite_id"] == "RLS-T01")
+        self.assertEqual(item["effective_status"], "Fail")
+        self.assertEqual(result["overall_status"], "Blocked")
+
+    def test_final_pass_with_invalid_evidence_is_rejected(self):
+        mutations = {
+            "commit": lambda d: d.update(commit_sha="1" * 40),
+            "no assertions": lambda d: d["tests"][0].update(assertions=[]),
+            "failed assertion": lambda d: d["tests"][0].update(assertions=[{"name": "x", "ok": False}]),
+            "no state": lambda d: d["tests"][0].update(final_db_state=None),
+            "no context": lambda d: d["tests"][0].update(user_context=""),
+            "no error field": lambda d: d["tests"][0].pop("error_code"),
+            "wrong id": lambda d: d["tests"][0].update(id="GOTRUE-02"),
+            "unsafe log": lambda d: d.update(evidence_log="../outside.log"),
+            "missing log": lambda d: d.update(evidence_log="missing.log"),
+        }
+        for name, mutate in mutations.items():
+            with self.subTest(name=name):
+                body = final_artifact("GOTRUE-01")
+                mutate(body)
+                self.write("gotrue-01.json", body)
+                with self.assertRaisesRegex(RegistryError, "GOTRUE-01 is Pass but its evidence is inconsistent"):
+                    evaluate(self.payload(), self.evidence)
+
+    def test_blocked_final_suite_requires_reason(self):
+        body = final_artifact("RLS-T02", "Blocked")
+        body["tests"][0].pop("reason")
+        self.write("rls-t02.json", body)
+        result = evaluate(self.payload(self.changed("RLS-T02", status="Blocked")), self.evidence)
+        item = next(s for s in result["mandatory_suites"] if s["suite_id"] == "RLS-T02")
+        self.assertEqual(item["effective_status"], "Fail")
 
 
 if __name__ == "__main__":
