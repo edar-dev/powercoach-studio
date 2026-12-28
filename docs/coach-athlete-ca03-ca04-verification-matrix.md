@@ -44,7 +44,7 @@ Each suite writes `ca34-<id>.json` (status, executed test list, pass/fail counts
 | CA34-CONCURRENCY | Pass 12/12 scenarios |
 | Exact replay, second replay fingerprint | passed, identical, empty catalog diff |
 | Registry before the 2026-12-28 extension | foundation Pass, CA34 Pass, overall Pass |
-| Registry with final verification suites | foundation Pass, CA34 Pass; overall Blocked because outbox delivery and Critical RLS suites are Blocked (§6) |
+| Registry with final verification suites | PR #360 mandatory suites are the gate. OUTBOX-02..07 and RLS-T01..04 stay visible as deferred/Blocked and are not Pass. CA-02 Final Closure remains Open. |
 
 CI evidence for D-06: database run [52323341376](https://github.com/edar-dev/powercoach-studio/actions/runs/52323341376), PR head `41ca7c80b2cbc88b0b8daf228ce4d07f385bd94a`, merge commit `156aa5887c6f2d453d402b0ecdf1e72658221c5c`, artifact `18061128172`. FND-01..04 and all CA34 suites passed. OUTBOX-01 and OUTBOX-08 passed with the acceptance intent on `in_app`. OUTBOX-02..07 and RLS-T01..04 remained Blocked, so the registry overall result stayed Blocked.
 

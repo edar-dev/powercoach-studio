@@ -51,16 +51,17 @@ class RegistryContractTests(unittest.TestCase):
         self.addCleanup(env.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.evidence = Path(self.temp.name)
-        self.suites = [
-            {"suite_id": suite_id, "status": "Pass", "evidence_artifact": f"{suite_id.lower()}.json"}
-            for suite_id in REQUIRED_SUITES
-        ]
-        for item in self.suites:
-            body = ca34_artifact(item["suite_id"]) if item["suite_id"] in CA34_SUITES else {}
-            if item["suite_id"] in REGISTRY.FINAL_SUITES:
-                body = final_artifact(item["suite_id"])
+        self.suites = []
+        for suite_id in REQUIRED_SUITES:
+            deferred = suite_id in REGISTRY.DEFERRED_SUITES
+            status = "Blocked" if deferred else "Pass"
+            self.suites.append({"suite_id": suite_id, "status": status,
+                                "evidence_artifact": f"{suite_id.lower()}.json"})
+            body = ca34_artifact(suite_id) if suite_id in CA34_SUITES else {}
+            if suite_id in REGISTRY.FINAL_SUITES:
+                body = final_artifact(suite_id, status)
                 (self.evidence / body["evidence_log"]).write_text("executed\n", encoding="utf-8")
-            self.write(item["evidence_artifact"], body)
+            self.write(f"{suite_id.lower()}.json", body)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -196,6 +197,8 @@ class RegistryContractTests(unittest.TestCase):
         self.assertEqual(len(REGISTRY.OUTBOX_SUITES), 8)
         self.assertEqual(len(REGISTRY.GOTRUE_SUITES), 10)
         self.assertEqual(REGISTRY.RLS_SUITES, ("RLS-T01", "RLS-T02", "RLS-T03", "RLS-T04"))
+        self.assertEqual(len(REGISTRY.MANDATORY_SUITES), 26)
+        self.assertEqual(len(REGISTRY.DEFERRED_SUITES), 10)
         self.assertEqual(len(REQUIRED_SUITES), 36)
 
     def test_each_final_suite_is_mandatory(self):
@@ -205,15 +208,47 @@ class RegistryContractTests(unittest.TestCase):
                 with self.assertRaisesRegex(RegistryError, "missing mandatory suites: " + suite_id):
                     evaluate(self.payload(without), self.evidence)
 
-    def test_final_non_pass_statuses_block_overall(self):
+    def test_mandatory_non_pass_statuses_block_overall(self):
         for status in ("Blocked", "Partial", "Not Run", "Fail"):
             with self.subTest(status=status):
-                self.write("outbox-02.json", final_artifact("OUTBOX-02", status))
-                result = evaluate(self.payload(self.changed("OUTBOX-02", status=status)), self.evidence)
+                self.write("outbox-01.json", final_artifact("OUTBOX-01", status))
+                result = evaluate(self.payload(self.changed("OUTBOX-01", status=status)), self.evidence)
                 self.assertEqual(result["overall_status"], "Blocked")
-                self.assertEqual(result["outbox_overall"], "Blocked")
+                self.assertEqual(result["outbox_producer_overall"], "Blocked")
                 self.assertEqual(result["foundation_overall"], "Pass")
                 self.assertEqual(result["ca34_overall"], "Pass")
+                expected = "required-but-not-run" if status == "Not Run" else "failed"
+                item = next(s for s in result["mandatory_suites"] if s["suite_id"] == "OUTBOX-01")
+                self.assertEqual(item["gate_disposition"], expected)
+
+    def test_deferred_blocked_suites_do_not_fail_the_pr_gate(self):
+        result = evaluate(self.payload(), self.evidence)
+        self.assertEqual(result["overall_status"], "Pass")
+        self.assertEqual(result["outbox_delivery_overall"], "Deferred")
+        self.assertEqual(result["critical_rls_overall"], "Deferred")
+        self.assertEqual(result["ca02_final_closure"], "Open")
+        self.assertEqual(set(result["deferred_suites"]), set(REGISTRY.DEFERRED_SUITES))
+        for suite_id in REGISTRY.DEFERRED_SUITES:
+            item = next(s for s in result["mandatory_suites"] if s["suite_id"] == suite_id)
+            self.assertEqual(item["effective_status"], "Blocked")
+            self.assertEqual(item["gate_disposition"], "deferred")
+            self.assertNotEqual(item["effective_status"], "Pass")
+
+    def test_deferred_suite_cannot_be_marked_pass(self):
+        self.write("rls-t01.json", final_artifact("RLS-T01", "Pass"))
+        with self.assertRaisesRegex(RegistryError, "RLS-T01 is deferred and cannot be Pass"):
+            evaluate(self.payload(self.changed("RLS-T01", status="Pass")), self.evidence)
+
+    def test_not_applicable_suite_is_rejected(self):
+        suites = self.suites + [{"suite_id": "CRLS-01", "status": "Pass", "evidence_artifact": "crls-01.json"}]
+        with self.assertRaisesRegex(RegistryError, "CRLS-01 is not applicable to PR #360"):
+            evaluate(self.payload(suites), self.evidence)
+
+    def test_gate_dispositions_are_documented(self):
+        self.assertEqual(
+            REGISTRY.GATE_DISPOSITIONS,
+            ("pass", "deferred", "required-but-not-run", "failed", "not-applicable"),
+        )
 
     def test_final_skipped_status_is_rejected(self):
         with self.assertRaisesRegex(RegistryError, "invalid status"):

@@ -22,12 +22,35 @@ CA34_SUITES = (
     "CA34-ATOMICITY",
     "CA34-CONCURRENCY",
 )
-OUTBOX_SUITES = tuple(f"OUTBOX-{i:02d}" for i in range(1, 9))
+OUTBOX_PRODUCER_SUITES = ("OUTBOX-01", "OUTBOX-08")
+OUTBOX_DELIVERY_SUITES = tuple(f"OUTBOX-{i:02d}" for i in range(2, 8))
+OUTBOX_SUITES = OUTBOX_PRODUCER_SUITES + OUTBOX_DELIVERY_SUITES
 GOTRUE_SUITES = tuple(f"GOTRUE-{i:02d}" for i in range(1, 11))
 RLS_SUITES = tuple(f"RLS-T{i:02d}" for i in range(1, 5))
 FINAL_SUITES = OUTBOX_SUITES + GOTRUE_SUITES + RLS_SUITES
-REQUIRED_SUITES = FOUNDATION_SUITES + CA34_SUITES + FINAL_SUITES
+# PR #360 gate: Foundation, CA34, local GoTrue, and outbox producer assertions.
+MANDATORY_SUITES = FOUNDATION_SUITES + CA34_SUITES + GOTRUE_SUITES + OUTBOX_PRODUCER_SUITES
+# Still executed and recorded. They do not decide this PR's gate.
+DEFERRED_SUITES = OUTBOX_DELIVERY_SUITES + RLS_SUITES
+REQUIRED_SUITES = MANDATORY_SUITES + DEFERRED_SUITES
+# Owned by PR #361. Not applicable to the PR #360 gate and not executed here.
+NOT_APPLICABLE_SUITES = ("CRLS-BASELINE",) + tuple(f"CRLS-{i:02d}" for i in range(1, 13))
+SUITE_OWNERSHIP = {
+    **{suite_id: {"owner": "PR #360", "gate": "mandatory", "workstream": "CA-02 Foundation"}
+       for suite_id in FOUNDATION_SUITES},
+    **{suite_id: {"owner": "PR #360", "gate": "mandatory", "workstream": "CA-03/CA-04"}
+       for suite_id in CA34_SUITES},
+    **{suite_id: {"owner": "PR #360", "gate": "mandatory", "workstream": "GoTrue local integration"}
+       for suite_id in GOTRUE_SUITES},
+    **{suite_id: {"owner": "PR #360", "gate": "mandatory", "workstream": "Outbox producer"}
+       for suite_id in OUTBOX_PRODUCER_SUITES},
+    **{suite_id: {"owner": "CA-09", "gate": "deferred", "workstream": "Outbox delivery and consumer"}
+       for suite_id in OUTBOX_DELIVERY_SUITES},
+    **{suite_id: {"owner": "PR #361", "gate": "deferred", "workstream": "Critical RLS target state"}
+       for suite_id in RLS_SUITES},
+}
 ALLOWED_STATUSES = {"Pass", "Partial", "Not Run", "Fail", "Blocked"}
+GATE_DISPOSITIONS = ("pass", "deferred", "required-but-not-run", "failed", "not-applicable")
 CA34_REQUIRED_FIELDS = (
     "suite_id", "status", "commit_sha", "runtime", "started_at", "finished_at",
     "planned", "executed", "passed", "failed", "tests", "covered_test_ids", "evidence_log",
@@ -129,6 +152,8 @@ def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
         suite_id = item.get("suite_id")
         if not isinstance(suite_id, str) or not suite_id:
             raise RegistryError("suite_id must be a non-empty string")
+        if suite_id in NOT_APPLICABLE_SUITES:
+            raise RegistryError(f"{suite_id} is not applicable to PR #360")
         if suite_id not in REQUIRED_SUITES:
             raise RegistryError(f"unknown mandatory suite: {suite_id}")
         if suite_id in by_id:
@@ -167,35 +192,55 @@ def evaluate(payload: dict[str, Any], evidence_dir: Path) -> dict[str, Any]:
                 raise RegistryError(f"{suite_id} is Pass but its evidence is inconsistent: {'; '.join(problems)}")
         # Missing or invalid evidence can never count as anything but Fail.
         effective = suite["status"] if artifact_present and not problems else "Fail"
-        evaluated.append({**suite, "evidence_present": artifact_present,
-                          "effective_status": effective, "evidence_problems": problems})
+        ownership = SUITE_OWNERSHIP[suite_id]
+        if ownership["gate"] == "deferred":
+            if effective == "Pass":
+                raise RegistryError(f"{suite_id} is deferred and cannot be Pass")
+            disposition = "deferred" if effective == "Blocked" else (
+                "required-but-not-run" if effective == "Not Run" else "failed")
+        elif effective == "Pass":
+            disposition = "pass"
+        elif effective == "Not Run":
+            disposition = "required-but-not-run"
+        else:
+            disposition = "failed"
+        evaluated.append({**suite, **ownership, "evidence_present": artifact_present,
+                          "effective_status": effective, "gate_disposition": disposition,
+                          "evidence_problems": problems})
 
     def group(ids: tuple[str, ...]) -> str:
         items = [s for s in evaluated if s["suite_id"] in ids]
-        return "Pass" if all(s["effective_status"] == "Pass" for s in items) else "Blocked"
+        return "Pass" if items and all(s["effective_status"] == "Pass" for s in items) else "Blocked"
 
     foundation = group(FOUNDATION_SUITES)
     ca34 = group(CA34_SUITES)
-    outbox = group(OUTBOX_SUITES)
+    outbox_producer = group(OUTBOX_PRODUCER_SUITES)
     gotrue = group(GOTRUE_SUITES)
-    critical_rls = group(RLS_SUITES)
-    groups = (foundation, ca34, outbox, gotrue, critical_rls)
-    # Diagnostic only: documented blockers are separated from unexpected failures.
-    # This field never makes the overall result green.
+    mandatory_pass = all(
+        s["gate_disposition"] == "pass" for s in evaluated if s["gate"] == "mandatory")
+    deferred_visible = all(
+        s["gate_disposition"] == "deferred" for s in evaluated if s["gate"] == "deferred")
     unexpected = [
         s["suite_id"] for s in evaluated
-        if s["effective_status"] != "Pass"
-        and not (s["suite_id"] in FINAL_SUITES and s["effective_status"] == "Blocked")
+        if s["gate"] == "mandatory" and s["gate_disposition"] != "pass"
+    ] + [
+        s["suite_id"] for s in evaluated
+        if s["gate"] == "deferred" and s["gate_disposition"] != "deferred"
     ]
     return {
-        "registry_version": 4,
+        "registry_version": 5,
+        "pr": 360,
         "foundation_overall": foundation,
         "ca34_overall": ca34,
-        "outbox_overall": outbox,
+        "outbox_producer_overall": outbox_producer,
         "gotrue_overall": gotrue,
-        "critical_rls_overall": critical_rls,
-        "overall_status": "Pass" if all(g == "Pass" for g in groups) else "Blocked",
+        "outbox_delivery_overall": "Deferred",
+        "critical_rls_overall": "Deferred",
+        "ca02_final_closure": "Open",
+        "overall_status": "Pass" if mandatory_pass and deferred_visible else "Blocked",
         "blocked_suites": [s["suite_id"] for s in evaluated if s["effective_status"] == "Blocked"],
+        "deferred_suites": [s["suite_id"] for s in evaluated if s["gate_disposition"] == "deferred"],
+        "not_applicable_suites": list(NOT_APPLICABLE_SUITES),
         "unexpected_failure_suites": unexpected,
         "mandatory_suites": evaluated,
     }
@@ -217,7 +262,7 @@ def main() -> int:
         print(f"Mandatory suite registry error: {exc}", file=sys.stderr)
         return 2
     if result["overall_status"] != "Pass":
-        print("Mandatory CA-02/CA-03/CA-04 suite registry is incomplete; refusing a green result.", file=sys.stderr)
+        print("PR #360 mandatory suite registry is incomplete; refusing a green result.", file=sys.stderr)
         return 1
     return 0
 

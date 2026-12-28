@@ -60,4 +60,33 @@ for line in (root / "final-verification-exits.txt").read_text().splitlines():
         bad = True
 sys.exit(1 if bad else 0)
 PY
+# Deferred CA-09 and PR #361 suites stay visible as Blocked. They do not fail
+# this runner. A mandatory suite that is missing or not Pass does.
+python3 - "$RTI02_EVIDENCE_DIR" <<'PY' || overall=1
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+mandatory = [f"gotrue-{i:02d}.json" for i in range(1, 11)] + ["outbox-01.json", "outbox-08.json"]
+deferred = [f"outbox-{i:02d}.json" for i in range(2, 8)] + [f"rls-t{i:02d}.json" for i in range(1, 5)]
+bad = False
+for name in mandatory:
+    path = root / name
+    try:
+        status = json.loads(path.read_text()).get("status")
+    except (OSError, ValueError):
+        status = "missing"
+    if status != "Pass":
+        print(f"{name} is mandatory and not Pass: {status}", file=sys.stderr)
+        bad = True
+for name in deferred:
+    path = root / name
+    try:
+        status = json.loads(path.read_text()).get("status")
+    except (OSError, ValueError):
+        status = "missing"
+    if status != "Blocked":
+        print(f"{name} must remain visible as Blocked, got {status}", file=sys.stderr)
+        bad = True
+sys.exit(1 if bad else 0)
+PY
 exit "$overall"

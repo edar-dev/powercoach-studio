@@ -84,7 +84,16 @@ After the CA34 suites, `scripts/rti-02/run-final-verification.sh` runs:
 | GOTRUE-01..GOTRUE-10 | `scripts/rti-02/gotrue-integration.py` |
 | RLS-T01..RLS-T04 | `scripts/rti-02/critical-rls-baseline.py` |
 
-Registry version 4 requires all 36 suites. Each new suite writes a lowercase JSON artifact and log containing the test ID, user context, result, error code, final database state, commit SHA and runtime. The registry rejects stale commits and missing logs. Any Blocked, Fail, Partial or Not Run suite makes the overall result Blocked and the harness exit non-zero. Group results still show Foundation, CA34, outbox, GoTrue and Critical RLS separately. A failed full pgTAP run also fails the harness.
+Registry version 5 records all 36 suites and assigns ownership. The PR #360 gate is mandatory only for FND-01..04, the ten CA34 suites, GOTRUE-01..10, OUTBOX-01 and OUTBOX-08. OUTBOX-02..07 are deferred to CA-09. RLS-T01..04 are deferred to PR #361. Deferred suites must remain present and Blocked. They cannot be marked Pass, and they do not fail this PR's gate. CRLS-BASELINE and CRLS-01..12 are not applicable to PR #360.
+
+Each new suite writes a lowercase JSON artifact and log containing the test ID, user context, result, error code, final database state, commit SHA and runtime. The registry rejects stale commits and missing logs. Inside the mandatory set, Pass requires consistent evidence. Missing, skipped, Not Run, Fail, Partial or Blocked is not Pass. A failed full pgTAP run also fails the harness.
+
+Gate dispositions:
+- `pass`: a mandatory suite passed with retained evidence.
+- `deferred`: a recorded suite owned by CA-09 or PR #361, still Blocked.
+- `required-but-not-run`: a mandatory suite was Not Run.
+- `failed`: a mandatory suite failed, or a deferred suite was missing, failed or not left Blocked.
+- `not-applicable`: a suite owned by another PR and not executed here.
 
 The default local GoTrue service auto-confirms email. For verification tests, the GoTrue suite starts a second container from the same GoTrue image on the same disposable database, with auto-confirmation disabled, and a local Mailpit container (`public.ecr.aws/supabase/mailpit:v1.31.3`). Both containers publish only on loopback and are removed afterwards. The tracked configuration and pinned database runtime are unchanged.
 

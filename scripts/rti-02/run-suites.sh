@@ -192,9 +192,11 @@ for s in value["mandatory_suites"]:
     print(s["suite_id"] + "=" + s["effective_status"])
 print("foundation_overall=" + value["foundation_overall"])
 print("ca34_overall=" + value["ca34_overall"])
-print("outbox_overall=" + value["outbox_overall"])
+print("outbox_producer_overall=" + value["outbox_producer_overall"])
+print("outbox_delivery_overall=" + value["outbox_delivery_overall"])
 print("gotrue_overall=" + value["gotrue_overall"])
 print("critical_rls_overall=" + value["critical_rls_overall"])
+print("ca02_final_closure=" + value["ca02_final_closure"])
 print("unexpected_failure_suites=" + (",".join(value["unexpected_failure_suites"]) or "none"))
 print("overall=" + value["overall_status"])
 ' "$RTI02_EVIDENCE_DIR/suite-results.json" | tee -a "$summary"

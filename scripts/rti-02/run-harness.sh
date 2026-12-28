@@ -254,7 +254,7 @@ set -e
   echo "storage_rls_preflight=passed"
   echo "storage_policies=4_verified"
   if [[ -s "$RTI02_EVIDENCE_DIR/suite-results.json" ]]; then
-    python3 -c 'import json, sys; v = json.load(open(sys.argv[1])); print("foundation_suites=" + v["foundation_overall"]); print("coach_athlete_suites=" + v["ca34_overall"]); print("mandatory_suites_overall=" + v["overall_status"])' \
+    python3 -c 'import json, sys; v = json.load(open(sys.argv[1])); print("foundation_suites=" + v["foundation_overall"]); print("coach_athlete_suites=" + v["ca34_overall"]); print("gotrue_suites=" + v["gotrue_overall"]); print("outbox_producer_suites=" + v["outbox_producer_overall"]); print("outbox_delivery_suites=" + v["outbox_delivery_overall"]); print("critical_rls_suites=" + v["critical_rls_overall"]); print("ca02_final_closure=" + v["ca02_final_closure"]); print("mandatory_suites_overall=" + v["overall_status"])' \
       "$RTI02_EVIDENCE_DIR/suite-results.json"
   else
     echo "coach_athlete_suites=Not Run"

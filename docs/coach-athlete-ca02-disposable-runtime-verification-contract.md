@@ -483,6 +483,6 @@ The disposable runtime remains pinned to PostgreSQL 17.12, Supabase PostgreSQL i
 - OUTBOX-01 and OUTBOX-08 verify the acceptance producer. After D-06 the acceptance intent uses `channel='in_app'`. OUTBOX-02..07 remain Blocked because delivery is deferred to CA-09 (`coach-athlete-outbox.md`).
 - D-09 residual risk: logout invalidates the GoTrue session and refresh token; an already issued access JWT remains usable by PostgREST until expiry.
 - RLS-T01..04 are read-only baseline and evidence collection. They are Blocked; Critical RLS remediation remains unauthorized (`ca02-ca34-critical-rls-verification-matrices.md` §11).
-- The registry requires every suite. While any suite is Blocked, the overall registry result is Blocked and the harness exits non-zero.
+- The registry records every suite. The PR #360 gate fails only when a suite mandatory to this PR is missing, skipped, not run, or failed. OUTBOX-02..07 and RLS-T01..04 remain visible as deferred and Blocked. They are not Pass. CA-02 Final Closure remains Open.
 
 **CA-02 remains OPEN.** The §11 requirement for executable RLS tests on the three Critical remediation tables is not satisfied. Hosted compatibility is not proven (`coach-athlete-hosted-compatibility-runbook.md`).
