@@ -271,6 +271,8 @@ SELECT ok(
 SELECT pg_temp.inv('loop', 'a1');
 SELECT pg_temp.ca09_set('ev', pg_temp.event_of('loop', 'created'));
 SELECT pg_temp.ca09_retry(pg_temp.ca09_id('ev'), pg_temp.token(pg_temp.ca09_claim_one(pg_temp.ca09_id('ev'))));
+-- Full jitter can make the retry due at once, so this check needs a fixed time.
+UPDATE public.notification_outbox SET next_attempt_at = clock_timestamp() + interval '1 minute' WHERE id = pg_temp.ca09_id('ev');
 SELECT is(pg_temp.ca09_claim() -> 'events', '[]'::jsonb, '[CA09-T10] a scheduled retry is not due before its next attempt time');
 DO $crash$
 BEGIN

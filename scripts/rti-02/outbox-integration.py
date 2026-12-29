@@ -260,7 +260,9 @@ INSERT INTO auth.users (instance_id,id,aud,role,email,encrypted_password,email_c
         state = self.row(failing)
         check("a database fault schedules a retry inside the first backoff window",
               summary["retry_scheduled"] == 1 and state["status"] == "pending" and state["last_error_code"] == "delivery_error"
-              and 0 < state["due_in"] <= 30 and state["notifications"] == 0, state)
+              and state["due_in"] is not None and state["due_in"] <= 30 and state["notifications"] == 0, state)
+        # Full jitter can make the retry due at once, so the early check needs a fixed time.
+        self.db.sql(f"UPDATE public.notification_outbox SET next_attempt_at=clock_timestamp()+interval '1 minute' WHERE id={q(failing)};")
         check("the retry is not due early", self.worker(rec)["claimed"] == 0)
         self.db.sql(f"UPDATE public.notification_outbox SET next_attempt_at=clock_timestamp() WHERE id={q(failing)};")
         summary = self.worker(rec)
