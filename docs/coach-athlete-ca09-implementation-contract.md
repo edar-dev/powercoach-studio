@@ -4,9 +4,9 @@
 **Date:** 2026-12-28
 **Repository:** edar-dev/powercoach-studio
 **Normative baseline:** docs/coach-athlete-experience.md, especially R-70–R-75 and D-05/D-08/D-09.
-**Related implementation:** PR #360, currently open/draft/unmerged at 8bff341b563b473862716e33568c451a1ad30271.
-**Related security work:** PR #361, currently open/draft/unmerged at 4d746c997361db3c95a3c8fe05d178108f1e616f.
-**Mode:** Documentation only. This contract does not authorize application code, migrations, SQL, workflow changes, hosted queries, production operations, deployment, or merge.
+**Related implementation:** PR #360 merged into `main` at `7b0e85a72651ca9db842a7d5dee78edb02602ee0`.
+**Related security work:** PR #361 remains open/draft at `4d746c997361db3c95a3c8fe05d178108f1e616f`; its Critical RLS verification remains a separate gate.
+**Mode:** Product/implementation contract. CA-09 implementation is tracked separately in PR #363. This document does not authorize hosted queries, production operations, deployment, or merge.
 
 ## Project Owner decisions incorporated
 
@@ -387,13 +387,13 @@ The Project Owner approved bounded retries, fixed-duration leases, and the numer
 | Batch size | 25 events | Approved |
 | Worker execution timeout | 45 seconds, shorter than the 60-second lease | Approved |
 | Scheduler cadence | Every minute; overlap-safe atomic claims | Approved |
-| Permanent vs transient error taxonomy | Explicit safe codes and retry classification | Pending |
-| Terminal state | Add failed to status CHECK and expose operational visibility | Recommended; requires confirmation of exact schema treatment |
-| Redrive | Whether and how an operator can requeue a failed event | Not in MVP unless required to satisfy DB-26; operational behavior needs decision |
+| Permanent vs transient error taxonomy | Permanent: `unsupported_channel`, `unsupported_template`, `unsupported_resource_type`, `invalid_payload`, `resource_not_found`, `resource_state_mismatch`, `recipient_unresolved`; transient: `delivery_error`; exhausted crash budget: `attempts_exhausted` | Approved DEC-CA09-15 |
+| Terminal state | Explicit `failed` state with `failed_at` and safe `last_error_code`; never overload `cancelled` | Approved and implemented in PR #363 |
+| Redrive | No operator requeue in MVP; retain terminal evidence for diagnosis | Approved DEC-CA09-16 |
 
 **Project Owner approved baseline (2026-12-28):**
 - Maximum attempts: 5 total, including the first claim.
-- Retry delay: exponential backoff, starting at 30 seconds and capped at 15 minutes, with bounded jitter. The jitter must remain within the computed delay cap; the implementation must document the exact deterministic formula and test its lower/upper bounds.
+- Retry delay: exponential backoff with **full jitter**, `delay(n) = u × d(n)`, where `d(n) = min(15 minutes, 30 seconds × 2^(n-1))` and `u` is sampled uniformly from `[0, 1)`. The delay is therefore in `[0, d(n))` and never exceeds the approved cap. This replaces the equal-jitter interpretation in the initial PR #363 implementation and requires the migration and SQL boundary tests to use the same formula.
 - Lease duration: fixed 60 seconds.
 - Claim batch size: 25 events.
 - Worker execution timeout: 45 seconds, shorter than the lease duration.
@@ -408,6 +408,18 @@ Other approved decisions:
 - Server returns typed, privacy-safe error codes; user-facing localized copy belongs to CA-31.
 - Retention remains governed by D-05; no TTL or purge is introduced.
 - Email delivery remains CA-26; D-09 provider configuration remains outside CA-09.
+
+
+
+### Project Owner decisions approved 2026-12-29
+
+- **DEC-CA09-12 — terminal invitation cancellation:** cancel any undelivered `created` in-app event when its invitation becomes terminal. A cancellation that commits first prevents later delivery. Already delivered notifications remain historical records.
+- **DEC-CA09-13 — Auth deletion boundary:** retain `ON DELETE RESTRICT` from inbox recipient to `auth.users`. Account deletion must not silently cascade or orphan notification records; a future account-deletion workflow must first apply the separately governed D-05 retention/deletion policy. This is a protective constraint, not approval of a retention duration or a deletion workflow.
+- **DEC-CA09-14 — retry jitter:** use full jitter, uniformly sampled from zero up to the calculated exponential delay. The initial implementation's equal-jitter formula is not the approved behavior and must be corrected.
+- **DEC-CA09-15 — error taxonomy:** approve the permanent, transient and exhausted-attempt codes in the table above. Error messages and payloads must not be logged.
+- **DEC-CA09-16 — operator redrive:** no manual requeue operation in the MVP. Failed events remain terminal and diagnosable through retained safe status/error evidence; any future redrive requires a separately authorized operator workflow.
+
+These decisions do not approve D-05 retention duration, account deletion implementation, hosted operations, production activation or deployment.
 
 ## 13. Implementation sequence after base gate
 
@@ -446,14 +458,13 @@ No implementation step authorizes hosted migration or production worker activati
 
 ## 15. Explicit readiness verdict
 
-**NOT READY TO START IMPLEMENTATION YET.**
+**IMPLEMENTED IN PR #363 — READY FOR FINAL REVIEW, NOT YET MERGED.**
 
-The product scope and logical/technical contract are consolidated, and the Project Owner decisions listed at the top are recorded. Two implementation gates remain:
+The base dependency is satisfied: PR #360 is merged at `7b0e85a72651ca9db842a7d5dee78edb02602ee0`. The CA-09 implementation is proposed in PR #363 and must be reviewed against this contract. The Project Owner approved the numerical worker baseline and DEC-CA09-12 through DEC-CA09-16 on 2026-12-29.
 
-1. **Base dependency:** PR #360 must be merged; the Project Owner has explicitly chosen to wait. No CA-09 implementation branch should be created from the current outbox-less main.
-2. **Runtime compatibility:** the approved numeric baseline in §12 must be validated against the selected Edge Function runtime and covered by boundary/timing tests. This is an engineering verification gate, not a pending product decision.
+PR #363 reports disposable runtime verification for FND-01..04, CA34, CA09, OUTBOX-01..08 and GoTrue suites. Its current CI head and all subsequent corrective commits must be reverified before any merge decision. The full-jitter correction is a required implementation alignment.
 
-Once these are closed, CA-09 is ready for implementation within the boundaries above. CA-31, CA-26, CA-08 full revocation verification, D-05 retention approval, hosted migration and production deployment remain separate gates.
+CA-31, CA-26, CA-08 full revocation verification, D-05 retention approval, Critical RLS hosted remediation, hosted migration, production scheduler activation and deployment remain separate gates. This contract and PR #363 do not authorize any hosted or production operation.
 
 ---
 
