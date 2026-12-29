@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Convert one CA34 pgTAP run into the machine-readable suite evidence artifact.
+"""Convert one CA34 or CA09 TAP run into the machine-readable suite evidence artifact.
 
-Pass requires: psql exit 0, a plan line, exactly the planned number of
-sequentially numbered test lines, and no failing test. Anything else is Fail;
+Pass requires: exit 0, a plan line, exactly the planned number of
+sequentially numbered test lines, and no failing, skipped or TODO test. Anything else is Fail;
 a missing suite file is Blocked; an unreachable database is Not Run.
 """
 from __future__ import annotations
@@ -15,8 +15,9 @@ import re
 from pathlib import Path
 
 PLAN = re.compile(r"^1\.\.(\d+)$")
-TEST = re.compile(r"^(not ok|ok) (\d+)(?: - (.*))?$")
+TEST = re.compile(r"^(not ok|ok) (\d+)(?:(?: -)? (.*))?$")
 IDS = re.compile(r"^\[([^\]]+)\]")
+NOT_EXECUTED = re.compile(r"(?:^|\s)#\s*(?:SKIP|TODO)\b", re.IGNORECASE)
 
 
 def main() -> int:
@@ -38,7 +39,7 @@ def main() -> int:
 
     payload = {
         "suite_id": args.suite_id,
-        "suite_kind": "pgtap",
+        "suite_kind": "pgtap" if args.suite_file.suffix == ".sql" else "deno-test",
         "source_file": str(args.suite_file.relative_to(args.repo_root)) if args.suite_file.is_absolute() else str(args.suite_file),
         "source_sha256": hashlib.sha256(args.suite_file.read_bytes()).hexdigest() if args.suite_file.is_file() else None,
         "commit_sha": args.commit_sha,
@@ -61,7 +62,9 @@ def main() -> int:
             elif m := TEST.match(line):
                 desc = (m.group(3) or "").strip()
                 ids = [x.strip() for x in IDS.match(desc).group(1).split(",")] if IDS.match(desc) else []
-                tests.append({"n": int(m.group(2)), "ok": m.group(1) == "ok", "description": desc, "test_ids": ids})
+                # A skipped or TODO test is reported as "ok" in TAP but proves nothing.
+                ok = m.group(1) == "ok" and not NOT_EXECUTED.search(desc)
+                tests.append({"n": int(m.group(2)), "ok": ok, "description": desc, "test_ids": ids})
 
     if not args.suite_file.is_file():
         status = "Blocked"
@@ -71,7 +74,7 @@ def main() -> int:
         problems.append("database unavailable")
     else:
         if args.exit_code != 0:
-            problems.append(f"psql exited {args.exit_code}")
+            problems.append(f"runner exited {args.exit_code}")
         if planned is None:
             problems.append("no TAP plan line")
         elif planned != len(tests):

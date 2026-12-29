@@ -16,6 +16,7 @@ DECLARE
     'coach_customer_athlete_mappings',
     'coach_entities',
     'coupon_requests',
+    'in_app_notifications',
     'notification_outbox',
     'operation_idempotency',
     'promo_codes',
@@ -67,7 +68,8 @@ BEGIN
       ('coach_athlete_relationships','id'),('coach_athlete_relationships','coach_user_id'),('coach_athlete_relationships','customer_id'),('coach_athlete_relationships','athlete_profile_id'),('coach_athlete_relationships','mapping_id'),('coach_athlete_relationships','invitation_id'),('coach_athlete_relationships','status'),('coach_athlete_relationships','activated_at'),('coach_athlete_relationships','revoked_at'),('coach_athlete_relationships','revoked_by'),('coach_athlete_relationships','created_at'),
       ('coach_athlete_audit_events','id'),('coach_athlete_audit_events','event_id'),('coach_athlete_audit_events','actor_user_id'),('coach_athlete_audit_events','event_type'),('coach_athlete_audit_events','resource_type'),('coach_athlete_audit_events','resource_id'),('coach_athlete_audit_events','outcome'),('coach_athlete_audit_events','metadata'),('coach_athlete_audit_events','created_at'),
       ('operation_idempotency','actor_user_id'),('operation_idempotency','operation'),('operation_idempotency','idempotency_key'),('operation_idempotency','request_hash'),('operation_idempotency','result_code'),('operation_idempotency','resource_id'),('operation_idempotency','created_at'),('operation_idempotency','completed_at'),
-      ('notification_outbox','id'),('notification_outbox','event_id'),('notification_outbox','channel'),('notification_outbox','resource_type'),('notification_outbox','resource_id'),('notification_outbox','template_key'),('notification_outbox','payload'),('notification_outbox','secret_payload_ciphertext'),('notification_outbox','secret_key_version'),('notification_outbox','status'),('notification_outbox','attempt_count'),('notification_outbox','next_attempt_at'),('notification_outbox','claimed_by'),('notification_outbox','lease_token'),('notification_outbox','lease_expires_at'),('notification_outbox','created_at'),('notification_outbox','sent_at'),('notification_outbox','last_error_code'),
+      ('notification_outbox','id'),('notification_outbox','event_id'),('notification_outbox','channel'),('notification_outbox','resource_type'),('notification_outbox','resource_id'),('notification_outbox','template_key'),('notification_outbox','payload'),('notification_outbox','secret_payload_ciphertext'),('notification_outbox','secret_key_version'),('notification_outbox','status'),('notification_outbox','attempt_count'),('notification_outbox','next_attempt_at'),('notification_outbox','claimed_by'),('notification_outbox','lease_token'),('notification_outbox','lease_expires_at'),('notification_outbox','created_at'),('notification_outbox','sent_at'),('notification_outbox','last_error_code'),('notification_outbox','recipient_user_id'),('notification_outbox','failed_at'),
+      ('in_app_notifications','id'),('in_app_notifications','recipient_user_id'),('in_app_notifications','event_id'),('in_app_notifications','template_key'),('in_app_notifications','template_version'),('in_app_notifications','resource_type'),('in_app_notifications','resource_id'),('in_app_notifications','presentation'),('in_app_notifications','created_at'),('in_app_notifications','read_at'),
       ('promo_redemptions','id'),('promo_redemptions','promo_code_id'),
       ('promo_redemptions','user_id'),('promo_redemptions','redeemed_at')
   ),
@@ -107,7 +109,8 @@ BEGIN
       ('20260709143000'),('20260716220000'),('20260719220000'),
       ('20260808220000'),('20261003200000'),('20261012120000'),
       ('20261020122505'),('20261225120000'),('20261225130000'),
-      ('20261225140000'),('20261225150000'),('20261225160000'),('20261225170000')
+      ('20261225140000'),('20261225150000'),('20261225160000'),('20261225170000'),
+      ('20261229120000')
   ),
   actual AS (
     SELECT version::text FROM supabase_migrations.schema_migrations
@@ -146,7 +149,12 @@ BEGIN
       ('coach_athlete_invitations_coach_created_idx'),
       ('coach_athlete_relationships_one_active_per_athlete_idx'),
       ('coach_athlete_relationships_coach_created_idx'),
-      ('notification_outbox_pending_due_idx')
+      ('notification_outbox_pending_due_idx'),
+      ('notification_outbox_worker_due_idx'),
+      ('notification_outbox_claimed_lease_idx'),
+      ('notification_outbox_resource_idx'),
+      ('coach_athlete_invitations_pending_expiry_idx'),
+      ('in_app_notifications_recipient_created_idx')
     ) AS required(index_name)
     LEFT JOIN pg_class idx ON idx.relname = required.index_name
       AND idx.relkind = 'i'
@@ -196,6 +204,32 @@ BEGIN
       AND pg_get_constraintdef(c.oid) LIKE 'PRIMARY KEY (user_id, type, id)%'
   ) THEN
     RAISE EXCEPTION 'FND-02 coach_entities primary key mismatch';
+  END IF;
+
+  -- CA-09: one notification per recipient and event, an explicit terminal failure state
+  -- and the two lifecycle event triggers.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint c
+    WHERE c.conrelid='public.in_app_notifications'::regclass
+      AND c.contype='u'
+      AND pg_get_constraintdef(c.oid) = 'UNIQUE (recipient_user_id, event_id)'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_constraint c
+    WHERE c.conrelid='public.notification_outbox'::regclass
+      AND c.conname='notification_outbox_status_check'
+      AND pg_get_constraintdef(c.oid) LIKE '%pending%claimed%sent%cancelled%failed%'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_constraint c
+    WHERE c.conrelid='public.notification_outbox'::regclass
+      AND c.conname='notification_outbox_failed_check'
+  ) OR (
+    SELECT array_agg(t.tgname::text ORDER BY t.tgname) FROM pg_trigger t
+    WHERE t.tgrelid='public.coach_athlete_invitations'::regclass
+      AND NOT t.tgisinternal AND t.tgenabled='O'
+  ) IS DISTINCT FROM ARRAY['coach_athlete_invitations_created_event',
+                           'coach_athlete_invitations_immutable_fields',
+                           'coach_athlete_invitations_terminal_event'] THEN
+    RAISE EXCEPTION 'FND-02 CA-09 inbox uniqueness, failed state or lifecycle trigger contract mismatch';
   END IF;
 
   RAISE NOTICE 'FND-02 PASS: application table/column set, RLS flags, migration ledger, required indexes, generated columns and CoachEntity constraints match tracked migrations';

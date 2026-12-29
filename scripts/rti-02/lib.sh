@@ -80,3 +80,54 @@ rti02_psql() {
   shift
   PGPASSWORD="" psql "$db_url" -v ON_ERROR_STOP=1 "$@"
 }
+
+# Convert one TAP stream into the machine-readable suite artifact and a sanitized log.
+# Usage: rti02_tap_report SUITE_ID SOURCE_FILE RAW_TAP EXIT_CODE STARTED_AT DB_AVAILABLE
+rti02_tap_report() {
+  local suite_id="$1" rel="$2" raw="$3" code="$4" started_at="$5" db_available="$6"
+  local name db_url server_version="" server_version_num=""
+  name="$(printf '%s' "$suite_id" | tr '[:upper:]' '[:lower:]')"
+  db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
+  if [[ "$db_available" == true ]]; then
+    server_version="$(psql "$db_url" -X -At -c 'SHOW server_version' 2>/dev/null)" || true
+    server_version_num="$(psql "$db_url" -X -At -c 'SHOW server_version_num' 2>/dev/null)" || true
+  fi
+  rti02_redact < "$raw" > "$RTI02_EVIDENCE_DIR/$name.tap"
+  cp "$RTI02_EVIDENCE_DIR/$name.tap" "$RTI02_EVIDENCE_DIR/$name.log"
+  python3 "$RTI02_ROOT/scripts/rti-02/ca34-tap-report.py" \
+    --suite-id "$suite_id" --suite-file "$RTI02_ROOT/$rel" --repo-root "$RTI02_ROOT" \
+    --tap "$RTI02_EVIDENCE_DIR/$name.tap" --exit-code "$code" --out "$RTI02_EVIDENCE_DIR/$name.json" \
+    --log-name "$name.log" --commit-sha "$RTI02_COMMIT_SHA" --pr-head-sha "${RTI02_PR_HEAD_SHA:-}" \
+    --server-version "$server_version" --server-version-num "$server_version_num" \
+    --started-at "$started_at" --db-available "$db_available" | tee -a "$RTI02_EVIDENCE_DIR/harness.log"
+}
+
+# Run "SUITE-ID:path" pgTAP suites. pgTAP is installed only for this phase and removed
+# afterwards, so the function catalog asserted by FND-03 is never altered by test tooling.
+rti02_run_pgtap_suites() {
+  local db_url db_available=true created_pgtap=false overall=0 entry suite_id rel raw started_at code
+  db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
+  psql "$db_url" -X -At -c 'SELECT 1' >/dev/null 2>&1 || db_available=false
+  if [[ "$db_available" == true ]] && [[ "$(psql "$db_url" -X -At -c "SELECT count(*) FROM pg_extension WHERE extname='pgtap'")" == "0" ]]; then
+    psql "$db_url" -X -q -v ON_ERROR_STOP=1 -c "CREATE EXTENSION pgtap WITH SCHEMA extensions" >/dev/null
+    created_pgtap=true
+  fi
+  for entry in "$@"; do
+    suite_id="${entry%%:*}"
+    rel="${entry#*:}"
+    raw="$(mktemp)"
+    started_at="$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)"
+    code=1
+    if [[ -f "$RTI02_ROOT/$rel" && "$db_available" == true ]]; then
+      code=0
+      psql "$db_url" -X -At -q -v ON_ERROR_STOP=1 -f "$RTI02_ROOT/$rel" > "$raw" 2>&1 || code=$?
+    fi
+    rti02_record "exit=$code cmd=psql -f $rel ($suite_id)"
+    rti02_tap_report "$suite_id" "$rel" "$raw" "$code" "$started_at" "$db_available" || overall=1
+    rm -f "$raw"
+  done
+  if [[ "$created_pgtap" == true ]]; then
+    psql "$db_url" -X -q -v ON_ERROR_STOP=1 -c "DROP EXTENSION pgtap" >/dev/null
+  fi
+  return "$overall"
+}

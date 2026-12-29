@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RTI-02 / CA-02 Foundation and CA-03/CA-04 mandatory suite registry. Fails closed on missing evidence.
+# RTI-02 / CA-02 Foundation, CA-03/CA-04 and CA-09 mandatory suite registry. Fails closed on missing evidence.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -91,11 +91,12 @@ payload = {
     "evidence_log": "fnd02-catalog-assertions.log",
     "scope": [
         "exact public application table and column set",
-        "RLS enabled on all fourteen migration-created public application tables",
-        "exact tracked migration ledger including approved Coach-Athlete migrations",
+        "RLS enabled on all fifteen migration-created public application tables",
+        "exact tracked migration ledger including approved Coach-Athlete and CA-09 migrations",
         "required migration-defined indexes",
         "stored generated normalization columns",
-        "approved coach_entities type check and composite primary key"
+        "approved coach_entities type check and composite primary key",
+        "CA-09 inbox uniqueness, explicit failed outbox state and lifecycle event triggers"
     ],
     "platform_owned_schema_objects": "captured for diagnostics; not exact-pinned by this migration-derived assertion suite"
 }
@@ -139,6 +140,12 @@ set -e
 record_suite "ca34_runner_exit=$ca34_exit"
 
 set +e
+bash "$SCRIPT_DIR/run-ca09-suites.sh"
+ca09_exit=$?
+set -e
+record_suite "ca09_runner_exit=$ca09_exit"
+
+set +e
 bash "$SCRIPT_DIR/run-final-verification.sh"
 final_verification_exit=$?
 set -e
@@ -160,7 +167,9 @@ suites = [
     for suite_id, status, artifact in zip(ids, statuses, artifacts)
 ]
 for suite_id in ["CA34-SCHEMA", "CA34-IDENTITY", "CA34-PRIVILEGE", "CA34-INVITATION", "CA34-ACCEPTANCE",
-                 "CA34-MAPPING", "CA34-BLOCK", "CA34-IDEMPOTENCY", "CA34-ATOMICITY", "CA34-CONCURRENCY"] + \
+                 "CA34-MAPPING", "CA34-BLOCK", "CA34-IDEMPOTENCY", "CA34-ATOMICITY", "CA34-CONCURRENCY",
+                 "CA09-PRODUCER", "CA09-DELIVERY", "CA09-INBOX", "CA09-SECURITY", "CA09-WORKER",
+                 "CA09-CONCURRENCY", "CA09-EDGE"] + \
         [f"OUTBOX-{i:02d}" for i in range(1, 9)] + \
         [f"GOTRUE-{i:02d}" for i in range(1, 11)] + \
         [f"RLS-T{i:02d}" for i in range(1, 5)]:
@@ -192,6 +201,8 @@ for s in value["mandatory_suites"]:
     print(s["suite_id"] + "=" + s["effective_status"])
 print("foundation_overall=" + value["foundation_overall"])
 print("ca34_overall=" + value["ca34_overall"])
+print("ca09_overall=" + value["ca09_overall"])
+print("ca09_uncovered_test_ids=" + (",".join(value["ca09_uncovered_test_ids"]) or "none"))
 print("outbox_producer_overall=" + value["outbox_producer_overall"])
 print("outbox_delivery_overall=" + value["outbox_delivery_overall"])
 print("gotrue_overall=" + value["gotrue_overall"])
@@ -207,6 +218,6 @@ else
   record_suite "overall=Blocked (registry rejected the input)"
 fi
 
-if [[ "$registry_exit" -ne 0 || "$final_verification_exit" -ne 0 || "$ca34_exit" -ne 0 || "${pgtap_full_exit:-1}" -ne 0 ]]; then
+if [[ "$registry_exit" -ne 0 || "$final_verification_exit" -ne 0 || "$ca34_exit" -ne 0 || "$ca09_exit" -ne 0 || "${pgtap_full_exit:-1}" -ne 0 ]]; then
   exit 1
 fi
