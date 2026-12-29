@@ -1,8 +1,8 @@
 # RTI-02C — Storage Migration Compatibility Resolution
 
-**Status:** IMPLEMENTATION AND LOCAL RUNTIME VERIFICATION PASSED; PR #352 awaits final merge.  
+**Status:** COMPLETE — repository correction merged to `main`; clean exact local replay and CI verification passed. Hosted reconciliation and CA-02 remain outside this completion boundary.  
 **Project Owner decision:** D-RTI02C-01 approved 2026-12-19.  
-**Related work:** RTI-02 harness PR #351; harness exact-replay and catalog-verification enhancements merged via PR #353 (`24f29abf48802d81d7fe784da25b308be37433a0`). This change remains isolated in a separate PR.
+**Related work:** RTI-02 harness PR #351; harness exact-replay and catalog-verification enhancements merged via PR #353 (`24f29abf48802d81d7fe784da25b308be37433a0`). The migration correction was merged through PR #352.
 
 ## 1. Decision record
 
@@ -101,46 +101,53 @@ Any future hosted reconciliation, remote migration execution, or environment-spe
 - Treating the prior compatibility replay as evidence that the corrected exact replay passed.
 - Marking CA-02 or release readiness complete without the required retained evidence.
 
-## 10. Verification status (2026-12-24)
+## 10. Verification status and merge record (2026-12-25)
 
-The corrected migration has now been verified by the merged RTI-02 harness on the exact PR #352 head commit `7a910c6480ca722a025f8c6e812e1da2ee5869ab`.
+The corrected migration was verified by the RTI-02 local-only harness and merged to `main`.
 
-- **RTI-02 run #27:** [51674358338](https://github.com/edar-dev/powercoach-studio/actions/runs/51674358338) — all workflow steps succeeded, including local-only guard, exact tracked replay, evidence upload and disposable-stack teardown.
-- **Replay classification:** `replay_mode=exact_tracked`; exact tracked replay **Passed**; compatibility replay **Not Required**. No migration transformation or skipped migration was used.
-- **Migration ledger:** all seven tracked migrations were applied in order on the clean disposable local runtime.
-- **Storage RLS:** `storage.objects.relrowsecurity = true`.
-- **Bucket:** exactly one `user-backups` bucket exists and `public=false`.
-- **Policies:** exactly the four expected `user_backups_*` policies were verified, with the expected commands, `authenticated` role, bucket predicate and UID-folder predicates.
-- **Determinism:** two clean exact replays produced the same catalog fingerprint (`0f031c4e…`); no catalog differences were reported.
+### Migration verification evidence
+
+- **RTI-02 run #27:** [51674358338](https://github.com/edar-dev/powercoach-studio/actions/runs/51674358338) passed on the corrected migration change. The harness classified the execution as `replay_mode=exact_tracked`; exact tracked replay passed and compatibility replay was not required.
+- All seven tracked migrations were applied in order on a clean disposable local runtime.
+- Storage RLS was enabled; exactly one private `user-backups` bucket and the four expected policies were verified, including commands, `authenticated` role, bucket predicate and UID-folder predicates.
+- Two clean exact replays produced the same catalog fingerprint (`0f031c4e…`) with no catalog differences.
 - **Evidence artifact:** [RTI-02 redacted evidence](https://github.com/edar-dev/powercoach-studio/actions/runs/51674358338/artifacts/17804551027).
-- **Flutter CI #958:** [51674358340](https://github.com/edar-dev/powercoach-studio/actions/runs/51674358340) — static analysis, both unit/widget test shards, SonarQube Cloud and aggregate test job all succeeded.
-- **Harness provenance:** PR #353 was merged to `main` as `24f29abf48802d81d7fe784da25b308be37433a0`; the above exact replay was executed against this PR's corrected migration using that merged harness.
 
-Acceptance-criteria evidence status:
-- **AC-01–AC-02:** covered by the reviewed PR diff and static policy-preservation checks.
-- **AC-03–AC-07:** passed by RTI-02 run #27 and its retained evidence.
-- **AC-08:** the run was restricted to a disposable local runtime and performed no hosted database, remote ledger, or deployment operation. This confirms non-interference for this verification activity; it does not establish or authorize any hosted reconciliation.
-- **AC-09:** exact replay was explicitly classified as `exact_tracked`; compatibility replay was `not_required`.
-- **AC-10:** scope remains limited to the approved migration correction and its verification documentation; no unrelated migration, application behavior, schema, RPC, policy semantics, workflow configuration, secret or hosted resource was changed by this PR.
-- **AC-11:** redacted run evidence and artifact are retained at the links above.
+### Final-head workflow verification
 
-CA-02 and overall release readiness are **not** claimed complete by this PR. The local verification proves clean-install replay behavior and the listed Storage catalog invariants only; it does not substitute for any separately required environment inventory, hosted-state reconciliation or release gate.
+After the documentation update commit on the PR branch, GitHub reran the workflows against head commit `76268041e903b509c3984f38ccfce65c6ceabbf5`:
 
-## 11. Open verification points
+- **RTI-02 database harness #28:** [51675500494](https://github.com/edar-dev/powercoach-studio/actions/runs/51675500494) — completed successfully, including local-only harness, evidence upload and disposable runtime teardown.
+- **Flutter CI #959:** [51675500541](https://github.com/edar-dev/powercoach-studio/actions/runs/51675500541) — completed successfully; static analysis, both unit/widget test shards, SonarQube Cloud and aggregate test job passed.
 
-No RTI-02C local replay or CI verification points remain open for the scope of this PR. The following boundaries remain in force:
+### Merge record
 
-- The successful local run does not verify the historical execution provenance of an already-existing hosted database.
-- Existing databases that already applied the original migration must not rerun the corrected historical migration.
-- Any hosted reconciliation, remote migration execution, environment-specific repair or deployment requires a separate explicit decision.
-- CA-02 and release readiness remain outside the completion claim of this PR.
+- **PR:** [#352](https://github.com/edar-dev/powercoach-studio/pull/352)
+- **Merged:** 2026-12-25, using squash.
+- **Merge commit on `main`:** `bdabff21255d00ba36fe6e22dcfee8fff2fbdf5`.
+- **Harness PR #353 merge commit:** `24f29abf48802d81d7fe784da25b308be37433a0`.
 
-## 11. Open verification points
+### Acceptance-criteria evidence status
 
-- Confirm the pinned CLI/runtime used by RTI-02 remains the selected CI runtime for this task; do not silently change pins.
-- Confirm the local Supabase Storage image/runtime provides RLS enabled on `storage.objects` before applying the policy statements.
-- Confirm policy catalog expressions match the intended definitions after replay.
-- If the clean exact replay encounters another blocker, preserve evidence and stop. Do not broaden this correction without a new decision.
+- **AC-01–AC-02:** covered by the reviewed migration diff and static policy-preservation checks.
+- **AC-03–AC-07:** passed by the exact tracked replay and retained local evidence.
+- **AC-08:** no hosted database, remote migration ledger, production data or deployment was accessed or changed during this work. This is a non-interference statement about this activity, not proof of hosted-state reconciliation.
+- **AC-09:** exact tracked replay and compatibility replay were classified separately; the successful corrected-migration run was exact tracked replay.
+- **AC-10:** change remained within the approved migration correction and associated documentation/harness verification scope.
+- **AC-11:** redacted run evidence and workflow results are retained at the links above.
+
+## 11. Remaining boundaries
+
+No RTI-02C repository-correction, clean local replay or CI verification work remains open.
+
+The following are explicitly **not** completed by RTI-02C:
+
+- Historical execution provenance and migration-ledger reconciliation for an already-existing hosted database.
+- Hosted database state reconciliation or environment-specific repair.
+- Any hosted migration execution, deployment or release operation.
+- CA-02 and overall release readiness.
+
+Existing databases that already applied the original migration must not rerun the corrected historical migration. Any hosted reconciliation, remote migration execution, repair or deployment requires a separate explicit decision.
 
 ## 12. Completion boundary
 
