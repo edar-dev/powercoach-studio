@@ -515,10 +515,10 @@ AS $function$
   SELECT 5, interval '30 seconds', interval '15 minutes', interval '60 seconds', 25
 $function$;
 
--- Equal jitter. For failed attempt n >= 1 and a uniform sample u in [0, 1]:
+-- Full jitter. For failed attempt n >= 1 and a uniform sample u in [0, 1]:
 --   d(n)     = min(max_backoff, initial_backoff * 2^(n-1))
---   delay(n) = d(n)/2 + u * d(n)/2
--- so d(n)/2 <= delay(n) <= d(n) <= max_backoff.
+--   delay(n) = u * d(n)
+-- so 0 <= delay(n) <= d(n) <= max_backoff.
 CREATE FUNCTION public.coach_athlete_notification_backoff(p_attempt integer, p_sample double precision)
 RETURNS interval
 LANGUAGE plpgsql
@@ -539,7 +539,7 @@ BEGIN
   FROM public.coach_athlete_notification_policy() AS p;
   -- The exponent is bounded so that a large attempt number cannot overflow.
   v_delay := least(v_max, v_initial * power(2, least(p_attempt - 1, 20)));
-  RETURN v_delay / 2 + (v_delay / 2) * p_sample;
+  RETURN v_delay * p_sample;
 END
 $function$;
 
