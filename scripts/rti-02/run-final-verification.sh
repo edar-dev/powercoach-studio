@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Outbox, GoTrue and read-only Critical RLS evidence on the disposable local stack.
+# Outbox (producer and consumer), GoTrue and read-only Critical RLS evidence on the disposable local stack.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,7 +33,8 @@ record_exit() {
 }
 
 : > "$RTI02_EVIDENCE_DIR/final-verification-exits.txt"
-run_one outbox python3 "$SCRIPT_DIR/outbox-integration.py" --db-url "$db_url" --evidence-dir "$RTI02_EVIDENCE_DIR"
+run_one outbox python3 "$SCRIPT_DIR/outbox-integration.py" --db-url "$db_url" \
+  --runtime-root "$RTI02_RUNTIME_ROOT" --cli "$bin" --evidence-dir "$RTI02_EVIDENCE_DIR"
 run_one gotrue python3 "$SCRIPT_DIR/gotrue-integration.py" --db-url "$db_url" \
   --runtime-root "$RTI02_RUNTIME_ROOT" --cli "$bin" --evidence-dir "$RTI02_EVIDENCE_DIR"
 run_one critical-rls python3 "$SCRIPT_DIR/critical-rls-baseline.py" --db-url "$db_url" --evidence-dir "$RTI02_EVIDENCE_DIR"
@@ -60,14 +61,13 @@ for line in (root / "final-verification-exits.txt").read_text().splitlines():
         bad = True
 sys.exit(1 if bad else 0)
 PY
-# Deferred CA-09 and PR #361 suites stay visible as Blocked. They do not fail
-# this runner. A mandatory suite that is missing or not Pass does.
+# Deferred PR #361 suites stay visible as Blocked. They do not fail this runner. A mandatory suite that is missing or not Pass does.
 python3 - "$RTI02_EVIDENCE_DIR" <<'PY' || overall=1
 import json, sys
 from pathlib import Path
 root = Path(sys.argv[1])
-mandatory = [f"gotrue-{i:02d}.json" for i in range(1, 11)] + ["outbox-01.json", "outbox-08.json"]
-deferred = [f"outbox-{i:02d}.json" for i in range(2, 8)] + [f"rls-t{i:02d}.json" for i in range(1, 5)]
+mandatory = [f"gotrue-{i:02d}.json" for i in range(1, 11)] + [f"outbox-{i:02d}.json" for i in range(1, 9)]
+deferred = [f"rls-t{i:02d}.json" for i in range(1, 5)]
 bad = False
 for name in mandatory:
     path = root / name

@@ -163,7 +163,9 @@ class Session:
         lines += [op_sql, "RESET ROLE;", "SELECT 'op_done_at|' || clock_timestamp();"]
         if gate is not None:
             lines += [f"SELECT 'gate_released|' || pg_advisory_xact_lock({gate})::text;"]
-        lines += ["COMMIT;", "SELECT 'committed_at|' || clock_timestamp();"]
+        # Sampled before COMMIT: once the commit releases B, B can finish before this client
+        # sends another statement, so a later sample does not bound the commit time.
+        lines += ["SELECT 'committing_at|' || clock_timestamp();", "COMMIT;"]
         self.sql = "\n".join(lines) + "\n"
         env = dict(os.environ, PGAPPNAME=self.app)
         self.out = open(self.out_path, "w", encoding="utf-8")
@@ -192,7 +194,7 @@ class Session:
         for line in text.splitlines():
             if "|" in line:
                 k, v = line.split("|", 1)
-                if k in {"pid", "begin_at", "result", "op_done_at", "committed_at"}:
+                if k in {"pid", "begin_at", "result", "op_done_at", "committing_at"}:
                     values[k] = v
         if "result" in values:
             try:
@@ -305,10 +307,10 @@ def run_scenario(db: Db, sc: dict, idx: int, workdir: Path) -> dict:
               b_wait is not None and not b_early, record["evidence"]["b_lock_wait"])
         check("both sessions exited cleanly", a_code == 0 and b_code == 0, {"a": a_code, "b": b_code})
         check("no deadlock", not pa["deadlock"] and not pb["deadlock"])
-        order_ok = (pa.get("committed_at") and pb.get("op_done_at")
-                    and db.query(f"SELECT '{pa['committed_at']}'::timestamptz <= '{pb['op_done_at']}'::timestamptz") == "t")
-        check("observable order: A committed before B's command completed", order_ok,
-              {"a_committed_at": pa.get("committed_at"), "b_op_done_at": pb.get("op_done_at")})
+        order_ok = (pa.get("committing_at") and pb.get("op_done_at")
+                    and db.query(f"SELECT '{pa['committing_at']}'::timestamptz <= '{pb['op_done_at']}'::timestamptz") == "t")
+        check("observable order: B's command completed only after A reached its commit", order_ok,
+              {"a_committing_at": pa.get("committing_at"), "b_op_done_at": pb.get("op_done_at")})
         ra = pa.get("result_json") if isinstance(pa.get("result_json"), dict) else {}
         rb = pb.get("result_json") if isinstance(pb.get("result_json"), dict) else {}
         check(f"session A outcome {sc['a_expect']}", sc["a_check"](ra), ra or pa.get("result"))

@@ -1,0 +1,119 @@
+-- CA-09 shared pgTAP fixtures. Included after ca34_fixtures.psql, inside the suite
+-- transaction. Disposable local runtime and synthetic data only; rolled back.
+
+-- Claims are global. Start from an empty in-app queue so counts are exact.
+DELETE FROM public.notification_outbox WHERE channel <> 'email';
+
+CREATE TEMP TABLE ca09_ids (k text PRIMARY KEY, id uuid NOT NULL) ON COMMIT DROP;
+CREATE FUNCTION pg_temp.ca09_set(p_key text, p_id uuid) RETURNS uuid LANGUAGE sql AS $$
+  INSERT INTO ca09_ids (k, id) VALUES (p_key, p_id)
+  ON CONFLICT (k) DO UPDATE SET id = EXCLUDED.id RETURNING id
+$$;
+CREATE FUNCTION pg_temp.ca09_id(p_key text) RETURNS uuid LANGUAGE sql AS $$
+  SELECT id FROM ca09_ids WHERE k = p_key
+$$;
+
+-- Worker RPCs exactly as the Edge Function calls them: as service_role, no subject.
+CREATE FUNCTION pg_temp.ca09_worker(p_sql text) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca34_rpc(NULL, p_sql, 'service_role')
+$$;
+CREATE FUNCTION pg_temp.ca09_claim(p_worker text DEFAULT 'ca09-w', p_limit integer DEFAULT 25)
+RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca09_worker(format('SELECT public.claim_notification_outbox(%L, %s)', p_worker, p_limit))
+$$;
+CREATE FUNCTION pg_temp.ca09_deliver(p_id uuid, p_token uuid) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca09_worker(format('SELECT public.deliver_notification_outbox(%L, %L)', p_id, p_token))
+$$;
+CREATE FUNCTION pg_temp.ca09_retry(p_id uuid, p_token uuid, p_code text DEFAULT 'delivery_error') RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca09_worker(format('SELECT public.retry_notification_outbox(%L, %L, %L)', p_id, p_token, p_code))
+$$;
+CREATE FUNCTION pg_temp.ca09_fail(p_id uuid, p_token uuid, p_code text DEFAULT 'invalid_payload') RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca09_worker(format('SELECT public.fail_notification_outbox(%L, %L, %L)', p_id, p_token, p_code))
+$$;
+CREATE FUNCTION pg_temp.ca09_sweep() RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ca09_worker('SELECT public.sweep_expired_coach_athlete_invitations()')
+$$;
+
+-- One full worker pass: sweep, claim, deliver everything claimed.
+CREATE FUNCTION pg_temp.ca09_run() RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE
+  v_claim jsonb;
+  v_event jsonb;
+  v_out jsonb := '[]'::jsonb;
+BEGIN
+  PERFORM pg_temp.ca09_sweep();
+  v_claim := pg_temp.ca09_claim();
+  FOR v_event IN SELECT * FROM jsonb_array_elements(v_claim -> 'events') LOOP
+    v_out := v_out || jsonb_build_array(
+      pg_temp.ca09_deliver((v_event ->> 'outbox_id')::uuid, (v_event ->> 'lease_token')::uuid));
+  END LOOP;
+  RETURN v_out;
+END
+$$;
+
+-- In-app events of one resource, oldest first.
+CREATE FUNCTION pg_temp.ca09_events(p_resource uuid) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT COALESCE(jsonb_agg(to_jsonb(o) ORDER BY o.template_key), '[]'::jsonb)
+  FROM public.notification_outbox o WHERE o.resource_id = p_resource AND o.channel <> 'email'
+$$;
+CREATE FUNCTION pg_temp.ca09_event_count(p_resource uuid, p_template text, p_status text DEFAULT NULL)
+RETURNS bigint LANGUAGE sql AS $$
+  SELECT count(*) FROM public.notification_outbox o
+  WHERE o.resource_id = p_resource AND o.channel = 'in_app'
+    AND o.template_key = 'coach_athlete_invitation_' || p_template
+    AND (p_status IS NULL OR o.status = p_status)
+$$;
+
+-- A raw outbox event, for events that no producer can create.
+CREATE FUNCTION pg_temp.ca09_event(
+  p_template text, p_resource_type text, p_resource uuid, p_payload jsonb,
+  p_recipient uuid DEFAULT NULL, p_channel text DEFAULT 'in_app'
+) RETURNS uuid LANGUAGE sql AS $$
+  INSERT INTO public.notification_outbox (event_id, channel, resource_type, resource_id, template_key, payload, recipient_user_id)
+  VALUES (gen_random_uuid(), p_channel, p_resource_type, p_resource, p_template, p_payload, p_recipient)
+  RETURNING id
+$$;
+CREATE FUNCTION pg_temp.ca09_row(p_id uuid) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT to_jsonb(o) FROM public.notification_outbox o WHERE o.id = p_id
+$$;
+CREATE FUNCTION pg_temp.ca09_inbox_count(p_event_row uuid) RETURNS bigint LANGUAGE sql AS $$
+  SELECT count(*) FROM public.in_app_notifications n
+  JOIN public.notification_outbox o ON o.event_id = n.event_id WHERE o.id = p_event_row
+$$;
+-- Claims one specific row by hiding every other due row for the call.
+CREATE FUNCTION pg_temp.ca09_claim_one(p_id uuid, p_worker text DEFAULT 'ca09-w') RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE
+  v jsonb;
+BEGIN
+  CREATE TEMP TABLE ca09_hidden ON COMMIT DROP AS
+    SELECT id, next_attempt_at FROM public.notification_outbox
+    WHERE status = 'pending' AND channel <> 'email' AND id <> p_id;
+  UPDATE public.notification_outbox SET next_attempt_at = 'infinity' WHERE id IN (SELECT id FROM ca09_hidden);
+  v := pg_temp.ca09_claim(p_worker, 1) -> 'events' -> 0;
+  UPDATE public.notification_outbox o SET next_attempt_at = h.next_attempt_at FROM ca09_hidden h WHERE h.id = o.id;
+  DROP TABLE ca09_hidden;
+  RETURN v;
+END
+$$;
+CREATE FUNCTION pg_temp.ca09_expire_lease(p_id uuid) RETURNS void LANGUAGE sql AS $$
+  UPDATE public.notification_outbox SET lease_expires_at = clock_timestamp() - interval '1 second' WHERE id = p_id
+$$;
+
+CREATE FUNCTION public.ca09_injected_fault() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION 'ca09_injected_fault on %', TG_TABLE_NAME USING ERRCODE = 'P0001';
+END
+$$;
+CREATE FUNCTION pg_temp.ca09_arm(p_table text, p_event text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  EXECUTE format('CREATE TRIGGER ca09_fault BEFORE %s ON public.%I FOR EACH ROW EXECUTE FUNCTION public.ca09_injected_fault()', p_event, p_table);
+END
+$$;
+CREATE FUNCTION pg_temp.ca09_disarm(p_table text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  EXECUTE format('DROP TRIGGER ca09_fault ON public.%I', p_table);
+END
+$$;
+CREATE FUNCTION pg_temp.ca09_faulted(p_result jsonb) RETURNS boolean LANGUAGE sql AS $$
+  SELECT p_result ->> 'sqlstate' = 'P0001' AND p_result ->> 'error' LIKE 'ca09_injected_fault%'
+$$;

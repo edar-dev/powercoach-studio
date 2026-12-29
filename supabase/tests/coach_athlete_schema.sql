@@ -141,8 +141,11 @@ SELECT ok(
                         'coach_athlete_invitations','coach_athlete_relationships',
                         'coach_athlete_audit_events','operation_idempotency','notification_outbox')
       AND p.polcmd <> '*'
+      AND NOT (c.relname = 'notification_outbox'
+               AND p.polname IN ('notification_outbox_worker_select', 'notification_outbox_worker_update')
+               AND p.polroles = ARRAY[(SELECT oid FROM pg_roles WHERE rolname = 'coach_athlete_worker')])
   ),
-  '[SEC-008] new table policies are function-owner-only ALL policies'
+  '[SEC-008,CA09-T12] table policies are function-owner-only ALL policies plus the two CA-09 worker outbox policies'
 );
 
 SELECT * FROM finish();

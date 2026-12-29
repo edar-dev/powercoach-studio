@@ -6,10 +6,14 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
+rti02_export_identity
 
 rti02_mkdir_evidence
 : > "$RTI02_EVIDENCE_DIR/commands.log"
 : > "$RTI02_EVIDENCE_DIR/harness.log"
+harness_started_at="$(date +%s)"
+tracked_worktree="clean"
+[[ -z "$(git -C "$RTI02_ROOT" status --porcelain --untracked-files=no)" ]] || tracked_worktree="modified"
 
 runtime_root=""
 teardown_on_exit() {
@@ -20,6 +24,8 @@ teardown_on_exit() {
   fi
   rm -rf "${runtime_root:-}"
   rm -f "$RTI02_EVIDENCE_DIR/.db_url"
+  python3 "$SCRIPT_DIR/index-evidence.py" --evidence-dir "$RTI02_EVIDENCE_DIR" --since "$harness_started_at" \
+    --tracked-worktree "$tracked_worktree" || [[ "$code" -ne 0 ]] || code=1
   exit "$code"
 }
 trap teardown_on_exit EXIT
@@ -237,7 +243,6 @@ fi
 rti02_log "Two clean replays produced identical catalog fingerprints (mode=$replay_mode)"
 "$SCRIPT_DIR/apply-fixtures.sh"
 "$SCRIPT_DIR/independent-sessions.sh"
-export RTI02_COMMIT_SHA="${RTI02_COMMIT_SHA:-$(git -C "$RTI02_ROOT" rev-parse HEAD)}"
 set +e
 bash "$SCRIPT_DIR/run-suites.sh"
 suites_exit=$?
@@ -254,12 +259,21 @@ set -e
   echo "storage_rls_preflight=passed"
   echo "storage_policies=4_verified"
   if [[ -s "$RTI02_EVIDENCE_DIR/suite-results.json" ]]; then
-    python3 -c 'import json, sys; v = json.load(open(sys.argv[1])); print("foundation_suites=" + v["foundation_overall"]); print("coach_athlete_suites=" + v["ca34_overall"]); print("gotrue_suites=" + v["gotrue_overall"]); print("outbox_producer_suites=" + v["outbox_producer_overall"]); print("outbox_delivery_suites=" + v["outbox_delivery_overall"]); print("critical_rls_suites=" + v["critical_rls_overall"]); print("ca02_final_closure=" + v["ca02_final_closure"]); print("mandatory_suites_overall=" + v["overall_status"])' \
+    python3 -c 'import json, sys; v = json.load(open(sys.argv[1])); print("foundation_suites=" + v["foundation_overall"]); print("coach_athlete_suites=" + v["ca34_overall"]); print("ca09_suites=" + v["ca09_overall"]); print("gotrue_suites=" + v["gotrue_overall"]); print("outbox_producer_suites=" + v["outbox_producer_overall"]); print("outbox_delivery_suites=" + v["outbox_delivery_overall"]); print("critical_rls_disposable=" + v["critical_rls_overall"]); print("critical_rls_rollout_suites=" + v["critical_rls_rollout_overall"]); print("critical_rls_production_remediation=" + v["critical_rls_production_remediation"]); print("ca02_final_closure=" + v["ca02_final_closure"]); print("mandatory_suites_overall=" + v["overall_status"])' \
       "$RTI02_EVIDENCE_DIR/suite-results.json"
   else
     echo "coach_athlete_suites=Not Run"
+    echo "ca09_suites=Not Run"
+    echo "critical_rls_disposable=Not Run"
+    echo "critical_rls_production_remediation=Blocked"
+    echo "ca02_final_closure=Open"
     echo "mandatory_suites_overall=Blocked"
   fi
+  echo "commit_sha=$RTI02_COMMIT_SHA"
+  echo "pr_head_sha=$RTI02_PR_HEAD_SHA"
+  echo "tracked_worktree=$tracked_worktree"
+  # Also covers the full pgTAP run and the suite runners, which the registry does not record.
+  if [[ "$suites_exit" -eq 0 ]]; then echo "harness_overall=Pass"; else echo "harness_overall=Blocked"; fi
 } | tee "$RTI02_EVIDENCE_DIR/final-classification.txt"
 rti02_log "RTI-02 harness completed; replay classification retained (mode=$replay_mode)"
 exit "$suites_exit"

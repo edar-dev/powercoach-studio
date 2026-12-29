@@ -130,7 +130,7 @@ CI evidence for the pushed head is recorded in the PR description and the RTI-02
 ## 5. Not executable here (explicit)
 
 - **Supabase Auth service canonicalization** (contract §11): the CA34 suites insert synthetic `auth.users` rows. The separate GOTRUE suites exercise the local GoTrue service (§6). Hosted Auth settings are **Not Run**.
-- **Outbox delivery:** acceptance stores one `in_app` intent. No consumer delivers it. Delivery is deferred to CA-09 and is not implemented. OUTBOX-02..07 remain **Blocked**. See `coach-athlete-outbox.md`.
+- **Outbox delivery:** superseded by CA-09, which implements the consumer and inbox. See `coach-athlete-outbox.md`.
 - **D-09 residual risk:** logout deletes the GoTrue session and invalidates the refresh token. An already issued access JWT remains usable by PostgREST until it expires. Authentication behavior was not changed.
 - **Hosted parity:** no hosted database was accessed. See `coach-athlete-hosted-compatibility-runbook.md`; hosted compatibility is **not claimed**.
 - **D-01 external Customer hard-delete actors:** hard delete is simulated by the owning role in the database only.
@@ -151,7 +151,7 @@ CI evidence for the pushed head is recorded in the PR description and the RTI-02
 | GOTRUE-09 | RPCs with real JWTs; anonymous denial; user isolation | Pass |
 | GOTRUE-10 | Payload or metadata cannot forge identity | Pass |
 | OUTBOX-01, OUTBOX-08 | Acceptance creates one `in_app` intent; replay creates no second event | Pass |
-| OUTBOX-02..OUTBOX-07 | Consumer recognition, template, validation, recipient, message, retry and recovery | Blocked |
+| OUTBOX-02..OUTBOX-07 | Consumer recognition, template, validation, recipient, message, retry and recovery | Blocked on PR #360; executed by CA-09 |
 | RLS-T01..RLS-T04 | Critical RLS inventory, target state, application regression and rollout | Blocked |
 
 **D-09 residual risk (GOTRUE-08):** logout invalidates the GoTrue session and the refresh token. An already issued access JWT remains usable by PostgREST until expiration. The local tests record PostgREST HTTP 200 after logout. Authentication and RPC behavior were not changed. This risk stays open for hosted review.
