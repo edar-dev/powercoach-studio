@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Contract tests for the CA-02 Foundation and CA-03/CA-04 mandatory suite registry."""
+"""Contract tests for the mandatory suite registry and the TAP evidence converter."""
 import importlib.util
 import json
 import os
+import subprocess
+import sys
 import tempfile
 from unittest import mock
 import unittest
@@ -14,6 +16,7 @@ REGISTRY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(REGISTRY)
 REQUIRED_SUITES = REGISTRY.REQUIRED_SUITES
 CA34_SUITES = REGISTRY.CA34_SUITES
+CA09_SUITES = REGISTRY.CA09_SUITES
 FOUNDATION_SUITES = REGISTRY.FOUNDATION_SUITES
 RegistryError = REGISTRY.RegistryError
 evaluate = REGISTRY.evaluate
@@ -30,6 +33,12 @@ def ca34_artifact(suite_id, status="Pass", tests=None):
         "tests": tests, "covered_test_ids": sorted({i for t in tests for i in t["test_ids"]}),
         "evidence_log": f"{suite_id.lower()}.log",
     }
+
+
+def ca09_artifact(suite_id, status="Pass", tests=None):
+    tests = tests if tests is not None else [
+        {"n": 1, "ok": True, "description": "x", "test_ids": list(REGISTRY.CA09_TEST_IDS)}]
+    return ca34_artifact(suite_id, status, tests)
 
 
 def final_artifact(suite_id, status="Pass"):
@@ -58,6 +67,9 @@ class RegistryContractTests(unittest.TestCase):
             self.suites.append({"suite_id": suite_id, "status": status,
                                 "evidence_artifact": f"{suite_id.lower()}.json"})
             body = ca34_artifact(suite_id) if suite_id in CA34_SUITES else {}
+            if suite_id in CA09_SUITES:
+                body = ca09_artifact(suite_id)
+                (self.evidence / body["evidence_log"]).write_text("executed\n", encoding="utf-8")
             if suite_id in REGISTRY.FINAL_SUITES:
                 body = final_artifact(suite_id, status)
                 (self.evidence / body["evidence_log"]).write_text("executed\n", encoding="utf-8")
@@ -84,6 +96,9 @@ class RegistryContractTests(unittest.TestCase):
         self.assertEqual(result["overall_status"], "Pass")
         self.assertEqual(result["foundation_overall"], "Pass")
         self.assertEqual(result["ca34_overall"], "Pass")
+        self.assertEqual(result["ca09_overall"], "Pass")
+        self.assertEqual(result["outbox_delivery_overall"], "Pass")
+        self.assertEqual(result["ca09_uncovered_test_ids"], [])
         self.assertEqual([x["suite_id"] for x in result["mandatory_suites"]], list(REQUIRED_SUITES))
 
     def test_required_suite_ids_are_stable(self):
@@ -197,9 +212,9 @@ class RegistryContractTests(unittest.TestCase):
         self.assertEqual(len(REGISTRY.OUTBOX_SUITES), 8)
         self.assertEqual(len(REGISTRY.GOTRUE_SUITES), 10)
         self.assertEqual(REGISTRY.RLS_SUITES, ("RLS-T01", "RLS-T02", "RLS-T03", "RLS-T04"))
-        self.assertEqual(len(REGISTRY.MANDATORY_SUITES), 26)
-        self.assertEqual(len(REGISTRY.DEFERRED_SUITES), 10)
-        self.assertEqual(len(REQUIRED_SUITES), 36)
+        self.assertEqual(len(REGISTRY.MANDATORY_SUITES), 39)
+        self.assertEqual(len(REGISTRY.DEFERRED_SUITES), 4)
+        self.assertEqual(len(REQUIRED_SUITES), 43)
 
     def test_each_final_suite_is_mandatory(self):
         for suite_id in REGISTRY.FINAL_SUITES:
@@ -224,7 +239,6 @@ class RegistryContractTests(unittest.TestCase):
     def test_deferred_blocked_suites_do_not_fail_the_pr_gate(self):
         result = evaluate(self.payload(), self.evidence)
         self.assertEqual(result["overall_status"], "Pass")
-        self.assertEqual(result["outbox_delivery_overall"], "Deferred")
         self.assertEqual(result["critical_rls_overall"], "Deferred")
         self.assertEqual(result["ca02_final_closure"], "Open")
         self.assertEqual(set(result["deferred_suites"]), set(REGISTRY.DEFERRED_SUITES))
@@ -239,9 +253,105 @@ class RegistryContractTests(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, "RLS-T01 is deferred and cannot be Pass"):
             evaluate(self.payload(self.changed("RLS-T01", status="Pass")), self.evidence)
 
+    def test_outbox_delivery_and_ca09_suites_are_mandatory(self):
+        for suite_id in REGISTRY.OUTBOX_DELIVERY_SUITES + CA09_SUITES:
+            with self.subTest(suite_id=suite_id):
+                self.assertIn(suite_id, REGISTRY.MANDATORY_SUITES)
+                without = [s for s in self.suites if s["suite_id"] != suite_id]
+                with self.assertRaisesRegex(RegistryError, "missing mandatory suites: " + suite_id):
+                    evaluate(self.payload(without), self.evidence)
+
+    def test_outbox_delivery_is_never_green_without_a_pass(self):
+        for suite_id in REGISTRY.OUTBOX_DELIVERY_SUITES:
+            for status in ("Blocked", "Partial", "Not Run", "Fail"):
+                with self.subTest(suite_id=suite_id, status=status):
+                    name = f"{suite_id.lower()}.json"
+                    self.write(name, final_artifact(suite_id, status))
+                    result = evaluate(self.payload(self.changed(suite_id, status=status)), self.evidence)
+                    self.assertEqual(result["overall_status"], "Blocked")
+                    self.assertEqual(result["outbox_delivery_overall"], "Blocked")
+                    self.assertIn(suite_id, result["unexpected_failure_suites"])
+                    self.write(name, final_artifact(suite_id))
+
+    def test_outbox_delivery_pass_needs_executed_assertions_and_evidence(self):
+        for suite_id in REGISTRY.OUTBOX_DELIVERY_SUITES:
+            with self.subTest(suite_id=suite_id):
+                name = f"{suite_id.lower()}.json"
+                body = final_artifact(suite_id)
+                body["tests"][0]["assertions"] = []
+                self.write(name, body)
+                with self.assertRaisesRegex(RegistryError, suite_id + " is Pass but its evidence is inconsistent"):
+                    evaluate(self.payload(), self.evidence)
+                (self.evidence / name).unlink()
+                with self.assertRaisesRegex(RegistryError, suite_id + " is Pass but evidence artifact is missing"):
+                    evaluate(self.payload(), self.evidence)
+                self.write(name, final_artifact(suite_id))
+
+    def test_ca09_non_pass_statuses_block_overall(self):
+        for suite_id in CA09_SUITES:
+            for status in ("Blocked", "Partial", "Not Run", "Fail"):
+                with self.subTest(suite_id=suite_id, status=status):
+                    name = f"{suite_id.lower()}.json"
+                    self.write(name, ca09_artifact(suite_id, status))
+                    result = evaluate(self.payload(self.changed(suite_id, status=status)), self.evidence)
+                    self.assertEqual(result["overall_status"], "Blocked")
+                    self.assertEqual(result["ca09_overall"], "Blocked")
+                    self.write(name, ca09_artifact(suite_id))
+
+    def test_ca09_pass_with_invalid_evidence_is_rejected(self):
+        mutations = {
+            "commit": lambda d: d.update(commit_sha="1" * 40),
+            "missing log": lambda d: d.update(evidence_log="missing.log"),
+            "unsafe log": lambda d: d.update(evidence_log="../outside.log"),
+            "partial": lambda d: d.update(planned=9),
+            "failed test": lambda d: d["tests"][0].update(ok=False),
+            "nothing executed": lambda d: d.update(tests=[], planned=0, executed=0, passed=0),
+            "no coverage": lambda d: d.update(covered_test_ids=[]),
+        }
+        for name, mutate in mutations.items():
+            with self.subTest(name=name):
+                body = ca09_artifact("CA09-EDGE")
+                mutate(body)
+                self.write("ca09-edge.json", body)
+                with self.assertRaisesRegex(RegistryError, "CA09-EDGE is Pass but its evidence is inconsistent"):
+                    evaluate(self.payload(), self.evidence)
+
+    def test_uncovered_ca09_contract_test_blocks_overall(self):
+        covered = [t for t in REGISTRY.CA09_TEST_IDS if t != "CA09-T11"]
+        for suite_id in CA09_SUITES:
+            self.write(f"{suite_id.lower()}.json", ca09_artifact(
+                suite_id, tests=[{"n": 1, "ok": True, "description": "x", "test_ids": covered}]))
+        result = evaluate(self.payload(), self.evidence)
+        self.assertEqual(result["ca09_uncovered_test_ids"], ["CA09-T11"])
+        self.assertEqual(result["ca09_overall"], "Blocked")
+        self.assertEqual(result["overall_status"], "Blocked")
+
+    def test_tap_report_accepts_only_executed_passing_tests(self):
+        cases = {
+            "pass": ("1..1\nok 1 - [A] a\n", 0, "Pass"),
+            "deno skip": ("ok 1 - [A] a # SKIP\n1..1\n", 0, "Fail"),
+            "pgtap skip": ("1..1\nok 1 # SKIP reason\n", 0, "Fail"),
+            "todo": ("1..1\nok 1 - [A] a # TODO later\n", 0, "Fail"),
+            "failure": ("1..1\nnot ok 1 - [A] a\n", 0, "Fail"),
+            "short plan": ("1..2\nok 1 - [A] a\n", 0, "Fail"),
+            "runner error": ("1..1\nok 1 - [A] a\n", 1, "Fail"),
+            "no output": ("", 0, "Fail"),
+        }
+        for name, (tap, code, expected) in cases.items():
+            with self.subTest(name=name):
+                (self.evidence / "x.tap").write_text(tap, encoding="utf-8")
+                proc = subprocess.run(
+                    [sys.executable, str(MODULE_PATH.with_name("ca34-tap-report.py")), "--suite-id", "CA09-WORKER",
+                     "--suite-file", str(MODULE_PATH), "--repo-root", str(MODULE_PATH.parent), "--tap",
+                     str(self.evidence / "x.tap"), "--exit-code", str(code), "--out", str(self.evidence / "x.json"),
+                     "--log-name", "x.log", "--started-at", "2026-12-29T00:00:00Z"], capture_output=True, text=True, check=False)
+                status = json.loads((self.evidence / "x.json").read_text(encoding="utf-8"))["status"]
+                self.assertEqual(status, expected)
+                self.assertEqual(proc.returncode == 0, expected == "Pass")
+
     def test_not_applicable_suite_is_rejected(self):
         suites = self.suites + [{"suite_id": "CRLS-01", "status": "Pass", "evidence_artifact": "crls-01.json"}]
-        with self.assertRaisesRegex(RegistryError, "CRLS-01 is not applicable to PR #360"):
+        with self.assertRaisesRegex(RegistryError, "CRLS-01 is not applicable to this gate"):
             evaluate(self.payload(suites), self.evidence)
 
     def test_gate_dispositions_are_documented(self):

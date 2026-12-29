@@ -255,10 +255,13 @@ def cleanup_users(db: Db, email_pattern: str) -> None:
 BEGIN;
 CREATE TEMP TABLE fv_users ON COMMIT DROP AS
   SELECT id FROM auth.users WHERE lower(email) LIKE lower({q(email_pattern)});
+DELETE FROM public.in_app_notifications WHERE recipient_user_id IN (SELECT id FROM fv_users);
 DELETE FROM public.notification_outbox o
 WHERE o.resource_id IN (SELECT id FROM public.coach_athlete_invitations WHERE coach_user_id IN (SELECT id FROM fv_users))
    OR o.resource_id IN (SELECT id FROM public.coach_athlete_relationships WHERE coach_user_id IN (SELECT id FROM fv_users));
-DELETE FROM public.coach_athlete_audit_events WHERE actor_user_id IN (SELECT id FROM fv_users);
+DELETE FROM public.coach_athlete_audit_events WHERE actor_user_id IN (SELECT id FROM fv_users)
+   OR (actor_user_id IS NULL AND resource_id IN
+       (SELECT id FROM public.coach_athlete_invitations WHERE coach_user_id IN (SELECT id FROM fv_users)));
 DELETE FROM public.operation_idempotency WHERE actor_user_id IN (SELECT id FROM fv_users);
 DELETE FROM public.coach_athlete_relationships WHERE coach_user_id IN (SELECT id FROM fv_users);
 DELETE FROM public.athlete_coach_blocks WHERE coach_user_id IN (SELECT id FROM fv_users);

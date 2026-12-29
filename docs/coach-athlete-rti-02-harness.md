@@ -57,7 +57,7 @@ Every Supabase CLI command that inspects or operates on the disposable stack mus
 
 ## Mandatory suites and registry
 
-`scripts/rti-02/run-suites.sh` runs, in this order: the full pgTAP set through `supabase test db` (result recorded as `pgtap_full`, never aborting the run), FND-01..FND-04, then `scripts/rti-02/run-ca34-suites.sh`, then the registry. The CA34 suites run after FND-03 because pgTAP is installed only for that phase and dropped afterwards, so the function catalog FND-03 pins is never altered by test tooling.
+`scripts/rti-02/run-suites.sh` runs, in this order: the full pgTAP set through `supabase test db` (result recorded as `pgtap_full`, never aborting the run), FND-01..FND-04, then `scripts/rti-02/run-ca34-suites.sh`, `scripts/rti-02/run-ca09-suites.sh` and `scripts/rti-02/run-final-verification.sh`, then the registry. The CA34 and CA09 suites run after FND-03 because pgTAP is installed only for that phase and dropped afterwards, so the function catalog FND-03 pins is never altered by test tooling.
 
 | Suite ID | Source |
 |---|---|
@@ -74,9 +74,23 @@ Every Supabase CLI command that inspects or operates on the disposable stack mus
 
 Every CA34 suite writes `ca34-<id>.json` with status, executed tests, pass/fail counts, commit SHA, PR head SHA, PostgreSQL version, timestamps and covered test IDs, plus a sanitized log (and `ca34-<id>.tap` for pgTAP). `scripts/rti-02/foundation-suite-registry.py` evaluates FND-01..04 and the ten CA34 suites: a missing or duplicate suite is rejected, a Pass without consistent evidence is rejected, and Not Run, Fail, Blocked, missing, empty or invalid evidence keep `overall` non-green. `final-classification.txt` reports `foundation_suites`, `coach_athlete_suites` and `mandatory_suites_overall`. Results and traceability: `docs/coach-athlete-ca03-ca04-verification-matrix.md`.
 
+### CA-09 suites
+
+| Suite ID | Source |
+|---|---|
+| CA09-PRODUCER | `supabase/tests/ca09_producers.sql` |
+| CA09-DELIVERY | `supabase/tests/ca09_delivery.sql` |
+| CA09-INBOX | `supabase/tests/ca09_inbox.sql` |
+| CA09-SECURITY | `supabase/tests/ca09_privileges.sql` |
+| CA09-WORKER | `supabase/functions/_shared/notification_worker_test.ts` and `notification_worker_parity_test.ts`, on Deno pinned in `tool/rti-02/deno-pin.env` |
+| CA09-CONCURRENCY | `scripts/rti-02/ca09-concurrency.py` (independent PostgreSQL sessions) |
+| CA09-EDGE | `scripts/rti-02/ca09-edge.py` (the Edge Function through the local gateway) |
+
+The artifacts use the CA34 format. The registry also requires the current commit, a retained log, and coverage of the contract tests CA09-T01..T15 by passing suites. CA09-T16 is the registry contract test in FND-04; CA09-T17 is the CA34 and Foundation regression set. A skipped or TODO test counts as a failure. CA09-EDGE takes about 80 seconds because it waits for the real 45-second timeout and 60-second lease.
+
 ### Final verification suites
 
-After the CA34 suites, `scripts/rti-02/run-final-verification.sh` runs:
+After the CA09 suites, `scripts/rti-02/run-final-verification.sh` runs:
 
 | Suite IDs | Source |
 |---|---|
@@ -84,13 +98,13 @@ After the CA34 suites, `scripts/rti-02/run-final-verification.sh` runs:
 | GOTRUE-01..GOTRUE-10 | `scripts/rti-02/gotrue-integration.py` |
 | RLS-T01..RLS-T04 | `scripts/rti-02/critical-rls-baseline.py` |
 
-Registry version 5 records all 36 suites and assigns ownership. The PR #360 gate is mandatory only for FND-01..04, the ten CA34 suites, GOTRUE-01..10, OUTBOX-01 and OUTBOX-08. OUTBOX-02..07 are deferred to CA-09. RLS-T01..04 are deferred to PR #361. Deferred suites must remain present and Blocked. They cannot be marked Pass, and they do not fail this PR's gate. CRLS-BASELINE and CRLS-01..12 are not applicable to PR #360.
+Registry version 6 records all 43 suites and assigns ownership. Mandatory: FND-01..04, the ten CA34 suites, the seven CA09 suites, GOTRUE-01..10 and OUTBOX-01..08. RLS-T01..04 are deferred to PR #361: they must remain present and Blocked, cannot be marked Pass, and do not fail this gate. CRLS-BASELINE and CRLS-01..12 are not applicable here.
 
 Each new suite writes a lowercase JSON artifact and log containing the test ID, user context, result, error code, final database state, commit SHA and runtime. The registry rejects stale commits and missing logs. Inside the mandatory set, Pass requires consistent evidence. Missing, skipped, Not Run, Fail, Partial or Blocked is not Pass. A failed full pgTAP run also fails the harness.
 
 Gate dispositions:
 - `pass`: a mandatory suite passed with retained evidence.
-- `deferred`: a recorded suite owned by CA-09 or PR #361, still Blocked.
+- `deferred`: a recorded suite owned by PR #361, still Blocked.
 - `required-but-not-run`: a mandatory suite was Not Run.
 - `failed`: a mandatory suite failed, or a deferred suite was missing, failed or not left Blocked.
 - `not-applicable`: a suite owned by another PR and not executed here.
@@ -103,9 +117,9 @@ Local reproduction outside GitHub Actions needs Docker, the pinned CLI, a Postgr
 
 ## SECURITY DEFINER protected-schema prerequisites
 
-The ten user-facing RPCs are owned by `coach_athlete_owner` (`NOLOGIN NOBYPASSRLS`, PHY-05). That role has no USAGE on `auth`, `extensions` or `vault` and no CREATE on `public`; the migrations assert this and fail otherwise. On the pinned image `auth` and `vault` are owned by `supabase_admin` and `extensions` by `postgres`; the migration executor `postgres` holds USAGE on `auth` without grant option, so a GRANT to the function owner would be a warning-only no-op.
+The user-facing RPCs are owned by `coach_athlete_owner` (`NOLOGIN NOBYPASSRLS`, PHY-05). That role has no USAGE on `auth`, `extensions` or `vault` and no CREATE on `public`; the migrations assert this and fail otherwise. On the pinned image `auth` and `vault` are owned by `supabase_admin` and `extensions` by `postgres`; the migration executor `postgres` holds USAGE on `auth` without grant option, so a GRANT to the function owner would be a warning-only no-op.
 
-Protected-schema access therefore goes through four `postgres`-owned SECURITY DEFINER helpers with `search_path=pg_catalog`, typed signatures and EXECUTE granted only to `coach_athlete_owner`:
+Protected-schema access therefore goes through five `postgres`-owned SECURITY DEFINER helpers with `search_path=pg_catalog`, typed signatures and EXECUTE granted only to `coach_athlete_owner`:
 
 | Helper | Protected access | Requires on the executor (`postgres`) |
 |---|---|---|
@@ -113,6 +127,7 @@ Protected-schema access therefore goes through four `postgres`-owned SECURITY DE
 | `coach_athlete_generate_delivery_token()` → hex of 32 random bytes | `extensions.gen_random_bytes` | USAGE on `extensions` |
 | `coach_athlete_encrypt_delivery_secret(text)` | `vault.decrypted_secrets`, `extensions.pgp_sym_encrypt` | USAGE on `vault` and `extensions`, SELECT on `vault.decrypted_secrets` |
 | `coach_athlete_lock_customer(uuid, text)` | `public.coach_entities` row lock | owner-level access to `coach_entities` (bypasses its RLS) |
+| `coach_athlete_resolve_verified_auth_user(text)` → `uuid` | `auth.users`: the single verified, non-deleted user of a normalized address, else NULL | USAGE on `auth`, SELECT on `auth.users` |
 
 SHA-256 uses core `pg_catalog.sha256()`, which needs no schema privilege and is bit-identical to `extensions.digest(..., 'sha256')`. External provisioning: the Vault secret `coach_athlete_outbox_v1` (synthetic in the harness). Hosted Supabase is expected to run migrations as `postgres` with the same schema ownership, but no hosted database was inspected; hosted compatibility is not claimed until it is verified in an authorized environment.
 

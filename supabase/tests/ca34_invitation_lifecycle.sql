@@ -46,8 +46,8 @@ SELECT ok(
        FROM jsonb_object_keys(pg_temp.ca34_r('create')) AS k),
   '[INV-001,AC-INV-03] create returns only id/status/expiry/delivery state; no token, hash, email or Customer');
 SELECT is(pg_temp.ca34_delta('create'),
-  pg_temp.ca34_expect('{"invitations":1,"invitations_pending":1,"outbox":1,"outbox_with_secret":1,"audit_events":1,"idempotency":1}'),
-  '[ID-016,AC-INV-01] create writes invitation, outbox, audit and receipt only; no profile, mapping or relationship');
+  pg_temp.ca34_expect('{"invitations":1,"invitations_pending":1,"outbox":2,"outbox_with_secret":1,"audit_events":1,"idempotency":1}'),
+  '[ID-016,AC-INV-01,CA09-T03] create writes invitation, email and in-app intents, audit and receipt only; no profile, mapping or relationship');
 SELECT ok(
   (SELECT i.coach_user_id = '00000000-0000-4000-8102-0000000000c1' AND i.customer_id = 'inv-ok'
           AND i.recipient_email = 'ca34.inv.r1@example.test'
@@ -180,12 +180,16 @@ SELECT pg_temp.ca34_revoke('revoke', '00000000-0000-4000-8102-0000000000c1',
   (pg_temp.ca34_r('create') ->> 'invitation_id')::uuid, 'inv-k-revoke');
 SELECT is(pg_temp.ca34_code('revoke'), 'revoked', '[INV-005] inviting Coach revokes a Pending invitation');
 SELECT ok(
-  pg_temp.ca34_delta('revoke') = pg_temp.ca34_expect('{"invitations_pending":-1,"outbox_with_secret":-2,"audit_events":1,"idempotency":1}')
+  pg_temp.ca34_delta('revoke') = pg_temp.ca34_expect('{"invitations_pending":-1,"outbox":1,"outbox_with_secret":-2,"audit_events":1,"idempotency":1}')
   AND (SELECT status = 'revoked' AND revoked_at IS NOT NULL
        FROM public.coach_athlete_invitations WHERE id = (pg_temp.ca34_r('create') ->> 'invitation_id')::uuid)
   AND (SELECT bool_and(status = 'cancelled' AND secret_payload_ciphertext IS NULL AND secret_key_version IS NULL)
-       FROM public.notification_outbox WHERE resource_id = (pg_temp.ca34_r('create') ->> 'invitation_id')::uuid),
-  '[INV-005,AC-INV-03] revocation is terminal and clears/cancels every encrypted delivery intent');
+       FROM public.notification_outbox WHERE resource_id = (pg_temp.ca34_r('create') ->> 'invitation_id')::uuid
+         AND template_key <> 'coach_athlete_invitation_revoked')
+  AND (SELECT count(*) = 1 AND bool_and(channel = 'in_app' AND status = 'pending' AND secret_payload_ciphertext IS NULL)
+       FROM public.notification_outbox WHERE resource_id = (pg_temp.ca34_r('create') ->> 'invitation_id')::uuid
+         AND template_key = 'coach_athlete_invitation_revoked'),
+  '[INV-005,AC-INV-03,CA09-T03] revocation is terminal, cancels every earlier intent and stores one in-app revoked event');
 SELECT pg_temp.ca34_snap('revoked-accept');
 SELECT pg_temp.ca34_accept('revoked-accept', '00000000-0000-4000-8102-0000000000a1',
   (pg_temp.ca34_r('create') ->> 'invitation_id')::uuid, pg_temp.ca34_r('inv1-token') #>> '{}', 'inv-k-revoked-accept');
@@ -215,6 +219,7 @@ SELECT ok(
   AND (SELECT count(*) = 1 FROM public.notification_outbox o
        JOIN public.coach_athlete_invitations i ON i.id = o.resource_id
        WHERE i.customer_id = 'inv-reject' AND o.template_key = 'coach_athlete_invitation_rejected'
+         AND o.channel = 'in_app' AND o.status = 'pending'
          AND o.secret_payload_ciphertext IS NULL),
   '[INV-006] rejection is terminal, clears the delivery secret, notifies the Coach and creates no profile/mapping/relationship');
 SELECT pg_temp.ca34_invite('00000000-0000-4000-8102-0000000000c1', 'inv-rej-mis', 'ca34.inv.r3@example.test', 'inv-token-rej-mis');
@@ -234,7 +239,7 @@ SELECT pg_temp.ca34_revoke('exp-revoke', '00000000-0000-4000-8102-0000000000c1',
   (SELECT id FROM public.coach_athlete_invitations WHERE customer_id = 'inv-exp-revoke'), 'inv-k-exp-revoke');
 SELECT ok(
   pg_temp.ca34_code('exp-revoke') = 'invitation_expired'
-  AND pg_temp.ca34_delta('exp-revoke') = pg_temp.ca34_expect('{"invitations_pending":-1,"outbox_with_secret":-1,"audit_events":1,"idempotency":1}')
+  AND pg_temp.ca34_delta('exp-revoke') = pg_temp.ca34_expect('{"invitations_pending":-1,"outbox":1,"outbox_with_secret":-1,"audit_events":1,"idempotency":1}')
   AND (SELECT status = 'expired' AND expired_at IS NOT NULL FROM public.coach_athlete_invitations WHERE customer_id = 'inv-exp-revoke'),
   '[INV-004,ID-030] revoke after expiry materializes Expired, clears the secret and returns invitation_expired');
 SELECT pg_temp.ca34_invite('00000000-0000-4000-8102-0000000000c1', 'inv-exp-resend', 'ca34.inv.r2@example.test', 'inv-token-exp2', interval '8 days');
@@ -243,7 +248,7 @@ SELECT pg_temp.ca34_resend('exp-resend', '00000000-0000-4000-8102-0000000000c1',
   (SELECT id FROM public.coach_athlete_invitations WHERE customer_id = 'inv-exp-resend'), 'inv-k-exp-resend');
 SELECT ok(
   pg_temp.ca34_code('exp-resend') = 'invitation_expired'
-  AND pg_temp.ca34_delta('exp-resend') = pg_temp.ca34_expect('{"invitations_pending":-1,"outbox_with_secret":-1,"audit_events":1,"idempotency":1}')
+  AND pg_temp.ca34_delta('exp-resend') = pg_temp.ca34_expect('{"invitations_pending":-1,"outbox":1,"outbox_with_secret":-1,"audit_events":1,"idempotency":1}')
   AND (SELECT status = 'expired' AND expires_at = created_at + interval '7 days'
        FROM public.coach_athlete_invitations WHERE customer_id = 'inv-exp-resend'),
   '[R-70,INV-004] resend after expiry is refused, materializes Expired and never resets expiry');
