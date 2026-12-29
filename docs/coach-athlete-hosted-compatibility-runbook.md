@@ -26,13 +26,13 @@ Classifications:
 | Vault secret | `coach_athlete_outbox_v1` is not created by migrations. The harness creates a synthetic secret after replay. Without it, invitation creation fails with `dependency_unavailable`. Production secret provisioning and retention of the active key version are separate prerequisites. | Verified from repository; documented external prerequisite |
 | Hosted secret existence | Existence, uniqueness and rotation state of the hosted secret are unknown. | Not verifiable without hosted access |
 | Runtime versions | Local: PostgreSQL 17.12, Supabase image 17.12.0.009, CLI 3.7.0. Historical hosted inventory: PostgreSQL 17.6.1.063. | Verified in disposable runtime; documented external prerequisite |
-| Migration replay | 13 tracked migrations are replayed twice from an empty local database. The historical hosted ledger differs: the `access_waitlist` entry is an accepted historical exception, and hosted contains normalized legacy tables absent from tracked migrations. | Verified from repository; Verified in disposable runtime; documented external prerequisite |
-| Incremental hosted migration | A clean local replay does not prove that the six Coach–Athlete migrations apply cleanly to the existing hosted schema and data. | Not verifiable without hosted access |
+| Migration replay | 14 tracked migrations are replayed twice from an empty local database. The historical hosted ledger differs: the `access_waitlist` entry is an accepted historical exception, and hosted contains normalized legacy tables absent from tracked migrations. | Verified from repository; Verified in disposable runtime; documented external prerequisite |
+| Incremental hosted migration | A clean local replay does not prove that the seven Coach–Athlete migrations apply cleanly to the existing hosted schema and data. | Not verifiable without hosted access |
 | GoTrue | The RPC contract depends on `auth.uid()`, `auth.users.id`, `auth.users.email` and `auth.users.email_confirmed_at`, and on PostgREST forwarding verified JWTs. Local GoTrue is v2.199.0. | Verified from repository; Verified in disposable runtime |
 | Hosted Auth settings | Hosted confirmation, signup, JWT signing keys, expiry, hooks and PostgREST exposed schemas are unknown. The default local service auto-confirms email; verification tests use a second local instance with confirmation required. | Not verifiable without hosted access |
 | Logout (D-09 residual risk) | Logout invalidates the GoTrue session and refresh token. An already issued access JWT remains usable by PostgREST until expiration. Local GOTRUE-08 observed PostgREST HTTP 200 after logout. Hosted JWT lifetime and session settings are unknown. Authentication behavior was not changed. | Verified in disposable runtime; Not verifiable without hosted access |
-| Delivery | D-06 stores the acceptance intent as `in_app`. No outbox consumer or in-app persistence model exists. Delivery is deferred to CA-09 and is not implemented. Invitation email remains a separate producer channel. | Verified from repository; documented external prerequisite |
-| API exposure | The ten user-facing RPCs must be in a schema exposed by PostgREST (`public`). Internal helpers must remain non-executable by client roles. | Verified from repository; Verified in disposable runtime |
+| Delivery | CA-09 adds the in-app consumer, inbox and worker Edge Function (`coach-athlete-outbox.md`). The function is not deployed and no scheduler exists; both need separate authorization. Hosted `statement_timeout` for the API role and hosted Edge runtime limits must be checked against the 45 s worker timeout. Invitation email remains a separate producer channel (CA-26). | Verified in disposable runtime; Not verifiable without hosted access |
+| API exposure | The thirteen user-facing RPCs and the five worker RPCs must be in a schema exposed by PostgREST (`public`). Internal helpers must remain non-executable by client roles. | Verified from repository; Verified in disposable runtime |
 
 ## 2. Offline preparation
 
@@ -83,7 +83,7 @@ SELECT c.relname, pg_get_userbyid(c.relowner) AS owner,
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public'
   AND c.relname IN ('coach_entities','custom_exercises','audit_events','idempotency_records',
-                    'customer_exercise_records','notification_outbox');
+                    'customer_exercise_records','notification_outbox','in_app_notifications');
 
 SELECT schemaname, tablename, policyname, roles, cmd, qual, with_check
 FROM pg_policies
