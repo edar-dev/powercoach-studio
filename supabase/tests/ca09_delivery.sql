@@ -226,11 +226,11 @@ SELECT is(pg_temp.ca09_deliver(pg_temp.ca09_id('ev'), pg_temp.token(pg_temp.ca34
 SELECT is(
   (SELECT array_agg(extract(epoch FROM public.coach_athlete_notification_backoff(n, 0))::numeric::float8 || '..'
                     || extract(epoch FROM public.coach_athlete_notification_backoff(n, 1))::numeric::float8 ORDER BY n) FROM generate_series(1, 8) n),
-  ARRAY['15..30', '30..60', '60..120', '120..240', '240..480', '450..900', '450..900', '450..900'],
-  '[CA09-T10] exact lower and upper bounds: half the computed delay to the computed delay, capped at 15 minutes');
+  ARRAY['0..30', '0..60', '0..120', '0..240', '0..480', '0..900', '0..900', '0..900'],
+  '[CA09-T10] exact full-jitter lower and upper bounds: zero to the computed delay, capped at 15 minutes');
 SELECT ok(
   public.coach_athlete_notification_backoff(2147483647, 1) = interval '15 minutes'
-  AND public.coach_athlete_notification_backoff(1, 0.5) = interval '22.5 seconds'
+  AND public.coach_athlete_notification_backoff(1, 0.5) = interval '15 seconds'
   AND (SELECT count(*) = 5 FROM unnest(ARRAY['0, 0.5', 'NULL, 0.5', '1, NULL', '1, -0.01', '1, 1.01']) a
        WHERE pg_temp.ca34_rpc(NULL, format('SELECT to_jsonb(public.coach_athlete_notification_backoff(%s)::text)', a), 'coach_athlete_worker') ->> 'sqlstate' = '22023'),
   '[CA09-T10] backoff is deterministic for its inputs, cannot overflow and refuses invalid input');
@@ -264,10 +264,10 @@ SELECT is((SELECT array_agg(outcome || '=' || state ORDER BY n) FROM retries),
         'failed=failed:5:delivery_error:nolease'],
   '[CA09-T10,OUTBOX-07] four retries are scheduled and the fifth failed attempt is terminal');
 SELECT ok(
-  (SELECT bool_and(seconds >= 15 * 2 ^ (n - 1) AND seconds <= 30 * 2 ^ (n - 1) + 1) FROM retries WHERE n < 5)
+  (SELECT bool_and(seconds >= 0 AND seconds <= 30 * 2 ^ (n - 1) + 1) FROM retries WHERE n < 5)
   AND (SELECT seconds IS NULL FROM retries WHERE n = 5)
   AND pg_temp.ca09_inbox_count(pg_temp.ca09_id('ev')) = 0,
-  '[CA09-T10] each stored next attempt lies inside its jitter bounds (one second clock tolerance)');
+  '[CA09-T10] each stored next attempt lies inside full-jitter bounds (one second clock tolerance)');
 SELECT pg_temp.inv('loop', 'a1');
 SELECT pg_temp.ca09_set('ev', pg_temp.event_of('loop', 'created'));
 SELECT pg_temp.ca09_retry(pg_temp.ca09_id('ev'), pg_temp.token(pg_temp.ca09_claim_one(pg_temp.ca09_id('ev'))));
