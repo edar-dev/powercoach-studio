@@ -57,7 +57,19 @@ Every Supabase CLI command that inspects or operates on the disposable stack mus
 
 ## Mandatory suites and registry
 
-`scripts/rti-02/run-suites.sh` runs, in this order: the full pgTAP set through `supabase test db` (result recorded as `pgtap_full`, never aborting the run), FND-01..FND-04, then `scripts/rti-02/run-ca34-suites.sh`, `scripts/rti-02/run-ca09-suites.sh` and `scripts/rti-02/run-final-verification.sh`, then the registry. The CA34 and CA09 suites run after FND-03 because pgTAP is installed only for that phase and dropped afterwards, so the function catalog FND-03 pins is never altered by test tooling.
+`scripts/rti-02/run-suites.sh` runs the suites in this order. Each step is recorded and a failure does not stop the later steps, except that a failed Foundation gate prevents step 6.
+
+| Step | Suites | Entry point |
+|---|---|---|
+| 1 | FND-01..FND-04, then the registry with `--scope foundation` | `run-suites.sh`, `run-fnd03.sh`, `test-foundation-suite-registry.py` |
+| 2 | Full pgTAP set through `supabase test db` (recorded as `pgtap_full`) and the ten CA34 suites | `run-ca34-suites.sh` |
+| 3 | The seven CA09 suites | `run-ca09-suites.sh` |
+| 4 | OUTBOX-01..08 and GOTRUE-01..10 | `run-final-verification.sh` |
+| 5 | RLS-T01..T04, read-only | `run-final-verification.sh` |
+| 6 | CRLS-BASELINE and CRLS-01..CRLS-12 | `run-critical-rls.sh` |
+| 7 | The registry over every suite | `foundation-suite-registry.py` |
+
+The Foundation suites run directly on the clean replay, before pgTAP is installed and before any other suite writes to the database. The Critical RLS suites run last because they create and alter tables, and FND-02 and FND-03 pin the catalog without those tables.
 
 | Suite ID | Source |
 |---|---|
@@ -72,7 +84,7 @@ Every Supabase CLI command that inspects or operates on the disposable stack mus
 | CA34-ATOMICITY | `supabase/tests/ca34_atomicity.sql` |
 | CA34-CONCURRENCY | `scripts/rti-02/ca34-concurrency.py` (independent PostgreSQL sessions) |
 
-Every CA34 suite writes `ca34-<id>.json` with status, executed tests, pass/fail counts, commit SHA, PR head SHA, PostgreSQL version, timestamps and covered test IDs, plus a sanitized log (and `ca34-<id>.tap` for pgTAP). `scripts/rti-02/foundation-suite-registry.py` evaluates FND-01..04 and the ten CA34 suites: a missing or duplicate suite is rejected, a Pass without consistent evidence is rejected, and Not Run, Fail, Blocked, missing, empty or invalid evidence keep `overall` non-green. `final-classification.txt` reports `foundation_suites`, `coach_athlete_suites` and `mandatory_suites_overall`. Results and traceability: `docs/coach-athlete-ca03-ca04-verification-matrix.md`.
+Every CA34 suite writes `ca34-<id>.json` with status, executed tests, pass/fail counts, commit SHA, PR head SHA, PostgreSQL version, timestamps and covered test IDs, plus a sanitized log (and `ca34-<id>.tap` for pgTAP). Results and traceability: `docs/coach-athlete-ca03-ca04-verification-matrix.md`.
 
 ### CA-09 suites
 
@@ -86,11 +98,11 @@ Every CA34 suite writes `ca34-<id>.json` with status, executed tests, pass/fail 
 | CA09-CONCURRENCY | `scripts/rti-02/ca09-concurrency.py` (independent PostgreSQL sessions) |
 | CA09-EDGE | `scripts/rti-02/ca09-edge.py` (the Edge Function through the local gateway) |
 
-The artifacts use the CA34 format. The registry also requires the current commit, a retained log, and coverage of the contract tests CA09-T01..T15 by passing suites. CA09-T16 is the registry contract test in FND-04; CA09-T17 is the CA34 and Foundation regression set. A skipped or TODO test counts as a failure. CA09-EDGE takes about 80 seconds because it waits for the real 45-second timeout and 60-second lease.
+The artifacts use the CA34 format. The registry also requires coverage of the contract tests CA09-T01..T15 by passing suites. CA09-T16 is the registry contract test in FND-04; CA09-T17 is the CA34 and Foundation regression set. A skipped or TODO test counts as a failure. CA09-EDGE takes about 80 seconds because it waits for the real 45-second timeout and 60-second lease.
 
 ### Final verification suites
 
-After the CA09 suites, `scripts/rti-02/run-final-verification.sh` runs:
+`scripts/rti-02/run-final-verification.sh` runs:
 
 | Suite IDs | Source |
 |---|---|
@@ -98,18 +110,54 @@ After the CA09 suites, `scripts/rti-02/run-final-verification.sh` runs:
 | GOTRUE-01..GOTRUE-10 | `scripts/rti-02/gotrue-integration.py` |
 | RLS-T01..RLS-T04 | `scripts/rti-02/critical-rls-baseline.py` |
 
-Registry version 6 records all 43 suites and assigns ownership. Mandatory: FND-01..04, the ten CA34 suites, the seven CA09 suites, GOTRUE-01..10 and OUTBOX-01..08. RLS-T01..04 are deferred to PR #361: they must remain present and Blocked, cannot be marked Pass, and do not fail this gate. CRLS-BASELINE and CRLS-01..12 are not applicable here.
-
-Each new suite writes a lowercase JSON artifact and log containing the test ID, user context, result, error code, final database state, commit SHA and runtime. The registry rejects stale commits and missing logs. Inside the mandatory set, Pass requires consistent evidence. Missing, skipped, Not Run, Fail, Partial or Blocked is not Pass. A failed full pgTAP run also fails the harness.
-
-Gate dispositions:
-- `pass`: a mandatory suite passed with retained evidence.
-- `deferred`: a recorded suite owned by PR #361, still Blocked.
-- `required-but-not-run`: a mandatory suite was Not Run.
-- `failed`: a mandatory suite failed, or a deferred suite was missing, failed or not left Blocked.
-- `not-applicable`: a suite owned by another PR and not executed here.
+Each of these suites writes a lowercase JSON artifact and log containing the test ID, user context, result, error code, final database state, commit SHA and runtime.
 
 The default local GoTrue service auto-confirms email. For verification tests, the GoTrue suite starts a second container from the same GoTrue image on the same disposable database, with auto-confirmation disabled, and a local Mailpit container (`public.ecr.aws/supabase/mailpit:v1.31.3`). Both containers publish only on loopback and are removed afterwards. The tracked configuration and pinned database runtime are unchanged.
+
+### Critical RLS suites
+
+`scripts/rti-02/run-critical-rls.sh` runs only when `foundation-suite-results.json` shows that FND-01..04 passed for the current commit. It applies `supabase/harness/critical-rls-baseline-fixture.sql`, checks CRLS-BASELINE, applies `supabase/harness/critical-rls-target-state.sql` and runs CRLS-01..CRLS-12. Those SQL files are not production migrations. Each suite writes `crls-<id>.json` and a log, and must execute its planned number of assertions.
+
+A Pass covers the disposable target state only. It does not authorize a hosted apply, does not unblock RLS-T01..T04 and does not close CA-02. See `docs/critical-rls-disposable-verification.md` and `docs/critical-rls-hosted-rollout-runbook.md`.
+
+### Suite registry
+
+`scripts/rti-02/foundation-suite-registry.py` (version 7) evaluates the suite gate. It records 56 suites: 52 mandatory and 4 deferred.
+
+| Gate family | Suites | Owner | Requirement |
+|---|---|---|---|
+| `foundation` | FND-01..04 | PR #360 | Mandatory |
+| `coach-athlete` | The ten CA34 suites | PR #360 | Mandatory |
+| `ca-09` | The seven CA09 suites | CA-09 | Mandatory |
+| `outbox-producer` | OUTBOX-01, OUTBOX-08 | PR #360 | Mandatory |
+| `outbox-delivery` | OUTBOX-02..07 | CA-09 | Mandatory |
+| `gotrue` | GOTRUE-01..10 | PR #360 | Mandatory |
+| `critical-rls` | CRLS-BASELINE, CRLS-01..12 | PR #361 | Mandatory |
+| `critical-rls-rollout` | RLS-T01..04 | PR #361 | Deferred |
+
+RLS-T01..04 stay deferred because they need confirmation from the owners of external consumers and a separately authorized rollout. They must be present and Blocked, and can never be Pass. No suite is currently `not-applicable`; the registry lists such a suite but refuses a result for it.
+
+Rules:
+
+- **Ownership.** `run-suites.sh` repeats the owner, gate family and requirement of every suite, and the FND-04 tests pin the same table. A change in one place fails.
+- **Records.** A missing, unknown or duplicate suite, or two suites that share one artifact, is rejected.
+- **Evidence.** Each artifact must name its own suite, the tested commit (`commit_sha`) and the PR head (`pr_head_sha`), and must have a non-empty log. FND-01 is the exception: its artifact is the runtime manifest, which has no log.
+- **Execution.** Pass requires that every planned test was executed and passed. A skipped or TODO test is a failure.
+- **Result.** Fail, Blocked, Partial, Not Run, and missing or invalid evidence all keep `overall_status` at `Blocked`.
+
+| Gate disposition | Meaning |
+|---|---|
+| `pass` | A mandatory suite passed with retained evidence |
+| `deferred` | A deferred suite is recorded and still Blocked |
+| `required-but-not-run` | A suite was Not Run |
+| `failed` | A mandatory suite did not pass, or a deferred suite was not left Blocked |
+| `not-applicable` | A suite that this gate does not execute |
+
+`final-classification.txt` reports one line per gate family, `mandatory_suites_overall` for the registry and `harness_overall` for the whole run, which also needs the full pgTAP run and every suite runner to succeed.
+
+On a pull request, GitHub Actions checks out the merge of the PR head into `main`. `commit_sha` is that merge commit and `pr_head_sha` is the PR head. The harness stops if the PR head is not a parent of the checked-out commit. `evidence-index.json` lists every retained file with its SHA-256 and both SHAs, so logs and catalogs are attributable too. It also records whether tracked files had local changes; use only `clean` runs as evidence.
+
+### Concurrency and local runs
 
 The concurrency suite opens separate `psql` backends per scenario. Session A runs its command inside an open transaction and parks on a gate advisory lock held by a third connection; session B starts only after A is observed parked and must be observed in a lock wait whose blocker (`pg_blocking_pids`) is A, otherwise the scenario fails as "no overlap". The gate is then released and commit order, both outcomes, final state, duplicates and deadlocks are asserted. Atomicity faults are triggers created and dropped inside a rolled-back pgTAP transaction; no migration contains a fault hook.
 
@@ -135,7 +183,7 @@ SHA-256 uses core `pg_catalog.sha256()`, which needs no schema privilege and is 
 
 - Hosted `migration repair`, `db push`, `supabase link`
 - Hosted Supabase Auth flows; the CA34 suites use synthetic `auth.users` rows, and the separate GOTRUE suites use local GoTrue only
-- Critical RLS remediation (separate gate); RLS-T01..T04 collect read-only baseline evidence
+- Production Critical RLS remediation; the CRLS suites use a disposable reconstruction and RLS-T01..T04 collect read-only evidence
 
 ## Execution evidence — 2026-12-19
 
