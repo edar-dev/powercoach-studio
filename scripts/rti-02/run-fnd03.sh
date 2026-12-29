@@ -4,6 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
+rti02_export_identity
 
 db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
 sql="$RTI02_ROOT/supabase/harness/rti-02-fnd03-security-assertions.sql"
@@ -20,7 +21,7 @@ if [[ -s "$sql" ]]; then
 fi
 
 python3 - "$out" "$status" "$sql" "$RTI02_EVIDENCE_DIR/replay-1.sha256" <<'PY'
-import hashlib, json, sys
+import hashlib, json, os, sys
 from pathlib import Path
 out, status, sql_path, fingerprint_path = sys.argv[1:]
 sql = Path(sql_path)
@@ -28,6 +29,8 @@ fingerprint = Path(fingerprint_path)
 payload = {
     "suite_id": "FND-03",
     "status": status,
+    "commit_sha": os.environ["RTI02_COMMIT_SHA"],
+    "pr_head_sha": os.environ["RTI02_PR_HEAD_SHA"],
     "baseline_kind": "pinned Supabase PostgreSQL 17 runtime default ACL baseline plus tracked migration deltas",
     "assertion_file": "supabase/harness/rti-02-fnd03-security-assertions.sql",
     "assertion_file_sha256": hashlib.sha256(sql.read_bytes()).hexdigest() if sql.is_file() else None,

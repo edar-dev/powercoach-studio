@@ -10,6 +10,25 @@ RTI02_CLI_DIR="${RTI02_CLI_DIR:-$RTI02_ROOT/.tools/supabase-cli}"
 # shellcheck disable=SC1090
 source "$RTI02_PIN_FILE"
 
+# Resolve the commit and PR head every evidence artifact must name. Fails when a caller supplies
+# a SHA that is not the checked-out commit, or a PR head that is neither it nor one of its parents.
+rti02_export_identity() {
+  local head
+  head="$(git -C "$RTI02_ROOT" rev-parse HEAD)"
+  export RTI02_COMMIT_SHA="${RTI02_COMMIT_SHA:-$head}"
+  export RTI02_PR_HEAD_SHA="${RTI02_PR_HEAD_SHA:-$RTI02_COMMIT_SHA}"
+  if [[ "$RTI02_COMMIT_SHA" != "$head" ]]; then
+    echo "RTI02_COMMIT_SHA $RTI02_COMMIT_SHA is not the checked-out commit $head" >&2
+    return 1
+  fi
+  # The raw commit object keeps the parent list even in a shallow CI checkout.
+  if [[ "$RTI02_PR_HEAD_SHA" != "$head" ]] \
+    && ! git -C "$RTI02_ROOT" cat-file commit "$head" | sed '/^$/q' | grep -Fx "parent $RTI02_PR_HEAD_SHA" >/dev/null; then
+    echo "RTI02_PR_HEAD_SHA $RTI02_PR_HEAD_SHA is neither $head nor one of its parents" >&2
+    return 1
+  fi
+}
+
 rti02_mkdir_evidence() {
   mkdir -p "$RTI02_EVIDENCE_DIR"
 }

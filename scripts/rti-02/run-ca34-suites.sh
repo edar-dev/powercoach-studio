@@ -12,6 +12,9 @@ source "$SCRIPT_DIR/lib.sh"
 db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
 export RTI02_COMMIT_SHA="${RTI02_COMMIT_SHA:-$(git -C "$RTI02_ROOT" rev-parse HEAD)}" RTI02_PR_HEAD_SHA="${RTI02_PR_HEAD_SHA:-}"
 
+# Never reuse evidence from an earlier execution.
+rm -f "$RTI02_EVIDENCE_DIR"/ca34-*.{json,log,tap}
+
 # Stable suite IDs. Order matters only for readability; each suite is isolated.
 CA34_PGTAP_SUITES=(
   "CA34-SCHEMA:supabase/tests/coach_athlete_schema.sql"

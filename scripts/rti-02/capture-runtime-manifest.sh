@@ -5,6 +5,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
+rti02_export_identity
 
 "$SCRIPT_DIR/assert-local-target.sh" --require-db
 db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
@@ -58,7 +59,7 @@ if [[ -z "$cli_checksum" ]]; then
   exit 1
 fi
 
-export RTI02_MANIFEST_COMMIT="${GITHUB_SHA:-$(git -C "$RTI02_ROOT" rev-parse HEAD)}"
+export RTI02_MANIFEST_SUITE_ID="FND-01"
 export RTI02_MANIFEST_RUN_ID="${GITHUB_RUN_ID:-local}"
 export RTI02_MANIFEST_RUN_ATTEMPT="${GITHUB_RUN_ATTEMPT:-local}"
 export RTI02_MANIFEST_RUNNER_OS="${RUNNER_OS:-$(uname -s)}"
@@ -83,7 +84,9 @@ export RTI02_MANIFEST_CLI_ASSET_SHA256="$cli_checksum"
 python3 - "$RTI02_EVIDENCE_DIR/runtime-manifest.json" <<'PY'
 import json, os, sys
 keys = {
-    "commit_sha": "RTI02_MANIFEST_COMMIT",
+    "suite_id": "RTI02_MANIFEST_SUITE_ID",
+    "commit_sha": "RTI02_COMMIT_SHA",
+    "pr_head_sha": "RTI02_PR_HEAD_SHA",
     "github_actions_run_id": "RTI02_MANIFEST_RUN_ID",
     "github_actions_run_attempt": "RTI02_MANIFEST_RUN_ATTEMPT",
     "runner_os": "RTI02_MANIFEST_RUNNER_OS",
