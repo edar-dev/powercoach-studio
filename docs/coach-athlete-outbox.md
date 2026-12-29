@@ -50,7 +50,7 @@ Approved 2026-12-28. The database values are in `coach_athlete_notification_poli
 |---|---|
 | Attempts | 5 in total. Every claim counts, including a claim whose worker crashed |
 | Backoff | `d(n) = min(15 min, 30 s × 2^(n-1))` for failed attempt `n` |
-| Jitter | `delay(n) = d(n)/2 + u × d(n)/2`, `u` uniform in `[0, 1)`; always between `d(n)/2` and `d(n)` |
+| Jitter | Full jitter: `delay(n) = u × d(n)`, `u` uniform in `[0, 1)`; always between 0 and `d(n)` |
 | Lease | 60 seconds |
 | Batch | 25 events per run; also the sweep limit |
 | Worker timeout | 45 seconds |
