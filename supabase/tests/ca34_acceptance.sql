@@ -207,7 +207,7 @@ SELECT pg_temp.ca34_snap('a5');
 SELECT pg_temp.ca34_accept('a5', '00000000-0000-4000-8103-0000000000a5', pg_temp.inv_id('acc-c1-a5'), 'acc-tok-a5', 'acc-k-a5');
 SELECT is(pg_temp.ca34_code('a5'), 'invitation_expired', '[INV-004,ID-030] expired invitation returns invitation_expired');
 SELECT ok(
-  pg_temp.ca34_delta('a5') = pg_temp.ca34_expect('{"invitations_pending":-1,"outbox_with_secret":-1,"audit_events":1,"idempotency":1}')
+  pg_temp.ca34_delta('a5') = pg_temp.ca34_expect('{"invitations_pending":-1,"outbox":1,"outbox_with_secret":-1,"audit_events":1,"idempotency":1}')
   AND (SELECT status = 'expired' AND expired_at IS NOT NULL FROM public.coach_athlete_invitations WHERE id = pg_temp.inv_id('acc-c1-a5')),
   '[INV-004,ID-030] Expired is committed with secret cleared; no profile, mapping or relationship');
 
