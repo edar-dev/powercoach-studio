@@ -54,17 +54,11 @@ Harness files:
 
 These files are **not** added to `supabase/migrations/`.
 
-## 3. Executable suites and PR #361 gate
+## 3. Executable suites and gate
 
-The suite runs only after FND-03 baseline assertions complete. FND-03 literals stay intact. The PR #361 registry gate is `pr-361-critical-rls-disposable`. It fails only for this PR's mandatory set. Missing, skipped, required-but-not-run, or failed is not Pass.
+The suites run in the shared RTI-02 harness, after every other suite, and only when the registry has accepted FND-01..04 for the same commit. The FND-02 and FND-03 assertions stay intact. CRLS-BASELINE and CRLS-01..12 are mandatory and owned by PR #361. Missing, skipped, not run or failed is not Pass.
 
-| Classification | Meaning on this branch |
-|---|---|
-| Mandatory | FND-01..04, CRLS-BASELINE, CRLS-01..12. Must Pass with retained evidence. |
-| Not applicable | CA34, GoTrue, OUTBOX-01 and OUTBOX-08 are owned by PR #360. Visible, never Pass here. |
-| Deferred | OUTBOX-02..07 belong to CA-09. Visible, never Pass here, and not added as executable suites. |
-| Required but not run | A mandatory suite that did not execute. Blocks the gate. |
-| Failed | A mandatory suite executed and did not hold. Blocks the gate. |
+RLS-T01..04 are a separate, deferred gate. A disposable Pass here does not change them. The complete ownership table and rules are in `docs/coach-athlete-rti-02-harness.md`.
 
 | Suite | Assertion |
 |---|---|

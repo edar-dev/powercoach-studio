@@ -32,7 +32,23 @@ PASSWORD_B = "critical-rls-local-only-b"
 EX_A = "00000000-0000-4000-8000-00000000e001"
 EX_A_CHILD = "00000000-0000-4000-8000-00000000e002"
 EX_B = "00000000-0000-4000-8000-00000000e003"
-SUITE_IDS = ("CRLS-BASELINE",) + tuple(f"CRLS-{i:02d}" for i in range(1, 13))
+# Assertions each suite must execute. A suite that ends with any other count is not Pass.
+PLANNED_ASSERTIONS = {
+    "CRLS-BASELINE": 24,
+    "CRLS-01": 3,
+    "CRLS-02": 3,
+    "CRLS-03": 21,
+    "CRLS-04": 9,
+    "CRLS-05": 5,
+    "CRLS-06": 8,
+    "CRLS-07": 9,
+    "CRLS-08": 7,
+    "CRLS-09": 1,
+    "CRLS-10": 1,
+    "CRLS-11": 4,
+    "CRLS-12": 14,
+}
+SUITE_IDS = tuple(PLANNED_ASSERTIONS)
 
 
 class Fail(Exception):
@@ -212,10 +228,12 @@ def rest(
 
 
 class Suite:
-    def __init__(self, suite_id: str, evidence_dir: Path, commit: str) -> None:
+    def __init__(self, suite_id: str, evidence_dir: Path, commit: str, pr_head: str, runtime: dict[str, str]) -> None:
         self.suite_id = suite_id
         self.evidence_dir = evidence_dir
         self.commit = commit
+        self.pr_head = pr_head
+        self.runtime = runtime
         self.started = now()
         self.assertions: list[dict[str, Any]] = []
         self.status = "Not Run"
@@ -227,13 +245,28 @@ class Suite:
             raise Fail(f"{self.suite_id}: {name}")
 
     def write(self) -> dict[str, Any]:
+        tests = [
+            {"n": n, "ok": a["ok"], "description": a["name"], "test_ids": [self.suite_id], "detail": a["detail"]}
+            for n, a in enumerate(self.assertions, 1)
+        ]
+        passed = sum(t["ok"] for t in tests)
         payload = {
             "suite_id": self.suite_id,
+            "suite_kind": "critical-rls-disposable",
             "status": self.status,
+            "source_file": "scripts/rti-02/critical-rls-verification.py",
             "commit_sha": self.commit,
+            "pr_head_sha": self.pr_head,
+            "runtime": self.runtime,
             "started_at": self.started,
             "finished_at": now(),
-            "assertions": self.assertions,
+            "planned": PLANNED_ASSERTIONS[self.suite_id],
+            "executed": len(tests),
+            "passed": passed,
+            "failed": len(tests) - passed,
+            "tests": tests,
+            "covered_test_ids": [self.suite_id] if self.status == "Pass" else [],
+            "evidence_log": f"{self.suite_id.lower()}.log",
             "error": self.error,
             "production_remediation": "Blocked",
             "ca02_final_closure": "Open",
@@ -253,6 +286,9 @@ class Suite:
 def run_suite(suite: Suite, fn) -> dict[str, Any]:
     try:
         fn(suite)
+        planned = PLANNED_ASSERTIONS[suite.suite_id]
+        if len(suite.assertions) != planned:
+            raise Fail(f"executed {len(suite.assertions)} of {planned} planned assertions")
         suite.status = "Pass"
     except Fail as exc:
         suite.status = "Fail"
@@ -576,12 +612,15 @@ def main() -> int:
     parser.add_argument("--evidence-dir", required=True, type=Path)
     parser.add_argument("--runtime-root", required=True, type=Path)
     parser.add_argument("--commit", required=True)
+    parser.add_argument("--pr-head", required=True)
     args = parser.parse_args()
 
     args.evidence_dir.mkdir(parents=True, exist_ok=True)
     results: list[dict[str, Any]] = []
+    runtime: dict[str, str] = {}
     summary: dict[str, Any] = {
         "commit_sha": args.commit,
+        "pr_head_sha": args.pr_head,
         "started_at": now(),
         "production_remediation": "Blocked",
         "disposable_target_state": "Not Run",
@@ -594,6 +633,8 @@ def main() -> int:
         version = db.sql("SHOW server_version;")
         if not version.startswith("17."):
             raise Fail(f"PostgreSQL major is not 17: {version}")
+        runtime["postgres_server_version"] = version
+        runtime["postgres_server_version_num"] = db.sql("SHOW server_version_num;")
 
         status = local_status(args.runtime_root)
         for email, password in ((EMAIL_A, PASSWORD_A), (EMAIL_B, PASSWORD_B)):
@@ -631,7 +672,7 @@ def main() -> int:
             "(id, customer_id, user_id, custom_exercise_id, value, unit, recorded_at, note, row_version) VALUES "
             f"('00000000-0000-4000-8000-00000000f201', '00000000-0000-4000-8000-00000000d001', '{uid_a}', '{EX_A}', 100.0000, 'kg', date '2026-12-28', 'synthetic', 0);"
         )
-        baseline = Suite("CRLS-BASELINE", args.evidence_dir, args.commit)
+        baseline = Suite("CRLS-BASELINE", args.evidence_dir, args.commit, args.pr_head, runtime)
         results.append(run_suite(baseline, lambda suite: baseline_checks(db, suite)))
         if results[-1]["status"] != "Pass":
             raise Fail("baseline fixture assertions failed; target state was not applied")
@@ -670,7 +711,7 @@ def main() -> int:
             "CRLS-12": lambda suite: test_12(db, suite, before_lines, after_lines),
         }
         for suite_id in SUITE_IDS[1:]:
-            suite = Suite(suite_id, args.evidence_dir, args.commit)
+            suite = Suite(suite_id, args.evidence_dir, args.commit, args.pr_head, runtime)
             results.append(run_suite(suite, mapping[suite_id]))
 
         summary["suites"] = results
@@ -685,16 +726,15 @@ def main() -> int:
         present = {item["suite_id"] for item in results}
         for suite_id in SUITE_IDS:
             if suite_id not in present:
-                suite = Suite(suite_id, args.evidence_dir, args.commit)
+                suite = Suite(suite_id, args.evidence_dir, args.commit, args.pr_head, runtime)
                 suite.status = "Not Run"
                 suite.error = str(exc)
                 results.append(suite.write())
         summary["suites"] = results
         summary["disposable_target_state"] = "Fail"
+    for item in results:
+        print(f"{item['suite_id']} {item['status']}")
     (args.evidence_dir / "critical-rls-summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    (args.evidence_dir / "critical-rls-registry-input.json").write_text(
-        json.dumps({"mandatory_suites": results}, indent=2) + "\n", encoding="utf-8"
-    )
     return 0 if summary.get("disposable_target_state") == "Pass" else 1
 
 

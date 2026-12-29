@@ -1,44 +1,44 @@
 #!/usr/bin/env bash
-# Critical RLS disposable verification. Runs only after FND-03 Pass.
+# Critical RLS disposable verification (CRLS-BASELINE, CRLS-01..12). It creates and alters tables, so
+# it runs last and only after the registry has accepted FND-01..04 for this commit.
 # Local disposable runtime only. Does not apply production migrations.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
+rti02_export_identity
+
+# Never reuse evidence from an earlier execution.
+rm -f "$RTI02_EVIDENCE_DIR"/crls-*.{json,log} "$RTI02_EVIDENCE_DIR/critical-rls-summary.json" \
+  "$RTI02_EVIDENCE_DIR"/critical-rls-catalog-{baseline,target,diff}.txt "$RTI02_EVIDENCE_DIR/critical-rls-verification.log"
 
 "$SCRIPT_DIR/assert-local-target.sh" --require-db
 
-fnd03_json="$RTI02_EVIDENCE_DIR/fnd03-security-assertions.json"
-if [[ ! -s "$fnd03_json" ]]; then
-  echo "Critical RLS suite refused: FND-03 evidence is missing" >&2
-  exit 1
-fi
-fnd03_status="$(python3 - "$fnd03_json" <<'PY'
-import json, sys
-print(json.load(open(sys.argv[1], encoding="utf-8")).get("status", "missing"))
+if ! python3 - "$RTI02_EVIDENCE_DIR/foundation-suite-results.json" <<'PY'
+import json, os, sys
+try:
+    value = json.load(open(sys.argv[1], encoding="utf-8"))
+    accepted = (value["scope"] == "foundation" and value["overall_status"] == "Pass"
+                and value["commit_sha"] == os.environ["RTI02_COMMIT_SHA"])
+except (OSError, ValueError, KeyError, TypeError):
+    accepted = False
+sys.exit(0 if accepted else 1)
 PY
-)"
-if [[ "$fnd03_status" != "Pass" ]]; then
-  echo "Critical RLS suite refused: FND-03 status is $fnd03_status" >&2
-  exit 1
-fi
-
-# Foundation catalog assertions must already have passed on the clean replay.
-if [[ ! -s "$RTI02_EVIDENCE_DIR/fnd02-catalog-assertions.json" ]]; then
-  echo "Critical RLS suite refused: FND-02 evidence is missing" >&2
+then
+  echo "Critical RLS suites refused: FND-01..04 are not accepted for $RTI02_COMMIT_SHA" >&2
   exit 1
 fi
 
 db_url="$(cat "$RTI02_EVIDENCE_DIR/.db_url")"
 runtime_root="${RTI02_RUNTIME_ROOT:-$RTI02_ROOT}"
-commit="${RTI02_COMMIT_SHA:-$(git -C "$RTI02_ROOT" rev-parse HEAD)}"
 
 set +e
 python3 "$SCRIPT_DIR/critical-rls-verification.py" \
   --db-url "$db_url" \
   --evidence-dir "$RTI02_EVIDENCE_DIR" \
   --runtime-root "$runtime_root" \
-  --commit "$commit" \
+  --commit "$RTI02_COMMIT_SHA" \
+  --pr-head "$RTI02_PR_HEAD_SHA" \
   >"$RTI02_EVIDENCE_DIR/critical-rls-verification.log" 2>&1
 code=$?
 set -e
